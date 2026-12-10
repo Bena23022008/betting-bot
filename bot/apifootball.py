@@ -97,12 +97,12 @@ class Client:
                     out[fid] = json.load(f)
             else:
                 missing.append(fid)
-        for i in range(0, len(missing), 20):
-            chunk = missing[i:i + 20]
+        # free tarif nepovoluje ids=…, proto po jednom (id=…), 1 dotaz na zápas
+        for i, fid_req in enumerate(missing):
             if not self.budget.can():
                 print(f"  ! limit dotazů: {len(missing) - i} detailů nestaženo")
                 break
-            for fx in self.get("fixtures", ids="-".join(str(x) for x in chunk)):
+            for fx in self.get("fixtures", id=fid_req):
                 fid = fx["fixture"]["id"]
                 slim = {k: fx.get(k) for k in ("fixture", "league", "teams", "goals", "statistics", "players")}
                 out[fid] = slim

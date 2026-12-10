@@ -100,7 +100,7 @@ def collect_af(key, now, tz):
     try:
         for m in upcoming:
             ids = [x["id"] for t in (m["home_id"], m["away_id"]) for x in team_hist.get(t, []) if "stats" not in x]
-            if ids and not budget.can((len(ids) + 19) // 20):
+            if ids and not budget.can(len(ids)):
                 warning = f"Kvůli dennímu limitu free API rozebráno jen {len(analysed)} z {len(upcoming)} zápasů."
                 break
             if ids:
