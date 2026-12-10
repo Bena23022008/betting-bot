@@ -76,7 +76,7 @@ class Client:
         resp = self.get("fixtures", date=date_str, timezone=tz)
         if cache:
             os.makedirs(CACHE_DIR, exist_ok=True)
-            slim = [{k: fx.get(k) for k in ("fixture", "league", "teams", "goals")} for fx in resp]
+            slim = [{k: fx.get(k) for k in ("fixture", "league", "teams", "goals", "score")} for fx in resp]
             with open(p, "w", encoding="utf-8") as f:
                 json.dump(slim, f)
         return resp
@@ -104,7 +104,7 @@ class Client:
                 break
             for fx in self.get("fixtures", id=fid_req):
                 fid = fx["fixture"]["id"]
-                slim = {k: fx.get(k) for k in ("fixture", "league", "teams", "goals", "statistics", "players")}
+                slim = {k: fx.get(k) for k in ("fixture", "league", "teams", "goals", "score", "statistics", "players")}
                 out[fid] = slim
                 if (fx["fixture"].get("status") or {}).get("short") in FINISHED:
                     with open(os.path.join(CACHE_DIR, f"af_{fid}.json"), "w", encoding="utf-8") as f:
@@ -125,6 +125,7 @@ def _n(v):
 
 def to_match(fx):
     f, t, g = fx["fixture"], fx["teams"], fx.get("goals") or {}
+    ht = ((fx.get("score") or {}).get("halftime")) or {}
     return {
         "id": f["id"],
         "league": (fx.get("league") or {}).get("id"),
@@ -134,6 +135,7 @@ def to_match(fx):
         "home_id": t["home"]["id"], "away_id": t["away"]["id"],
         "home": t["home"]["name"], "away": t["away"]["name"],
         "home_score": _n(g.get("home")), "away_score": _n(g.get("away")),
+        "ht_home": _n(ht.get("home")), "ht_away": _n(ht.get("away")),
         "odds_over_under": None,
     }
 
@@ -147,6 +149,7 @@ def add_details(match, fx):
             "corners": _n(vals.get("Corner Kicks")) if vals.get("Corner Kicks") is not None else (0.0 if vals else None),
             "yellow": _n(vals.get("Yellow Cards")) if vals.get("Yellow Cards") is not None else (0.0 if vals else None),
             "sot": _n(vals.get("Shots on Goal")),
+            "fouls": _n(vals.get("Fouls")),
         }
     for block in fx.get("players") or []:
         tid = block["team"]["id"]

@@ -19,6 +19,20 @@ def team_profile(tid, history):
     corners_away = [m["stats"].get(tid, {}).get("corners") for m in history if m["away_id"] == tid]
     corners_all = corners_home + corners_away
     yellow = [m["stats"].get(tid, {}).get("yellow") for m in history[: C.CARDS_LAST_N]]
+    fouls = [m["stats"].get(tid, {}).get("fouls") for m in history[: C.CARDS_LAST_N]]
+    ht_draw, ht_lead, ht_trail, ht_goals = [], [], [], []
+    ht_lead_home, ht_trail_away = [], []
+    for m in history:
+        hh, ha = m.get("ht_home"), m.get("ht_away")
+        if hh is None or ha is None:
+            continue
+        own, opp = (hh, ha) if m["home_id"] == tid else (ha, hh)
+        ht_draw.append(own == opp)
+        ht_goals.append(hh + ha)
+        if m["home_id"] == tid:
+            ht_lead_home.append(own > opp)
+        else:
+            ht_trail_away.append(own < opp)
     scored, conceded, totals = [], [], []
     for m in history:
         if m["home_score"] is None or m["away_score"] is None:
@@ -42,7 +56,8 @@ def team_profile(tid, history):
             continue
         avg = sum(d["sot"]) / n
         hits = sum(1 for s in d["sot"] if s >= 1)
-        shooters.append({"name": d["name"], "avg": avg, "hits": hits, "apps": n, "goals": d["goals"]})
+        shooters.append({"name": d["name"], "avg": avg, "hits": hits, "apps": n, "goals": d["goals"],
+                         "goal_rate": d["goals"] / n})
     shooters.sort(key=lambda s: s["avg"], reverse=True)
     scorers = sorted(({"name": d["name"], "goals": int(d["goals"])} for d in per_player.values() if d["goals"] > 0),
                      key=lambda x: x["goals"], reverse=True)[:3]
@@ -53,6 +68,11 @@ def team_profile(tid, history):
         "corners_away": _avg(corners_away)[0],
         "corners_all": _avg(corners_all)[0],
         "yellow": _avg(yellow)[0],
+        "fouls": _avg(fouls)[0],
+        "ht_draw_rate": (sum(ht_draw) / len(ht_draw)) if ht_draw else None,
+        "ht_lead_home_rate": (sum(ht_lead_home) / len(ht_lead_home)) if len(ht_lead_home) >= 3 else None,
+        "ht_trail_away_rate": (sum(ht_trail_away) / len(ht_trail_away)) if len(ht_trail_away) >= 3 else None,
+        "ht_avg_goals": (sum(ht_goals) / len(ht_goals)) if ht_goals else None,
         "score_rate": (sum(scored) / len(scored)) if scored else None,
         "concede_rate": (sum(conceded) / len(conceded)) if conceded else None,
         "avg_total_goals": (sum(totals) / len(totals)) if totals else None,
@@ -93,6 +113,43 @@ def evaluate(match, hp, ap):
         elif tot <= C.CARDS_UNDER_MAX_TOTAL:
             tips.append({"tip": f"Karty pod {fmt(C.CARDS_LINE)}", "market": "karty", "why": why,
                          "strength": min(1, (C.CARDS_LINE - tot) / 2.5)})
+
+    # --- Fauly ---
+    if hp.get("fouls") is not None and ap.get("fouls") is not None:
+        tot = hp["fouls"] + ap["fouls"]
+        why = f"{H} {fmt(hp['fouls'])} a {A} {fmt(ap['fouls'])} faulů na zápas (posl. {C.CARDS_LAST_N})"
+        if tot >= C.FOULS_OVER_MIN_TOTAL:
+            tips.append({"tip": f"Fauly nad {fmt(C.FOULS_LINE)}", "market": "fauly", "why": why,
+                         "strength": min(1, (tot - C.FOULS_LINE) / 6)})
+        elif tot <= C.FOULS_UNDER_MAX_TOTAL:
+            tips.append({"tip": f"Fauly pod {fmt(C.FOULS_LINE)}", "market": "fauly", "why": why,
+                         "strength": min(1, (C.FOULS_LINE - tot) / 6)})
+
+    # --- Poločas ---
+    if hp.get("ht_draw_rate") is not None and ap.get("ht_draw_rate") is not None:
+        if hp["ht_draw_rate"] >= C.HT_DRAW_MIN_RATE and ap["ht_draw_rate"] >= C.HT_DRAW_MIN_RATE:
+            tips.append({"tip": "Remíza v poločase", "market": "poločas",
+                         "why": f"{H} remizuje v poločase v {hp['ht_draw_rate']:.0%} zápasů, {A} v {ap['ht_draw_rate']:.0%}",
+                         "strength": min(1, (hp["ht_draw_rate"] + ap["ht_draw_rate"]) / 2 - 0.35)})
+    lh, ta = hp.get("ht_lead_home_rate"), ap.get("ht_trail_away_rate")
+    if lh is not None and ta is not None and lh >= C.HT_LEAD_MIN_RATE and ta >= C.HT_LEAD_MIN_RATE - 0.05:
+        tips.append({"tip": f"{H} vede v poločase", "market": "poločas",
+                     "why": f"{H} vede doma po poločase v {lh:.0%} zápasů, {A} venku prohrává v {ta:.0%}",
+                     "strength": min(1, (lh + ta) / 2 - 0.3)})
+    if hp.get("ht_avg_goals") is not None and ap.get("ht_avg_goals") is not None:
+        avg_ht = (hp["ht_avg_goals"] + ap["ht_avg_goals"]) / 2
+        if avg_ht <= C.HT_UNDER15_MAX_AVG:
+            tips.append({"tip": "1. poločas pod 1,5 gólu", "market": "poločas",
+                         "why": f"v 1. poločase zápasů {H} padá v průměru {fmt(hp['ht_avg_goals'])} gólu, {A} {fmt(ap['ht_avg_goals'])}",
+                         "strength": min(1, (1.5 - avg_ht) / 1.2)})
+
+    # --- Střelec gólu (nejlepší za tým) ---
+    for prof in (hp, ap):
+        best = max((s for s in prof["shooters"] if s["apps"] >= C.SCORER_MIN_APPS), key=lambda s: s["goal_rate"], default=None)
+        if best and best["goal_rate"] >= C.SCORER_MIN_RATE:
+            tips.append({"tip": f"{best['name']} dá gól", "market": "střelec",
+                         "why": f"{int(best['goals'])} gólů v {best['apps']} zápasech ({fmt(best['goal_rate'], 2)} na zápas)",
+                         "strength": min(1, best["goal_rate"] - 0.1)})
 
     # --- Střelec 1+ střela na branku (max. jeden za tým, nejlepší) ---
     for prof in (hp, ap):

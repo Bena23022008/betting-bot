@@ -1,5 +1,5 @@
 """football-data.co.uk – CSV soubory zdarma pro soukromé použití.
-Pro domácí ligy dává hned celou sezónu: rohy, žluté karty, střely na branku týmů, góly.
+Pro domácí ligy dává hned celou sezónu: rohy, žluté karty, fauly, střely na branku týmů, góly i poločasy.
 Hráčské statistiky nemá."""
 import csv
 import io
@@ -74,9 +74,12 @@ def history(today):
                 "date": dt.isoformat(), "home_id": h, "away_id": a,
                 "home": r["HomeTeam"], "away": r["AwayTeam"],
                 "home_score": _f(r.get("FTHG")), "away_score": _f(r.get("FTAG")),
+                "ht_home": _f(r.get("HTHG")), "ht_away": _f(r.get("HTAG")),
                 "stats": {
-                    h: {"corners": _f(r.get("HC")), "yellow": _f(r.get("HY")), "sot": _f(r.get("HST"))},
-                    a: {"corners": _f(r.get("AC")), "yellow": _f(r.get("AY")), "sot": _f(r.get("AST"))},
+                    h: {"corners": _f(r.get("HC")), "yellow": _f(r.get("HY")), "sot": _f(r.get("HST")),
+                        "fouls": _f(r.get("HF"))},
+                    a: {"corners": _f(r.get("AC")), "yellow": _f(r.get("AY")), "sot": _f(r.get("AST")),
+                        "fouls": _f(r.get("AF"))},
                 },
                 "players": {},
             })

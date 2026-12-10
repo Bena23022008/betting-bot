@@ -57,4 +57,18 @@ UNDER25_MAX_AVG_TOTAL = 2.2     # průměr gólů v zápasech obou týmů <= -> 
 BTTS_MIN_SCORE_RATE = 0.70      # tým skóroval aspoň v tolika zápasech
 BTTS_MIN_CONCEDE_RATE = 0.60    # a inkasoval aspoň v tolika
 
-TOP_TIPS = 10                   # kolik tipů dát do „Top tipy“
+# --- Fauly ---
+FOULS_LINE = 23.5
+FOULS_OVER_MIN_TOTAL = 26.0     # součet průměrů faulů obou týmů >= -> „Fauly nad 23,5“
+FOULS_UNDER_MAX_TOTAL = 20.5    # <= -> „Fauly pod 23,5“
+
+# --- Poločas ---
+HT_DRAW_MIN_RATE = 0.55         # oba týmy remizují v poločase aspoň v tolika zápasech -> „Remíza v poločase“
+HT_LEAD_MIN_RATE = 0.55         # domácí vedou doma v poločase a hosté venku prohrávají -> „Domácí vedou v poločase“
+HT_UNDER15_MAX_AVG = 0.9        # průměr gólů v 1. poločase obou týmů <= -> „1. poločas pod 1,5 gólu“
+
+# --- Střelec gólu ---
+SCORER_MIN_RATE = 0.45          # gólů na zápas
+SCORER_MIN_APPS = 5
+
+TOP_TIPS = 12                   # kolik tipů dát do „Top tipy“
