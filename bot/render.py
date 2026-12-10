@@ -1,9 +1,8 @@
-"""Statická HTML stránka s tipy (bez závislostí)."""
+"""Statická HTML stránka: Top tipy, bet buildery a rozbor každého zápasu s tabulkou."""
 from datetime import datetime
 from html import escape
 
 from . import config as C
-from .rules import fmt
 
 DAYS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"]
 
@@ -13,43 +12,45 @@ def _when(iso):
     return f"{DAYS[d.weekday()]} {d:%d.%m. %H:%M}"
 
 
-def _shooters(p):
-    return ", ".join(f"{escape(s['name'])} {fmt(s['avg'], 2)}" for s in p.get("shooters", [])) or "–"
-
-
-def _pct(x):
-    return "–" if x is None else f"{x:.0%}"
-
-
-def _scorers(p):
-    return ", ".join(f"{escape(s['name'])} {s['goals']}" for s in p.get("scorers", [])) or "–"
+def _tip_line(t):
+    hits = f" · trefa {t['hits']}" if t.get("hits") else ""
+    return f"<b>{escape(t['tip'])}</b> {t['stars']}<br><small>{escape(t['why'])}{hits}</small>"
 
 
 def render_html(payload):
     gen = datetime.fromisoformat(payload["generated"])
     top_rows = "".join(
-        f"<tr><td>{i}</td><td><b>{escape(t['tip'])}</b></td><td>{escape(t['match'])}<br>"
-        f"<small>{escape(t['competition'])}</small></td><td>{_when(t['kickoff'])}</td>"
-        f"<td>{escape(t['why'])}</td></tr>"
+        f"<tr><td>{i}</td><td>{_tip_line(t)}</td><td>{escape(t['match'])}<br><small>{escape(t['competition'])}</small></td>"
+        f"<td>{_when(t['kickoff'])}</td></tr>"
         for i, t in enumerate(payload["top"], 1)
-    ) or '<tr><td colspan="5">Žádný nadcházející zápas zatím nesplnil pravidla.</td></tr>'
+    ) or '<tr><td colspan="4">Žádný tip se třemi hvězdičkami.</td></tr>'
 
-    match_rows = []
+    bb_rows = "".join(
+        f"<tr><td>{escape(b['match'])}<br><small>{_when(b['kickoff'])}</small></td>"
+        f"<td>{' + '.join(escape(x) for x in b['legs'])}</td><td>{b['stars']}</td></tr>"
+        for b in payload.get("builders", [])
+    ) or '<tr><td colspan="3">Žádný bet builder.</td></tr>'
+
+    cards = []
     for m in payload["matches"]:
-        h, a = m["home_profile"], m["away_profile"]
-        tips = ", ".join(escape(t["tip"]) for t in m["tips"]) or '<span class="muted">bez tipu</span>'
-        match_rows.append(
-            f"<tr><td>{escape(m['match'])}<br><small>{escape(m['competition'])}</small></td>"
-            f"<td>{_when(m['kickoff'])}</td><td>{tips}</td>"
-            f"<td>{fmt(h['corners_home'])}</td><td>{fmt(a['corners_away'])}</td>"
-            f"<td>{fmt(h['yellow'])}</td><td>{fmt(a['yellow'])}</td>"
-            f"<td>{fmt(h.get('fouls'))}</td><td>{fmt(a.get('fouls'))}</td>"
-            f"<td>{_pct(h.get('ht_draw_rate'))} / {_pct(a.get('ht_draw_rate'))}</td>"
-            f"<td>{_scorers(h)}</td><td>{_scorers(a)}</td>"
-            f"<td>{_shooters(h)}</td><td>{_shooters(a)}</td>"
-            f"<td>{h['n']} / {a['n']}</td></tr>"
-        )
-    match_html = "".join(match_rows) or '<tr><td colspan="15">Žádné zápasy v nejbližších dnech.</td></tr>'
+        table = "".join(f"<tr><td>{escape(r[0])}</td><td>{escape(r[1])}</td><td>{escape(r[2])}</td></tr>"
+                        for r in m.get("table", []))
+        analysis = "".join(f"<p>{escape(x)}</p>" for x in m.get("analysis", []))
+        tips = "".join(f"<li>{_tip_line(t)}</li>" for t in m["tips"]) or "<li class='muted'>bez tipu</li>"
+        bb = m.get("builder")
+        bb_html = (f"<p class='bb'>🧩 Bet builder: {' + '.join(escape(x) for x in bb['legs'])} {bb['stars']}</p>"
+                   if bb else "")
+        chips = "".join(f'<span class="chip">{escape(t["tip"])} {t["stars"]}</span>' for t in m["tips"][:3])
+        cards.append(f"""
+<details class="match"{' open' if m['tips'] else ''}>
+<summary><b>{escape(m['match'])}</b> <span class="muted">{escape(m['competition'])} · {_when(m['kickoff'])}</span> {chips}</summary>
+<div class="grid">
+<div><table class="stats"><thead><tr><th>Posl. {C.TEAM_LAST_N} zápasů</th><th>{escape(m['home'])}</th><th>{escape(m['away'])}</th></tr></thead>
+<tbody>{table}</tbody></table></div>
+<div class="an">{analysis}{bb_html}<ul>{tips}</ul></div>
+</div></details>""")
+    matches_html = "".join(cards) or "<p>Na tento den žádné zápasy sledovaných soutěží.</p>"
+    warn = f'<p class="warn">⚠️ {escape(payload["warning"])}</p>' if payload.get("warning") else ""
 
     return f"""<!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
@@ -62,34 +63,32 @@ h1{{margin:.2em 0}} h2{{margin-top:1.6em;border-bottom:1px solid #2a323c;padding
 .muted,small{{color:#8b98a5}}
 .wrap{{overflow-x:auto}}
 table{{border-collapse:collapse;width:100%;font-size:14px}}
-th,td{{padding:8px 10px;border-bottom:1px solid #222a33;text-align:left;vertical-align:top}}
-th{{position:sticky;top:0;background:#151b22;color:#9fb0c0;font-weight:600}}
-tr:hover td{{background:#151b22}}
-.note{{background:#151b22;border-radius:8px;padding:12px 14px;font-size:13px;color:#9fb0c0}}
+th,td{{padding:7px 10px;border-bottom:1px solid #222a33;text-align:left;vertical-align:top}}
+th{{background:#151b22;color:#9fb0c0;font-weight:600}}
+.match{{background:#131920;border:1px solid #222a33;border-radius:10px;margin:10px 0;padding:10px 14px}}
+.match summary{{cursor:pointer;line-height:1.9}}
+.chip{{display:inline-block;background:#1d2a36;border-radius:12px;padding:0 8px;margin-left:6px;font-size:13px}}
+.grid{{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:18px;margin-top:10px}}
+@media(max-width:800px){{.grid{{grid-template-columns:1fr}}}}
+.stats td:nth-child(n+2),.stats th:nth-child(n+2){{text-align:right;white-space:nowrap}}
+.an p{{margin:.35em 0;font-size:14px;line-height:1.45}} .an ul{{padding-left:18px;font-size:14px}}
+.bb{{color:#ffd479}} .warn{{background:#2a2212;border-radius:8px;padding:10px 12px;color:#ffd479}}
 </style></head><body><main>
 <h1>⚽ Betting asistent</h1>
-<p class="muted">Aktualizováno {gen:%d.%m.%Y %H:%M} · tipy na {escape(payload.get("day_label", ""))} · soutěže: {escape(", ".join(payload["competitions"]))}</p>
-
-<h2>Top tipy</h2>
-<div class="wrap"><table><thead><tr><th>#</th><th>Tip</th><th>Zápas</th><th>Čas</th><th>Proč</th></tr></thead>
+<p class="muted">Tipy na {escape(payload.get("day_label", ""))} · aktualizováno {gen:%d.%m.%Y %H:%M} · {escape(", ".join(payload["competitions"]))}</p>
+{warn}
+<h2>🏆 Top tipy ⭐⭐⭐</h2>
+<div class="wrap"><table><thead><tr><th>#</th><th>Tip a proč</th><th>Zápas</th><th>Čas</th></tr></thead>
 <tbody>{top_rows}</tbody></table></div>
-
-<h2>Rozbor zápasů</h2>
-<div class="wrap"><table><thead><tr><th>Zápas</th><th>Čas</th><th>Tipy</th>
-<th>Rohy domácí doma</th><th>Rohy hosté venku</th><th>Karty domácí</th><th>Karty hosté</th><th>Fauly domácí</th><th>Fauly hosté</th><th>Remíza v poločase D / H</th>
-<th>Střelci domácí</th><th>Střelci hosté</th><th>SnB domácí</th><th>SnB hosté</th><th>Zápasů v datech</th></tr></thead>
-<tbody>{match_html}</tbody></table></div>
-
+<h2>🧩 Bet buildery</h2>
+<div class="wrap"><table><thead><tr><th>Zápas</th><th>Bet builder</th><th>Jistota</th></tr></thead>
+<tbody>{bb_rows}</tbody></table></div>
+<h2>📊 Rozbor zápasů</h2>
+{matches_html}
 <h2>Jak to počítám</h2>
-<div class="note">
-Rohy = průměr rohů týmu (domácí doma, hosté venku). Karty = žluté karty týmu na zápas, posledních {C.CARDS_LAST_N} zápasů.
-SnB = střely na branku hráče na zápas (min. {C.SOT_MIN_APPS} zápasů, průměr ≥ {fmt(C.SOT_MIN_AVG)}, aspoň 1 SnB v ≥ {C.SOT_MIN_HIT_RATE:.0%} zápasů).
-Fauly nad {fmt(C.FOULS_LINE)} při součtu ≥ {fmt(C.FOULS_OVER_MIN_TOTAL)}, pod při ≤ {fmt(C.FOULS_UNDER_MAX_TOTAL)}.
-Poločas: remíza při ≥ {C.HT_DRAW_MIN_RATE:.0%} poločasových remíz u obou týmů; pod 1,5 gólu v 1. poločase při průměru ≤ {fmt(C.HT_UNDER15_MAX_AVG)}.
-Střelec gólu: ≥ {fmt(C.SCORER_MIN_RATE, 2)} gólu na zápas (min. {C.SCORER_MIN_APPS} zápasů).
-Karty nad {fmt(C.CARDS_LINE)} při součtu ≥ {fmt(C.CARDS_OVER_MIN_TOTAL)}, pod při ≤ {fmt(C.CARDS_UNDER_MAX_TOTAL)}.
-Rohy pod {fmt(C.CORNERS_UNDER_LINE)} při součtu ≤ {fmt(C.CORNERS_UNDER_MAX_TOTAL)}, rohy týmu nad {fmt(C.CORNERS_TEAM_OVER_LINE)} při průměru ≥ {fmt(C.CORNERS_TEAM_OVER_MIN)}.
-Data: API-Football. Statistiky z posledních {C.TEAM_LAST_N} zápasů týmu ve všech soutěžích.{(" <b>" + escape(payload["warning"]) + "</b>") if payload.get("warning") else ""}
-Jsou to jen tipy podle pravidel, žádná záruka výhry.
-</div>
+<p class="muted" style="font-size:13px">Statistiky z posledních {C.TEAM_LAST_N} zápasů každého týmu. Všechno se srovnává se soupeřem:
+čekané rohy, střely, góly i fauly = průměr toho, co tým sám dělá, a toho, co soupeř povoluje (domácí doma, hosté venku).
+Střely hráčů se upraví podle toho, kolik střel na branku pouští obrana soupeře. „Trefa X z Y“ = kolikrát by tip vyšel
+v posledních zápasech obou týmů. ⭐⭐⭐ nejsilnější, ⭐ slabší. Sestavy a rozhodčí zkontroluj hodinu před výkopem.
+Jsou to tipy podle statistik, žádná záruka.</p>
 </main></body></html>"""

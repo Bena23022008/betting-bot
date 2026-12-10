@@ -8,7 +8,8 @@ from zoneinfo import ZoneInfo
 from . import apifootball as AF
 from . import config as C
 from .render import render_html
-from .rules import evaluate, team_profile
+from .analysis import stats_table, write_analysis
+from .rules import baselines, bet_builder, evaluate, team_profile
 
 OUT = os.environ.get("BOT_OUT_DIR", "site")
 
@@ -193,27 +194,34 @@ def main():
     analysed.sort(key=lambda m: m["date"])
 
     results = []
+    prepared = []
     for m in analysed:
         hh = sorted((x for x in team_hist.get(m["home_id"], []) if "stats" in x), key=lambda x: x["date"], reverse=True)
         ah = sorted((x for x in team_hist.get(m["away_id"], []) if "stats" in x), key=lambda x: x["date"], reverse=True)
-        hp, ap = team_profile(m["home_id"], hh), team_profile(m["away_id"], ah)
-        tips = evaluate(m, hp, ap)
+        prepared.append((m, team_profile(m["home_id"], hh[: C.TEAM_LAST_N]), team_profile(m["away_id"], ah[: C.TEAM_LAST_N])))
+    base = baselines([p for _, hp, ap in prepared for p in (hp, ap) if p["n"] >= C.MIN_MATCHES])
+    for m, hp, ap in prepared:
+        tips, exp, compare = evaluate(m, hp, ap, base)
         results.append({
             "match": f"{m['home']} – {m['away']}",
             "competition": m["competition"],
             "kickoff": parse_dt(m["date"]).astimezone(tz).isoformat(),
             "home": m["home"], "away": m["away"],
-            "home_profile": {k: v for k, v in hp.items() if k != "shooters"} | {"shooters": hp["shooters"][:2]},
-            "away_profile": {k: v for k, v in ap.items() if k != "shooters"} | {"shooters": ap["shooters"][:2]},
+            "table": stats_table(hp, ap),
+            "analysis": write_analysis(m, hp, ap, exp, compare, tips),
             "tips": tips,
+            "builder": bet_builder(tips),
         })
 
     top = sorted(({**t, "match": r["match"], "kickoff": r["kickoff"], "competition": r["competition"]}
-                  for r in results for t in r["tips"]), key=lambda t: t["strength"], reverse=True)[: C.TOP_TIPS]
+                  for r in results for t in r["tips"] if t["stars"] == "⭐⭐⭐"),
+                 key=lambda t: t["strength"], reverse=True)[: C.TOP_TIPS]
+    builders = sorted(({**r["builder"], "match": r["match"], "kickoff": r["kickoff"]} for r in results if r["builder"]),
+                      key=lambda b: (len(b["stars"]), -b["odds"]), reverse=True)[:8]
     comps = sorted({m["competition"] for m in upcoming})
     td = target_date(now, tz)
     payload = {"generated": now.astimezone(tz).isoformat(), "day_label": f"{td:%d.%m.%Y}", "competitions": comps or ["dnes nic"],
-               "matches": results, "top": top, "warning": warning,
+               "matches": results, "top": top, "builders": builders, "warning": warning,
                "requests_used": used, "requests_remaining": remaining}
     write(payload)
     print(f"Hotovo: {len(results)} zápasů, {len(top)} top tipů, dotazů {used} (zbývá {remaining}).")

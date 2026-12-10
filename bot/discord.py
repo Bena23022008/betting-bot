@@ -1,35 +1,75 @@
-"""Pošle Top tipy do Discordu přes webhook (URL v proměnné DISCORD_WEBHOOK_URL)."""
+"""Pošle do Discordu: Top tipy, bet buildery a rozbor každého zápasu s tabulkou (webhook DISCORD_WEBHOOK_URL)."""
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime
 
+LIMIT = 1900
+
+
+def _hm(iso):
+    return f"{datetime.fromisoformat(iso):%H:%M}"
+
+
+def _table(m):
+    rows = m.get("table") or []
+    if not rows:
+        return ""
+    h, a = m["home"][:11], m["away"][:11]
+    w = max(len(r[0]) for r in rows)
+    lines = [f"{'':<{w}} {h:>11} {a:>11}"]
+    lines += [f"{r[0]:<{w}} {r[1]:>11} {r[2]:>11}" for r in rows]
+    return "```\n" + "\n".join(lines) + "\n```"
+
+
+def match_message(m):
+    head = f"**{m['match']}** ({m['competition']}, {_hm(m['kickoff'])})"
+    body = "\n".join(m.get("analysis", []))
+    bb = m.get("builder")
+    if bb:
+        body += f"\n🧩 Bet builder: {' + '.join(bb['legs'])} {bb['stars']}"
+    msg = f"{head}\n{_table(m)}\n{body}"
+    if len(msg) > LIMIT:  # zkrátit rozbor, tabulka a tip zůstanou
+        keep = [x for x in m.get("analysis", []) if x.startswith(("Rohy", "Karty", "Střely", "👉"))]
+        msg = f"{head}\n{_table(m)}\n" + "\n".join(keep)
+    return msg[:LIMIT]
+
 
 def build_messages(payload, site_url=None):
-    top = payload.get("top", [])
-    gen = datetime.fromisoformat(payload["generated"])
-    head = f"**⚽ Top tipy na {payload.get('day_label') or f'{gen:%d.%m.%Y}'}**"
+    day = payload.get("day_label") or f"{datetime.fromisoformat(payload['generated']):%d.%m.%Y}"
+    out = []
+    head = f"# ⚽ Tipy na {day}"
     if payload.get("warning"):
         head += f"\n⚠️ {payload['warning']}"
+    top = payload.get("top", [])
+    lines = [head, "## 🏆 Top tipy ⭐⭐⭐"]
     if not top:
-        return [head + "\nDnes žádný zápas nesplnil pravidla."]
-    lines = [head]
+        lines.append("Dnes žádný tip se třemi hvězdičkami.")
     for i, t in enumerate(top, 1):
-        k = datetime.fromisoformat(t["kickoff"])
-        lines.append(f"**{i}. {t['tip']}** · {t['match']} ({t['competition']}, {k:%d.%m. %H:%M})\n   ↳ {t['why']}")
+        hits = f" (trefa {t['hits']})" if t.get("hits") else ""
+        lines.append(f"**{i}. {t['tip']}** · {t['match']} {_hm(t['kickoff'])}\n   ↳ {t['why']}{hits}")
+    if payload.get("builders"):
+        lines.append("## 🧩 Bet buildery")
+        for b in payload["builders"]:
+            lines.append(f"**{b['match']}** {_hm(b['kickoff'])}: {' + '.join(b['legs'])} {b['stars']}")
     if site_url:
-        lines.append(f"\nCelý rozbor: {site_url}")
-    lines.append("_Jen tipy, žádná záruka. Sázej s rozumem._")
-    # Discord má limit 2000 znaků na zprávu
-    msgs, cur = [], ""
+        lines.append(f"\nCelý rozbor s tabulkami: {site_url}")
+    cur = ""
     for line in lines:
-        if len(cur) + len(line) + 1 > 1900:
-            msgs.append(cur)
+        if len(cur) + len(line) + 1 > LIMIT:
+            out.append(cur)
             cur = ""
         cur += line + "\n"
-    msgs.append(cur)
-    return msgs
+    out.append(cur)
+    matches = payload.get("matches", [])
+    if matches:
+        out.append(f"## 📊 Rozbor zápasů ({len(matches)})")
+        out += [match_message(m) for m in matches]
+    out.append("_Tipy podle statistik, žádná záruka. Sestavy a rozhodčí zkontroluj hodinu před výkopem._")
+    return out
 
 
 def send(payload):
@@ -41,7 +81,16 @@ def send(payload):
         body = json.dumps({"content": msg, "username": "Betting asistent"}).encode()
         req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json",
                                                               "User-Agent": "betting-bot/1.0"})
-        urllib.request.urlopen(req, timeout=30).read()
+        for attempt in range(3):
+            try:
+                urllib.request.urlopen(req, timeout=30).read()
+                break
+            except urllib.error.HTTPError as e:
+                if e.code == 429:  # limit Discordu, chvíli počkat
+                    time.sleep(3)
+                    continue
+                raise
+        time.sleep(1.1)
     print("Odesláno do Discordu.")
 
 

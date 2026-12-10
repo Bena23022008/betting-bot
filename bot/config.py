@@ -29,7 +29,7 @@ COMPETITIONS = {
 FDUK_LEAGUE_IDS = {39: "E0", 135: "I1", 140: "SP1", 78: "D1", 61: "F1", 88: "N1", 94: "P1", 144: "B1", 203: "T1"}
 
 DAILY_BUDGET = 95       # free tarif má 100 dotazů denně, 5 nechávám v záloze
-TEAM_LAST_N = 10        # z kolika posledních zápasů týmu počítat statistiky
+TEAM_LAST_N = 15        # z kolika posledních zápasů týmu počítat statistiky
 HISTORY_DAYS = 35       # kolik dní zpět stahovat odehrané zápasy (1 dotaz na den, pak z cache)
 TIMEZONE = "Europe/Prague"
 CARDS_LAST_N = 10       # karty: posledních N zápasů týmu (jako ve sheetu)
