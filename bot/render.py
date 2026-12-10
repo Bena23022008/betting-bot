@@ -68,7 +68,7 @@ tr:hover td{{background:#151b22}}
 .note{{background:#151b22;border-radius:8px;padding:12px 14px;font-size:13px;color:#9fb0c0}}
 </style></head><body><main>
 <h1>⚽ Betting asistent</h1>
-<p class="muted">Aktualizováno {gen:%d.%m.%Y %H:%M} · zápasy v příštích {C.HOURS_AHEAD} hodinách · soutěže: {escape(", ".join(payload["competitions"]))}</p>
+<p class="muted">Aktualizováno {gen:%d.%m.%Y %H:%M} · tipy na {escape(payload.get("day_label", ""))} · soutěže: {escape(", ".join(payload["competitions"]))}</p>
 
 <h2>Top tipy</h2>
 <div class="wrap"><table><thead><tr><th>#</th><th>Tip</th><th>Zápas</th><th>Čas</th><th>Proč</th></tr></thead>

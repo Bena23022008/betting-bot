@@ -9,7 +9,7 @@ from datetime import datetime
 def build_messages(payload, site_url=None):
     top = payload.get("top", [])
     gen = datetime.fromisoformat(payload["generated"])
-    head = f"**⚽ Top tipy – {gen:%d.%m.%Y}**"
+    head = f"**⚽ Top tipy na {payload.get('day_label') or f'{gen:%d.%m.%Y}'}**"
     if payload.get("warning"):
         head += f"\n⚠️ {payload['warning']}"
     if not top:

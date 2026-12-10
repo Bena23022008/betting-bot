@@ -13,6 +13,17 @@ from .rules import evaluate, team_profile
 OUT = os.environ.get("BOT_OUT_DIR", "site")
 
 
+def target_date(now, tz):
+    """Den, pro který se tipuje: BOT_DAY=today|tomorrow (výchozí zítřek, běh v 18:00)."""
+    d = now.astimezone(tz).date()
+    return d if os.environ.get("BOT_DAY", "tomorrow") == "today" else d + timedelta(days=1)
+
+
+def in_target(m, now, tz):
+    k = parse_dt(m["date"])
+    return k > now and k.astimezone(tz).date() == target_date(now, tz)
+
+
 def parse_dt(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
@@ -29,7 +40,7 @@ def collect_fd(key, now, tz):
     from . import footballdata as FD
     today = now.astimezone(tz).date()
     upcoming, team_hist = FD.collect(key, today, C.HISTORY_DAYS, C.TEAM_LAST_N)
-    upcoming = [m for m in upcoming if now < parse_dt(m["date"]) <= now + timedelta(hours=C.HOURS_AHEAD)]
+    upcoming = [m for m in upcoming if in_target(m, now, tz)]
     warning = ("Záložní zdroj football-data.org: jen tipy na góly a jen hlavní ligy a LM "
                "(rohy, karty a střely vyžadují API-Football).")
     return upcoming, team_hist, upcoming, warning, None, None
@@ -45,7 +56,7 @@ def collect_fduk(now, tz):
             lst = team_hist.setdefault(t, [])
             if len(lst) < C.TEAM_LAST_N:
                 lst.append(x)
-    up = [m for m in fduk.upcoming() if now < parse_dt(m["date"]) <= now + timedelta(hours=C.HOURS_AHEAD)]
+    up = [m for m in fduk.upcoming() if in_target(m, now, tz)]
     print(f"football-data.co.uk: nadcházejících {len(up)}, odehraných {len(hist)}")
     return up, team_hist
 
@@ -55,19 +66,18 @@ def collect_af(key, now, tz):
     api = AF.Client(key, budget)
     warning = None
 
-    # 1) zápasy dnes a zítra (2 dotazy), jen sledované soutěže, v příštích N hodinách
+    # 1) zápasy cílového dne (1 dotaz), jen sledované soutěže
     upcoming = []
     local_today = now.astimezone(tz).date()
-    for d in (local_today, local_today + timedelta(days=1)):
-        for fx in api.fixtures_on(d.isoformat(), C.TIMEZONE):
-            lid = fx["league"]["id"]
-            if lid not in C.COMPETITIONS or lid in C.FDUK_LEAGUE_IDS:
-                continue
-            m = AF.to_match(fx)
-            kick = parse_dt(m["date"])
-            if m["status"] in ("NS", "TBD") and now < kick <= now + timedelta(hours=C.HOURS_AHEAD):
-                m["competition"] = C.COMPETITIONS[lid]
-                upcoming.append(m)
+    for fx in api.fixtures_on(target_date(now, tz).isoformat(), C.TIMEZONE):
+        lid = fx["league"]["id"]
+        if lid not in C.COMPETITIONS:
+            continue
+        m = AF.to_match(fx)
+        if m["status"] in ("NS", "TBD") and in_target(m, now, tz):
+            m["competition"] = C.COMPETITIONS[lid]
+            m["fduk_div"] = C.FDUK_LEAGUE_IDS.get(lid)
+            upcoming.append(m)
     upcoming.sort(key=lambda m: m["date"])
     print(f"Nadcházejících zápasů: {len(upcoming)}")
 
@@ -114,6 +124,9 @@ def collect_af(key, now, tz):
     analysed = []
     try:
         for m in upcoming:
+            if m.get("fduk_div"):
+                analysed.append(m)  # statistiky z football-data.co.uk
+                continue
             ids = [x["id"] for t in (m["home_id"], m["away_id"]) for x in team_hist.get(t, []) if "stats" not in x]
             if ids and not budget.can(len(ids)):
                 warning = f"Kvůli dennímu limitu free API rozebráno jen {len(analysed)} z {len(upcoming)} zápasů."
@@ -154,10 +167,27 @@ def main():
 
     # domácí ligy z football-data.co.uk (rohy, karty, střely týmů za celou sezónu)
     try:
+        from .names import match_team
         up_uk, hist_uk = collect_fduk(now, tz)
-        upcoming = upcoming + up_uk
-        analysed = analysed + up_uk
         team_hist = {**team_hist, **hist_uk}
+        names_by_div = {}
+        for key in hist_uk:
+            div, name = key.split(":", 1)
+            names_by_div.setdefault(div, []).append(name)
+        for m in upcoming:  # zápasy z API-Football napojit na historii z football-data.co.uk
+            div = m.get("fduk_div")
+            if not div:
+                continue
+            for side in ("home", "away"):
+                hit = match_team(m[side], names_by_div.get(div, []))
+                if hit:
+                    m[f"{side}_id"] = f"{div}:{hit}"
+                else:
+                    print(f"  ! nenašel jsem tým {m[side]} v {div}")
+        known = {(m.get("fduk_div"), m["home_id"]) for m in upcoming}
+        extra = [m for m in up_uk if (m["home_id"].split(":")[0], m["home_id"]) not in known]
+        upcoming = upcoming + extra
+        analysed = analysed + extra
     except Exception as e:
         print(f"! football-data.co.uk: {e}")
     analysed.sort(key=lambda m: m["date"])
@@ -181,7 +211,8 @@ def main():
     top = sorted(({**t, "match": r["match"], "kickoff": r["kickoff"], "competition": r["competition"]}
                   for r in results for t in r["tips"]), key=lambda t: t["strength"], reverse=True)[: C.TOP_TIPS]
     comps = sorted({m["competition"] for m in upcoming})
-    payload = {"generated": now.astimezone(tz).isoformat(), "competitions": comps or ["dnes nic"],
+    td = target_date(now, tz)
+    payload = {"generated": now.astimezone(tz).isoformat(), "day_label": f"{td:%d.%m.%Y}", "competitions": comps or ["dnes nic"],
                "matches": results, "top": top, "warning": warning,
                "requests_used": used, "requests_remaining": remaining}
     write(payload)

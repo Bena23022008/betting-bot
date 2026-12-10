@@ -2,14 +2,19 @@ name: Tipy
 
 on:
   schedule:
-    - cron: "0 7 * * *"     # 8:00 v Praze (zimní čas) – web + Discord
-    - cron: "0 17 * * *"    # 18:00 v Praze – jen aktualizace webu (nové soupisky kol vycházejí odpoledne)
+    - cron: "0 17 * * *"    # 18:00 v Praze (zimní čas) – tipy na ZÍTŘEK: web + Discord
+    - cron: "0 7 * * *"     # 8:00 v Praze – dnešní zápasy, jen aktualizace webu
   workflow_dispatch:
     inputs:
       discord:
         description: "Poslat tipy i do Discordu?"
         type: boolean
         default: true
+      day:
+        description: "Na který den tipovat"
+        type: choice
+        options: [tomorrow, today]
+        default: tomorrow
 
 permissions:
   contents: read
@@ -39,9 +44,10 @@ jobs:
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          BOT_DAY: ${{ github.event.schedule == '0 7 * * *' && 'today' || inputs.day || 'tomorrow' }}
         run: python -m bot.main
       - name: Poslat do Discordu
-        if: (github.event_name == 'schedule' && github.event.schedule == '0 7 * * *') || (github.event_name == 'workflow_dispatch' && inputs.discord)
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 17 * * *') || (github.event_name == 'workflow_dispatch' && inputs.discord)
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
