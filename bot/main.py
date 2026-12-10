@@ -229,6 +229,7 @@ def main():
         tips, exp, compare = evaluate(m, hp, ap, base)
         h2h_rows, h2h_sum, (hn_set, an_set) = get_h2h(m, now.astimezone(tz).date())
         analysis = write_analysis(m, hp, ap, exp, compare, tips)
+        table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set)
         if h2h_sum:
             analysis.insert(max(0, len(analysis) - 1), h2h_sum)
         results.append({
@@ -236,7 +237,8 @@ def main():
             "competition": m["competition"],
             "kickoff": parse_dt(m["date"]).astimezone(tz).isoformat(),
             "home": m["home"], "away": m["away"],
-            "table": sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set),
+            "table": table_rows,
+            "reasons": reasons,
             "analysis": analysis,
             "h2h": h2h_rows,
             "tips": tips,

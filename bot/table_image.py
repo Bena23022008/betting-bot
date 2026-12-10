@@ -337,13 +337,13 @@ def render_analysis(title, items, width=1696):
             words, cur = para.split(), ""
             for w in words:
                 t = f"{cur} {w}".strip()
-                if probe.textlength(t, font=fb if hl else f) <= TW or not cur:
+                if probe.textlength(t, font=fb if hl in ("tip", "bb") else f) <= TW or not cur:
                     cur = t
                 else:
                     lines.append(cur)
                     cur = w
             lines.append(cur)
-        prepared.append((_clean(topic), lines, hl, max(48, 20 + LH * len(lines))))
+        prepared.append((_clean(topic), lines, hl, max(48 if len(topic) < 18 else 75, 20 + LH * len(lines))))
     H = 70 + sum(p[3] for p in prepared) + M
     img = Image.new("RGB", (width, H), WHITE)
     d = ImageDraw.Draw(img)
@@ -351,15 +351,18 @@ def render_analysis(title, items, width=1696):
     d.text((M, 14), _fit(d, title, ft, width - 2 * M), font=ft, fill=WHITE)
     y = 62
     for topic, lines, hl, h in prepared:
-        bg = TOT_BG if hl == "tip" else EXP_BG if hl == "bb" else SEC_BG
+        bg = {"tip": TOT_BG, "bb": EXP_BG, "safe": (226, 245, 235), "value": (255, 238, 218)}.get(hl, SEC_BG)
+        bar = {"tip": SAFE, "bb": VALUE, "safe": SAFE, "value": VALUE}.get(hl, PURPLE_2)
         d.rectangle([M, y, M + LW, y + h - 1], fill=bg)
-        d.rectangle([M, y, M + 6, y + h - 1], fill=SAFE if hl == "tip" else VALUE if hl == "bb" else PURPLE_2)
-        d.text((M + 18, y + 12), _fit(d, topic.upper(), fb, LW - 28), font=fb, fill=PURPLE)
-        if hl:
+        d.rectangle([M, y, M + 6, y + h - 1], fill=bar)
+        tl = _wrap(d, topic.upper(), fb, LW - 28)
+        for i, ln in enumerate(tl[:2]):
+            d.text((M + 18, y + 12 + i * LH), ln, font=fb, fill=PURPLE)
+        if hl in ("tip", "bb"):
             d.rectangle([M + LW, y, width - M, y + h - 1], fill=bg)
         ty = y + 11
         for ln in lines:
-            d.text((M + LW + 18, ty), ln, font=fb if hl else f, fill=TEXT)
+            d.text((M + LW + 18, ty), ln, font=fb if hl in ("tip", "bb") else f, fill=TEXT)
             ty += LH
         d.line([M, y + h - 1, width - M, y + h - 1], fill=LINE)
         y += h

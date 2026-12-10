@@ -55,7 +55,7 @@ def _pick(cands, n_needed=MIN_SAMPLE):
         if not c:
             return "– (žádná sázka v tomhle kurzu)"
         return f"{c[0]}  ·  kurz ~{_odds(c[4])}  ·  {c[1]}/{c[2]}"
-    return txt(safe), txt(value)
+    return txt(safe), txt(value), safe, value
 
 
 def _totals(hh, ah, hid, aid, value_of, lines, proj, noun):
@@ -80,10 +80,29 @@ def _h2h_team(rows, key, names):
     return (sum(vals) / len(vals)) if vals else None
 
 
+def _h2h_total(rows, key):
+    vals = []
+    for r in rows or []:
+        try:
+            vals.append(sum(int(x) for x in (r.get(key) or "").split(":")))
+        except ValueError:
+            continue
+    return ((sum(vals) / len(vals)), len(vals)) if vals else (None, 0)
+
+
 def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
+    """Vrací (řádky tabulky, odůvodnění tipů [(druh, blok, tip, text)])."""
     hh, ah = hp.get("history", []), ap.get("history", [])
     hid, aid = m["home_id"], m["away_id"]
-    R = []
+    H, A = m["home"], m["away"]
+    R, WHY = [], []
+
+    def h2h_note(key, noun):
+        avg, k = _h2h_total(h2h_rows, key)
+        return f" Ve vzájemných zápasech padá ⌀ {fmt(avg)} {noun} (posl. {k})." if k else ""
+
+    def proj_note(p, noun):
+        return f" Po srovnání útoku s obranou soupeře čekám {fmt(p)} {noun}." if p is not None else ""
 
     def row(label, a, b, f=fmt):
         R.append([label, f(a), f(b), ""])
@@ -91,9 +110,20 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     def sec(label):
         R.append([label, None, None, "sec"])
 
-    def tips(safe, value):
+    def tips(block, ctx, picked, proj=None):
+        safe, value, sc, vc = picked
         R.append(["Safe tip", safe, None, "safe"])
         R.append(["Value tip", value, None, "value"])
+        for kind, c in (("safe", sc), ("value", vc)):
+            if not c:
+                continue
+            t, ok, n, along, p = c
+            why = ctx + f" Tip vyšel v {ok} z {n} zápasů ({H} doma + {A} venku), odhad kurzu ~{_odds(p)}."
+            if kind == "safe":
+                why += " Bezpečnější čára s rezervou proti očekávání." if along else " Čára s rezervou, historie ji drží i přes očekávání."
+            else:
+                why += " Odvážnější čára ve směru očekávání, proto vyšší kurz."
+            WHY.append((kind, block, t, why))
 
     # GÓLY
     eg = exp.get("goals") or (None, None)
@@ -108,7 +138,11 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     both = (hp.get("score_rate") or 0) > 0.7 and (ap.get("score_rate") or 0) > 0.7
     c += [("Oba týmy dají gól", ok, n, both),
           ("Oba týmy nedají gól", n - ok, n, not both)]
-    tips(*_pick(c))
+    ctx = (f"{H} doma dává ⌀ {fmt(hp.get('goals_for_home'))} a dostává {fmt(hp.get('goals_against_home'))}, "
+           f"{A} venku dává {fmt(ap.get('goals_for_away'))} a dostává {fmt(ap.get('goals_against_away'))}. "
+           f"Skóruje {H} v {_pct(hp.get('score_rate'))} a {A} v {_pct(ap.get('score_rate'))} zápasů."
+           + proj_note(proj_g, "gólů") + h2h_note("ft", "gólů"))
+    tips("Góly", ctx, _pick(c))
     row("% vstřelení gólu", hp.get("score_rate"), ap.get("score_rate"), f=_pct)
 
     # ROHY
@@ -117,7 +151,11 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     row("⌀ rohů doma", hp.get("corners_for_home"), ap.get("corners_for_home"))
     row("⌀ rohů venku", hp.get("corners_for_away"), ap.get("corners_for_away"))
     row("⌀ rohů h2h", _h2h_team(h2h_rows, "corners", home_names), _h2h_team(h2h_rows, "corners", away_names))
-    tips(*_pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "corners"),
+    pc = None if None in ec else sum(ec)
+    ctx = (f"{H} doma kope ⌀ {fmt(hp.get('corners_for_home'))} rohů a soupeři mu kopou {fmt(hp.get('corners_against_home'))}, "
+           f"{A} venku kope {fmt(ap.get('corners_for_away'))} a povoluje {fmt(ap.get('corners_against_away'))}."
+           + proj_note(pc, "rohů") + h2h_note("corners", "rohů"))
+    tips("Rohy", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "corners"),
                         [6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5], None if None in ec else sum(ec), "rohů")))
 
     # STŘELY NA BRANKU
@@ -128,7 +166,10 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     sec("STŘELY NA BRANKU")
     row("⌀ střel doma", hp.get("sot_for_home"), ap.get("sot_for_home"))
     row("⌀ střel venku", hp.get("sot_for_away"), ap.get("sot_for_away"))
-    tips(*_pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "sot"),
+    ctx = (f"{H} doma ⌀ {fmt(hp.get('sot_for_home'))} střel na branku, soupeři mu pouští {fmt(hp.get('sot_against_home'))}; "
+           f"{A} venku {fmt(ap.get('sot_for_away'))}, obrana pouští {fmt(ap.get('sot_against_away'))}."
+           + proj_note(proj_s, "střel na branku") + h2h_note("sot", "střel na branku"))
+    tips("Střely na branku", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "sot"),
                         [5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5], proj_s, "střel na branku")))
 
     # KARTY
@@ -136,7 +177,9 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     sec("KARTY")
     row("⌀ karet doma", hp.get("yellow_home"), ap.get("yellow_home"))
     row("⌀ karet venku", hp.get("yellow_away"), ap.get("yellow_away"))
-    tips(*_pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "yellow"),
+    ctx = (f"{H} má doma ⌀ {fmt(hp.get('yellow_home'))} žlutých, {A} venku {fmt(ap.get('yellow_away'))}."
+           + proj_note(proj_y, "žlutých karet") + h2h_note("yellow", "žlutých"))
+    tips("Karty", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "yellow"),
                         [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], proj_y, "žlutých karet")))
 
     # FAULY
@@ -144,7 +187,11 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     sec("FAULY")
     row("⌀ faulů", hp.get("fouls"), ap.get("fouls"))
     row("⌀ faulován soupeřem", hp.get("fouls_drawn"), ap.get("fouls_drawn"))
-    tips(*_pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "fouls"),
+    pf = None if None in ef else sum(ef)
+    ctx = (f"{H} fauluje ⌀ {fmt(hp.get('fouls'))} a soupeři na něm {fmt(hp.get('fouls_drawn'))}, "
+           f"{A} fauluje {fmt(ap.get('fouls'))} a na něm {fmt(ap.get('fouls_drawn'))}."
+           + proj_note(pf, "faulů") + h2h_note("fouls", "faulů"))
+    tips("Fauly", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "fouls"),
                         [17.5, 19.5, 21.5, 23.5, 25.5, 27.5, 29.5], None if None in ef else sum(ef), "faulů")))
 
     # POLOČAS
@@ -158,5 +205,9 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     ok, n = _rate(hh, ah, hid, aid, draw)
     dr = [x for x in (hp.get("ht_draw_rate"), ap.get("ht_draw_rate")) if x is not None]
     c.append(("Remíza v poločase", ok, n, bool(dr) and sum(dr) / len(dr) >= 0.45))
-    tips(*_pick(c))
-    return R
+    htd = sum(1 for r in h2h_rows or [] if r.get("ht") and len(set(r["ht"].split(":"))) == 1)
+    ctx = (f"Remíza po 1. poločase: {H} v {_pct(hp.get('ht_draw_rate'))}, {A} v {_pct(ap.get('ht_draw_rate'))} zápasů. "
+           f"V 1. poločase padá ⌀ {fmt(hp.get('ht_goals'))} a {fmt(ap.get('ht_goals'))} gólu."
+           + (f" Ve vzájemných zápasech remíza v poločase {htd}/{len(h2h_rows)}." if h2h_rows else ""))
+    tips("Poločas", ctx, _pick(c))
+    return R, WHY

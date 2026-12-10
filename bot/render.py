@@ -86,6 +86,9 @@ def render_html(payload):
         halves = "".join(f'<table class="stats">{thead}<tbody>{"".join(_stat_row(r) for r in part)}</tbody></table>'
                          for part in (rows[:cut], rows[cut:]) if part)
         h2h_html = _h2h_table(m)
+        reasons_html = ("<h3>Odůvodnění tipů</h3><ul class='why'>" + "".join(
+            f"<li><span class='badge {k}'>{'Safe' if k == 'safe' else 'Value'}</span> <b>{escape(b)}: {escape(t)}</b> – {escape(w)}</li>"
+            for k, b, t, w in m.get("reasons", [])) + "</ul>") if m.get("reasons") else ""
         analysis = "".join(f"<p>{escape(x)}</p>" for x in m.get("analysis", []))
         tips = "".join(f"<li>{_tip_line(t)}</li>" for t in m["tips"]) or "<li class='muted'>bez tipu</li>"
         bb = m.get("builder")
@@ -97,6 +100,7 @@ def render_html(payload):
 <summary><b>{escape(m['match'])}</b> <span class="muted">{escape(m['competition'])} · {_when(m['kickoff'])}</span> {chips}</summary>
 <p class="mhead"><b>{escape(m['home'])} vs {escape(m['away'])}</b> · Datum: {_when(m['kickoff'])}</p>
 <div class="halves">{halves}</div>
+{reasons_html}
 {h2h_html}
 <div class="an">{analysis}{bb_html}<ul>{tips}</ul></div>
 </details>""")
@@ -119,10 +123,12 @@ th{{background:#3a1c5c;color:#fff;font-weight:700;font-size:11px;text-transform:
 .match{{background:#131920;border:1px solid #222a33;border-radius:10px;margin:10px 0;padding:10px 14px}}
 .match summary{{cursor:pointer;line-height:1.9}}
 .chip{{display:inline-block;background:#1d2a36;border-radius:12px;padding:0 8px;margin-left:6px;font-size:13px}}
-.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .mhead{{font-size:18px;margin:12px 0 0}} .an{{margin-top:14px}}
+.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .why{{list-style:none;padding:0;font-size:15px;line-height:1.5}} .why li{{margin:6px 0}}
+.mhead{{font-size:18px;margin:12px 0 0}} .an{{margin-top:14px}}
 @media(max-width:900px){{.halves{{grid-template-columns:1fr}}}}
 .grid{{display:grid;grid-template-columns:minmax(300px,540px) 1fr;gap:18px;margin-top:10px}}
-@media(max-width:800px){{.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .mhead{{font-size:18px;margin:12px 0 0}} .an{{margin-top:14px}}
+@media(max-width:800px){{.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .why{{list-style:none;padding:0;font-size:15px;line-height:1.5}} .why li{{margin:6px 0}}
+.mhead{{font-size:18px;margin:12px 0 0}} .an{{margin-top:14px}}
 @media(max-width:900px){{.halves{{grid-template-columns:1fr}}}}
 .grid{{grid-template-columns:1fr}}}}
 .an p{{margin:.35em 0;font-size:14px;line-height:1.45}} .an ul{{padding-left:18px;font-size:14px}}

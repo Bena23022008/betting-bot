@@ -59,6 +59,11 @@ def _analysis_png(m):
             topic = {"Střelci a střely hráčů": "Střelci", "SnB hráčů proti obraně soupeře": "SnB hráčů"}.get(topic.strip(), topic.strip())
             text = text.strip()
             items.append((topic, text[:1].upper() + text[1:], hl))
+        tip_rows = [x for x in items if x[2] == "tip"]
+        items = [x for x in items if x[2] != "tip"]
+        for kind, block, tip, why in m.get("reasons", []):
+            items.append((f"{'Safe' if kind == 'safe' else 'Value'} · {block}", f"{tip}: {why}", kind))
+        items += tip_rows
         bb = m.get("builder")
         if bb:
             items.append(("Bet builder", f"{' + '.join(bb['legs'])} {bb['stars']}", "bb"))
