@@ -56,25 +56,36 @@ def collect_af(key, now, tz):
     upcoming.sort(key=lambda m: m["date"])
     print(f"Nadcházejících zápasů: {len(upcoming)}")
 
-    # 2) historie: odehrané zápasy z minulých dní (free tarif nepovoluje dotaz na tým
-    #    v aktuální sezóně, ale dotaz na datum ano). Každý den se stáhne jen jednou.
+    # 2) historie: free tarif dovolí zápasy jen od včerejška, takže si bot každý den
+    #    uloží včerejší výsledky do cache a historie se postupně nabaluje.
     history = {}
+    days_cached = 0
+    for back in range(1, C.HISTORY_DAYS + 1):
+        d = (local_today - timedelta(days=back)).isoformat()
+        cached = os.path.exists(os.path.join(AF.CACHE_DIR, f"af_date_{d}.json"))
+        if not cached and back > 1:
+            continue  # starší dny free tarif nepustí
+        try:
+            day = api.fixtures_on(d, C.TIMEZONE, cache=True)
+        except Exception as e:
+            print(f"! historie {d}: {e}")
+            continue
+        days_cached += 1
+        for fx in day:
+            x = AF.to_match(fx)
+            if x["status"] in AF.FINISHED:
+                history[x["id"]] = x
+    # detaily (rohy, karty, střely) pro včerejší zápasy sledovaných soutěží hned,
+    # dokud je API ještě vydá
+    yday = [x["id"] for x in history.values()
+            if x["league"] in C.COMPETITIONS and x["date"][:10] >= (local_today - timedelta(days=2)).isoformat()]
     try:
-        for back in range(1, C.HISTORY_DAYS + 1):
-            d = (local_today - timedelta(days=back)).isoformat()
-            if not budget.can(10):  # nech rezervu na detaily
-                warning = f"Historie stažena jen {back - 1} dní zpět (denní limit), doplní se zítra."
-                break
-            for fx in api.fixtures_on(d, C.TIMEZONE, cache=True):
-                x = AF.to_match(fx)
-                if x["status"] in AF.FINISHED:
-                    history[x["id"]] = x
-    except AF.PlanError as e:
-        warning = f"Free tarif API-Football nepovoluje historii: {e}"
-        print("!", warning)
+        api.details(yday)
     except Exception as e:
-        warning = f"Chyba při stahování historie: {e}"
-        print("!", warning)
+        print(f"! detaily včerejška: {e}")
+    if days_cached < 14:
+        warning = (f"Historie se teprve sbírá ({days_cached} dní). Free tarif dává jen včerejší zápasy, "
+                   f"plné statistiky budou zhruba za 2–3 týdny.")
     print(f"Odehraných zápasů v historii: {len(history)}")
 
     team_hist = {}
