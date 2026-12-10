@@ -45,8 +45,31 @@ def _png(m):
         return None
 
 
+def _analysis_png(m):
+    try:
+        from .table_image import render_analysis
+        items = []
+        for line in m.get("analysis", []):
+            topic, _, text = line.partition(":")
+            if not text:
+                topic, text = "Rozbor", line
+            hl = "tip" if "Tip" in topic else None
+            if topic.startswith("H2H"):
+                topic, text = "H2H", line.split(":", 1)[1]
+            topic = {"Střelci a střely hráčů": "Střelci", "SnB hráčů proti obraně soupeře": "SnB hráčů"}.get(topic.strip(), topic.strip())
+            text = text.strip()
+            items.append((topic, text[:1].upper() + text[1:], hl))
+        bb = m.get("builder")
+        if bb:
+            items.append(("Bet builder", f"{' + '.join(bb['legs'])} {bb['stars']}", "bb"))
+        return render_analysis(f"Rozbor: {m['home']} vs {m['away']}", items)
+    except Exception as e:
+        print(f"  ! obrázek rozboru: {e}")
+        return None
+
+
 def match_messages(m):
-    """Obrázek tabulky (styl Excelu) + rozbor. Vrací seznam (text, png nebo None)."""
+    """Obrázek tabulky + obrázek rozboru. Vrací seznam (text, [png, …] nebo None)."""
     head = f"**{m['match']}** ({m['competition']}, {_hm(m['kickoff'])})"
     body = "\n".join(m.get("analysis", []))
     bb = m.get("builder")
@@ -54,7 +77,10 @@ def match_messages(m):
         body += f"\n🧩 Bet builder: {' + '.join(bb['legs'])} {bb['stars']}"
     png = _png(m) if m.get("table") else None
     if png:
-        return [(f"{head}\n{body}"[:LIMIT], png)]
+        an = _analysis_png(m)
+        if an:
+            return [(head, [png, an])]
+        return [(f"{head}\n{body}"[:LIMIT], [png])]
     one = f"{head}\n{_table(m)}\n{body}"
     if len(one) <= LIMIT:
         return [(one, None)]
@@ -113,8 +139,11 @@ def send(payload):
             parts = [
                 f"--{boundary}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\n"
                 f"Content-Type: application/json\r\n\r\n".encode() + json.dumps(payload_json).encode() + b"\r\n",
-                f"--{boundary}\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"tabulka.png\"\r\n"
-                f"Content-Type: image/png\r\n\r\n".encode() + png + b"\r\n",
+            ] + [
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"files[{i}]\"; filename=\"{name}.png\"\r\n"
+                f"Content-Type: image/png\r\n\r\n".encode() + img + b"\r\n"
+                for i, (img, name) in enumerate(zip(png, ["tabulka", "rozbor", "obrazek3"]))
+            ] + [
                 f"--{boundary}--\r\n".encode(),
             ]
             data, ctype = b"".join(parts), f"multipart/form-data; boundary={boundary}"

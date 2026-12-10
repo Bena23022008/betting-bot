@@ -316,3 +316,53 @@ def render_h2h_big(rows, cols, width):
         d.line([0, y + rh - 1, W, y + rh - 1], fill=LINE)
         y += rh
     return img
+
+
+def _clean(text):
+    """Barevné emoji DejaVu neumí: hvězdy na ★, ostatní emoji pryč."""
+    text = text.replace("⭐", "★")
+    return "".join(ch for ch in text if ord(ch) < 0x2190 or ch in "★⌀…").strip()
+
+
+def render_analysis(title, items, width=1696):
+    """items = [(téma, text, zvýraznění)]; zvýraznění: None / "tip" / "bb"."""
+    f, fb, ft = _font(size=19), _font(True, 19), _font(True, 22)
+    M, LW, LH = 24, 270, 27
+    TW = width - 2 * M - LW - 32
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    prepared = []
+    for topic, text, hl in items:
+        lines = []
+        for para in _clean(text).split("\n"):
+            words, cur = para.split(), ""
+            for w in words:
+                t = f"{cur} {w}".strip()
+                if probe.textlength(t, font=fb if hl else f) <= TW or not cur:
+                    cur = t
+                else:
+                    lines.append(cur)
+                    cur = w
+            lines.append(cur)
+        prepared.append((_clean(topic), lines, hl, max(48, 20 + LH * len(lines))))
+    H = 70 + sum(p[3] for p in prepared) + M
+    img = Image.new("RGB", (width, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, width, 55], fill=PURPLE)
+    d.text((M, 14), _fit(d, title, ft, width - 2 * M), font=ft, fill=WHITE)
+    y = 62
+    for topic, lines, hl, h in prepared:
+        bg = TOT_BG if hl == "tip" else EXP_BG if hl == "bb" else SEC_BG
+        d.rectangle([M, y, M + LW, y + h - 1], fill=bg)
+        d.rectangle([M, y, M + 6, y + h - 1], fill=SAFE if hl == "tip" else VALUE if hl == "bb" else PURPLE_2)
+        d.text((M + 18, y + 12), _fit(d, topic.upper(), fb, LW - 28), font=fb, fill=PURPLE)
+        if hl:
+            d.rectangle([M + LW, y, width - M, y + h - 1], fill=bg)
+        ty = y + 11
+        for ln in lines:
+            d.text((M + LW + 18, ty), ln, font=fb if hl else f, fill=TEXT)
+            ty += LH
+        d.line([M, y + h - 1, width - M, y + h - 1], fill=LINE)
+        y += h
+    buf = io.BytesIO()
+    img.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
