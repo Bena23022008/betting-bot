@@ -28,17 +28,31 @@ def _table(m):
     return "```\n" + "\n".join(out) + "\n```"
 
 
+def _png(m):
+    try:
+        from .table_image import render_png
+        d = datetime.fromisoformat(m["kickoff"])
+        return render_png(m["match"], f"{m['competition']} · {d:%d.%m. %H:%M} · posledních 15 zápasů",
+                          m["home"], m["away"], m.get("table") or [])
+    except Exception as e:  # bez Pillow -> textová tabulka
+        print(f"  ! obrázek tabulky: {e}")
+        return None
+
+
 def match_messages(m):
-    """Zpráva s tabulkou a hned za ní rozbor (každá zvlášť kvůli limitu Discordu)."""
+    """Obrázek tabulky (styl Excelu) + rozbor. Vrací seznam (text, png nebo None)."""
     head = f"**{m['match']}** ({m['competition']}, {_hm(m['kickoff'])})"
     body = "\n".join(m.get("analysis", []))
     bb = m.get("builder")
     if bb:
         body += f"\n🧩 Bet builder: {' + '.join(bb['legs'])} {bb['stars']}"
+    png = _png(m) if m.get("table") else None
+    if png:
+        return [(f"{head}\n{body}"[:LIMIT], png)]
     one = f"{head}\n{_table(m)}\n{body}"
     if len(one) <= LIMIT:
-        return [one]
-    return [f"{head}\n{_table(m)}"[:LIMIT], body[:LIMIT]]
+        return [(one, None)]
+    return [(f"{head}\n{_table(m)}"[:LIMIT], None), (body[:LIMIT], None)]
 
 
 def build_messages(payload, site_url=None):
@@ -67,12 +81,13 @@ def build_messages(payload, site_url=None):
             cur = ""
         cur += line + "\n"
     out.append(cur)
+    out = [(x, None) for x in out]
     matches = payload.get("matches", [])
     if matches:
-        out.append(f"## 📊 Rozbor zápasů ({len(matches)})")
+        out.append((f"## 📊 Rozbor zápasů ({len(matches)})", None))
         for m in matches:
             out += match_messages(m)
-    out.append("_Tipy podle statistik, žádná záruka. Sestavy a rozhodčí zkontroluj hodinu před výkopem._")
+    out.append(("_Tipy podle statistik, žádná záruka. Sestavy a rozhodčí zkontroluj hodinu před výkopem._", None))
     return out
 
 
@@ -81,10 +96,21 @@ def send(payload):
     if not url:
         print("DISCORD_WEBHOOK_URL není nastavená, Discord přeskakuji.")
         return
-    for msg in build_messages(payload, os.environ.get("SITE_URL")):
-        body = json.dumps({"content": msg, "username": "Betting asistent"}).encode()
-        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json",
-                                                              "User-Agent": "betting-bot/1.0"})
+    for msg, png in build_messages(payload, os.environ.get("SITE_URL")):
+        payload_json = {"content": msg, "username": "Betting asistent"}
+        if png:
+            boundary = "----bettingbot7MA4YWxkTrZu0gW"
+            parts = [
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\n"
+                f"Content-Type: application/json\r\n\r\n".encode() + json.dumps(payload_json).encode() + b"\r\n",
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"tabulka.png\"\r\n"
+                f"Content-Type: image/png\r\n\r\n".encode() + png + b"\r\n",
+                f"--{boundary}--\r\n".encode(),
+            ]
+            data, ctype = b"".join(parts), f"multipart/form-data; boundary={boundary}"
+        else:
+            data, ctype = json.dumps(payload_json).encode(), "application/json"
+        req = urllib.request.Request(url, data=data, headers={"Content-Type": ctype, "User-Agent": "betting-bot/1.0"})
         for attempt in range(3):
             try:
                 urllib.request.urlopen(req, timeout=30).read()

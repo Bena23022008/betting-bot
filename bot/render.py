@@ -35,7 +35,7 @@ def render_html(payload):
     for m in payload["matches"]:
         table = "".join(
             f'<tr class="sec"><td colspan="4">{escape(r[0])}</td></tr>' if r[1] is None else
-            f"<tr><td>{escape(r[0])}</td><td>{escape(r[1])}</td><td>{escape(r[2])}</td><td class='sum'>{escape(r[3])}</td></tr>"
+            ("<tr class='exp'>" if "čekám" in r[0] else "<tr>") + f"<td>{escape(r[0])}</td><td>{escape(r[1])}</td><td>{escape(r[2])}</td><td class='sum'>{escape(r[3])}</td></tr>"
             for r in m.get("table", []))
         analysis = "".join(f"<p>{escape(x)}</p>" for x in m.get("analysis", []))
         tips = "".join(f"<li>{_tip_line(t)}</li>" for t in m["tips"]) or "<li class='muted'>bez tipu</li>"
@@ -64,9 +64,10 @@ main{{max-width:1200px;margin:auto;padding:20px}}
 h1{{margin:.2em 0}} h2{{margin-top:1.6em;border-bottom:1px solid #2a323c;padding-bottom:.3em}}
 .muted,small{{color:#8b98a5}}
 .wrap{{overflow-x:auto}}
-table{{border-collapse:collapse;width:100%;font-size:14px}}
-th,td{{padding:7px 10px;border-bottom:1px solid #222a33;text-align:left;vertical-align:top}}
-th{{background:#151b22;color:#9fb0c0;font-weight:600}}
+table{{border-collapse:collapse;width:100%;font-size:14px;background:#fff;color:#000;font-family:Calibri,Segoe UI,Arial,sans-serif}}
+th,td{{padding:5px 9px;border:1px solid #bfbfbf;text-align:left;vertical-align:top}}
+th{{background:#1f4e79;color:#fff;font-weight:700}}
+tbody tr:nth-child(even) td{{background:#f2f2f2}}
 .match{{background:#131920;border:1px solid #222a33;border-radius:10px;margin:10px 0;padding:10px 14px}}
 .match summary{{cursor:pointer;line-height:1.9}}
 .chip{{display:inline-block;background:#1d2a36;border-radius:12px;padding:0 8px;margin-left:6px;font-size:13px}}
@@ -74,8 +75,10 @@ th{{background:#151b22;color:#9fb0c0;font-weight:600}}
 @media(max-width:800px){{.grid{{grid-template-columns:1fr}}}}
 .stats td:nth-child(n+2),.stats th:nth-child(n+2){{text-align:right;white-space:nowrap}}
 .an p{{margin:.35em 0;font-size:14px;line-height:1.45}} .an ul{{padding-left:18px;font-size:14px}}
-.stats .sec td{{background:#1a232d;color:#9fd0ff;font-weight:600;font-size:12px;letter-spacing:.05em;text-align:left}}
-.stats .sum{{color:#ffd479}}
+.stats .sec td{{background:#bdd7ee !important;color:#1f4e79;font-weight:700;font-size:12px;letter-spacing:.04em;text-align:left}}
+.stats .sum{{background:#fff2cc !important;font-weight:700}}
+.stats .exp td{{color:#006100;font-weight:700}}
+table a{{color:#0563c1}} table .muted,table small{{color:#595959}}
 .bb{{color:#ffd479}} .warn{{background:#2a2212;border-radius:8px;padding:10px 12px;color:#ffd479}}
 </style></head><body><main>
 <h1>⚽ Betting asistent</h1>
