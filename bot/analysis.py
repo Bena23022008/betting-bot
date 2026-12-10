@@ -11,23 +11,48 @@ def _pct(x):
     return "–" if x is None else f"{x:.0%}"
 
 
-def stats_table(hp, ap):
-    """Řádky [popis, domácí, hosté] z posledních až 15 zápasů."""
+def stats_table(hp, ap, exp=None):
+    """Řádky [popis, domácí, hosté, součet]; řádek se samým názvem bloku je nadpis.
+    Domácí tým = jeho domácí zápasy, hosté = jejich venkovní (kde jsou data), jinak všechny."""
+    exp = exp or {}
+
+    def hv(key):  # domácí doma, hosté venku
+        return (hp.get(key + "_home") if hp.get(key + "_home") is not None else hp.get(key),
+                ap.get(key + "_away") if ap.get(key + "_away") is not None else ap.get(key))
+
+    def row(label, a, b, tot=None, f=fmt):
+        return [label, f(a), f(b), "" if tot is None else fmt(tot)]
+
+    eg = exp.get("goals") or (None, None)
+    ec = exp.get("corners") or (None, None)
+    ef = exp.get("fouls") or (None, None)
+    gf, ga = hv("goals_for"), hv("goals_against")
+    cf, ca = hv("corners_for"), hv("corners_against")
+    sf, sa = hv("sot_for"), hv("sot_against")
+    s = lambda x, y: None if x is None or y is None else x + y
     return [
-        ["Zápasů", str(hp["n"]), str(ap["n"])],
-        ["Góly dal/dost", _pair(hp["goals_for"], hp["goals_against"]), _pair(ap["goals_for"], ap["goals_against"])],
-        ["Góly D|V dal/dost", _pair(hp["goals_for_home"], hp["goals_against_home"]),
-         _pair(ap["goals_for_away"], ap["goals_against_away"])],
-        ["Rohy kope/pov", _pair(hp["corners_for"], hp["corners_against"]), _pair(ap["corners_for"], ap["corners_against"])],
-        ["Rohy D|V kope/pov", _pair(hp["corners_for_home"], hp["corners_against_home"]),
-         _pair(ap["corners_for_away"], ap["corners_against_away"])],
-        ["SnB dal/pov", _pair(hp["sot_for"], hp["sot_against"]), _pair(ap["sot_for"], ap["sot_against"])],
-        ["Žluté karty", fmt(hp["yellow"]), fmt(ap["yellow"])],
-        ["Fauly / na něm", _pair(hp["fouls"], hp["fouls_drawn"]), _pair(ap["fouls"], ap["fouls_drawn"])],
-        ["Dal/dostal gól %", f"{_pct(hp['score_rate'])}/{_pct(hp['concede_rate'])}",
-         f"{_pct(ap['score_rate'])}/{_pct(ap['concede_rate'])}"],
-        ["Remíza v poloč.", _pct(hp["ht_draw_rate"]), _pct(ap["ht_draw_rate"])],
-        ["Góly 1. poloč.", fmt(hp["ht_goals"]), fmt(ap["ht_goals"])],
+        ["Zápasů v datech", str(hp["n"]), str(ap["n"]), ""],
+        ["GÓLY (doma / venku)", None, None, None],
+        row("dá", gf[0], gf[1]),
+        row("dostane", ga[0], ga[1]),
+        row("čekám", eg[0], eg[1], s(*eg)),
+        row("skóruje v", hp["score_rate"], ap["score_rate"], f=_pct),
+        ["ROHY (doma / venku)", None, None, None],
+        row("kope", cf[0], cf[1]),
+        row("povolí", ca[0], ca[1]),
+        row("čekám", ec[0], ec[1], s(*ec)),
+        ["STŘELY NA BRANKU", None, None, None],
+        row("dá", sf[0], sf[1]),
+        row("povolí", sa[0], sa[1]),
+        ["KARTY", None, None, None],
+        row("žluté", hp["yellow"], ap["yellow"], s(hp["yellow"], ap["yellow"])),
+        ["FAULY", None, None, None],
+        row("fauluje", hp["fouls"], ap["fouls"]),
+        row("je faulován", hp["fouls_drawn"], ap["fouls_drawn"]),
+        row("čekám", ef[0], ef[1], s(*ef)),
+        ["POLOČAS", None, None, None],
+        row("remíza", hp["ht_draw_rate"], ap["ht_draw_rate"], f=_pct),
+        row("góly v 1. pol.", hp["ht_goals"], ap["ht_goals"]),
     ]
 
 

@@ -207,7 +207,7 @@ def main():
             "competition": m["competition"],
             "kickoff": parse_dt(m["date"]).astimezone(tz).isoformat(),
             "home": m["home"], "away": m["away"],
-            "table": stats_table(hp, ap),
+            "table": stats_table(hp, ap, exp),
             "analysis": write_analysis(m, hp, ap, exp, compare, tips),
             "tips": tips,
             "builder": bet_builder(tips),

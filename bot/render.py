@@ -33,8 +33,10 @@ def render_html(payload):
 
     cards = []
     for m in payload["matches"]:
-        table = "".join(f"<tr><td>{escape(r[0])}</td><td>{escape(r[1])}</td><td>{escape(r[2])}</td></tr>"
-                        for r in m.get("table", []))
+        table = "".join(
+            f'<tr class="sec"><td colspan="4">{escape(r[0])}</td></tr>' if r[1] is None else
+            f"<tr><td>{escape(r[0])}</td><td>{escape(r[1])}</td><td>{escape(r[2])}</td><td class='sum'>{escape(r[3])}</td></tr>"
+            for r in m.get("table", []))
         analysis = "".join(f"<p>{escape(x)}</p>" for x in m.get("analysis", []))
         tips = "".join(f"<li>{_tip_line(t)}</li>" for t in m["tips"]) or "<li class='muted'>bez tipu</li>"
         bb = m.get("builder")
@@ -45,7 +47,7 @@ def render_html(payload):
 <details class="match"{' open' if m['tips'] else ''}>
 <summary><b>{escape(m['match'])}</b> <span class="muted">{escape(m['competition'])} · {_when(m['kickoff'])}</span> {chips}</summary>
 <div class="grid">
-<div><table class="stats"><thead><tr><th>Posl. {C.TEAM_LAST_N} zápasů</th><th>{escape(m['home'])}</th><th>{escape(m['away'])}</th></tr></thead>
+<div><table class="stats"><thead><tr><th>Posl. {C.TEAM_LAST_N} zápasů</th><th>{escape(m['home'])}</th><th>{escape(m['away'])}</th><th>Σ</th></tr></thead>
 <tbody>{table}</tbody></table></div>
 <div class="an">{analysis}{bb_html}<ul>{tips}</ul></div>
 </div></details>""")
@@ -72,6 +74,8 @@ th{{background:#151b22;color:#9fb0c0;font-weight:600}}
 @media(max-width:800px){{.grid{{grid-template-columns:1fr}}}}
 .stats td:nth-child(n+2),.stats th:nth-child(n+2){{text-align:right;white-space:nowrap}}
 .an p{{margin:.35em 0;font-size:14px;line-height:1.45}} .an ul{{padding-left:18px;font-size:14px}}
+.stats .sec td{{background:#1a232d;color:#9fd0ff;font-weight:600;font-size:12px;letter-spacing:.05em;text-align:left}}
+.stats .sum{{color:#ffd479}}
 .bb{{color:#ffd479}} .warn{{background:#2a2212;border-radius:8px;padding:10px 12px;color:#ffd479}}
 </style></head><body><main>
 <h1>⚽ Betting asistent</h1>

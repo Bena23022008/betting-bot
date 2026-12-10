@@ -18,24 +18,27 @@ def _table(m):
     rows = m.get("table") or []
     if not rows:
         return ""
-    h, a = m["home"][:11], m["away"][:11]
-    w = max(len(r[0]) for r in rows)
-    lines = [f"{'':<{w}} {h:>11} {a:>11}"]
-    lines += [f"{r[0]:<{w}} {r[1]:>11} {r[2]:>11}" for r in rows]
-    return "```\n" + "\n".join(lines) + "\n```"
+    h, a = m["home"][:10], m["away"][:10]
+    out = [f"{'':<15}{h:>10}  {a:>10} {'Σ':>5}"]
+    for r in rows:
+        if r[1] is None:  # nadpis bloku
+            out.append(f"── {r[0]} " + "─" * max(0, 40 - len(r[0])))
+        else:
+            out.append(f"{r[0]:<15}{r[1]:>10}  {r[2]:>10} {r[3]:>5}")
+    return "```\n" + "\n".join(out) + "\n```"
 
 
-def match_message(m):
+def match_messages(m):
+    """Zpráva s tabulkou a hned za ní rozbor (každá zvlášť kvůli limitu Discordu)."""
     head = f"**{m['match']}** ({m['competition']}, {_hm(m['kickoff'])})"
     body = "\n".join(m.get("analysis", []))
     bb = m.get("builder")
     if bb:
         body += f"\n🧩 Bet builder: {' + '.join(bb['legs'])} {bb['stars']}"
-    msg = f"{head}\n{_table(m)}\n{body}"
-    if len(msg) > LIMIT:  # zkrátit rozbor, tabulka a tip zůstanou
-        keep = [x for x in m.get("analysis", []) if x.startswith(("Rohy", "Karty", "Střely", "👉"))]
-        msg = f"{head}\n{_table(m)}\n" + "\n".join(keep)
-    return msg[:LIMIT]
+    one = f"{head}\n{_table(m)}\n{body}"
+    if len(one) <= LIMIT:
+        return [one]
+    return [f"{head}\n{_table(m)}"[:LIMIT], body[:LIMIT]]
 
 
 def build_messages(payload, site_url=None):
@@ -67,7 +70,8 @@ def build_messages(payload, site_url=None):
     matches = payload.get("matches", [])
     if matches:
         out.append(f"## 📊 Rozbor zápasů ({len(matches)})")
-        out += [match_message(m) for m in matches]
+        for m in matches:
+            out += match_messages(m)
     out.append("_Tipy podle statistik, žádná záruka. Sestavy a rozhodčí zkontroluj hodinu před výkopem._")
     return out
 
