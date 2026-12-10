@@ -1,33 +1,34 @@
 """Nastavení asistenta. Všechny prahy jsou tady, aby šly snadno měnit."""
 
-# Soutěže: ESPN kód -> český název.
+# Soutěže: ID v API-Football -> český název.
 # Top 10 lig podle koeficientu UEFA (pořadí je odhad, uprav podle aktuálního žebříčku)
-# + evropské a světové soutěže. Soutěž, kterou ESPN nezná, se jen přeskočí.
+# + evropské a světové soutěže.
 COMPETITIONS = {
-    "eng.1": "Premier League",
-    "ita.1": "Serie A",
-    "esp.1": "La Liga",
-    "ger.1": "Bundesliga",
-    "fra.1": "Ligue 1",
-    "ned.1": "Eredivisie",
-    "por.1": "Liga Portugal",
-    "bel.1": "Jupiler Pro League",
-    "tur.1": "Süper Lig",
-    "cze.1": "Chance Liga",
-    "uefa.champions": "Liga mistrů",
-    "uefa.europa": "Evropská liga",
-    "uefa.europa.conf": "Konferenční liga",
-    "uefa.nations": "Liga národů",
-    "uefa.euro": "Mistrovství Evropy",
-    "uefa.euroq": "Kvalifikace ME",
-    "fifa.world": "Mistrovství světa",
-    "fifa.worldq.uefa": "Kvalifikace MS (UEFA)",
-    "fifa.cwc": "MS klubů",
+    39: "Premier League",
+    135: "Serie A",
+    140: "La Liga",
+    78: "Bundesliga",
+    61: "Ligue 1",
+    88: "Eredivisie",
+    94: "Liga Portugal",
+    144: "Jupiler Pro League",
+    203: "Süper Lig",
+    345: "Chance Liga",
+    2: "Liga mistrů",
+    3: "Evropská liga",
+    848: "Konferenční liga",
+    5: "Liga národů",
+    4: "Mistrovství Evropy",
+    960: "Kvalifikace ME",
+    1: "Mistrovství světa",
+    32: "Kvalifikace MS (Evropa)",
+    15: "MS klubů",
 }
 
+DAILY_BUDGET = 95       # free tarif má 100 dotazů denně, 5 nechávám v záloze
+TEAM_LAST_N = 10        # z kolika posledních zápasů týmu počítat statistiky
 TIMEZONE = "Europe/Prague"
-DAYS_AHEAD = 3          # kolik dní dopředu hledat zápasy
-HISTORY_DAYS = 150      # jak daleko zpět brát odehrané zápasy pro statistiky
+HOURS_AHEAD = 30        # zápasy v příštích N hodinách
 CARDS_LAST_N = 10       # karty: posledních N zápasů týmu (jako ve sheetu)
 MIN_MATCHES = 3         # minimum odehraných zápasů týmu, jinak „málo dat“
 

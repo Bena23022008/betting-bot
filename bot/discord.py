@@ -10,6 +10,8 @@ def build_messages(payload, site_url=None):
     top = payload.get("top", [])
     gen = datetime.fromisoformat(payload["generated"])
     head = f"**⚽ Top tipy – {gen:%d.%m.%Y}**"
+    if payload.get("warning"):
+        head += f"\n⚠️ {payload['warning']}"
     if not top:
         return [head + "\nDnes žádný zápas nesplnil pravidla."]
     lines = [head]

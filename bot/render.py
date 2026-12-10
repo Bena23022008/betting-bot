@@ -36,9 +36,9 @@ def render_html(payload):
             f"<td>{fmt(h['corners_home'])}</td><td>{fmt(a['corners_away'])}</td>"
             f"<td>{fmt(h['yellow'])}</td><td>{fmt(a['yellow'])}</td>"
             f"<td>{_shooters(h)}</td><td>{_shooters(a)}</td>"
-            f"<td>{fmt(m['odds_over_under'])}</td><td>{h['n']} / {a['n']}</td></tr>"
+            f"<td>{h['n']} / {a['n']}</td></tr>"
         )
-    match_html = "".join(match_rows) or '<tr><td colspan="11">Žádné zápasy v nejbližších dnech.</td></tr>'
+    match_html = "".join(match_rows) or '<tr><td colspan="10">Žádné zápasy v nejbližších dnech.</td></tr>'
 
     return f"""<!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
@@ -57,7 +57,7 @@ tr:hover td{{background:#151b22}}
 .note{{background:#151b22;border-radius:8px;padding:12px 14px;font-size:13px;color:#9fb0c0}}
 </style></head><body><main>
 <h1>⚽ Betting asistent</h1>
-<p class="muted">Aktualizováno {gen:%d.%m.%Y %H:%M} · zápasy na {C.DAYS_AHEAD} dny dopředu · soutěže: {escape(", ".join(payload["competitions"]))}</p>
+<p class="muted">Aktualizováno {gen:%d.%m.%Y %H:%M} · zápasy v příštích {C.HOURS_AHEAD} hodinách · soutěže: {escape(", ".join(payload["competitions"]))}</p>
 
 <h2>Top tipy</h2>
 <div class="wrap"><table><thead><tr><th>#</th><th>Tip</th><th>Zápas</th><th>Čas</th><th>Proč</th></tr></thead>
@@ -66,7 +66,7 @@ tr:hover td{{background:#151b22}}
 <h2>Rozbor zápasů</h2>
 <div class="wrap"><table><thead><tr><th>Zápas</th><th>Čas</th><th>Tipy</th>
 <th>Rohy domácí doma</th><th>Rohy hosté venku</th><th>Karty domácí</th><th>Karty hosté</th>
-<th>SnB domácí</th><th>SnB hosté</th><th>Kurz. linie gólů</th><th>Zápasů v datech</th></tr></thead>
+<th>SnB domácí</th><th>SnB hosté</th><th>Zápasů v datech</th></tr></thead>
 <tbody>{match_html}</tbody></table></div>
 
 <h2>Jak to počítám</h2>
@@ -75,7 +75,7 @@ Rohy = průměr rohů týmu (domácí doma, hosté venku). Karty = žluté karty
 SnB = střely na branku hráče na zápas (min. {C.SOT_MIN_APPS} zápasů, průměr ≥ {fmt(C.SOT_MIN_AVG)}, aspoň 1 SnB v ≥ {C.SOT_MIN_HIT_RATE:.0%} zápasů).
 Karty nad {fmt(C.CARDS_LINE)} při součtu ≥ {fmt(C.CARDS_OVER_MIN_TOTAL)}, pod při ≤ {fmt(C.CARDS_UNDER_MAX_TOTAL)}.
 Rohy pod {fmt(C.CORNERS_UNDER_LINE)} při součtu ≤ {fmt(C.CORNERS_UNDER_MAX_TOTAL)}, rohy týmu nad {fmt(C.CORNERS_TEAM_OVER_LINE)} při průměru ≥ {fmt(C.CORNERS_TEAM_OVER_MIN)}.
-Data: veřejné rozhraní ESPN. Statistiky počítají jen zápasy ze sledovaných soutěží za posledních {C.HISTORY_DAYS} dní.
+Data: API-Football. Statistiky z posledních {C.TEAM_LAST_N} zápasů týmu ve všech soutěžích.{(" <b>" + escape(payload["warning"]) + "</b>") if payload.get("warning") else ""}
 Jsou to jen tipy podle pravidel, žádná záruka výhry.
 </div>
 </main></body></html>"""

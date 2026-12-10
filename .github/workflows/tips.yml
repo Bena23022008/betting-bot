@@ -2,8 +2,7 @@ name: Tipy
 
 on:
   schedule:
-    - cron: "0 7 * * *"     # 8:00 v Praze (zimní čas) – web + Discord
-    - cron: "0 */3 * * *"   # průběžná aktualizace webu každé 3 hodiny
+    - cron: "0 7 * * *"     # 8:00 v Praze (zimní čas) – web + Discord, 1× denně kvůli limitu free API
   workflow_dispatch:
     inputs:
       discord:
@@ -33,12 +32,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: cache
-          key: espn-${{ github.run_id }}
-          restore-keys: espn-
+          key: af-${{ github.run_id }}
+          restore-keys: af-
       - name: Spočítat tipy
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python -m bot.main
       - name: Poslat do Discordu
-        if: (github.event_name == 'schedule' && github.event.schedule == '0 7 * * *') || (github.event_name == 'workflow_dispatch' && inputs.discord)
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.discord)
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
