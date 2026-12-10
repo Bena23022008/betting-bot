@@ -109,7 +109,7 @@ def collect_af(key, now, tz):
         api.details(yday)
     except Exception as e:
         print(f"! detaily včerejška: {e}")
-    if days_cached < 14:
+    if days_cached < 14 and any(not m.get("fduk_div") for m in upcoming):
         warning = (f"Evropské poháry: historie se teprve sbírá ({days_cached} dní), střely hráčů "
                    f"a tipy na poháry naběhnou postupně. Domácí ligy mají data za celou sezónu.")
     print(f"Odehraných zápasů v historii: {len(history)}")

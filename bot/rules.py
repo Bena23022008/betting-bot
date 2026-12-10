@@ -152,7 +152,7 @@ def evaluate(match, hp, ap, base):
 
     def add(tip, market, why, strength, rate):
         ok, n = rate
-        if n >= 4 and ok / n < 0.5:  # v historii by spíš nevyšel -> vynech
+        if n >= 4 and ok / n < 0.6:  # v historii nevycházel dost často -> vynech
             return
         strength = max(0.0, min(1.0, strength))
         if n:
