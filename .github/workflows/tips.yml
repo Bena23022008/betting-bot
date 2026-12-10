@@ -37,6 +37,7 @@ jobs:
       - name: Spočítat tipy
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
         run: python -m bot.main
       - name: Poslat do Discordu
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.discord)

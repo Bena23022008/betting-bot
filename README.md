@@ -6,6 +6,7 @@ podle pravidel z rozboru Konferenční ligy (rohy, karty, střely na branku hrá
 - **Web:** GitHub Pages, aktualizace každé ráno.
 - **Discord:** Top tipy každé ráno v 8:00 (tajný klíč `DISCORD_WEBHOOK_URL`).
 - **Data:** API-Football, free tarif (100 dotazů denně), tajný klíč `API_FOOTBALL_KEY`.
+  Záloha: football-data.org (`FOOTBALL_DATA_KEY`), jen tipy na góly.
 - **Prahy pravidel:** `bot/config.py`.
 - Ruční spuštění: záložka *Actions* → *Tipy* → *Run workflow*.
 

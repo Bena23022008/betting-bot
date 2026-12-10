@@ -25,12 +25,17 @@ def write(payload):
         f.write(render_html(payload))
 
 
-def main():
-    key = os.environ.get("API_FOOTBALL_KEY")
-    if not key:
-        sys.exit("Chybí API_FOOTBALL_KEY (tajný klíč v GitHubu).")
-    tz = ZoneInfo(C.TIMEZONE)
-    now = datetime.now(timezone.utc)
+def collect_fd(key, now, tz):
+    from . import footballdata as FD
+    today = now.astimezone(tz).date()
+    upcoming, team_hist = FD.collect(key, today, C.HISTORY_DAYS, C.TEAM_LAST_N)
+    upcoming = [m for m in upcoming if now < parse_dt(m["date"]) <= now + timedelta(hours=C.HOURS_AHEAD)]
+    warning = ("Záložní zdroj football-data.org: jen tipy na góly a jen hlavní ligy a LM "
+               "(rohy, karty a střely vyžadují API-Football).")
+    return upcoming, team_hist, upcoming, warning, None, None
+
+
+def collect_af(key, now, tz):
     budget = AF.Budget(C.DAILY_BUDGET)
     api = AF.Client(key, budget)
     warning = None
@@ -100,6 +105,26 @@ def main():
     except Exception as e:
         warning = f"Chyba při stahování detailů: {e}"
         print("!", warning)
+    return upcoming, team_hist, analysed, warning, budget.used, budget.remaining
+
+
+def main():
+    tz = ZoneInfo(C.TIMEZONE)
+    now = datetime.now(timezone.utc)
+    af_key, fd_key = os.environ.get("API_FOOTBALL_KEY"), os.environ.get("FOOTBALL_DATA_KEY")
+    if not af_key and not fd_key:
+        sys.exit("Chybí tajný klíč API_FOOTBALL_KEY nebo FOOTBALL_DATA_KEY v GitHubu.")
+    data = None
+    if af_key:
+        try:
+            data = collect_af(af_key, now, tz)
+        except Exception as e:
+            print(f"! API-Football nefunguje: {e}")
+            if not fd_key:
+                raise
+    if data is None:
+        data = collect_fd(fd_key, now, tz)
+    upcoming, team_hist, analysed, warning, used, remaining = data
 
     results = []
     for m in analysed:
@@ -122,9 +147,9 @@ def main():
     comps = sorted({m["competition"] for m in upcoming})
     payload = {"generated": now.astimezone(tz).isoformat(), "competitions": comps or ["dnes nic"],
                "matches": results, "top": top, "warning": warning,
-               "requests_used": budget.used, "requests_remaining": budget.remaining}
+               "requests_used": used, "requests_remaining": remaining}
     write(payload)
-    print(f"Hotovo: {len(results)} zápasů, {len(top)} top tipů, dotazů {budget.used} (zbývá {budget.remaining}).")
+    print(f"Hotovo: {len(results)} zápasů, {len(top)} top tipů, dotazů {used} (zbývá {remaining}).")
 
 
 if __name__ == "__main__":
