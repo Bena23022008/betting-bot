@@ -19,12 +19,14 @@ def _table(m):
     if not rows:
         return ""
     h, a = m["home"][:10], m["away"][:10]
-    out = [f"{'':<15}{h:>10}  {a:>10} {'Σ':>5}"]
+    out = [f"{'':<15}{h:>10}  {a:>10}"]
     for r in rows:
         if r[1] is None:  # nadpis bloku
             out.append(f"── {r[0]} " + "─" * max(0, 40 - len(r[0])))
+        elif r[2] is None:  # safe / value tip
+            out.append(f"{r[0]:<15}{r[1]}")
         else:
-            out.append(f"{r[0]:<15}{r[1]:>10}  {r[2]:>10} {r[3]:>5}")
+            out.append(f"{r[0][:15]:<15}{r[1]:>10}  {r[2]:>10}")
     return "```\n" + "\n".join(out) + "\n```"
 
 
@@ -37,7 +39,7 @@ def _png(m):
             from .table_image import render_h2h
             from .render import h2h_columns
             h2h_img = render_h2h(m["h2h"], h2h_columns(m["h2h"]), 680)
-        png = render_png(m["match"], f"{m['competition']} · {d:%d.%m. %H:%M} · last 15 matches",
+        png = render_png(f"{m['home']} vs {m['away']}", f"Datum: {d:%d.%m.%Y %H:%M} · {m['competition']} · posl. 15 zápasů",
                          m["home"], m["away"], m.get("table") or [], h2h_img.width if h2h_img else 0)
         if h2h_img:
             from .table_image import stack_png

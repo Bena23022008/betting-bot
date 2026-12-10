@@ -20,6 +20,8 @@ AWAY = (0, 179, 164)         # tyrkysová pro hosty
 EXP_BG = (237, 228, 252)
 TOT_BG = (255, 236, 179)
 BAR_BG = (238, 235, 242)
+SAFE = (0, 150, 90)          # zelená – safe tip
+VALUE = (232, 120, 0)        # oranžová – value tip
 
 
 def _font(bold=False, size=15):
@@ -33,7 +35,7 @@ def _font(bold=False, size=15):
 
 def _num(t):
     try:
-        return float(str(t).rstrip("%"))
+        return float(str(t).replace(" %", "").rstrip("%").replace(",", "."))
     except ValueError:
         return None
 
@@ -61,14 +63,14 @@ def _wrap(d, text, font, w):
 
 def render_png(title, subtitle, home, away, rows, min_width=0):
     f, fb, fs, ft = _font(size=14), _font(True, 14), _font(True, 11), _font(True, 19)
-    widths = [230, 185, 185, 80]
+    widths = [220, 210, 210]
     if min_width > sum(widths):
         extra = min_width - sum(widths)
-        widths = [widths[0] + extra // 4, widths[1] + extra * 3 // 8, widths[2] + extra * 3 // 8, widths[3]]
-        widths[0] += min_width - sum(widths)
+        widths = [widths[0] + extra - 2 * (extra * 3 // 8), widths[1] + extra * 3 // 8, widths[2] + extra * 3 // 8]
     W = sum(widths)
-    rh, sh = 34, 26
-    H = 70 + 44 + sum(sh if r[1] is None else rh for r in rows) + 6
+    rh, sh, th = 34, 28, 34
+    hh = 44
+    H = 70 + hh + sum(sh if r[3] == "sec" else th if r[3] in ("safe", "value") else rh for r in rows) + 6
     img = Image.new("RGB", (W, H), WHITE)
     d = ImageDraw.Draw(img)
 
@@ -77,48 +79,50 @@ def render_png(title, subtitle, home, away, rows, min_width=0):
     d.text((14, 42), _fit(d, subtitle, f, W - 28), font=f, fill=(196, 182, 214))
 
     y = 70
-    hh = 44
     d.rectangle([0, y, W, y + hh - 1], fill=PURPLE_2)
-    d.text((14, y + 15), "LAST 15 MATCHES · AVG", font=fs, fill=(196, 182, 214))
     x = widths[0]
-    for w, t, col in ((widths[1], home, HOME), (widths[2], away, AWAY)):
+    for w, t, col, lab in ((widths[1], home, HOME, "DOMÁCÍ"), (widths[2], away, AWAY, "HOSTÉ")):
         lines = _wrap(d, t.upper(), fs, w - 36)
+        if len(lines) == 1:
+            lines = [lab, lines[0]]
         ty = y + (hh - 14 * len(lines)) / 2
         d.ellipse([x + 14, y + hh / 2 - 4, x + 22, y + hh / 2 + 4], fill=col)
-        for ln in lines:
-            d.text((x + 28, ty), ln, font=fs, fill=WHITE)
+        for i, ln in enumerate(lines):
+            d.text((x + 28, ty), ln, font=fs, fill=(196, 182, 214) if ln == lab else WHITE)
             ty += 14
         x += w
-    d.text((x + (widths[3] - d.textlength("TOTAL", font=fs)) / 2, y + 15), "TOTAL", font=fs, fill=WHITE)
     y += hh
 
     for r in rows:
-        if r[1] is None:
+        kind = r[3]
+        if kind == "sec":
             d.rectangle([0, y, W, y + sh - 1], fill=SEC_BG)
-            d.text((14, y + 7), r[0].upper(), font=fs, fill=MUTED)
+            d.rectangle([0, y, 4, y + sh - 1], fill=PURPLE_2)
+            d.text((14, y + 7), r[0].upper(), font=fb, fill=PURPLE)
             y += sh
             continue
-        exp = r[0].startswith("Projected")
-        if exp:
-            d.rectangle([0, y, W, y + rh - 1], fill=EXP_BG)
-        d.text((14, y + 9), r[0], font=fb if exp else f, fill=TEXT)
+        if kind in ("safe", "value"):
+            col = SAFE if kind == "safe" else VALUE
+            lab = r[0].upper()
+            tw = d.textlength(lab, font=fs)
+            d.rounded_rectangle([14, y + 8, 14 + tw + 16, y + 26], radius=9, fill=col)
+            d.text((22, y + 10), lab, font=fs, fill=WHITE)
+            d.text((widths[0] + 14, y + 9), _fit(d, r[1], fb, widths[1] + widths[2] - 28), font=fb, fill=TEXT)
+            d.line([0, y + th - 1, W, y + th - 1], fill=LINE)
+            y += th
+            continue
+        d.text((14, y + 9), r[0], font=f, fill=TEXT)
         a, b = _num(r[1]), _num(r[2])
         mx = max(a or 0, b or 0) or 1
         x = widths[0]
         for w, t, v, col in ((widths[1], r[1], a, HOME), (widths[2], r[2], b, AWAY)):
             best = v is not None and v == mx and a != b
-            d.text((x + 14, y + 5), t, font=fb if (best or exp) else f, fill=TEXT)
+            d.text((x + 14, y + 5), t, font=fb if best else f, fill=TEXT)
             if v is not None:  # srovnávací pruh
-                bx0, bx1 = x + 14, x + w - 16
+                bx0, bx1 = x + 14, x + w - 20
                 d.rounded_rectangle([bx0, y + 24, bx1, y + 27], radius=2, fill=BAR_BG)
                 d.rounded_rectangle([bx0, y + 24, bx0 + max(4, (bx1 - bx0) * v / mx), y + 27], radius=2, fill=col)
             x += w
-        if r[3]:
-            t = r[3]
-            tw = d.textlength(t, font=fb)
-            cx = x + (widths[3] - tw) / 2
-            d.rounded_rectangle([cx - 8, y + 6, cx + tw + 8, y + 27], radius=10, fill=TOT_BG)
-            d.text((cx, y + 9), t, font=fb, fill=TEXT)
         d.line([0, y + rh - 1, W, y + rh - 1], fill=LINE)
         y += rh
     buf = io.BytesIO()

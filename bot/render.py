@@ -41,14 +41,17 @@ def _h2h_table(m):
 
 def _n(t):
     try:
-        return float(str(t).rstrip("%"))
+        return float(str(t).replace(" %", "").rstrip("%").replace(",", "."))
     except ValueError:
         return None
 
 
 def _stat_row(r):
-    if r[1] is None:
-        return f'<tr class="sec"><td colspan="4">{escape(r[0])}</td></tr>'
+    if r[3] == "sec":
+        return f'<tr class="sec"><td colspan="3">{escape(r[0])}</td></tr>'
+    if r[3] in ("safe", "value"):
+        return (f'<tr class="tip"><td><span class="badge {r[3]}">{escape(r[0])}</span></td>'
+                f'<td colspan="2"><b>{escape(r[1])}</b></td></tr>')
     a, b = _n(r[1]), _n(r[2])
     mx = max(a or 0, b or 0) or 1
     cells = ""
@@ -56,9 +59,7 @@ def _stat_row(r):
         best = " best" if v is not None and v == mx and a != b else ""
         bar = f'<span class="bar {side}"><i style="width:{max(3, 100 * v / mx):.0f}%"></i></span>' if v is not None else ""
         cells += f'<td class="val{best}">{escape(t)}{bar}</td>'
-    tot = f'<span class="pill">{escape(r[3])}</span>' if r[3] else ""
-    cls = " class='exp'" if r[0].startswith("Projected") else ""
-    return f"<tr{cls}><td>{escape(r[0])}</td>{cells}<td class='tot'>{tot}</td></tr>"
+    return f"<tr><td>{escape(r[0])}</td>{cells}</tr>"
 
 
 def render_html(payload):
@@ -89,7 +90,7 @@ def render_html(payload):
 <details class="match"{' open' if m['tips'] else ''}>
 <summary><b>{escape(m['match'])}</b> <span class="muted">{escape(m['competition'])} · {_when(m['kickoff'])}</span> {chips}</summary>
 <div class="grid">
-<div><table class="stats"><thead><tr><th>Last {C.TEAM_LAST_N} matches</th><th><b class="dot h"></b>{escape(m['home'])}</th><th><b class="dot a"></b>{escape(m['away'])}</th><th>Total</th></tr></thead>
+<div><table class="stats"><thead><tr><th>{escape(m['home'])} vs {escape(m['away'])}<br><span style="font-weight:400;text-transform:none">Datum: {_when(m['kickoff'])}</span></th><th><b class="dot h"></b>Domácí<br>{escape(m['home'])}</th><th><b class="dot a"></b>Hosté<br>{escape(m['away'])}</th></tr></thead>
 <tbody>{table}</tbody></table></div>
 <div class="an">{analysis}{bb_html}<ul>{tips}</ul></div>
 </div>{h2h_html}</details>""")
@@ -112,7 +113,7 @@ th{{background:#3a1c5c;color:#fff;font-weight:700;font-size:11px;text-transform:
 .match{{background:#131920;border:1px solid #222a33;border-radius:10px;margin:10px 0;padding:10px 14px}}
 .match summary{{cursor:pointer;line-height:1.9}}
 .chip{{display:inline-block;background:#1d2a36;border-radius:12px;padding:0 8px;margin-left:6px;font-size:13px}}
-.grid{{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:18px;margin-top:10px}}
+.grid{{display:grid;grid-template-columns:minmax(300px,540px) 1fr;gap:18px;margin-top:10px}}
 @media(max-width:800px){{.grid{{grid-template-columns:1fr}}}}
 .an p{{margin:.35em 0;font-size:14px;line-height:1.45}} .an ul{{padding-left:18px;font-size:14px}}
 table a{{color:#7a3ff2}}
@@ -123,7 +124,8 @@ table a{{color:#7a3ff2}}
 .bar.h i{{background:#7a3ff2}} .bar.a i{{background:#00b3a4}}
 .dot{{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}} .dot.h{{background:#7a3ff2}} .dot.a{{background:#00b3a4}}
 .pill{{display:inline-block;background:#ffecb3;border-radius:10px;padding:1px 9px;font-weight:700}}
-.stats .tot{{text-align:center}}
+.badge{{display:inline-block;color:#fff;border-radius:9px;padding:1px 9px;font-size:11px;font-weight:700;text-transform:uppercase}} .badge.safe{{background:#00965a}} .badge.value{{background:#e87800}}
+.stats .sec td{{color:#1d0a30;border-left:4px solid #3a1c5c}}
 .h2h{{margin-top:14px;font-size:13px}} .h2h th,.h2h td{{white-space:nowrap}} .h2h td{{text-align:center}} .h2h td:nth-child(2){{text-align:left}} table .muted,table small{{color:#595959}}
 .bb{{color:#ffd479}} .warn{{background:#2a2212;border-radius:8px;padding:10px 12px;color:#ffd479}}
 </style></head><body><main>

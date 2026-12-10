@@ -8,7 +8,8 @@ from zoneinfo import ZoneInfo
 from . import apifootball as AF
 from . import config as C
 from .render import render_html
-from .analysis import stats_table, write_analysis
+from .analysis import write_analysis
+from . import sheet
 from .rules import baselines, bet_builder, evaluate, team_profile
 
 OUT = os.environ.get("BOT_OUT_DIR", "site")
@@ -23,15 +24,17 @@ def get_h2h(m, today):
         hid, aid = str(m["home_id"]), str(m["away_id"])
         if ":" in hid and ":" in aid:
             div, hn = hid.split(":", 1)
-            rows = h2h.from_fduk(div, hn, aid.split(":", 1)[1], today)
+            an = aid.split(":", 1)[1]
+            rows = h2h.from_fduk(div, hn, an, today)
             from .names import full_name
-            return rows, h2h.summary(rows, m["home"], (full_name(hn), hn))
+            names = ({m["home"], full_name(hn), hn}, {m["away"], full_name(an), an})
+            return rows, h2h.summary(rows, m["home"], (full_name(hn), hn)), names
         if _AF_API is not None and _AF_API.budget.can():
             rows = h2h.from_af(_AF_API, hid, aid, today)
-            return rows, h2h.summary(rows, m["home"])
+            return rows, h2h.summary(rows, m["home"]), ({m["home"]}, {m["away"]})
     except Exception as e:
         print(f"  ! H2H {m['home']} – {m['away']}: {e}")
-    return [], None
+    return [], None, ({m["home"]}, {m["away"]})
 
 
 def target_date(now, tz):
@@ -224,7 +227,7 @@ def main():
     base = baselines([p for _, hp, ap in prepared for p in (hp, ap) if p["n"] >= C.MIN_MATCHES])
     for m, hp, ap in prepared:
         tips, exp, compare = evaluate(m, hp, ap, base)
-        h2h_rows, h2h_sum = get_h2h(m, now.astimezone(tz).date())
+        h2h_rows, h2h_sum, (hn_set, an_set) = get_h2h(m, now.astimezone(tz).date())
         analysis = write_analysis(m, hp, ap, exp, compare, tips)
         if h2h_sum:
             analysis.insert(max(0, len(analysis) - 1), h2h_sum)
@@ -233,7 +236,7 @@ def main():
             "competition": m["competition"],
             "kickoff": parse_dt(m["date"]).astimezone(tz).isoformat(),
             "home": m["home"], "away": m["away"],
-            "table": stats_table(hp, ap, exp),
+            "table": sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set),
             "analysis": analysis,
             "h2h": h2h_rows,
             "tips": tips,
