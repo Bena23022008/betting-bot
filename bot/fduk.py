@@ -19,7 +19,7 @@ LEAGUES = {
 
 
 def _csv(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "betting-bot (osobní použití)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "betting-bot (personal use)"})
     with urllib.request.urlopen(req, timeout=40) as r:
         raw = r.read()
     for enc in ("utf-8-sig", "latin-1"):
