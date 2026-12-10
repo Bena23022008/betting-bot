@@ -1,0 +1,53 @@
+name: Tipy
+
+on:
+  schedule:
+    - cron: "0 7 * * *"     # 8:00 v Praze (zimní čas) – web + Discord
+    - cron: "0 */3 * * *"   # průběžná aktualizace webu každé 3 hodiny
+  workflow_dispatch:
+    inputs:
+      discord:
+        description: "Poslat tipy i do Discordu?"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tips
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache odehraných zápasů
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: espn-${{ github.run_id }}
+          restore-keys: espn-
+      - name: Spočítat tipy
+        run: python -m bot.main
+      - name: Poslat do Discordu
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 7 * * *') || (github.event_name == 'workflow_dispatch' && inputs.discord)
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python -m bot.discord site/tips.json
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Nasadit web
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
