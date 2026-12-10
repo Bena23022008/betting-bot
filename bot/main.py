@@ -173,6 +173,24 @@ def collect_af(key, now, tz):
     return upcoming, team_hist, analysed, warning, budget.used, budget.remaining
 
 
+def _builder(tips):
+    """Bet builder ze 2–3 nejjistějších safe tipů z různých trhů."""
+    legs, seen = [], set()
+    for t in tips:
+        if t["market"] not in seen:
+            legs.append(t)
+            seen.add(t["market"])
+        if len(legs) == 3:
+            break
+    if len(legs) < 2:
+        return None
+    prob = 1.0
+    for t in legs:
+        prob *= t["strength"]
+    odds = f"{1 / prob:.2f}".replace(".", ",")
+    return {"legs": [t["tip"] for t in legs], "stars": f"@~{odds}", "odds": 1 / prob, "prob": prob}
+
+
 def main():
     tz = ZoneInfo(C.TIMEZONE)
     now = datetime.now(timezone.utc)
@@ -228,13 +246,20 @@ def main():
     for m, hp, ap in prepared:
         tips, exp, compare = evaluate(m, hp, ap, base)
         h2h_rows, h2h_sum, (hn_set, an_set) = get_h2h(m, now.astimezone(tz).date())
-        analysis = write_analysis(m, hp, ap, exp, compare, tips)
         print(f"== {m['home']} – {m['away']}")
         table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set)
-        for k, b, t, _ in reasons:
-            print(f"    {k} {b}: {t}")
+        for x in reasons:
+            print(f"    {x['kind']} {x['block']}: {x['tip']} @{x['odds']} {x['ok']}/{x['n']} forma {x['form']}")
+        # hlavní tipy = jen safe tipy, které prošly všemi kontrolami (sezóna, forma, směr)
+        safe = sorted((x for x in reasons if x["kind"] == "safe"), key=lambda x: -x["p"])
+        tips = [{"tip": x["tip"], "market": x["block"], "stars": f"@{x['odds']}", "strength": x["p"],
+                 "hits": f"{x['ok']}/{x['n']}", "why": f"vyšlo {x['ok']}/{x['n']}, forma {x['form']}, kurz ~{x['odds']}"}
+                for x in safe]
+        analysis = [l for l in write_analysis(m, hp, ap, exp, compare, []) if not l.startswith("👉")]
         if h2h_sum:
-            analysis.insert(max(0, len(analysis) - 1), h2h_sum)
+            analysis.append(h2h_sum)
+        if tips:
+            analysis.append("👉 Safe tipy: " + ", ".join(f"{t['tip']} {t['stars']}" for t in tips) + ".")
         results.append({
             "match": f"{m['home']} – {m['away']}",
             "competition": m["competition"],
@@ -245,14 +270,13 @@ def main():
             "analysis": analysis,
             "h2h": h2h_rows,
             "tips": tips,
-            "builder": bet_builder(tips),
+            "builder": _builder(tips),
         })
 
     top = sorted(({**t, "match": r["match"], "kickoff": r["kickoff"], "competition": r["competition"]}
-                  for r in results for t in r["tips"] if t["stars"] == "⭐⭐⭐"),
-                 key=lambda t: t["strength"], reverse=True)[: C.TOP_TIPS]
+                  for r in results for t in r["tips"]), key=lambda t: t["strength"], reverse=True)[: C.TOP_TIPS]
     builders = sorted(({**r["builder"], "match": r["match"], "kickoff": r["kickoff"]} for r in results if r["builder"]),
-                      key=lambda b: (len(b["stars"]), -b["odds"]), reverse=True)[:8]
+                      key=lambda b: -b["prob"])[:8]
     comps = sorted({m["competition"] for m in upcoming})
     td = target_date(now, tz)
     payload = {"generated": now.astimezone(tz).isoformat(), "day_label": f"{td:%d.%m.%Y}", "competitions": comps or ["dnes nic"],

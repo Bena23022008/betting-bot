@@ -6,6 +6,7 @@ Safe tip  = kurz 1,30–1,60, ve směru očekávání a musí držet i v posledn
 Value tip = kurz 1,80–3,00 ve směru, kam ukazuje očekávání proti soupeři.
 Řádky: [popis, domácí, hosté, druh]; druh: "" = čísla, "sec" = nadpis bloku, "safe"/"value" = tip přes oba sloupce.
 """
+from .names import full_name
 from .rules import _mix, _rate, fmt
 
 SAFE_ODDS = (1.30, 1.60)
@@ -58,7 +59,8 @@ def _recent(test):
 def _fails(test):
     hid, aid = _CTX.get("hid"), _CTX.get("aid")
     sample = [x for x in _CTX.get("hh", []) if x["home_id"] == hid] + [x for x in _CTX.get("ah", []) if x["away_id"] == aid]
-    return [f"{x['home']}–{x['away']} ({x['date'][8:10]}.{x['date'][5:7]}.)" for x in sample if test(x) is False]
+    return [f"{full_name(x['home'])}–{full_name(x['away'])} ({x['date'][8:10]}.{x['date'][5:7]}.)"
+            for x in sample if test(x) is False]
 
 
 def _pick(cands, n_needed=MIN_SAMPLE):
@@ -158,7 +160,8 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
                 why += " Čára s rezervou ve směru očekávání."
             else:
                 why += " Odvážnější čára ve směru očekávání, proto vyšší kurz."
-            WHY.append((kind, block, t, why))
+            WHY.append({"kind": kind, "block": block, "tip": t, "why": why, "p": p, "ok": ok, "n": n,
+                        "form": f"{rok}/{rn}", "odds": _odds(p)})
 
     # GÓLY
     eg = exp.get("goals") or (None, None)

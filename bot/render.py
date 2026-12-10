@@ -13,8 +13,7 @@ def _when(iso):
 
 
 def _tip_line(t):
-    hits = f" · trefa {t['hits']}" if t.get("hits") else ""
-    return f"<b>{escape(t['tip'])}</b> {t['stars']}<br><small>{escape(t['why'])}{hits}</small>"
+    return f"<b>{escape(t['tip'])}</b> {escape(t['stars'])}<br><small>{escape(t['why'])}</small>"
 
 
 H2H_COLS = [("ht", "Poločas"), ("corners", "Rohy"), ("yellow", "Žluté karty"), ("sot", "Střely na branku"), ("fouls", "Fauly")]
@@ -88,7 +87,7 @@ def render_html(payload):
         h2h_html = _h2h_table(m)
         reasons_html = ("<h3>Odůvodnění tipů</h3><ul class='why'>" + "".join(
             f"<li><span class='badge {k}'>{'Safe' if k == 'safe' else 'Value'}</span> <b>{escape(b)}: {escape(t)}</b> – {escape(w)}</li>"
-            for k, b, t, w in m.get("reasons", [])) + "</ul>") if m.get("reasons") else ""
+            for k, b, t, w in ((x["kind"], x["block"], x["tip"], x["why"]) for x in m.get("reasons", []))) + "</ul>") if m.get("reasons") else ""
         analysis = "".join(f"<p>{escape(x)}</p>" for x in m.get("analysis", []))
         tips = "".join(f"<li>{_tip_line(t)}</li>" for t in m["tips"]) or "<li class='muted'>bez tipu</li>"
         bb = m.get("builder")
@@ -148,7 +147,7 @@ table a{{color:#7a3ff2}}
 <h1>⚽ Betting asistent</h1>
 <p class="muted">Tipy na {escape(payload.get("day_label", ""))} · aktualizováno {gen:%d.%m.%Y %H:%M} · {escape(", ".join(payload["competitions"]))}</p>
 {warn}
-<h2>🏆 Top tipy ⭐⭐⭐</h2>
+<h2>🏆 Nejjistější safe tipy</h2>
 <div class="wrap"><table><thead><tr><th>#</th><th>Tip a proč</th><th>Zápas</th><th>Čas</th></tr></thead>
 <tbody>{top_rows}</tbody></table></div>
 <h2>🧩 Bet buildery</h2>
@@ -159,7 +158,8 @@ table a{{color:#7a3ff2}}
 <h2>Jak to počítám</h2>
 <p class="muted" style="font-size:13px">Statistiky z posledních {C.TEAM_LAST_N} zápasů každého týmu. Všechno se srovnává se soupeřem:
 čekané rohy, střely, góly i fauly = průměr toho, co tým sám dělá, a toho, co soupeř povoluje (domácí doma, hosté venku).
-Střely hráčů se upraví podle toho, kolik střel na branku pouští obrana soupeře. „Trefa X z Y“ = kolikrát by tip vyšel
-v posledních zápasech obou týmů. ⭐⭐⭐ nejsilnější, ⭐ slabší. Sestavy a rozhodčí zkontroluj hodinu před výkopem.
+Safe tip = odhad kurzu 1,30–1,60, ve směru očekávání a musí držet i ve formě (posledních 5 zápasů obou týmů aspoň 70 %,
+nesmí selhat v obou posledních 2 zápasech týmu). Value tip = odhad kurzu 1,80–3,00 ve směru očekávání.
+Kurz = 1 / úspěšnost v zápasech domácích doma a hostů venku, skutečný kurz u sázkovky se může lišit. Sestavy a rozhodčí zkontroluj hodinu před výkopem.
 Jsou to tipy podle statistik, žádná záruka.</p>
 </main></body></html>"""

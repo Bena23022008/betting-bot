@@ -53,7 +53,7 @@ def _analysis_png(m):
             topic, _, text = line.partition(":")
             if not text:
                 topic, text = "Rozbor", line
-            hl = "tip" if "Tip" in topic else None
+            hl = "tip" if "tip" in topic.lower() else None
             if topic.startswith("H2H"):
                 topic, text = "H2H", line.split(":", 1)[1]
             topic = {"Střelci a střely hráčů": "Střelci", "SnB hráčů proti obraně soupeře": "SnB hráčů"}.get(topic.strip(), topic.strip())
@@ -61,8 +61,8 @@ def _analysis_png(m):
             items.append((topic, text[:1].upper() + text[1:], hl))
         tip_rows = [x for x in items if x[2] == "tip"]
         items = [x for x in items if x[2] != "tip"]
-        for kind, block, tip, why in m.get("reasons", []):
-            items.append((f"{'Safe' if kind == 'safe' else 'Value'} · {block}", f"{tip}: {why}", kind))
+        for x in m.get("reasons", []):
+            items.append((f"{'Safe' if x['kind'] == 'safe' else 'Value'} · {x['block']}", f"{x['tip']}: {x['why']}", x["kind"]))
         items += tip_rows
         bb = m.get("builder")
         if bb:
@@ -104,12 +104,11 @@ def build_messages(payload, site_url=None):
     if payload.get("warning"):
         head += f"\n⚠️ {payload['warning']}"
     top = payload.get("top", [])
-    lines = [head, "## 🏆 Top tipy ⭐⭐⭐"]
+    lines = [head, "## 🏆 Nejjistější safe tipy"]
     if not top:
-        lines.append("Dnes žádný tip se třemi hvězdičkami.")
+        lines.append("Žádný tip neprošel kontrolami.")
     for i, t in enumerate(top, 1):
-        hits = f" (trefa {t['hits']})" if t.get("hits") else ""
-        lines.append(f"**{i}. {t['tip']}** · {t['match']} {_hm(t['kickoff'])}\n   ↳ {t['why']}{hits}")
+        lines.append(f"**{i}. {t['tip']}** · {t['match']} {_hm(t['kickoff'])}\n   ↳ {t['why']}")
     if payload.get("builders"):
         lines.append("## 🧩 Bet buildery")
         for b in payload["builders"]:
