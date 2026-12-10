@@ -62,8 +62,12 @@ def main():
                 warning = f"Kvůli dennímu limitu free API rozebráno jen {len(analysed)} z {len(upcoming)} zápasů."
                 break
             for tid in need:
-                last = [AF.to_match(fx) for fx in api.team_last(tid, C.TEAM_LAST_N)]
-                team_hist[tid] = [x for x in last if x["status"] in AF.FINISHED]
+                recent = [AF.to_match(fx) for fx in api.team_recent(
+                    tid, m["season"], (local_today - timedelta(days=C.HISTORY_DAYS)).isoformat(),
+                    (local_today - timedelta(days=1)).isoformat())]
+                recent = sorted((x for x in recent if x["status"] in AF.FINISHED),
+                                key=lambda x: x["date"], reverse=True)
+                team_hist[tid] = recent[: C.TEAM_LAST_N]
             ids = [x["id"] for t in (m["home_id"], m["away_id"]) for x in team_hist[t]]
             det = api.details(ids)
             for t in (m["home_id"], m["away_id"]):
@@ -72,7 +76,7 @@ def main():
                         AF.add_details(x, det[x["id"]])
             analysed.append(m)
     except AF.PlanError as e:
-        warning = f"Free tarif API-Football tuto sezónu nepokrývá: {e}"
+        warning = f"Free tarif API-Football tohle nepovoluje: {e}"
         print("!", warning)
     except Exception as e:
         warning = f"Chyba při stahování dat: {e}"

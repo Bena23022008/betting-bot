@@ -70,8 +70,10 @@ class Client:
     def fixtures_on(self, date_str, tz):
         return self.get("fixtures", date=date_str, timezone=tz)
 
-    def team_last(self, team_id, n):
-        return self.get("fixtures", team=team_id, last=n)
+    def team_recent(self, team_id, season, date_from, date_to):
+        """Odehrané zápasy týmu v sezóně mezi daty (free tarif nepovoluje parametr last)."""
+        return self.get("fixtures", team=team_id, season=season,
+                        **{"from": date_from, "to": date_to})
 
     def details(self, ids):
         """Detaily odehraných zápasů, z cache nebo po 20 v jednom dotazu."""
@@ -115,6 +117,7 @@ def to_match(fx):
     return {
         "id": f["id"],
         "league": (fx.get("league") or {}).get("id"),
+        "season": (fx.get("league") or {}).get("season"),
         "date": f["date"],
         "status": (f.get("status") or {}).get("short"),
         "home_id": t["home"]["id"], "away_id": t["away"]["id"],
