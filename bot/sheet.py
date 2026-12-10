@@ -59,6 +59,9 @@ def _pick(cands, n_needed=MIN_SAMPLE):
 
 
 def _totals(hh, ah, hid, aid, value_of, lines, proj, noun):
+    sample = [x for x in hh if x["home_id"] == hid] + [x for x in ah if x["away_id"] == aid]
+    print(f"    [{noun}] čekám {proj}; vzorek: " + ", ".join(
+        f"{x['date'][:10]} {x['home'][:10]}-{x['away'][:10]}={value_of(x)}" for x in sample))
     cands = []
     for L in lines:
         ok, n = _rate(hh, ah, hid, aid, lambda m: None if value_of(m) is None else value_of(m) > L)

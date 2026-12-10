@@ -229,7 +229,10 @@ def main():
         tips, exp, compare = evaluate(m, hp, ap, base)
         h2h_rows, h2h_sum, (hn_set, an_set) = get_h2h(m, now.astimezone(tz).date())
         analysis = write_analysis(m, hp, ap, exp, compare, tips)
+        print(f"== {m['home']} – {m['away']}")
         table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set)
+        for k, b, t, _ in reasons:
+            print(f"    {k} {b}: {t}")
         if h2h_sum:
             analysis.insert(max(0, len(analysis) - 1), h2h_sum)
         results.append({
