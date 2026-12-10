@@ -254,7 +254,7 @@ def _panel_height(blocks):
 def render_wide(title, subtitle, home, away, rows, h2h_rows=None, h2h_cols=None):
     F = (_font(size=19), _font(True, 19), _font(True, 15), _font(True, 18))
     ft, fsub = _font(True, 30), _font(size=19)
-    widths = [270, 270, 270]
+    widths = [240, 285, 285]
     PW, GAP, M = sum(widths), 28, 24
     W = M * 2 + PW * 2 + GAP
     blocks = _blocks(rows)
