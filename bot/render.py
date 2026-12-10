@@ -17,6 +17,10 @@ def _shooters(p):
     return ", ".join(f"{escape(s['name'])} {fmt(s['avg'], 2)}" for s in p.get("shooters", [])) or "–"
 
 
+def _scorers(p):
+    return ", ".join(f"{escape(s['name'])} {s['goals']}" for s in p.get("scorers", [])) or "–"
+
+
 def render_html(payload):
     gen = datetime.fromisoformat(payload["generated"])
     top_rows = "".join(
@@ -35,10 +39,11 @@ def render_html(payload):
             f"<td>{_when(m['kickoff'])}</td><td>{tips}</td>"
             f"<td>{fmt(h['corners_home'])}</td><td>{fmt(a['corners_away'])}</td>"
             f"<td>{fmt(h['yellow'])}</td><td>{fmt(a['yellow'])}</td>"
+            f"<td>{_scorers(h)}</td><td>{_scorers(a)}</td>"
             f"<td>{_shooters(h)}</td><td>{_shooters(a)}</td>"
             f"<td>{h['n']} / {a['n']}</td></tr>"
         )
-    match_html = "".join(match_rows) or '<tr><td colspan="10">Žádné zápasy v nejbližších dnech.</td></tr>'
+    match_html = "".join(match_rows) or '<tr><td colspan="12">Žádné zápasy v nejbližších dnech.</td></tr>'
 
     return f"""<!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
@@ -66,7 +71,7 @@ tr:hover td{{background:#151b22}}
 <h2>Rozbor zápasů</h2>
 <div class="wrap"><table><thead><tr><th>Zápas</th><th>Čas</th><th>Tipy</th>
 <th>Rohy domácí doma</th><th>Rohy hosté venku</th><th>Karty domácí</th><th>Karty hosté</th>
-<th>SnB domácí</th><th>SnB hosté</th><th>Zápasů v datech</th></tr></thead>
+<th>Střelci domácí</th><th>Střelci hosté</th><th>SnB domácí</th><th>SnB hosté</th><th>Zápasů v datech</th></tr></thead>
 <tbody>{match_html}</tbody></table></div>
 
 <h2>Jak to počítám</h2>

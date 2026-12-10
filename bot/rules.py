@@ -44,6 +44,8 @@ def team_profile(tid, history):
         hits = sum(1 for s in d["sot"] if s >= 1)
         shooters.append({"name": d["name"], "avg": avg, "hits": hits, "apps": n, "goals": d["goals"]})
     shooters.sort(key=lambda s: s["avg"], reverse=True)
+    scorers = sorted(({"name": d["name"], "goals": int(d["goals"])} for d in per_player.values() if d["goals"] > 0),
+                     key=lambda x: x["goals"], reverse=True)[:3]
 
     return {
         "n": len(history),
@@ -55,6 +57,7 @@ def team_profile(tid, history):
         "concede_rate": (sum(conceded) / len(conceded)) if conceded else None,
         "avg_total_goals": (sum(totals) / len(totals)) if totals else None,
         "shooters": shooters,
+        "scorers": scorers,
     }
 
 
