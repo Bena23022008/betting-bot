@@ -27,7 +27,7 @@ COMPETITIONS = {
 
 DAILY_BUDGET = 95       # free tarif má 100 dotazů denně, 5 nechávám v záloze
 TEAM_LAST_N = 10        # z kolika posledních zápasů týmu počítat statistiky
-HISTORY_DAYS = 120      # jak daleko zpět hledat odehrané zápasy týmu
+HISTORY_DAYS = 35       # kolik dní zpět stahovat odehrané zápasy (1 dotaz na den, pak z cache)
 TIMEZONE = "Europe/Prague"
 HOURS_AHEAD = 30        # zápasy v příštích N hodinách
 CARDS_LAST_N = 10       # karty: posledních N zápasů týmu (jako ve sheetu)

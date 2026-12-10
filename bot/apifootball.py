@@ -67,8 +67,19 @@ class Client:
         return data.get("response", [])
 
     # --- dotazy ---
-    def fixtures_on(self, date_str, tz):
-        return self.get("fixtures", date=date_str, timezone=tz)
+    def fixtures_on(self, date_str, tz, cache=False):
+        """Všechny zápasy dne. Minulé dny se ukládají do cache (už se nemění)."""
+        p = os.path.join(CACHE_DIR, f"af_date_{date_str}.json")
+        if cache and os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                return json.load(f)
+        resp = self.get("fixtures", date=date_str, timezone=tz)
+        if cache:
+            os.makedirs(CACHE_DIR, exist_ok=True)
+            slim = [{k: fx.get(k) for k in ("fixture", "league", "teams", "goals")} for fx in resp]
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(slim, f)
+        return resp
 
     def team_recent(self, team_id, season, date_from, date_to):
         """Odehrané zápasy týmu v sezóně mezi daty (free tarif nepovoluje parametr last)."""

@@ -51,35 +51,54 @@ def main():
     upcoming.sort(key=lambda m: m["date"])
     print(f"Nadcházejících zápasů: {len(upcoming)}")
 
-    # 2) pro každý zápas historie obou týmů, dokud stačí limit dotazů
+    # 2) historie: odehrané zápasy z minulých dní (free tarif nepovoluje dotaz na tým
+    #    v aktuální sezóně, ale dotaz na datum ano). Každý den se stáhne jen jednou.
+    history = {}
+    try:
+        for back in range(1, C.HISTORY_DAYS + 1):
+            d = (local_today - timedelta(days=back)).isoformat()
+            if not budget.can(10):  # nech rezervu na detaily
+                warning = f"Historie stažena jen {back - 1} dní zpět (denní limit), doplní se zítra."
+                break
+            for fx in api.fixtures_on(d, C.TIMEZONE, cache=True):
+                x = AF.to_match(fx)
+                if x["status"] in AF.FINISHED:
+                    history[x["id"]] = x
+    except AF.PlanError as e:
+        warning = f"Free tarif API-Football nepovoluje historii: {e}"
+        print("!", warning)
+    except Exception as e:
+        warning = f"Chyba při stahování historie: {e}"
+        print("!", warning)
+    print(f"Odehraných zápasů v historii: {len(history)}")
+
     team_hist = {}
+    for x in sorted(history.values(), key=lambda x: x["date"], reverse=True):
+        for t in (x["home_id"], x["away_id"]):
+            lst = team_hist.setdefault(t, [])
+            if len(lst) < C.TEAM_LAST_N:
+                lst.append(x)
+
+    # 3) detaily (rohy, karty, střely hráčů) pro zápasy, dokud stačí limit
     analysed = []
     try:
         for m in upcoming:
-            need = [t for t in (m["home_id"], m["away_id"]) if t not in team_hist]
-            # odhad: 1 dotaz na tým + 1 na detaily
-            if not budget.can(len(need) + 1):
+            ids = [x["id"] for t in (m["home_id"], m["away_id"]) for x in team_hist.get(t, []) if "stats" not in x]
+            if ids and not budget.can((len(ids) + 19) // 20):
                 warning = f"Kvůli dennímu limitu free API rozebráno jen {len(analysed)} z {len(upcoming)} zápasů."
                 break
-            for tid in need:
-                recent = [AF.to_match(fx) for fx in api.team_recent(
-                    tid, m["season"], (local_today - timedelta(days=C.HISTORY_DAYS)).isoformat(),
-                    (local_today - timedelta(days=1)).isoformat())]
-                recent = sorted((x for x in recent if x["status"] in AF.FINISHED),
-                                key=lambda x: x["date"], reverse=True)
-                team_hist[tid] = recent[: C.TEAM_LAST_N]
-            ids = [x["id"] for t in (m["home_id"], m["away_id"]) for x in team_hist[t]]
-            det = api.details(ids)
-            for t in (m["home_id"], m["away_id"]):
-                for x in team_hist[t]:
-                    if x["id"] in det and "stats" not in x:
-                        AF.add_details(x, det[x["id"]])
+            if ids:
+                det = api.details(ids)
+                for t in (m["home_id"], m["away_id"]):
+                    for x in team_hist.get(t, []):
+                        if x["id"] in det:
+                            AF.add_details(x, det[x["id"]])
             analysed.append(m)
     except AF.PlanError as e:
-        warning = f"Free tarif API-Football tohle nepovoluje: {e}"
+        warning = f"Free tarif API-Football nepovoluje detaily zápasů: {e}"
         print("!", warning)
     except Exception as e:
-        warning = f"Chyba při stahování dat: {e}"
+        warning = f"Chyba při stahování detailů: {e}"
         print("!", warning)
 
     results = []
