@@ -7,6 +7,8 @@ import urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from .names import full_name
+
 BASE = "https://www.football-data.co.uk"
 UK = ZoneInfo("Europe/London")
 
@@ -105,6 +107,6 @@ def upcoming():
         out.append({
             "id": f"{div}-{r['Date']}-{r['HomeTeam']}", "date": dt.isoformat(),
             "home_id": f"{div}:{r['HomeTeam']}", "away_id": f"{div}:{r['AwayTeam']}",
-            "home": r["HomeTeam"], "away": r["AwayTeam"], "competition": LEAGUES[div],
+            "home": full_name(r["HomeTeam"]), "away": full_name(r["AwayTeam"]), "competition": LEAGUES[div],
         })
     return out

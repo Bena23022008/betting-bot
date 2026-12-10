@@ -44,12 +44,31 @@ def _fit(d, text, font, w):
     return text
 
 
-def render_png(title, subtitle, home, away, rows):
+def _wrap(d, text, font, w):
+    words, lines, cur = text.split(), [], ""
+    for wd in words:
+        t = f"{cur} {wd}".strip()
+        if d.textlength(t, font=font) <= w or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = wd
+    lines.append(cur)
+    if len(lines) > 2:
+        lines = [lines[0], _fit(d, " ".join(lines[1:]), font, w)]
+    return [_fit(d, ln, font, w) for ln in lines]
+
+
+def render_png(title, subtitle, home, away, rows, min_width=0):
     f, fb, fs, ft = _font(size=14), _font(True, 14), _font(True, 11), _font(True, 19)
-    widths = [170, 150, 150, 70]
+    widths = [230, 185, 185, 80]
+    if min_width > sum(widths):
+        extra = min_width - sum(widths)
+        widths = [widths[0] + extra // 4, widths[1] + extra * 3 // 8, widths[2] + extra * 3 // 8, widths[3]]
+        widths[0] += min_width - sum(widths)
     W = sum(widths)
     rh, sh = 34, 26
-    H = 70 + 34 + sum(sh if r[1] is None else rh for r in rows) + 6
+    H = 70 + 44 + sum(sh if r[1] is None else rh for r in rows) + 6
     img = Image.new("RGB", (W, H), WHITE)
     d = ImageDraw.Draw(img)
 
@@ -58,16 +77,20 @@ def render_png(title, subtitle, home, away, rows):
     d.text((14, 42), _fit(d, subtitle, f, W - 28), font=f, fill=(196, 182, 214))
 
     y = 70
-    d.rectangle([0, y, W, y + 33], fill=PURPLE_2)
-    d.text((14, y + 10), "LAST 15 MATCHES", font=fs, fill=(196, 182, 214))
+    hh = 44
+    d.rectangle([0, y, W, y + hh - 1], fill=PURPLE_2)
+    d.text((14, y + 15), "LAST 15 MATCHES · AVG", font=fs, fill=(196, 182, 214))
     x = widths[0]
     for w, t, col in ((widths[1], home, HOME), (widths[2], away, AWAY)):
-        t = _fit(d, t.upper(), fs, w - 30)
-        d.ellipse([x + 14, y + 13, x + 22, y + 21], fill=col)
-        d.text((x + 28, y + 10), t, font=fs, fill=WHITE)
+        lines = _wrap(d, t.upper(), fs, w - 36)
+        ty = y + (hh - 14 * len(lines)) / 2
+        d.ellipse([x + 14, y + hh / 2 - 4, x + 22, y + hh / 2 + 4], fill=col)
+        for ln in lines:
+            d.text((x + 28, ty), ln, font=fs, fill=WHITE)
+            ty += 14
         x += w
-    d.text((x + (widths[3] - d.textlength("TOTAL", font=fs)) / 2, y + 10), "TOTAL", font=fs, fill=WHITE)
-    y += 34
+    d.text((x + (widths[3] - d.textlength("TOTAL", font=fs)) / 2, y + 15), "TOTAL", font=fs, fill=WHITE)
+    y += hh
 
     for r in rows:
         if r[1] is None:
@@ -75,7 +98,7 @@ def render_png(title, subtitle, home, away, rows):
             d.text((14, y + 7), r[0].upper(), font=fs, fill=MUTED)
             y += sh
             continue
-        exp = r[0] == "Expected"
+        exp = r[0].startswith("Projected")
         if exp:
             d.rectangle([0, y, W, y + rh - 1], fill=EXP_BG)
         d.text((14, y + 9), r[0], font=fb if exp else f, fill=TEXT)
@@ -107,9 +130,11 @@ def render_h2h(rows, cols, width):
     """Vzájemné zápasy; cols = [(klíč, popisek)]. Vrací PIL obrázek."""
     f, fb, fs = _font(size=13), _font(True, 13), _font(True, 11)
     rh = 30
-    extra = [72] * len(cols)
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    extra = [int(max(64, probe.textlength(lab.upper(), font=fs) + 18)) for _, lab in cols]
     base = [74, 0, 58]
-    base[1] = max(190, width - base[0] - base[2] - sum(extra))
+    need = max([probe.textlength(f"{r['home']} – {r['away']}", font=f) for r in rows] + [150]) + 24
+    base[1] = int(max(need, width - base[0] - base[2] - sum(extra)))
     widths = base + extra
     W = max(width, sum(widths))
     H = 34 + 28 + rh * len(rows) + 4

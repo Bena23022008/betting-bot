@@ -24,7 +24,8 @@ def get_h2h(m, today):
         if ":" in hid and ":" in aid:
             div, hn = hid.split(":", 1)
             rows = h2h.from_fduk(div, hn, aid.split(":", 1)[1], today)
-            return rows, h2h.summary(rows, hn)
+            from .names import full_name
+            return rows, h2h.summary(rows, m["home"], (full_name(hn), hn))
         if _AF_API is not None and _AF_API.budget.can():
             rows = h2h.from_af(_AF_API, hid, aid, today)
             return rows, h2h.summary(rows, m["home"])

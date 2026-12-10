@@ -32,12 +32,16 @@ def _png(m):
     try:
         from .table_image import render_png
         d = datetime.fromisoformat(m["kickoff"])
-        png = render_png(m["match"], f"{m['competition']} · {d:%d.%m. %H:%M} · last 15 matches",
-                         m["home"], m["away"], m.get("table") or [])
+        h2h_img = None
         if m.get("h2h"):
-            from .table_image import render_h2h, stack_png
+            from .table_image import render_h2h
             from .render import h2h_columns
-            png = stack_png(png, render_h2h(m["h2h"], h2h_columns(m["h2h"]), 540))
+            h2h_img = render_h2h(m["h2h"], h2h_columns(m["h2h"]), 680)
+        png = render_png(m["match"], f"{m['competition']} · {d:%d.%m. %H:%M} · last 15 matches",
+                         m["home"], m["away"], m.get("table") or [], h2h_img.width if h2h_img else 0)
+        if h2h_img:
+            from .table_image import stack_png
+            png = stack_png(png, h2h_img)
         return png
     except Exception as e:  # bez Pillow -> textová tabulka
         print(f"  ! obrázek tabulky: {e}")

@@ -17,7 +17,7 @@ def _tip_line(t):
     return f"<b>{escape(t['tip'])}</b> {t['stars']}<br><small>{escape(t['why'])}{hits}</small>"
 
 
-H2H_COLS = [("ht", "HT"), ("corners", "Corners"), ("yellow", "Yellows"), ("sot", "SoT"), ("fouls", "Fouls")]
+H2H_COLS = [("ht", "Half-time"), ("corners", "Corners"), ("yellow", "Yellow cards"), ("sot", "Shots on target"), ("fouls", "Fouls")]
 
 
 def h2h_columns(rows):
@@ -57,7 +57,7 @@ def _stat_row(r):
         bar = f'<span class="bar {side}"><i style="width:{max(3, 100 * v / mx):.0f}%"></i></span>' if v is not None else ""
         cells += f'<td class="val{best}">{escape(t)}{bar}</td>'
     tot = f'<span class="pill">{escape(r[3])}</span>' if r[3] else ""
-    cls = " class='exp'" if r[0] == "Expected" else ""
+    cls = " class='exp'" if r[0].startswith("Projected") else ""
     return f"<tr{cls}><td>{escape(r[0])}</td>{cells}<td class='tot'>{tot}</td></tr>"
 
 

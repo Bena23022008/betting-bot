@@ -8,6 +8,7 @@ import os
 from datetime import date
 
 from . import fduk
+from .names import full_name
 
 CACHE_DIR = os.environ.get("BOT_CACHE_DIR", "cache")
 SEASONS_BACK = 6
@@ -67,7 +68,7 @@ def from_fduk(div, home, away, today):
         if not dt:
             continue
         out.append({
-            "date": dt.date().isoformat(), "home": r["HomeTeam"], "away": r["AwayTeam"],
+            "date": dt.date().isoformat(), "home": full_name(r["HomeTeam"]), "away": full_name(r["AwayTeam"]),
             "ft": _pair(r["FTHG"], r["FTAG"]), "ht": _pair(r.get("HTHG"), r.get("HTAG")),
             "corners": _pair(r.get("HC"), r.get("AC")), "yellow": _pair(r.get("HY"), r.get("AY")),
             "sot": _pair(r.get("HST"), r.get("AST")), "fouls": _pair(r.get("HF"), r.get("AF")),
