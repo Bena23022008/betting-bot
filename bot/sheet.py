@@ -64,39 +64,51 @@ def _fails(test):
 
 
 def _pick(cands, n_needed=MIN_SAMPLE):
-    """cands: (text, ok, n, ve_smeru_ocekavani, test). Kurz = 1 / pravděpodobnost z historie (mírně opatrná).
-    Safe  = kurz 1,30–1,60, ve směru očekávání, v posledních 5 zápasech obou týmů vyšel aspoň v 70 %
-            a u žádného týmu nepadl v obou posledních 2 zápasech.
-    Value = kurz 1,80–3,00 ve směru očekávání, v posledních 5 zápasech vyšel aspoň v 50 %."""
+    """cands: (text, ok, n, ve_smeru_ocekavani, test, skutečný_kurz|None).
+    p = pravděpodobnost z historie (mírně opatrná), kurz = skutečný kurz sázkovky, jinak odhad 1/p.
+    Safe  = kurz 1,30–1,60, ve směru očekávání, drží ve formě (posl. 5 zápasů obou týmů ≥ 70 %,
+            u žádného týmu nepadl v obou posledních 2) a sázkovka ho nepodceňuje (p × kurz ≥ 0,97).
+    Value = kurz 1,80+ ve směru očekávání, forma ≥ 50 % a u skutečného kurzu výhoda p × kurz ≥ 1,05."""
     good = []
-    for t, ok, n, d, test in cands:
+    for t, ok, n, d, test, real in cands:
         if n >= n_needed:
             p = (ok + 0.5) / (n + 1)
             rok, rn, last2 = _recent(test)
-            good.append((t, ok, n, d, p, rok, rn, last2, test))
-    safe_c = [c for c in good if SAFE_ODDS[0] <= 1 / c[4] <= SAFE_ODDS[1] and c[3]
-              and c[6] and c[5] / c[6] >= 0.7 and not c[7]]
-    safe = min(safe_c, key=lambda c: abs(1 / c[4] - 1.45)) if safe_c else None
-    val_c = [c for c in good if VALUE_ODDS[0] <= 1 / c[4] <= VALUE_ODDS[1] and c[3]
-             and c[6] and c[5] / c[6] >= 0.5]
-    value = max(val_c, key=lambda c: c[4]) if val_c else None
+            good.append({"t": t, "ok": ok, "n": n, "along": d, "p": p, "rok": rok, "rn": rn, "last2": last2,
+                         "test": test, "real": real, "o": real or 1 / p})
+    form = lambda c, x: c["rn"] and c["rok"] / c["rn"] >= x
+    safe_c = [c for c in good if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and c["along"] and form(c, 0.7)
+              and not c["last2"] and (not c["real"] or c["p"] * c["real"] >= 0.97)]
+    safe = min(safe_c, key=lambda c: (not c["real"], abs(c["o"] - 1.45))) if safe_c else None
+    val_c = [c for c in good if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and c["along"] and form(c, 0.5)
+             and (not c["real"] or c["p"] * c["real"] >= 1.05)]
+    value = max(val_c, key=lambda c: (c["p"] * c["o"], c["p"])) if val_c else None
 
     def txt(c):
         if not c:
             return "– žádná sázka, která by držela"
-        return f"{c[0]} · @{_odds(c[4])} · {c[1]}/{c[2]} · forma {c[5]}/{c[6]}"
+        if c["real"]:
+            return f"{c['t']} · {_CTX.get('book')} {_odds(1 / c['real'])} · {c['ok']}/{c['n']} · forma {c['rok']}/{c['rn']}"
+        return f"{c['t']} · ~{_odds(c['p'])} odhad · {c['ok']}/{c['n']} · forma {c['rok']}/{c['rn']}"
     return txt(safe), txt(value), safe, value
 
 
-def _totals(hh, ah, hid, aid, value_of, lines, proj, noun):
+def _real(market, line=None, side=None, period="fulltime"):
+    from .odds import price_for
+    return price_for(_CTX.get("prices"), market, line, side, period)
+
+
+def _totals(hh, ah, hid, aid, value_of, lines, proj, noun, market=None, period="fulltime"):
     cands = []
     for L in lines:
         over = lambda m, L=L: None if value_of(m) is None else value_of(m) > L
         under = lambda m, L=L: None if value_of(m) is None else value_of(m) < L
         ok, n = _rate(hh, ah, hid, aid, over)
-        cands.append((f"Nad {_line(L)} {noun}", ok, n, proj is not None and proj > L, over))
+        cands.append((f"Nad {_line(L)} {noun}", ok, n, proj is not None and proj > L, over,
+                      _real(market, L, "over", period) if market else None))
         ok, n = _rate(hh, ah, hid, aid, under)
-        cands.append((f"Pod {_line(L)} {noun}", ok, n, proj is not None and proj < L, under))
+        cands.append((f"Pod {_line(L)} {noun}", ok, n, proj is not None and proj < L, under,
+                      _real(market, L, "under", period) if market else None))
     return cands
 
 
@@ -122,13 +134,13 @@ def _h2h_total(rows, key):
     return ((sum(vals) / len(vals)), len(vals)) if vals else (None, 0)
 
 
-def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
+def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
     """Vrací (řádky tabulky, odůvodnění tipů [(druh, blok, tip, text)])."""
     hh, ah = hp.get("history", []), ap.get("history", [])
     hid, aid = m["home_id"], m["away_id"]
     H, A = m["home"], m["away"]
     R, WHY = [], []
-    _CTX.update(hh=hh, ah=ah, hid=hid, aid=aid)
+    _CTX.update(hh=hh, ah=ah, hid=hid, aid=aid, prices=(odds or {}).get("prices"), book=(odds or {}).get("book"))
 
     def h2h_note(key, noun):
         avg, k = _h2h_total(h2h_rows, key)
@@ -150,18 +162,23 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
         for kind, c in (("safe", sc), ("value", vc)):
             if not c:
                 continue
-            t, ok, n, along, p, rok, rn, _, test = c
+            t, ok, n, p, rok, rn, test = c["t"], c["ok"], c["n"], c["p"], c["rok"], c["rn"], c["test"]
             why = ctx + (f" Tip vyšel v {ok} z {n} zápasů ({H} doma + {A} venku), v posledních 5 zápasech obou týmů "
-                         f"{rok}/{rn}, odhad kurzu ~{_odds(p)}.")
+                         f"{rok}/{rn}, férový kurz podle statistiky ~{_odds(p)}.")
+            if c["real"]:
+                edge = (p * c["real"] - 1) * 100
+                why += f" {_CTX.get('book')} vypisuje {_odds(1 / c['real'])}, výhoda {edge:+.0f} %."
             fails = _fails(test)
             if fails:
                 why += " Nevyšel v: " + ", ".join(fails[:4]) + ("…" if len(fails) > 4 else "") + "."
             if kind == "safe":
                 why += " Čára s rezervou ve směru očekávání."
             else:
-                why += " Odvážnější čára ve směru očekávání, proto vyšší kurz."
+                why += " Odvážnější čára ve směru očekávání, kurz je vyšší, než by odpovídalo statistice." if c["real"] \
+                    else " Odvážnější čára ve směru očekávání, proto vyšší kurz."
             WHY.append({"kind": kind, "block": block, "tip": t, "why": why, "p": p, "ok": ok, "n": n,
-                        "form": f"{rok}/{rn}", "odds": _odds(p)})
+                        "form": f"{rok}/{rn}", "odds": _odds(1 / c["real"]) if c["real"] else _odds(p),
+                        "real": bool(c["real"]), "book": _CTX.get("book") if c["real"] else None, "price": c["o"]})
 
     # GÓLY
     eg = exp.get("goals") or (None, None)
@@ -170,13 +187,13 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     row("⌀ vstřelených g.", hp.get("goals_for_home"), ap.get("goals_for_away"))
     row("⌀ obdržených g.", hp.get("goals_against_home"), ap.get("goals_against_away"))
     row("⌀ gólů h2h", _h2h_team(h2h_rows, "ft", home_names), _h2h_team(h2h_rows, "ft", away_names))
-    c = _totals(hh, ah, hid, aid, _goals, [0.5, 1.5, 2.5, 3.5, 4.5], proj_g, "gólů")
+    c = _totals(hh, ah, hid, aid, _goals, [0.5, 1.5, 2.5, 3.5, 4.5], proj_g, "gólů", "totals")
     btts = lambda m: None if _goals(m) is None else (m["home_score"] > 0 and m["away_score"] > 0)
     ok, n = _rate(hh, ah, hid, aid, btts)
     both = (hp.get("score_rate") or 0) > 0.7 and (ap.get("score_rate") or 0) > 0.7
     nbtts = lambda m: None if btts(m) is None else not btts(m)
-    c += [("Oba týmy dají gól", ok, n, both, btts),
-          ("Oba týmy nedají gól", n - ok, n, not both, nbtts)]
+    c += [("Oba týmy dají gól", ok, n, both, btts, _real("bothteamsscore", None, "yes")),
+          ("Oba týmy nedají gól", n - ok, n, not both, nbtts, _real("bothteamsscore", None, "no"))]
     ctx = (f"{H} doma dává ⌀ {fmt(hp.get('goals_for_home'))} a dostává {fmt(hp.get('goals_against_home'))}, "
            f"{A} venku dává {fmt(ap.get('goals_for_away'))} a dostává {fmt(ap.get('goals_against_away'))}. "
            f"Skóruje {H} v {_pct(hp.get('score_rate'))} a {A} v {_pct(ap.get('score_rate'))} zápasů."
@@ -195,7 +212,7 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
            f"{A} venku kope {fmt(ap.get('corners_for_away'))} a povoluje {fmt(ap.get('corners_against_away'))}."
            + proj_note(pc, "rohů") + h2h_note("corners", "rohů"))
     tips("Rohy", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "corners"),
-                        [6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5], None if None in ec else sum(ec), "rohů")))
+                        [6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5], None if None in ec else sum(ec), "rohů", "totals-corners")))
 
     # STŘELY NA BRANKU
     proj_s = None
@@ -219,7 +236,7 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     ctx = (f"{H} má doma ⌀ {fmt(hp.get('yellow_home'))} žlutých, {A} venku {fmt(ap.get('yellow_away'))}."
            + proj_note(proj_y, "žlutých karet") + h2h_note("yellow", "žlutých"))
     tips("Karty", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "yellow"),
-                        [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], proj_y, "žlutých karet")))
+                        [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], proj_y, "žlutých karet", "totals-yellow-cards")))
 
     # FAULY
     ef = exp.get("fouls") or (None, None)
@@ -239,11 +256,11 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names):
     row("⌀ gólů v poločase", hp.get("ht_goals"), ap.get("ht_goals"))
     hg = [x for x in (hp.get("ht_goals"), ap.get("ht_goals")) if x is not None]
     proj_h = sum(hg) / len(hg) if hg else None
-    c = _totals(hh, ah, hid, aid, _ht_goals, [0.5, 1.5, 2.5], proj_h, "gólů v 1. poločase")
+    c = _totals(hh, ah, hid, aid, _ht_goals, [0.5, 1.5, 2.5], proj_h, "gólů v 1. poločase", "totals", "p1")
     draw = lambda m: None if m.get("ht_home") is None or m.get("ht_away") is None else m["ht_home"] == m["ht_away"]
     ok, n = _rate(hh, ah, hid, aid, draw)
     dr = [x for x in (hp.get("ht_draw_rate"), ap.get("ht_draw_rate")) if x is not None]
-    c.append(("Remíza v poločase", ok, n, bool(dr) and sum(dr) / len(dr) >= 0.45, draw))
+    c.append(("Remíza v poločase", ok, n, bool(dr) and sum(dr) / len(dr) >= 0.45, draw, _real("1x2", None, "x", "p1")))
     htd = sum(1 for r in h2h_rows or [] if r.get("ht") and len(set(r["ht"].split(":"))) == 1)
     ctx = (f"Remíza po 1. poločase: {H} v {_pct(hp.get('ht_draw_rate'))}, {A} v {_pct(ap.get('ht_draw_rate'))} zápasů. "
            f"V 1. poločase padá ⌀ {fmt(hp.get('ht_goals'))} a {fmt(ap.get('ht_goals'))} gólu."

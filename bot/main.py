@@ -184,11 +184,13 @@ def _builder(tips):
             break
     if len(legs) < 2:
         return None
-    prob = 1.0
+    prob, price = 1.0, 1.0
     for t in legs:
         prob *= t["strength"]
-    odds = f"{1 / prob:.2f}".replace(".", ",")
-    return {"legs": [t["tip"] for t in legs], "stars": f"@~{odds}", "odds": 1 / prob, "prob": prob}
+        price *= t["price"]
+    real = all(t["real"] for t in legs)
+    odds = f"{price:.2f}".replace(".", ",")
+    return {"legs": [t["tip"] for t in legs], "stars": f"@{odds}" if real else f"@~{odds} odhad", "odds": price, "prob": prob}
 
 
 def main():
@@ -242,18 +244,27 @@ def main():
         hh = sorted((x for x in team_hist.get(m["home_id"], []) if "stats" in x), key=lambda x: x["date"], reverse=True)
         ah = sorted((x for x in team_hist.get(m["away_id"], []) if "stats" in x), key=lambda x: x["date"], reverse=True)
         prepared.append((m, team_profile(m["home_id"], hh[: C.TEAM_LAST_N]), team_profile(m["away_id"], ah[: C.TEAM_LAST_N])))
+    odds_by_idx = {}
+    ok_key = os.environ.get("ODDSPAPI_KEY")
+    if ok_key and os.environ.get("BOT_DAY", "tomorrow") == "tomorrow" and prepared:
+        try:
+            from . import odds as OD
+            odds_by_idx = OD.fetch(ok_key, [m for m, _, _ in prepared], target_date(now, tz))
+        except Exception as e:
+            print(f"! OddsPapi: {e}")
     base = baselines([p for _, hp, ap in prepared for p in (hp, ap) if p["n"] >= C.MIN_MATCHES])
-    for m, hp, ap in prepared:
+    for i, (m, hp, ap) in enumerate(prepared):
         tips, exp, compare = evaluate(m, hp, ap, base)
         h2h_rows, h2h_sum, (hn_set, an_set) = get_h2h(m, now.astimezone(tz).date())
         print(f"== {m['home']} – {m['away']}")
-        table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set)
+        table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set, odds_by_idx.get(i))
         for x in reasons:
             print(f"    {x['kind']} {x['block']}: {x['tip']} @{x['odds']} {x['ok']}/{x['n']} forma {x['form']}")
         # hlavní tipy = jen safe tipy, které prošly všemi kontrolami (sezóna, forma, směr)
         safe = sorted((x for x in reasons if x["kind"] == "safe"), key=lambda x: -x["p"])
-        tips = [{"tip": x["tip"], "market": x["block"], "stars": f"@{x['odds']}", "strength": x["p"],
-                 "hits": f"{x['ok']}/{x['n']}", "why": f"vyšlo {x['ok']}/{x['n']}, forma {x['form']}, kurz ~{x['odds']}"}
+        tips = [{"tip": x["tip"], "market": x["block"], "price": x["price"], "real": x["real"],
+                 "stars": f"{x['book']} @{x['odds']}" if x["real"] else f"@{x['odds']} odhad", "strength": x["p"],
+                 "hits": f"{x['ok']}/{x['n']}", "why": f"vyšlo {x['ok']}/{x['n']}, forma {x['form']}, " + (f"{x['book']} {x['odds']}" if x["real"] else f"odhad kurzu {x['odds']}")}
                 for x in safe]
         analysis = [l for l in write_analysis(m, hp, ap, exp, compare, []) if not l.startswith("👉")]
         if h2h_sum:

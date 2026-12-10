@@ -226,7 +226,8 @@ def _panel(d, x0, y0, widths, home, away, blocks, F):
                 tw = d.textlength(lab, font=fs)
                 d.rounded_rectangle([x0 + 16, y + 10, x0 + 16 + tw + 22, y + 34], radius=12, fill=col)
                 d.text((x0 + 27, y + 12), lab, font=fs, fill=WHITE)
-                d.text((x0 + widths[0] + 16, y + 10), _fit(d, r[1], fb, widths[1] + widths[2] - 30), font=fb, fill=TEXT)
+                ftip = _font(True, 17)
+                d.text((x0 + widths[0] + 16, y + 11), _fit(d, r[1], ftip, widths[1] + widths[2] - 24), font=ftip, fill=TEXT)
                 d.line([x0, y + rh - 1, x0 + W, y + rh - 1], fill=LINE)
                 y += rh
                 continue
