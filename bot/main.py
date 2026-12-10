@@ -35,6 +35,21 @@ def collect_fd(key, now, tz):
     return upcoming, team_hist, upcoming, warning, None, None
 
 
+def collect_fduk(now, tz):
+    from . import fduk
+    today = now.astimezone(tz).date()
+    hist = fduk.history(today)
+    team_hist = {}
+    for x in sorted(hist, key=lambda x: x["date"], reverse=True):
+        for t in (x["home_id"], x["away_id"]):
+            lst = team_hist.setdefault(t, [])
+            if len(lst) < C.TEAM_LAST_N:
+                lst.append(x)
+    up = [m for m in fduk.upcoming() if now < parse_dt(m["date"]) <= now + timedelta(hours=C.HOURS_AHEAD)]
+    print(f"football-data.co.uk: nadcházejících {len(up)}, odehraných {len(hist)}")
+    return up, team_hist
+
+
 def collect_af(key, now, tz):
     budget = AF.Budget(C.DAILY_BUDGET)
     api = AF.Client(key, budget)
@@ -46,7 +61,7 @@ def collect_af(key, now, tz):
     for d in (local_today, local_today + timedelta(days=1)):
         for fx in api.fixtures_on(d.isoformat(), C.TIMEZONE):
             lid = fx["league"]["id"]
-            if lid not in C.COMPETITIONS:
+            if lid not in C.COMPETITIONS or lid in C.FDUK_LEAGUE_IDS:
                 continue
             m = AF.to_match(fx)
             kick = parse_dt(m["date"])
@@ -84,8 +99,8 @@ def collect_af(key, now, tz):
     except Exception as e:
         print(f"! detaily včerejška: {e}")
     if days_cached < 14:
-        warning = (f"Historie se teprve sbírá ({days_cached} dní). Free tarif dává jen včerejší zápasy, "
-                   f"plné statistiky budou zhruba za 2–3 týdny.")
+        warning = (f"Evropské poháry: historie se teprve sbírá ({days_cached} dní), střely hráčů "
+                   f"a tipy na poháry naběhnou postupně. Domácí ligy mají data za celou sezónu.")
     print(f"Odehraných zápasů v historii: {len(history)}")
 
     team_hist = {}
@@ -123,19 +138,29 @@ def main():
     tz = ZoneInfo(C.TIMEZONE)
     now = datetime.now(timezone.utc)
     af_key, fd_key = os.environ.get("API_FOOTBALL_KEY"), os.environ.get("FOOTBALL_DATA_KEY")
-    if not af_key and not fd_key:
-        sys.exit("Chybí tajný klíč API_FOOTBALL_KEY nebo FOOTBALL_DATA_KEY v GitHubu.")
     data = None
+    if not af_key and not fd_key:
+        data = ([], {}, [], "Chybí klíč API-Football: evropské poháry se přeskočí.", None, None)
     if af_key:
         try:
             data = collect_af(af_key, now, tz)
         except Exception as e:
             print(f"! API-Football nefunguje: {e}")
             if not fd_key:
-                raise
+                data = ([], {}, [], f"API-Football nefunguje ({e}), evropské poháry přeskočeny.", None, None)
     if data is None:
         data = collect_fd(fd_key, now, tz)
     upcoming, team_hist, analysed, warning, used, remaining = data
+
+    # domácí ligy z football-data.co.uk (rohy, karty, střely týmů za celou sezónu)
+    try:
+        up_uk, hist_uk = collect_fduk(now, tz)
+        upcoming = upcoming + up_uk
+        analysed = analysed + up_uk
+        team_hist = {**team_hist, **hist_uk}
+    except Exception as e:
+        print(f"! football-data.co.uk: {e}")
+    analysed.sort(key=lambda m: m["date"])
 
     results = []
     for m in analysed:

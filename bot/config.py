@@ -25,6 +25,9 @@ COMPETITIONS = {
     15: "MS klubů",
 }
 
+# Domácí ligy, které bere football-data.co.uk (celá sezóna zdarma) – API-Football je pak přeskočí
+FDUK_LEAGUE_IDS = {39, 135, 140, 78, 61, 88, 94, 144, 203}
+
 DAILY_BUDGET = 95       # free tarif má 100 dotazů denně, 5 nechávám v záloze
 TEAM_LAST_N = 10        # z kolika posledních zápasů týmu počítat statistiky
 HISTORY_DAYS = 35       # kolik dní zpět stahovat odehrané zápasy (1 dotaz na den, pak z cache)
