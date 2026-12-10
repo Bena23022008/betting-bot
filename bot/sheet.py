@@ -43,7 +43,7 @@ def _pick(cands, n_needed=MIN_SAMPLE):
     value = min(val_c, key=lambda c: c[4]) if val_c else None
 
     def txt(c):
-        return f"{c[0]}  ·  vyšlo {c[1]}/{c[2]} ({c[4]:.0%})".replace("%", " %") if c else "– (žádná dost jistá sázka)"
+        return f"{c[0]}  ·  {c[1]}/{c[2]} ({c[4]:.0%})".replace("%", " %") if c else "– (žádná dost jistá sázka)"
     return txt(safe), txt(value)
 
 

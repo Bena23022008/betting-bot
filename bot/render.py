@@ -17,7 +17,7 @@ def _tip_line(t):
     return f"<b>{escape(t['tip'])}</b> {t['stars']}<br><small>{escape(t['why'])}{hits}</small>"
 
 
-H2H_COLS = [("ht", "Half-time"), ("corners", "Corners"), ("yellow", "Yellow cards"), ("sot", "Shots on target"), ("fouls", "Fouls")]
+H2H_COLS = [("ht", "Poločas"), ("corners", "Rohy"), ("yellow", "Žluté karty"), ("sot", "Střely na branku"), ("fouls", "Fauly")]
 
 
 def h2h_columns(rows):
@@ -33,9 +33,9 @@ def _h2h_table(m):
     body = ""
     for r in rows:
         d = datetime.fromisoformat(r["date"])
-        body += (f"<tr><td class='muted'>{d:%d/%m/%y}</td><td>{escape(r['home'])} – {escape(r['away'])}</td>"
+        body += (f"<tr><td class='muted'>{d:%d.%m.%Y}</td><td>{escape(r['home'])} – {escape(r['away'])}</td>"
                  f"<td><span class='pill'>{escape(r['ft'])}</span></td>" + "".join(f"<td>{escape(r.get(k) or '')}</td>" for k, _ in cols) + "</tr>")
-    return (f'<table class="stats h2h"><thead><tr><th>Date</th><th>Head to head · last {len(rows)}</th><th>FT</th>{head}</tr></thead>'
+    return (f'<table class="stats h2h"><thead><tr><th>Datum</th><th>Head to head · posledních {len(rows)}</th><th>Výsledek</th>{head}</tr></thead>'
             f"<tbody>{body}</tbody></table>")
 
 
@@ -78,7 +78,13 @@ def render_html(payload):
 
     cards = []
     for m in payload["matches"]:
-        table = "".join(_stat_row(r) for r in m.get("table", []))
+        rows = m.get("table", [])
+        secs = [i for i, r in enumerate(rows) if r[3] == "sec"] + [len(rows)]
+        cut = secs[(len(secs)) // 2] if len(secs) > 2 else len(rows)
+        thead = (f"<thead><tr><th></th><th><b class='dot h'></b>Domácí<br>{escape(m['home'])}</th>"
+                 f"<th><b class='dot a'></b>Hosté<br>{escape(m['away'])}</th></tr></thead>")
+        halves = "".join(f'<table class="stats">{thead}<tbody>{"".join(_stat_row(r) for r in part)}</tbody></table>'
+                         for part in (rows[:cut], rows[cut:]) if part)
         h2h_html = _h2h_table(m)
         analysis = "".join(f"<p>{escape(x)}</p>" for x in m.get("analysis", []))
         tips = "".join(f"<li>{_tip_line(t)}</li>" for t in m["tips"]) or "<li class='muted'>bez tipu</li>"
@@ -89,11 +95,11 @@ def render_html(payload):
         cards.append(f"""
 <details class="match"{' open' if m['tips'] else ''}>
 <summary><b>{escape(m['match'])}</b> <span class="muted">{escape(m['competition'])} · {_when(m['kickoff'])}</span> {chips}</summary>
-<div class="grid">
-<div><table class="stats"><thead><tr><th>{escape(m['home'])} vs {escape(m['away'])}<br><span style="font-weight:400;text-transform:none">Datum: {_when(m['kickoff'])}</span></th><th><b class="dot h"></b>Domácí<br>{escape(m['home'])}</th><th><b class="dot a"></b>Hosté<br>{escape(m['away'])}</th></tr></thead>
-<tbody>{table}</tbody></table></div>
+<p class="mhead"><b>{escape(m['home'])} vs {escape(m['away'])}</b> · Datum: {_when(m['kickoff'])}</p>
+<div class="halves">{halves}</div>
+{h2h_html}
 <div class="an">{analysis}{bb_html}<ul>{tips}</ul></div>
-</div>{h2h_html}</details>""")
+</details>""")
     matches_html = "".join(cards) or "<p>Na tento den žádné zápasy sledovaných soutěží.</p>"
     warn = f'<p class="warn">⚠️ {escape(payload["warning"])}</p>' if payload.get("warning") else ""
 
@@ -113,8 +119,12 @@ th{{background:#3a1c5c;color:#fff;font-weight:700;font-size:11px;text-transform:
 .match{{background:#131920;border:1px solid #222a33;border-radius:10px;margin:10px 0;padding:10px 14px}}
 .match summary{{cursor:pointer;line-height:1.9}}
 .chip{{display:inline-block;background:#1d2a36;border-radius:12px;padding:0 8px;margin-left:6px;font-size:13px}}
+.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .mhead{{font-size:18px;margin:12px 0 0}} .an{{margin-top:14px}}
+@media(max-width:900px){{.halves{{grid-template-columns:1fr}}}}
 .grid{{display:grid;grid-template-columns:minmax(300px,540px) 1fr;gap:18px;margin-top:10px}}
-@media(max-width:800px){{.grid{{grid-template-columns:1fr}}}}
+@media(max-width:800px){{.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .mhead{{font-size:18px;margin:12px 0 0}} .an{{margin-top:14px}}
+@media(max-width:900px){{.halves{{grid-template-columns:1fr}}}}
+.grid{{grid-template-columns:1fr}}}}
 .an p{{margin:.35em 0;font-size:14px;line-height:1.45}} .an ul{{padding-left:18px;font-size:14px}}
 table a{{color:#7a3ff2}}
 .stats .sec td{{background:#f5f2f9;color:#766a85;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px}}

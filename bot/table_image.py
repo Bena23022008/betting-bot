@@ -179,3 +179,140 @@ def stack_png(top_png, bottom_img):
     buf = io.BytesIO()
     out.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+# ---------- velká tabulka na šířku: bloky ve dvou polovinách ----------
+
+def _blocks(rows):
+    out, cur = [], None
+    for r in rows:
+        if r[3] == "sec":
+            cur = [r]
+            out.append(cur)
+        elif cur is not None:
+            cur.append(r)
+    return out
+
+
+def _panel(d, x0, y0, widths, home, away, blocks, F):
+    """Nakreslí jednu polovinu (hlavička sloupců + bloky). Vrací spodní y."""
+    f, fb, fs, fsec = F
+    W = sum(widths)
+    hh, rh, sh = 76, 44, 38
+    y = y0
+    d.rectangle([x0, y, x0 + W, y + hh - 1], fill=PURPLE_2)
+    x = x0 + widths[0]
+    for w, t, col, lab in ((widths[1], home, HOME, "DOMÁCÍ"), (widths[2], away, AWAY, "HOSTÉ")):
+        lines = [lab] + _wrap(d, t.upper(), fs, w - 44)[:2]
+        ty = y + (hh - 19 * len(lines)) / 2
+        d.ellipse([x + 16, y + hh / 2 - 6, x + 28, y + hh / 2 + 6], fill=col)
+        for ln in lines:
+            d.text((x + 36, ty), ln, font=fs, fill=(196, 182, 214) if ln == lab else WHITE)
+            ty += 19
+        x += w
+    y += hh
+    for blk in blocks:
+        for r in blk:
+            kind = r[3]
+            if kind == "sec":
+                d.rectangle([x0, y, x0 + W, y + sh - 1], fill=SEC_BG)
+                d.rectangle([x0, y, x0 + 6, y + sh - 1], fill=PURPLE_2)
+                d.text((x0 + 18, y + 8), r[0].upper(), font=fsec, fill=PURPLE)
+                y += sh
+                continue
+            if kind in ("safe", "value"):
+                col = SAFE if kind == "safe" else VALUE
+                lab = r[0].upper()
+                tw = d.textlength(lab, font=fs)
+                d.rounded_rectangle([x0 + 16, y + 10, x0 + 16 + tw + 22, y + 34], radius=12, fill=col)
+                d.text((x0 + 27, y + 12), lab, font=fs, fill=WHITE)
+                d.text((x0 + widths[0] + 16, y + 10), _fit(d, r[1], fb, widths[1] + widths[2] - 30), font=fb, fill=TEXT)
+                d.line([x0, y + rh - 1, x0 + W, y + rh - 1], fill=LINE)
+                y += rh
+                continue
+            d.text((x0 + 18, y + 11), r[0], font=f, fill=TEXT)
+            a, b = _num(r[1]), _num(r[2])
+            mx = max(a or 0, b or 0) or 1
+            x = x0 + widths[0]
+            for w, t, v, col in ((widths[1], r[1], a, HOME), (widths[2], r[2], b, AWAY)):
+                best = v is not None and v == mx and a != b
+                d.text((x + 16, y + 6), t, font=fb if best else f, fill=TEXT)
+                if v is not None:
+                    bx0, bx1 = x + 16, x + w - 24
+                    d.rounded_rectangle([bx0, y + 33, bx1, y + 37], radius=2, fill=BAR_BG)
+                    d.rounded_rectangle([bx0, y + 33, bx0 + max(5, (bx1 - bx0) * v / mx), y + 37], radius=2, fill=col)
+                x += w
+            d.line([x0, y + rh - 1, x0 + W, y + rh - 1], fill=LINE)
+            y += rh
+    return y
+
+
+def _panel_height(blocks):
+    return 76 + sum(38 if r[3] == "sec" else 44 for blk in blocks for r in blk)
+
+
+def render_wide(title, subtitle, home, away, rows, h2h_rows=None, h2h_cols=None):
+    F = (_font(size=19), _font(True, 19), _font(True, 15), _font(True, 18))
+    ft, fsub = _font(True, 30), _font(size=19)
+    widths = [270, 270, 270]
+    PW, GAP, M = sum(widths), 28, 24
+    W = M * 2 + PW * 2 + GAP
+    blocks = _blocks(rows)
+    half = (len(blocks) + 1) // 2
+    left, right = blocks[:half], blocks[half:]
+    ph = max(_panel_height(left), _panel_height(right))
+    h2h_img = render_h2h_big(h2h_rows, h2h_cols, W - 2 * M) if h2h_rows else None
+    H = 110 + ph + M + ((h2h_img.height + M) if h2h_img else 0)
+    img = Image.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 95], fill=PURPLE)
+    d.text((M, 14), _fit(d, title, ft, W - 2 * M), font=ft, fill=WHITE)
+    d.text((M, 58), _fit(d, subtitle, fsub, W - 2 * M), font=fsub, fill=(196, 182, 214))
+    y0 = 110
+    _panel(d, M, y0, widths, home, away, left, F)
+    _panel(d, M + PW + GAP, y0, widths, home, away, right, F)
+    if h2h_img:
+        img.paste(h2h_img, (M, y0 + ph + M))
+    buf = io.BytesIO()
+    img.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
+def render_h2h_big(rows, cols, width):
+    f, fb, fs = _font(size=18), _font(True, 18), _font(True, 15)
+    rh = 40
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    extra = [int(max(90, probe.textlength(lab.upper(), font=fs) + 30)) for _, lab in cols]
+    base = [140, 0, 120]
+    base[1] = int(width - base[0] - base[2] - sum(extra))
+    widths = base + extra
+    W = sum(widths)
+    H = 46 + 38 + rh * len(rows) + 2
+    img = Image.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 45], fill=PURPLE)
+    d.text((18, 11), f"HEAD TO HEAD · POSLEDNÍCH {len(rows)} VZÁJEMNÝCH ZÁPASŮ", font=_font(True, 19), fill=WHITE)
+    y, x = 46, 0
+    d.rectangle([0, y, W, y + 37], fill=PURPLE_2)
+    for i, (w, t) in enumerate(zip(widths, ["DATUM", "ZÁPAS", "VÝSLEDEK"] + [lab.upper() for _, lab in cols])):
+        tw = d.textlength(t, font=fs)
+        d.text((x + 16 if i == 1 else x + (w - tw) / 2, y + 10), t, font=fs, fill=WHITE)
+        x += w
+    y += 38
+    for i, r in enumerate(rows):
+        if i % 2:
+            d.rectangle([0, y, W, y + rh - 1], fill=(250, 248, 252))
+        vals = [date.fromisoformat(r["date"]).strftime("%d.%m.%Y"), f"{r['home']} – {r['away']}", r["ft"]] + \
+               [r.get(k) or "" for k, _ in cols]
+        x = 0
+        for j, (w, t) in enumerate(zip(widths, vals)):
+            font = fb if j == 2 else f
+            t = _fit(d, t, font, w - 20)
+            tw = d.textlength(t, font=font)
+            if j == 2:
+                d.rounded_rectangle([x + (w - tw) / 2 - 10, y + 7, x + (w + tw) / 2 + 10, y + 33], radius=12, fill=TOT_BG)
+            d.text((x + 16 if j == 1 else x + (w - tw) / 2, y + 9), t, font=font, fill=MUTED if j == 0 else TEXT)
+            x += w
+        d.line([0, y + rh - 1, W, y + rh - 1], fill=LINE)
+        y += rh
+    return img

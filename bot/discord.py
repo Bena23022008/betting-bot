@@ -34,16 +34,11 @@ def _png(m):
     try:
         from .table_image import render_png
         d = datetime.fromisoformat(m["kickoff"])
-        h2h_img = None
-        if m.get("h2h"):
-            from .table_image import render_h2h
-            from .render import h2h_columns
-            h2h_img = render_h2h(m["h2h"], h2h_columns(m["h2h"]), 680)
-        png = render_png(f"{m['home']} vs {m['away']}", f"Datum: {d:%d.%m.%Y %H:%M} · {m['competition']} · posl. 15 zápasů",
-                         m["home"], m["away"], m.get("table") or [], h2h_img.width if h2h_img else 0)
-        if h2h_img:
-            from .table_image import stack_png
-            png = stack_png(png, h2h_img)
+        from .table_image import render_wide
+        from .render import h2h_columns
+        h2h = m.get("h2h") or []
+        png = render_wide(f"{m['home']} vs {m['away']}", f"Datum: {d:%d.%m.%Y %H:%M} · {m['competition']} · posledních 15 zápasů",
+                          m["home"], m["away"], m.get("table") or [], h2h, h2h_columns(h2h) if h2h else None)
         return png
     except Exception as e:  # bez Pillow -> textová tabulka
         print(f"  ! obrázek tabulky: {e}")
