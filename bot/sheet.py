@@ -1,15 +1,15 @@
 """Tabulka zápasu podle Béňovy šablony: Domácí vs Hosté, bloky Góly / Rohy / Střely na branku / Karty /
 Fauly / Poločas, v každém průměry obou týmů a pod tím safe tip a value tip.
 
-Safe tip  = sázka, která v historii (domácí doma + hosté venku) vyšla aspoň v 80 % zápasů,
-            a z nich ta nejodvážnější (nejvyšší kurz).
-Value tip = odvážnější sázka ve směru, kam ukazuje očekávání proti soupeři, která vyšla v 55–79 %.
+Kurz se odhadne z historie (domácí doma + hosté venku): kurz = 1 / úspěšnost.
+Safe tip  = kurz 1,30–1,60.
+Value tip = kurz 1,80–3,00 ve směru, kam ukazuje očekávání proti soupeři.
 Řádky: [popis, domácí, hosté, druh]; druh: "" = čísla, "sec" = nadpis bloku, "safe"/"value" = tip přes oba sloupce.
 """
 from .rules import _mix, _rate, fmt
 
-SAFE_MIN = 0.80
-VALUE_MIN = 0.55
+SAFE_ODDS = (1.30, 1.60)
+VALUE_ODDS = (1.80, 3.00)
 MIN_SAMPLE = 6
 
 
@@ -34,16 +34,27 @@ def _ht_goals(m):
     return None if m.get("ht_home") is None or m.get("ht_away") is None else m["ht_home"] + m["ht_away"]
 
 
+def _odds(p):
+    return f"{1 / p:.2f}".replace(".", ",")
+
+
 def _pick(cands, n_needed=MIN_SAMPLE):
-    """cands: (text, ok, n, ve_smeru_ocekavani). Vrátí (safe, value) jako texty."""
-    good = [(t, ok, n, d, ok / n) for t, ok, n, d in cands if n >= n_needed]
-    safe_c = [c for c in good if c[4] >= SAFE_MIN]
-    safe = min(safe_c, key=lambda c: (c[4], not c[3])) if safe_c else None
-    val_c = [c for c in good if VALUE_MIN <= c[4] < SAFE_MIN and c[3]]
-    value = min(val_c, key=lambda c: c[4]) if val_c else None
+    """cands: (text, ok, n, ve_smeru_ocekavani). Kurz = 1 / pravděpodobnost z historie (mírně opatrná).
+    Safe = kurz 1,30–1,60 (nejblíž 1,45), value = kurz 1,80 a víc, ve směru očekávání (nejpravděpodobnější)."""
+    good = []
+    for t, ok, n, d in cands:
+        if n >= n_needed:
+            p = (ok + 0.5) / (n + 1)
+            good.append((t, ok, n, d, p))
+    safe_c = [c for c in good if SAFE_ODDS[0] <= 1 / c[4] <= SAFE_ODDS[1]]
+    safe = min(safe_c, key=lambda c: (not c[3], abs(1 / c[4] - 1.45))) if safe_c else None
+    val_c = [c for c in good if VALUE_ODDS[0] <= 1 / c[4] <= VALUE_ODDS[1] and c[3]]
+    value = max(val_c, key=lambda c: c[4]) if val_c else None
 
     def txt(c):
-        return f"{c[0]}  ·  {c[1]}/{c[2]} ({c[4]:.0%})".replace("%", " %") if c else "– (žádná dost jistá sázka)"
+        if not c:
+            return "– (žádná sázka v tomhle kurzu)"
+        return f"{c[0]}  ·  kurz ~{_odds(c[4])}  ·  {c[1]}/{c[2]}"
     return txt(safe), txt(value)
 
 
