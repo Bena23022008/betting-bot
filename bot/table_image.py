@@ -1,22 +1,25 @@
-"""Vykreslí tabulku zápasu jako PNG ve stylu Excelu (mřížka, barevná hlavička, bloky)."""
+"""Tabulky zápasu jako PNG ve stylu stats tabulek Opta Analyst:
+bílý podklad, tmavě fialová hlavička, jemné linky, srovnávací pruhy home vs away, anglické popisky."""
 import io
 import os
+from datetime import date
 
 from PIL import Image, ImageDraw, ImageFont
 
 FONT_DIRS = ["/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu", "/Library/Fonts", "C:/Windows/Fonts"]
 
-HEAD_BG = (31, 78, 121)      # tmavě modrá jako Excel styl tabulky
-HEAD_FG = (255, 255, 255)
-SEC_BG = (189, 215, 238)     # světle modrá pro bloky
-SEC_FG = (31, 56, 100)
-ROW_A = (255, 255, 255)
-ROW_B = (242, 242, 242)
-GRID = (191, 191, 191)
-TEXT = (33, 33, 33)
-SUM_BG = (255, 242, 204)     # žlutá pro součet
-EXP_FG = (0, 97, 0)          # zelená pro řádek „čekám“
-TITLE_BG = (68, 114, 196)
+PURPLE = (29, 10, 48)        # #1d0a30 – barva Analyst
+PURPLE_2 = (58, 28, 92)
+WHITE = (255, 255, 255)
+MUTED = (118, 106, 133)
+LINE = (230, 226, 236)
+SEC_BG = (245, 242, 249)
+TEXT = (29, 10, 48)
+HOME = (122, 63, 242)        # fialová pro domácí
+AWAY = (0, 179, 164)         # tyrkysová pro hosty
+EXP_BG = (237, 228, 252)
+TOT_BG = (255, 236, 179)
+BAR_BG = (238, 235, 242)
 
 
 def _font(bold=False, size=15):
@@ -28,51 +31,122 @@ def _font(bold=False, size=15):
     return ImageFont.load_default()
 
 
+def _num(t):
+    try:
+        return float(str(t).rstrip("%"))
+    except ValueError:
+        return None
+
+
+def _fit(d, text, font, w):
+    while d.textlength(text, font=font) > w and len(text) > 3:
+        text = text[:-2] + "…"
+    return text
+
+
 def render_png(title, subtitle, home, away, rows):
-    f, fb, ft = _font(), _font(True), _font(True, 17)
-    widths = [190, 130, 130, 70]
-    rh = 28
-    W = sum(widths) + 1
-    n_rows = len(rows) + 1
-    H = 56 + n_rows * rh + 1
-    img = Image.new("RGB", (W, H), ROW_A)
+    f, fb, fs, ft = _font(size=14), _font(True, 14), _font(True, 11), _font(True, 19)
+    widths = [170, 150, 150, 70]
+    W = sum(widths)
+    rh, sh = 34, 26
+    H = 70 + 34 + sum(sh if r[1] is None else rh for r in rows) + 6
+    img = Image.new("RGB", (W, H), WHITE)
     d = ImageDraw.Draw(img)
 
-    # titulek
-    d.rectangle([0, 0, W, 55], fill=TITLE_BG)
-    d.text((10, 6), title, font=ft, fill=HEAD_FG)
-    d.text((10, 31), subtitle, font=f, fill=(222, 235, 247))
+    d.rectangle([0, 0, W, 69], fill=PURPLE)
+    d.text((14, 10), _fit(d, title, ft, W - 28), font=ft, fill=WHITE)
+    d.text((14, 42), _fit(d, subtitle, f, W - 28), font=f, fill=(196, 182, 214))
 
-    def cell(x, y, w, text, bg, fg, font, align="center"):
-        d.rectangle([x, y, x + w, y + rh], fill=bg, outline=GRID)
-        tw = d.textlength(text, font=font)
-        tx = x + 8 if align == "left" else x + (w - tw) / 2
-        d.text((tx, y + 6), text, font=font, fill=fg)
-
-    y = 56
-    x = 0
-    for w, t in zip(widths, ["", home[:16], away[:16], "Součet"]):
-        cell(x, y, w, t, HEAD_BG, HEAD_FG, fb)
+    y = 70
+    d.rectangle([0, y, W, y + 33], fill=PURPLE_2)
+    d.text((14, y + 10), "LAST 15 MATCHES", font=fs, fill=(196, 182, 214))
+    x = widths[0]
+    for w, t, col in ((widths[1], home, HOME), (widths[2], away, AWAY)):
+        t = _fit(d, t.upper(), fs, w - 30)
+        d.ellipse([x + 14, y + 13, x + 22, y + 21], fill=col)
+        d.text((x + 28, y + 10), t, font=fs, fill=WHITE)
         x += w
-    y += rh
-    stripe = 0
+    d.text((x + (widths[3] - d.textlength("TOTAL", font=fs)) / 2, y + 10), "TOTAL", font=fs, fill=WHITE)
+    y += 34
+
     for r in rows:
-        if r[1] is None:  # blok
-            d.rectangle([0, y, W - 1, y + rh], fill=SEC_BG, outline=GRID)
-            d.text((8, y + 6), r[0], font=fb, fill=SEC_FG)
-            stripe = 0
-        else:
-            bg = ROW_A if stripe % 2 == 0 else ROW_B
-            exp = r[0] == "čekám"
-            fg = EXP_FG if exp else TEXT
-            fnt = fb if exp else f
-            x = 0
-            for i, (w, t) in enumerate(zip(widths, r)):
-                cbg = SUM_BG if i == 3 and t else bg
-                cell(x, y, w, t, cbg, fg, fb if i == 3 and t else fnt, "left" if i == 0 else "center")
-                x += w
-            stripe += 1
+        if r[1] is None:
+            d.rectangle([0, y, W, y + sh - 1], fill=SEC_BG)
+            d.text((14, y + 7), r[0].upper(), font=fs, fill=MUTED)
+            y += sh
+            continue
+        exp = r[0] == "Expected"
+        if exp:
+            d.rectangle([0, y, W, y + rh - 1], fill=EXP_BG)
+        d.text((14, y + 9), r[0], font=fb if exp else f, fill=TEXT)
+        a, b = _num(r[1]), _num(r[2])
+        mx = max(a or 0, b or 0) or 1
+        x = widths[0]
+        for w, t, v, col in ((widths[1], r[1], a, HOME), (widths[2], r[2], b, AWAY)):
+            best = v is not None and v == mx and a != b
+            d.text((x + 14, y + 5), t, font=fb if (best or exp) else f, fill=TEXT)
+            if v is not None:  # srovnávací pruh
+                bx0, bx1 = x + 14, x + w - 16
+                d.rounded_rectangle([bx0, y + 24, bx1, y + 27], radius=2, fill=BAR_BG)
+                d.rounded_rectangle([bx0, y + 24, bx0 + max(4, (bx1 - bx0) * v / mx), y + 27], radius=2, fill=col)
+            x += w
+        if r[3]:
+            t = r[3]
+            tw = d.textlength(t, font=fb)
+            cx = x + (widths[3] - tw) / 2
+            d.rounded_rectangle([cx - 8, y + 6, cx + tw + 8, y + 27], radius=10, fill=TOT_BG)
+            d.text((cx, y + 9), t, font=fb, fill=TEXT)
+        d.line([0, y + rh - 1, W, y + rh - 1], fill=LINE)
         y += rh
     buf = io.BytesIO()
     img.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
+def render_h2h(rows, cols, width):
+    """Vzájemné zápasy; cols = [(klíč, popisek)]. Vrací PIL obrázek."""
+    f, fb, fs = _font(size=13), _font(True, 13), _font(True, 11)
+    rh = 30
+    extra = [72] * len(cols)
+    base = [74, 0, 58]
+    base[1] = max(190, width - base[0] - base[2] - sum(extra))
+    widths = base + extra
+    W = max(width, sum(widths))
+    H = 34 + 28 + rh * len(rows) + 4
+    img = Image.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 33], fill=PURPLE)
+    d.text((14, 9), f"HEAD TO HEAD · LAST {len(rows)}", font=_font(True, 14), fill=WHITE)
+    y, x = 34, 0
+    d.rectangle([0, y, W, y + 27], fill=PURPLE_2)
+    for i, (w, t) in enumerate(zip(widths, ["DATE", "MATCH", "FT"] + [lab.upper() for _, lab in cols])):
+        tw = d.textlength(t, font=fs)
+        d.text((x + 10 if i == 1 else x + (w - tw) / 2, y + 7), t, font=fs, fill=WHITE)
+        x += w
+    y += 28
+    for r in rows:
+        vals = [date.fromisoformat(r["date"]).strftime("%d/%m/%y"), f"{r['home']} – {r['away']}", r["ft"]] + \
+               [r.get(k) or "" for k, _ in cols]
+        x = 0
+        for j, (w, t) in enumerate(zip(widths, vals)):
+            font = fb if j == 2 else f
+            t = _fit(d, t, font, w - 14)
+            tw = d.textlength(t, font=font)
+            if j == 2:
+                d.rounded_rectangle([x + (w - tw) / 2 - 7, y + 5, x + (w + tw) / 2 + 7, y + 25], radius=9, fill=TOT_BG)
+            d.text((x + 10 if j == 1 else x + (w - tw) / 2, y + 8), t, font=font, fill=MUTED if j == 0 else TEXT)
+            x += w
+        d.line([0, y + rh - 1, W, y + rh - 1], fill=LINE)
+        y += rh
+    return img
+
+
+def stack_png(top_png, bottom_img):
+    top = Image.open(io.BytesIO(top_png)).convert("RGB")
+    W = max(top.width, bottom_img.width)
+    out = Image.new("RGB", (W, top.height + 16 + bottom_img.height), WHITE)
+    out.paste(top, (0, 0))
+    out.paste(bottom_img, (0, top.height + 16))
+    buf = io.BytesIO()
+    out.save(buf, "PNG", optimize=True)
     return buf.getvalue()

@@ -14,6 +14,25 @@ from .rules import baselines, bet_builder, evaluate, team_profile
 OUT = os.environ.get("BOT_OUT_DIR", "site")
 
 
+_AF_API = None
+
+
+def get_h2h(m, today):
+    from . import h2h
+    try:
+        hid, aid = str(m["home_id"]), str(m["away_id"])
+        if ":" in hid and ":" in aid:
+            div, hn = hid.split(":", 1)
+            rows = h2h.from_fduk(div, hn, aid.split(":", 1)[1], today)
+            return rows, h2h.summary(rows, hn)
+        if _AF_API is not None and _AF_API.budget.can():
+            rows = h2h.from_af(_AF_API, hid, aid, today)
+            return rows, h2h.summary(rows, m["home"])
+    except Exception as e:
+        print(f"  ! H2H {m['home']} – {m['away']}: {e}")
+    return [], None
+
+
 def target_date(now, tz):
     """Den, pro který se tipuje: BOT_DAY=today|tomorrow (výchozí zítřek, běh v 18:00)."""
     d = now.astimezone(tz).date()
@@ -63,8 +82,10 @@ def collect_fduk(now, tz):
 
 
 def collect_af(key, now, tz):
+    global _AF_API
     budget = AF.Budget(C.DAILY_BUDGET)
     api = AF.Client(key, budget)
+    _AF_API = api
     warning = None
 
     # 1) zápasy cílového dne (1 dotaz), jen sledované soutěže
@@ -202,13 +223,18 @@ def main():
     base = baselines([p for _, hp, ap in prepared for p in (hp, ap) if p["n"] >= C.MIN_MATCHES])
     for m, hp, ap in prepared:
         tips, exp, compare = evaluate(m, hp, ap, base)
+        h2h_rows, h2h_sum = get_h2h(m, now.astimezone(tz).date())
+        analysis = write_analysis(m, hp, ap, exp, compare, tips)
+        if h2h_sum:
+            analysis.insert(max(0, len(analysis) - 1), h2h_sum)
         results.append({
             "match": f"{m['home']} – {m['away']}",
             "competition": m["competition"],
             "kickoff": parse_dt(m["date"]).astimezone(tz).isoformat(),
             "home": m["home"], "away": m["away"],
             "table": stats_table(hp, ap, exp),
-            "analysis": write_analysis(m, hp, ap, exp, compare, tips),
+            "analysis": analysis,
+            "h2h": h2h_rows,
             "tips": tips,
             "builder": bet_builder(tips),
         })

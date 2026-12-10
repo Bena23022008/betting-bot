@@ -32,8 +32,13 @@ def _png(m):
     try:
         from .table_image import render_png
         d = datetime.fromisoformat(m["kickoff"])
-        return render_png(m["match"], f"{m['competition']} · {d:%d.%m. %H:%M} · posledních 15 zápasů",
-                          m["home"], m["away"], m.get("table") or [])
+        png = render_png(m["match"], f"{m['competition']} · {d:%d.%m. %H:%M} · last 15 matches",
+                         m["home"], m["away"], m.get("table") or [])
+        if m.get("h2h"):
+            from .table_image import render_h2h, stack_png
+            from .render import h2h_columns
+            png = stack_png(png, render_h2h(m["h2h"], h2h_columns(m["h2h"]), 540))
+        return png
     except Exception as e:  # bez Pillow -> textová tabulka
         print(f"  ! obrázek tabulky: {e}")
         return None
@@ -56,6 +61,10 @@ def match_messages(m):
 
 
 def build_messages(payload, site_url=None):
+    one = int(os.environ.get("DISCORD_MAX_MATCHES") or 0)
+    if one:  # ladění vzhledu: jen prvních N zápasů, bez souhrnu
+        ms = sorted(payload.get("matches", []), key=lambda m: -len(m.get("tips", [])))[:one]
+        return [x for m in ms for x in match_messages(m)]
     day = payload.get("day_label") or f"{datetime.fromisoformat(payload['generated']):%d.%m.%Y}"
     out = []
     head = f"# ⚽ Tipy na {day}"

@@ -21,7 +21,8 @@ def stats_table(hp, ap, exp=None):
                 ap.get(key + "_away") if ap.get(key + "_away") is not None else ap.get(key))
 
     def row(label, a, b, tot=None, f=fmt):
-        return [label, f(a), f(b), "" if tot is None else fmt(tot)]
+        en = lambda v: v.replace(",", ".")  # tabulka je anglicky
+        return [label, en(f(a)), en(f(b)), "" if tot is None else en(fmt(tot))]
 
     eg = exp.get("goals") or (None, None)
     ec = exp.get("corners") or (None, None)
@@ -31,28 +32,28 @@ def stats_table(hp, ap, exp=None):
     sf, sa = hv("sot_for"), hv("sot_against")
     s = lambda x, y: None if x is None or y is None else x + y
     return [
-        ["Zápasů v datech", str(hp["n"]), str(ap["n"]), ""],
-        ["GÓLY (doma / venku)", None, None, None],
-        row("dá", gf[0], gf[1]),
-        row("dostane", ga[0], ga[1]),
-        row("čekám", eg[0], eg[1], s(*eg)),
-        row("skóruje v", hp["score_rate"], ap["score_rate"], f=_pct),
-        ["ROHY (doma / venku)", None, None, None],
-        row("kope", cf[0], cf[1]),
-        row("povolí", ca[0], ca[1]),
-        row("čekám", ec[0], ec[1], s(*ec)),
-        ["STŘELY NA BRANKU", None, None, None],
-        row("dá", sf[0], sf[1]),
-        row("povolí", sa[0], sa[1]),
-        ["KARTY", None, None, None],
-        row("žluté", hp["yellow"], ap["yellow"], s(hp["yellow"], ap["yellow"])),
-        ["FAULY", None, None, None],
-        row("fauluje", hp["fouls"], ap["fouls"]),
-        row("je faulován", hp["fouls_drawn"], ap["fouls_drawn"]),
-        row("čekám", ef[0], ef[1], s(*ef)),
-        ["POLOČAS", None, None, None],
-        row("remíza", hp["ht_draw_rate"], ap["ht_draw_rate"], f=_pct),
-        row("góly v 1. pol.", hp["ht_goals"], ap["ht_goals"]),
+        ["Matches", str(hp["n"]), str(ap["n"]), ""],
+        ["GOALS (home / away)", None, None, None],
+        row("Scored", gf[0], gf[1]),
+        row("Conceded", ga[0], ga[1]),
+        row("Expected", eg[0], eg[1], s(*eg)),
+        row("Scored in", hp["score_rate"], ap["score_rate"], f=_pct),
+        ["CORNERS (home / away)", None, None, None],
+        row("Won", cf[0], cf[1]),
+        row("Conceded", ca[0], ca[1]),
+        row("Expected", ec[0], ec[1], s(*ec)),
+        ["SHOTS ON TARGET", None, None, None],
+        row("For", sf[0], sf[1]),
+        row("Against", sa[0], sa[1]),
+        ["CARDS", None, None, None],
+        row("Yellow cards", hp["yellow"], ap["yellow"], s(hp["yellow"], ap["yellow"])),
+        ["FOULS", None, None, None],
+        row("Committed", hp["fouls"], ap["fouls"]),
+        row("Suffered", hp["fouls_drawn"], ap["fouls_drawn"]),
+        row("Expected", ef[0], ef[1], s(*ef)),
+        ["HALF-TIME", None, None, None],
+        row("HT draw", hp["ht_draw_rate"], ap["ht_draw_rate"], f=_pct),
+        row("1st-half goals", hp["ht_goals"], ap["ht_goals"]),
     ]
 
 
