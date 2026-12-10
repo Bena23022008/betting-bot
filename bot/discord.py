@@ -62,7 +62,7 @@ def _analysis_png(m):
         bb = m.get("builder")
         if bb:
             items.append(("Bet builder", f"{' + '.join(bb['legs'])} {bb['stars']}", "bb"))
-        return render_analysis(f"Rozbor: {m['home']} vs {m['away']}", items)
+        return render_analysis("ROZBOR ZÁPASU", items)
     except Exception as e:
         print(f"  ! obrázek rozboru: {e}")
         return None
@@ -79,7 +79,8 @@ def match_messages(m):
     if png:
         an = _analysis_png(m)
         if an:
-            return [(head, [png, an])]
+            from .table_image import join_pngs
+            return [(head, [join_pngs([png, an])])]
         return [(f"{head}\n{body}"[:LIMIT], [png])]
     one = f"{head}\n{_table(m)}\n{body}"
     if len(one) <= LIMIT:

@@ -366,3 +366,17 @@ def render_analysis(title, items, width=1696):
     buf = io.BytesIO()
     img.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+def join_pngs(pngs, gap=10):
+    """Spojí obrázky pod sebe do jednoho (stejná šířka, bílé pozadí)."""
+    ims = [Image.open(io.BytesIO(p)).convert("RGB") for p in pngs]
+    W = max(i.width for i in ims)
+    out = Image.new("RGB", (W, sum(i.height for i in ims) + gap * (len(ims) - 1)), WHITE)
+    y = 0
+    for i in ims:
+        out.paste(i, (0, y))
+        y += i.height + gap
+    buf = io.BytesIO()
+    out.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
