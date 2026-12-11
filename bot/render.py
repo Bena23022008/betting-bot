@@ -75,6 +75,24 @@ def render_html(payload):
         for b in payload.get("builders", [])
     ) or '<tr><td colspan="3">Žádný bet builder.</td></tr>'
 
+    pk = payload.get("picks") or {}
+
+    def _leg(x):
+        src = f"Betano {x['odds']}" if x["real"] else f"~{x['odds']} odhad"
+        return f"{escape(x['tip'])} <small>({src}, vyšlo {x['hits']}, forma {x.get('form') or '–'})</small>"
+    picks_html = ""
+    if pk.get("builder"):
+        b = pk["builder"]
+        picks_html += (f"<h3>🥇 Bet builder dne: {escape(b['match'])} {_when(b['kickoff'])} · kurz ~{b['odds_txt']} · šance ~{b['prob']:.0%}</h3><ol>"
+                       + "".join(f"<li>{_leg(x)}</li>" for x in b["legs"]) + "</ol>")
+    for tk in pk.get("tickets") or []:
+        picks_html += (f"<h3>🎟️ {escape(tk['name'])} · kurz ~{tk['odds_txt']} · šance ~{tk['prob']:.0%}</h3><ol>"
+                       + "".join(f"<li><b>{escape(x['match'])}</b> {_when(x['kickoff'])}: {_leg(x)}</li>" for x in tk["legs"]) + "</ol>")
+    if picks_html:
+        picks_html = ("<h2>🎯 Doporučení dne</h2><div class='wrap' style='padding:4px 16px'>" + picks_html +
+                      "<p class='muted' style='font-size:13px'>Šance je odhad ze statistik (nohy se berou jako nezávislé). "
+                      "U karet Betano počítá i červené.</p></div>")
+
     cards = []
     for m in payload["matches"]:
         rows = m.get("table", [])
@@ -164,6 +182,7 @@ table a{{color:#7a3ff2}}
 <h2>🏆 Nejjistější safe tipy</h2>
 <div class="wrap"><table><thead><tr><th>#</th><th>Tip a proč</th><th>Zápas</th><th>Čas</th></tr></thead>
 <tbody>{top_rows}</tbody></table></div>
+{picks_html}
 <h2>🧩 Bet buildery</h2>
 <div class="wrap"><table><thead><tr><th>Zápas</th><th>Bet builder</th><th>Jistota</th></tr></thead>
 <tbody>{bb_rows}</tbody></table></div>

@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-from .main import _builder, tips_from_reasons, top_and_builders, write
+from .main import _builder, picks, tips_from_reasons, top_and_builders, write
 
 MAX_SUMMARY = 700
 MAX_ITEM = 260
@@ -114,6 +114,7 @@ def merge(payload, ai):
             r["analysis"].append("👉 Safe tipy: " + ", ".join(f"{t['tip']} {t['stars']}" for t in r["tips"]) + ".")
 
     payload["top"], payload["builders"] = top_and_builders(payload["matches"])
+    payload["picks"] = picks(payload["matches"])
     payload["ai_report"] = {"analysed": analysed, "dropped": dropped_total, "notes": report}
     return payload
 

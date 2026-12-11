@@ -166,6 +166,19 @@ def build_messages(payload, site_url=None):
         lines.append("Žádný tip neprošel kontrolami.")
     for i, t in enumerate(top, 1):
         lines.append(f"**{i}. {t['tip']}** · {t['match']} {_hm(t['kickoff'])}\n   ↳ {t['why']}")
+    pk = payload.get("picks") or {}
+    def _leg(x):
+        src = f"Betano {x['odds']}" if x["real"] else f"~{x['odds']} odhad"
+        return f"{x['tip']} ({src}, vyšlo {x['hits']}, forma {x.get('form') or '–'})"
+    if pk.get("builder"):
+        b = pk["builder"]
+        lines.append(f"## 🥇 Bet builder dne: {b['match']} {_hm(b['kickoff'])} · kurz ~{b['odds_txt']} · šance ~{b['prob']:.0%}")
+        lines += [f"{i}. {_leg(x)}" for i, x in enumerate(b["legs"], 1)]
+    for tk in pk.get("tickets") or []:
+        lines.append(f"## 🎟️ {tk['name']} · kurz ~{tk['odds_txt']} · šance ~{tk['prob']:.0%}")
+        lines += [f"{i}. **{x['match']}** {_hm(x['kickoff'])}: {_leg(x)}" for i, x in enumerate(tk["legs"], 1)]
+    if pk:
+        lines.append("_Šance je odhad ze statistik (nohy se berou jako nezávislé); kurz bet builderu u sázkovky bývá nižší než součin. U karet Betano počítá i červené._")
     if payload.get("builders"):
         lines.append("## 🧩 Bet buildery")
         for b in payload["builders"]:

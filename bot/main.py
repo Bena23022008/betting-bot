@@ -178,7 +178,7 @@ def tips_from_reasons(reasons):
     safe = sorted((x for x in reasons if x["kind"] == "safe"), key=lambda x: -x["p"])
     return [{"tip": x["tip"], "market": x["block"], "price": x["price"], "real": x["real"],
              "stars": f"{x['book']} @{x['odds']}" if x["real"] else f"@{x['odds']} odhad", "strength": x["p"],
-             "hits": f"{x['ok']}/{x['n']}",
+             "hits": f"{x['ok']}/{x['n']}", "form": x.get("form"), "odds_txt": x["odds"],
              "why": f"vyšlo {x['ok']}/{x['n']}, forma {x['form']}, " + (f"{x['book']} {x['odds']}" if x["real"] else f"odhad kurzu {x['odds']}")}
             for x in safe]
 
@@ -189,6 +189,52 @@ def top_and_builders(results):
     builders = sorted(({**r["builder"], "match": r["match"], "kickoff": r["kickoff"]} for r in results if r["builder"]),
                       key=lambda b: -b["prob"])[:8]
     return top, builders
+
+
+def _fmt(x):
+    return f"{x:.2f}".replace(".", ",")
+
+
+def picks(results):
+    """Doporučení dne: nejlepší bet builder (jeden zápas) a 2 tikety přes víc zápasů.
+    Jen safe tipy, které prošly kontrolou sezóny, formy i AI; tikety jen se skutečným kurzem sázkovky."""
+    def leg(r, t):
+        return {"match": r["match"], "kickoff": r["kickoff"], "tip": t["tip"], "odds": t["odds_txt"],
+                "real": t["real"], "hits": t["hits"], "form": t.get("form"), "p": t["strength"], "price": t["price"]}
+
+    best = None
+    for r in results:
+        b = r.get("builder")
+        if not b:
+            continue
+        legs = [leg(r, t) for name in b["legs"] for t in r["tips"] if t["tip"] == name]
+        key = (all(x["real"] for x in legs), len(legs) >= 3, b["prob"])
+        if best is None or key > best[0]:
+            best = (key, {"match": r["match"], "kickoff": r["kickoff"], "legs": legs, "odds": b["odds"],
+                          "odds_txt": _fmt(b["odds"]), "prob": b["prob"], "real": key[0]})
+    best = best[1] if best else None
+
+    # nejjistější tip se skutečným kurzem z každého zápasu (kromě zápasu bet builderu)
+    pool = []
+    for r in results:
+        if best and r["match"] == best["match"]:
+            continue
+        cand = [t for t in r["tips"] if t["real"]]
+        if cand:
+            t = max(cand, key=lambda t: (t["strength"], t.get("form") or ""))
+            pool.append(leg(r, t))
+    pool.sort(key=lambda x: (-x["p"], x["kickoff"]))
+    tickets = []
+    for name, part in (("Jistější tiket", pool[:3]), ("Odvážnější tiket", pool[3:6])):
+        if len(part) < 2:
+            continue
+        prob, price = 1.0, 1.0
+        for x in part:
+            prob *= x["p"]
+            price *= x["price"]
+        tickets.append({"name": name, "legs": sorted(part, key=lambda x: x["kickoff"]), "odds": price,
+                        "odds_txt": _fmt(price), "prob": prob})
+    return {"builder": best, "tickets": tickets}
 
 
 def _builder(tips):
@@ -360,10 +406,11 @@ def main():
         })
 
     top, builders = top_and_builders(results)
+    pk = picks(results)
     comps = sorted({m["competition"] for m in upcoming})
     td = target_date(now, tz)
     payload = {"generated": now.astimezone(tz).isoformat(), "day_label": f"{td:%d.%m.%Y}", "day": td.isoformat(), "competitions": comps or ["dnes nic"],
-               "matches": results, "top": top, "builders": builders, "warning": warning,
+               "matches": results, "top": top, "builders": builders, "picks": pk, "warning": warning,
                "requests_used": used, "requests_remaining": remaining}
     write(payload)
     print(f"Hotovo: {len(results)} zápasů, {len(top)} top tipů, dotazů {used} (zbývá {remaining}).")
