@@ -16,7 +16,7 @@ VALUE_ODDS = (1.80, 3.00)
 MIN_SAMPLE = 6
 SCORER_MIN_APPS = 5
 SCORER_MIN_GOALS = 3
-SCORER_MAX_P = 0.70  # ani nejlepší střelec nedá gól častěji než ~70 % zápasů
+SCORER_MAX_P = 0.65  # ani nejlepší střelec nedá gól častěji než ~65 % zápasů (kurz ~1,54)
 
 
 def _pct(x):
@@ -318,7 +318,9 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
                 return False  # hráč nedal gól v posledních 5 zápasech
             return c["n5"] >= 3 and c["scored5"] >= need
 
-        safe_c = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and form_ok(c, 4)]
+        # safe tip na střelce jen se známou formou hráče (góly v posl. 5 zápasech z denních snímků)
+        safe_c = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and form_ok(c, 4)
+                  and c["rec"] is not None and c["rec"][0] >= 3]
         val_c = [c for c in cands if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and form_ok(c, 3)]
         sc_pick = max(safe_c, key=lambda c: c["p"]) if safe_c else None
         vc_pick = max(val_c, key=lambda c: c["p"]) if val_c else None
