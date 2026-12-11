@@ -259,7 +259,7 @@ def main():
         print(f"== {m['home']} – {m['away']}")
         table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set, odds_by_idx.get(i))
         for x in reasons:
-            print(f"    {x['kind']} {x['block']}: {x['tip']} @{x['odds']} {x['ok']}/{x['n']} forma {x['form']}")
+            print(f"    {x['kind']} {x['block']}: {x['tip']} @{x['odds']} {'(' + x['book'] + ')' if x['real'] else '(odhad)'} {x['ok']}/{x['n']} forma {x['form']}")
         # hlavní tipy = jen safe tipy, které prošly všemi kontrolami (sezóna, forma, směr)
         safe = sorted((x for x in reasons if x["kind"] == "safe"), key=lambda x: -x["p"])
         tips = [{"tip": x["tip"], "market": x["block"], "price": x["price"], "real": x["real"],
