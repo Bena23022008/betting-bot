@@ -104,7 +104,47 @@ def match_messages(m):
     return [(f"{head}\n{_table(m)}"[:LIMIT], None), (body[:LIMIT], None)]
 
 
+def block_messages(payload, block, site_url=None):
+    """Jen tipy z jednoho bloku (např. Střelci) – doplnění k už odeslaným zápasům, bez opakování tabulek."""
+    day = payload.get("day_label") or ""
+    lines = [f"# ⚽ {block} na {day} (doplnění)"]
+    n = 0
+    for m in payload.get("matches", []):
+        xs = [x for x in m.get("reasons") or [] if x.get("block") == block]
+        dropped = [d for d in (m.get("ai") or {}).get("dropped", []) if d.get("block") == block]
+        if not xs and not dropped:
+            continue
+        lines.append(f"## {m['match']} ({m['competition']}, {_hm(m['kickoff'])})")
+        for x in xs:
+            n += 1
+            lab = "🟢 SAFE" if x["kind"] == "safe" else "🟠 VALUE"
+            lines.append(f"**{lab}: {x['tip']}** · ~{x['odds']} odhad\n   ↳ {x['why']}")
+        for d in dropped:
+            lines.append(f"❌ AI vyřadila: {d['tip']} – {d['reason']}")
+    if n == 0:
+        lines.append("Dnes žádný tip na střelce neprošel kontrolami.")
+    if site_url:
+        lines.append(f"\nCelý rozbor s tabulkami: {site_url}")
+    lines.append("_Kurzy na střelce jsou odhad ze statistik, žádná záruka. Sestavy zkontroluj hodinu před výkopem._")
+    out, cur = [], ""
+    for line in lines:
+        while len(line) > LIMIT:
+            out.append(cur) if cur else None
+            cur = ""
+            out.append(line[:LIMIT])
+            line = line[LIMIT:]
+        if len(cur) + len(line) + 1 > LIMIT:
+            out.append(cur)
+            cur = ""
+        cur += line + "\n"
+    out.append(cur)
+    return [(x, None) for x in out if x.strip()]
+
+
 def build_messages(payload, site_url=None):
+    only = os.environ.get("DISCORD_ONLY_BLOCK")
+    if only:
+        return block_messages(payload, only, site_url)
     one = int(os.environ.get("DISCORD_MAX_MATCHES") or 0)
     if one:  # ladění vzhledu: jen prvních N zápasů, bez souhrnu
         ms = sorted(payload.get("matches", []),

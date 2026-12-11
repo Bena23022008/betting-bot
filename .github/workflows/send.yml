@@ -15,6 +15,9 @@ on:
       max_matches:
         description: "Kolik zápasů poslat do Discordu (0 = všechny)"
         default: "0"
+      only_block:
+        description: "Poslat do Discordu jen tipy z bloku (např. Střelci), prázdné = všechno"
+        default: ""
 
 permissions:
   contents: write
@@ -55,6 +58,7 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_MAX_MATCHES: ${{ inputs.max_matches || '0' }}
+          DISCORD_ONLY_BLOCK: ${{ inputs.only_block || '' }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: python -m bot.discord site/tips.json
       - name: Označit jako odeslané
