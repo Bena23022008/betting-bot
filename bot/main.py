@@ -268,15 +268,15 @@ def main():
                 if not code:
                     continue
                 sides = {}
+                found = []
                 for side in ("home", "away"):
-                    lst = SC.for_team(sc_db, code, m[side])
-                    if not lst and ":" in str(m.get(f"{side}_id")):
-                        lst = SC.for_team(sc_db, code, str(m[f"{side}_id"]).split(":", 1)[1])
+                    alt = str(m[f"{side}_id"]).split(":", 1)[1] if ":" in str(m.get(f"{side}_id")) else None
+                    hit, lst = SC.for_team(sc_db, code, m[side], alt)
                     sides[side] = [{**p, "recent": SC.recent_form(sc_db, p["id"])} for p in lst[:3]]
+                    found.append(f"{m[side]} -> {hit or '?'}")
+                print(f"  střelci {code}: " + ", ".join(found))
                 if sides["home"] or sides["away"]:
                     m["scorers"] = sides
-                else:
-                    print(f"  ! střelci: nenašel jsem {m['home']} / {m['away']} ({code})")
         except Exception as e:
             print(f"! střelci (football-data.org): {e}")
 

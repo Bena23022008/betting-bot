@@ -45,7 +45,7 @@ jobs:
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
-          ODDSPAPI_KEY: ${{ inputs.test && '' || secrets.ODDSPAPI_KEY }}
+          ODDSPAPI_KEY: ${{ !inputs.test && secrets.ODDSPAPI_KEY || '' }}
           BOT_DAY: ${{ inputs.day || 'tomorrow' }}
         run: python -m bot.main
       - name: Uložit data pro AI (větev data)

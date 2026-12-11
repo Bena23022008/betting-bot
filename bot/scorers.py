@@ -10,7 +10,11 @@ import time
 import urllib.error
 import urllib.request
 
-from .names import match_team
+import difflib
+import re
+import unicodedata
+
+from .names import STOP, full_name
 
 BASE = "https://api.football-data.org/v4"
 CODES = ["PL", "PD", "BL1", "SA", "FL1", "DED", "PPL", "CL"]
@@ -63,7 +67,7 @@ def load(key, day):
             names = [x for x in (t.get("shortName"), t.get("name")) if x]
             if not names or not p.get("name"):
                 continue
-            row = {"id": p.get("id"), "name": p["name"], "goals": s.get("goals") or 0,
+            row = {"id": p.get("id"), "tid": t.get("id"), "team": t.get("name"), "name": p["name"], "goals": s.get("goals") or 0,
                    "apps": s.get("playedMatches") or played.get(t.get("id")) or 0, "pens": s.get("penalties") or 0, "comp": code}
             for n in names:
                 teams.setdefault(code, {}).setdefault(n, []).append(row)
@@ -108,7 +112,36 @@ def code_for(m):
     return None
 
 
-def for_team(db, code, name):
+def _plain(s):
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    return " ".join(w for w in re.split(r"[\s\-\.']+", s) if w and w not in STOP)
+
+
+def _strict(queries, by_team):
+    """Přísné párování týmu: přesná shoda, jinak jednoznačná podshoda, jinak velmi blízká shoda.
+    Když by to mohl být víc než jeden tým (např. Paris FC × Paris Saint-Germain), radši nic."""
+    cands = {name: _plain(name) for name in by_team}
+    tid = lambda name: (by_team[name][0].get("tid") if by_team[name] else name)
+    qs = [_plain(q) for q in queries if q]
+    for q in qs:
+        hit = {tid(n): n for n, c in cands.items() if c == q}
+        if len(hit) == 1:
+            return next(iter(hit.values()))
+    for q in qs:
+        hit = {tid(n): n for n, c in cands.items() if c and q and (c in q.split() or q in c.split()
+                                                                  or (len(c) > 4 and c in q) or (len(q) > 4 and q in c))}
+        if len(hit) == 1:
+            return next(iter(hit.values()))
+    for q in qs:
+        close = difflib.get_close_matches(q, list(cands.values()), n=3, cutoff=0.8)
+        hit = {tid(n): n for n, c in cands.items() if c in close}
+        if len(hit) == 1:
+            return next(iter(hit.values()))
+    return None
+
+
+def for_team(db, code, *names):
     by_team = ((db or {}).get("teams") or {}).get(code) or {}
-    hit = match_team(name, list(by_team)) if by_team else None
-    return sorted(by_team.get(hit, []), key=lambda p: (p["goals"] / max(p["apps"], 1), p["goals"]), reverse=True) if hit else []
+    hit = _strict([*names, *(full_name(n) for n in names if n)], by_team) if by_team else None
+    lst = by_team.get(hit, []) if hit else []
+    return hit, sorted(lst, key=lambda p: (p["goals"] / max(p["apps"], 1), p["goals"]), reverse=True)
