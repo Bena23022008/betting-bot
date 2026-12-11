@@ -10,6 +10,10 @@ on:
         type: choice
         options: [tomorrow, today]
         default: tomorrow
+      test:
+        description: "Jen test (bez kurzů, bez uložení a bez nasazení webu)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,16 +45,20 @@ jobs:
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
-          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          ODDSPAPI_KEY: ${{ inputs.test && '' || secrets.ODDSPAPI_KEY }}
           BOT_DAY: ${{ inputs.day || 'tomorrow' }}
         run: python -m bot.main
       - name: Uložit data pro AI (větev data)
+        if: ${{ !inputs.test }}
         run: scripts/save_data.sh "$(python -c "import json;print(json.load(open('site/tips.json'))['day'])")" site/tips.json
       - uses: actions/configure-pages@v5
+        if: ${{ !inputs.test }}
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ !inputs.test }}
         with:
           path: site
       - name: Nasadit web (zatím bez AI)
+        if: ${{ !inputs.test }}
         uses: actions/deploy-pages@v4
         continue-on-error: true
