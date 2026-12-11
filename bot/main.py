@@ -286,6 +286,15 @@ def main():
         from . import player_sot as PS
         ps_db = PS.load()
         print(f"Hráčská data: {len(ps_db)} týmů v cache API-Football")
+        pitch_db = {}
+        if os.environ.get("PITCHAPI_KEY"):
+            try:
+                from . import pitch as PT
+                PT.sync(os.environ["PITCHAPI_KEY"])
+                pitch_db = PT.load()
+                print(f"Hráčská data PitchAPI: {len(pitch_db)} týmů")
+            except Exception as e:
+                print(f"! PitchAPI: {e}")
         for m in analysed:
             sides = {}
             for side in ("home", "away"):
@@ -293,7 +302,8 @@ def main():
                 if tid is None and not str(m.get(f"{side}_id")).count(":"):
                     tid = m.get(f"{side}_id")
                 alt = str(m[f"{side}_id"]).split(":", 1)[1] if ":" in str(m.get(f"{side}_id")) else None
-                sides[side] = PS.for_team(ps_db, tid, m[side], alt)
+                # PitchAPI má celou sezónu, proto přednost; jinak to, co se nasbíralo z API-Football
+                sides[side] = (PS.for_team(pitch_db, None, m[side], alt) if pitch_db else []) or PS.for_team(ps_db, tid, m[side], alt)
             m["shooters"] = sides
             # forma střelců z tabulky (góly v posl. 5 zápasech), když ještě nejsou denní snímky
             for side in ("home", "away"):
