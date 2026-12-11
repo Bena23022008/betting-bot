@@ -18,20 +18,19 @@ CACHE_DIR = os.environ.get("BOT_CACHE_DIR", "cache")
 MAX_REQ = int(os.environ.get("PITCH_MAX_REQ", "6000"))
 
 # naše soutěže -> (název, země) jak je asi pojmenuje PitchAPI; párování je volné (obsahuje)
-WANTED = [
-    ("premier league", "england"), ("laliga", "spain"), ("la liga", "spain"), ("bundesliga", "germany"),
-    ("serie a", "italy"), ("ligue 1", "france"), ("eredivisie", "netherlands"), ("liga portugal", "portugal"),
-    ("primeira liga", "portugal"), ("pro league", "belgium"), ("first division a", "belgium"),
-    ("super lig", "turkey"), ("süper lig", "turkey"), ("super lig", "türkiye"), ("süper lig", "türkiye"),
-    ("first league", "czech"), ("chance liga", "czech"), ("1. liga", "czech"),
-    ("champions league", ""), ("europa league", ""), ("conference league", ""),
+WANTED = [  # (část názvu, kódy zemí; prázdné = jakákoliv)
+    ("premier league", {"ENG"}), ("laliga", {"ESP"}), ("la liga", {"ESP"}), ("bundesliga", {"GER", "DEU"}),
+    ("serie a", {"ITA"}), ("ligue 1", {"FRA"}), ("eredivisie", {"NED", "NLD"}), ("liga portugal", {"POR", "PRT"}),
+    ("primeira liga", {"POR", "PRT"}), ("pro league", {"BEL"}), ("first division a", {"BEL"}),
+    ("super lig", {"TUR"}), ("süper lig", {"TUR"}), ("1. liga", {"CZE"}), ("chance liga", {"CZE"}),
+    ("champions league", set()), ("europa league", set()), ("conference league", set()),
 ]
 
 
 class Pitch:
     def __init__(self, key):
         self.key, self.used = key.strip(), 0
-        self.debug_left = 2
+        self.debug_left = 6
 
     def get(self, path, **params):
         if self.used >= MAX_REQ:
@@ -147,7 +146,7 @@ def _fetch_match(api, info):
 
 
 def _cached_leagues(api):
-    p = os.path.join(CACHE_DIR, "pitch_leagues.json")
+    p = os.path.join(CACHE_DIR, "pitchv2_leagues.json")
     try:
         if time.time() - os.path.getmtime(p) < 7 * 86400:
             with open(p, encoding="utf-8") as f:
@@ -159,14 +158,13 @@ def _cached_leagues(api):
     chosen = []
     for lg in _items(j):
         name = str(_g(lg, "name") or "").lower()
-        country = str(_g(lg, "country", "country_name", "area") or "")
-        if isinstance(_g(lg, "country"), dict):
-            country = str(_g(lg["country"], "name") or "")
-        country = country.lower()
-        for wn, wc in WANTED:
-            if wn in name and (not wc or wc in country) and "women" not in name and "u2" not in name:
-                chosen.append({"id": _g(lg, "id"), "name": _g(lg, "name"), "country": country})
-                break
+        cc = str(_g(lg, "country_code") or "").upper()
+        for wn, codes in WANTED:
+            rest = name.replace(wn, "", 1).strip()
+            if wn in name and len(rest) <= 10 and not any(ch.isdigit() for ch in rest):
+                if (not codes or cc in codes) and "women" not in name and "u2" not in name and "qualif" not in name:
+                    chosen.append({"id": _g(lg, "id"), "name": _g(lg, "name"), "country": cc})
+                    break
     os.makedirs(CACHE_DIR, exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
         json.dump(chosen, f, ensure_ascii=False)
@@ -188,7 +186,7 @@ def sync(key):
                 info = _match_info(m)
                 if not info["id"]:
                     continue
-                path = os.path.join(CACHE_DIR, f"pitch_{info['id']}.json")
+                path = os.path.join(CACHE_DIR, f"pitchv2_{info['id']}.json")
                 if os.path.exists(path):
                     continue
                 try:
@@ -209,9 +207,7 @@ def sync(key):
 def load():
     """Hráčská data ze všech uložených zápasů PitchAPI (stejný tvar jako player_sot.load)."""
     teams = {}
-    for path in glob.glob(os.path.join(CACHE_DIR, "pitch_*.json")):
-        if path.endswith("pitch_leagues.json"):
-            continue
+    for path in glob.glob(os.path.join(CACHE_DIR, "pitchv2_m_*.json")):
         try:
             with open(path, encoding="utf-8") as f:
                 m = json.load(f)
