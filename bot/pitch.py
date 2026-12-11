@@ -128,8 +128,24 @@ def _fetch_match(api, info):
     api.show("players", pl)
     sh = api.get(f"matches/{info['id']}/shots")
     api.show("shots", sh)
-    players = {pid: {"name": n, "tid": t, "sot": 0, "goals": 0} for pid, n, t in _players(pl, info["teams"])}
-    for s in _items(sh):
+    players = {}
+    for line in _items(pl):
+        p = line.get("player") or {}
+        pid = str(_g(p, "id") or "")
+        if not pid:
+            continue
+        st = {}
+        for grp in line.get("stats") or []:
+            for v in (grp.get("stats") or {}).values():
+                if isinstance(v, dict) and v.get("key"):
+                    st[v["key"]] = (v.get("stat") or {}).get("value")
+        if st and not st.get("minutes_played"):
+            continue  # nenastoupil
+        players[pid] = {"name": _g(p, "name") or "?", "tid": str(_g(line, "team_id")), "sot": 0,
+                        "goals": int(st.get("goals") or 0), "goals_from_stats": "goals" in st}
+    data = sh.get("data", sh) if isinstance(sh, dict) else {}
+    shots = [x for per in (data.get("periods") or []) for x in (per.get("shots") or [])] or _items(sh)
+    for s in shots:
         p = s.get("player") or {}
         pid = str(_g(p, "id") or _g(s, "player_id") or "")
         if not pid:
@@ -140,13 +156,13 @@ def _fetch_match(api, info):
         own = bool(s.get("is_own_goal"))
         if s.get("is_on_target") and not own:
             d["sot"] += 1
-        if str(s.get("event_type") or "").lower() == "goal" and not own:
+        if str(s.get("event_type") or "").lower() == "goal" and not own and not d.get("goals_from_stats"):
             d["goals"] += 1
     return {"date": info["date"], "teams": info["teams"], "players": players}
 
 
 def _cached_leagues(api):
-    p = os.path.join(CACHE_DIR, "pitchv2_leagues.json")
+    p = os.path.join(CACHE_DIR, "pitchv3_leagues.json")
     try:
         if time.time() - os.path.getmtime(p) < 7 * 86400:
             with open(p, encoding="utf-8") as f:
@@ -162,7 +178,7 @@ def _cached_leagues(api):
         for wn, codes in WANTED:
             rest = name.replace(wn, "", 1).strip()
             if wn in name and len(rest) <= 10 and not any(ch.isdigit() for ch in rest):
-                if (not codes or cc in codes) and "women" not in name and "u2" not in name and "qualif" not in name:
+                if (not codes or cc in codes) and "women" not in name and "u2" not in name and "qualif" not in name and "challenger" not in name:
                     chosen.append({"id": _g(lg, "id"), "name": _g(lg, "name"), "country": cc})
                     break
     os.makedirs(CACHE_DIR, exist_ok=True)
@@ -186,7 +202,7 @@ def sync(key):
                 info = _match_info(m)
                 if not info["id"]:
                     continue
-                path = os.path.join(CACHE_DIR, f"pitchv2_{info['id']}.json")
+                path = os.path.join(CACHE_DIR, f"pitchv3_{info['id']}.json")
                 if os.path.exists(path):
                     continue
                 try:
@@ -207,7 +223,7 @@ def sync(key):
 def load():
     """Hráčská data ze všech uložených zápasů PitchAPI (stejný tvar jako player_sot.load)."""
     teams = {}
-    for path in glob.glob(os.path.join(CACHE_DIR, "pitchv2_m_*.json")):
+    for path in glob.glob(os.path.join(CACHE_DIR, "pitchv3_m_*.json")):
         try:
             with open(path, encoding="utf-8") as f:
                 m = json.load(f)

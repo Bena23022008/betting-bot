@@ -16,7 +16,7 @@ on:
         default: false
       pitch_max:
         description: "Max. dotazů na PitchAPI v tomto běhu"
-        default: "6000"
+        default: "1500"
 
 permissions:
   contents: write
@@ -50,7 +50,7 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           ODDSPAPI_KEY: ${{ !inputs.test && secrets.ODDSPAPI_KEY || '' }}
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
-          PITCH_MAX_REQ: ${{ inputs.pitch_max || '6000' }}
+          PITCH_MAX_REQ: ${{ inputs.pitch_max || '1500' }}
           BOT_DAY: ${{ inputs.day || 'tomorrow' }}
         run: python -m bot.main
       - name: Uložit data pro AI (větev data)
