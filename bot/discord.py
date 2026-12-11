@@ -114,18 +114,19 @@ def block_messages(payload, block, site_url=None):
         dropped = [d for d in (m.get("ai") or {}).get("dropped", []) if d.get("block") == block]
         if not xs and not dropped:
             continue
-        lines.append(f"## {m['match']} ({m['competition']}, {_hm(m['kickoff'])})")
+        blk = [f"## {m['match']} ({m['competition']}, {_hm(m['kickoff'])})"]
         for x in xs:
             n += 1
             lab = "🟢 SAFE" if x["kind"] == "safe" else "🟠 VALUE"
-            lines.append(f"**{lab}: {x['tip']}** · ~{x['odds']} odhad\n   ↳ {x['why']}")
+            blk.append(f"**{lab}: {x['tip']}** · ~{x['odds']} odhad\n   ↳ {x['why']}")
         for d in dropped:
-            lines.append(f"❌ AI vyřadila: {d['tip']} – {d['reason']}")
+            blk.append(f"❌ AI vyřadila: {d['tip']} – {d['reason']}")
+        lines.append("\n".join(blk))  # celý zápas v jedné zprávě
     if n == 0:
-        lines.append("Dnes žádný tip na střelce neprošel kontrolami.")
+        lines.append("Dnes žádný tip z tohoto bloku neprošel kontrolami.")
     if site_url:
         lines.append(f"\nCelý rozbor s tabulkami: {site_url}")
-    lines.append("_Kurzy na střelce jsou odhad ze statistik, žádná záruka. Sestavy zkontroluj hodinu před výkopem._")
+    lines.append("_Kurzy na hráče jsou odhad ze statistik, žádná záruka. Sestavy zkontroluj hodinu před výkopem._")
     out, cur = [], ""
     for line in lines:
         while len(line) > LIMIT:
