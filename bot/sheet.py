@@ -168,6 +168,8 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
             if c["real"]:
                 edge = (p * c["real"] - 1) * 100
                 why += f" {_CTX.get('book')} vypisuje {_odds(1 / c['real'])}, výhoda {edge:+.0f} %."
+                if block == "Karty":
+                    why += " Pozor: sázkovka počítá všechny karty (i červené), statistika jen žluté."
             fails = _fails(test)
             if fails:
                 why += " Nevyšel v: " + ", ".join(fails[:4]) + ("…" if len(fails) > 4 else "") + "."
@@ -236,7 +238,7 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
     ctx = (f"{H} má doma ⌀ {fmt(hp.get('yellow_home'))} žlutých, {A} venku {fmt(ap.get('yellow_away'))}."
            + proj_note(proj_y, "žlutých karet") + h2h_note("yellow", "žlutých"))
     tips("Karty", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "yellow"),
-                        [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], proj_y, "žlutých karet", "totals-yellow-cards")))
+                        [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], proj_y, "žlutých karet", "totals-bookings")))
 
     # FAULY
     ef = exp.get("fouls") or (None, None)
