@@ -176,5 +176,6 @@ Safe tip = odhad kurzu 1,30–1,60, ve směru očekávání a musí držet i ve 
 nesmí selhat v obou posledních 2 zápasech týmu). Value tip = odhad kurzu 1,80–3,00 ve směru očekávání.
 Kurz = 1 / úspěšnost v zápasech domácích doma a hostů venku, skutečný kurz u sázkovky se může lišit. Sestavy a rozhodčí zkontroluj hodinu před výkopem.
 Střelci: góly hráče za sezónu (football-data.org) přepočtené podle formy týmu v posledních 5 zápasech a obrany soupeře;
-formu hráče a sestavu ověřuje AI. Jsou to tipy podle statistik, žádná záruka.</p>
+střely hráčů na branku za celou sezónu z PitchAPI (zablokované střely se nepočítají), tip 1+/2+ střely jen když
+drží i v posledních 5 zápasech hráče; formu hráče a sestavu ověřuje AI. Jsou to tipy podle statistik, žádná záruka.</p>
 </main></body></html>"""

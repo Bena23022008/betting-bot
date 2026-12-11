@@ -14,6 +14,8 @@ Výstup: `data/<den>/ai.json` ve větvi `data`, pak spustit workflow `send.yml` 
    **Střelci (blok „Střelci“, tip „Gól: Jméno“)** – povinně ověř: kolik gólů hráč dal v posledních 5 zápasech,
    jestli je zdravý a podle preview v základní sestavě. Vyřaď, když je zraněný, nejistý, čeká se lavička/rotace,
    nebo nedal gól v posledních 5 zápasech a tým je bez formy. Do důvodu napiš jeho poslední góly (např. „3 góly v posl. 5“).
+   **Střely hráčů (blok „Střely hráčů“, tip „1+ střela na branku: Jméno“ / „2+ střely…“)** – stejně ověř zdraví
+   a základní sestavu (hráč z lavičky střelu na branku často nestihne). Vyřaď při zranění, nejistotě, rotaci nebo změně pozice.
 3. Nepřidávej nové tipy a neměň čísla ani kurzy. Píš česky, věcně, bez sázkařských slibů.
 
 ## Formát ai.json
