@@ -68,7 +68,8 @@ def _pick(cands, n_needed=MIN_SAMPLE):
     p = pravděpodobnost z historie (mírně opatrná), kurz = skutečný kurz sázkovky, jinak odhad 1/p.
     Safe  = kurz 1,30–1,60, ve směru očekávání, drží ve formě (posl. 5 zápasů obou týmů ≥ 70 %,
             u žádného týmu nepadl v obou posledních 2) a sázkovka ho nepodceňuje (p × kurz ≥ 0,97).
-    Value = kurz 1,80+ ve směru očekávání, forma ≥ 50 % a u skutečného kurzu výhoda p × kurz ≥ 1,05."""
+    Value = kurz 1,80+ ve směru očekávání, forma ≥ 50 % a u skutečného kurzu výhoda 5–40 %
+            (víc než 40 % většinou znamená, že statistika a trh počítají něco jiného, např. karty)."""
     good = []
     for t, ok, n, d, test, real in cands:
         if n >= n_needed:
@@ -81,7 +82,7 @@ def _pick(cands, n_needed=MIN_SAMPLE):
               and not c["last2"] and (not c["real"] or c["p"] * c["real"] >= 0.97)]
     safe = min(safe_c, key=lambda c: (not c["real"], abs(c["o"] - 1.45))) if safe_c else None
     val_c = [c for c in good if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and c["along"] and form(c, 0.5)
-             and (not c["real"] or c["p"] * c["real"] >= 1.05)]
+             and (not c["real"] or 1.05 <= c["p"] * c["real"] <= 1.40)]  # výhoda nad 40 % = spíš chyba v datech
     value = max(val_c, key=lambda c: (c["p"] * c["o"], c["p"])) if val_c else None
 
     def txt(c):
