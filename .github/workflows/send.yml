@@ -1,0 +1,76 @@
+name: Krok 3 – kontrola a odeslání
+
+on:
+  schedule:
+    - cron: "15 17 * * *"   # 18:15 v Praze – pojistka: když AI do té doby neodeslala, pošle se bez ní
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Den zápasů (YYYY-MM-DD), prázdné = zítřek"
+        default: ""
+      force:
+        description: "Poslat znovu, i když už odesláno"
+        type: boolean
+        default: false
+      max_matches:
+        description: "Kolik zápasů poslat do Discordu (0 = všechny)"
+        default: "0"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: send
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - name: Načíst data z kroků 1 a 2
+        id: data
+        run: |
+          day="${{ inputs.day }}"
+          if [ -z "$day" ]; then day=$(TZ=Europe/Prague date -d tomorrow +%F); fi
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          git fetch --depth 1 origin data
+          mkdir -p in
+          git show "FETCH_HEAD:data/$day/tips.json" > in/tips.json
+          git show "FETCH_HEAD:data/$day/ai.json" > in/ai.json 2>/dev/null || rm -f in/ai.json
+          if git show "FETCH_HEAD:data/$day/sent.txt" >/dev/null 2>&1; then echo "sent=yes" >> "$GITHUB_OUTPUT"; else echo "sent=no" >> "$GITHUB_OUTPUT"; fi
+          ls -la in
+      - name: Kontrola a spojení s AI
+        if: steps.data.outputs.sent == 'no' || inputs.force
+        run: python -m bot.final in/tips.json in/ai.json
+      - name: Poslat do Discordu
+        if: steps.data.outputs.sent == 'no' || inputs.force
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_MAX_MATCHES: ${{ inputs.max_matches || '0' }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python -m bot.discord site/tips.json
+      - name: Označit jako odeslané
+        if: steps.data.outputs.sent == 'no' || inputs.force
+        run: |
+          date -u +%FT%TZ > sent.txt
+          cp site/tips.json final.json
+          scripts/save_data.sh "${{ steps.data.outputs.day }}" sent.txt final.json
+      - uses: actions/configure-pages@v5
+        if: steps.data.outputs.sent == 'no' || inputs.force
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.data.outputs.sent == 'no' || inputs.force
+        with:
+          path: site
+      - name: Nasadit web s AI rozborem
+        if: steps.data.outputs.sent == 'no' || inputs.force
+        uses: actions/deploy-pages@v4
+        continue-on-error: true

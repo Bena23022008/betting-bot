@@ -1,0 +1,30 @@
+# Krok 2 – AI rozbor (Claude)
+
+Vstup: větev `data`, soubor `data/<den>/tips.json` (krok 1: statistiky, kurzy Betano, safe/value tipy).
+Výstup: `data/<den>/ai.json` ve větvi `data`, pak spustit workflow `send.yml` (krok 3).
+
+## Co dělat
+1. U každého zápasu, který má aspoň jeden safe nebo value tip (pole `reasons`), dohledej na internetu
+   (preview/zprávy z posledních dní): zranění a absence (i karty), pravděpodobné sestavy, formu posledních
+   zápasů, motivaci (tabulka, pohár, derby), rotaci kvůli pohárům, počasí/hřiště, rozhodčího pokud je známý.
+2. Ke každému tipu z `reasons` rozhodni `keep: true/false` a napiš krátký důvod (česky, 1–2 věty).
+   Vyřaď tip jen s konkrétním důvodem (např. „chybí oba hlavní útočníci“ u tipu na góly).
+3. Nepřidávej nové tipy a neměň čísla ani kurzy. Píš česky, věcně, bez sázkařských slibů.
+
+## Formát ai.json
+{
+  "day": "<YYYY-MM-DD stejný jako v tips.json>",
+  "matches": {
+    "<přesně pole match z tips.json, např. Liverpool – Leeds>": {
+      "summary": "2–3 věty: co rozhodne zápas",
+      "form": "forma obou týmů posledních ~5 zápasů",
+      "news": ["Absence: …", "Sestava: …", "Motivace: …"],
+      "sources": ["https://…"],
+      "verdicts": [
+        {"kind": "safe|value", "tip": "<přesně tip z reasons>", "keep": true, "reason": "…"}
+      ]
+    }
+  }
+}
+Krok 3 (`bot/final.py`) všechno zkontroluje: neznámé zápasy a tipy zahodí, tip vyřadí jen s důvodem,
+odstraní rozpory, ořízne texty a teprve pak pošle do Discordu a na web.

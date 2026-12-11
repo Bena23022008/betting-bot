@@ -173,6 +173,24 @@ def collect_af(key, now, tz):
     return upcoming, team_hist, analysed, warning, budget.used, budget.remaining
 
 
+def tips_from_reasons(reasons):
+    """Hlavní tipy = jen safe tipy, které prošly všemi kontrolami (sezóna, forma, směr, kurz)."""
+    safe = sorted((x for x in reasons if x["kind"] == "safe"), key=lambda x: -x["p"])
+    return [{"tip": x["tip"], "market": x["block"], "price": x["price"], "real": x["real"],
+             "stars": f"{x['book']} @{x['odds']}" if x["real"] else f"@{x['odds']} odhad", "strength": x["p"],
+             "hits": f"{x['ok']}/{x['n']}",
+             "why": f"vyšlo {x['ok']}/{x['n']}, forma {x['form']}, " + (f"{x['book']} {x['odds']}" if x["real"] else f"odhad kurzu {x['odds']}")}
+            for x in safe]
+
+
+def top_and_builders(results):
+    top = sorted(({**t, "match": r["match"], "kickoff": r["kickoff"], "competition": r["competition"]}
+                  for r in results for t in r["tips"]), key=lambda t: t["strength"], reverse=True)[: C.TOP_TIPS]
+    builders = sorted(({**r["builder"], "match": r["match"], "kickoff": r["kickoff"]} for r in results if r["builder"]),
+                      key=lambda b: -b["prob"])[:8]
+    return top, builders
+
+
 def _builder(tips):
     """Bet builder ze 2–3 nejjistějších safe tipů z různých trhů."""
     legs, seen = [], set()
@@ -261,11 +279,7 @@ def main():
         for x in reasons:
             print(f"    {x['kind']} {x['block']}: {x['tip']} @{x['odds']} {'(' + x['book'] + ')' if x['real'] else '(odhad)'} {x['ok']}/{x['n']} forma {x['form']}")
         # hlavní tipy = jen safe tipy, které prošly všemi kontrolami (sezóna, forma, směr)
-        safe = sorted((x for x in reasons if x["kind"] == "safe"), key=lambda x: -x["p"])
-        tips = [{"tip": x["tip"], "market": x["block"], "price": x["price"], "real": x["real"],
-                 "stars": f"{x['book']} @{x['odds']}" if x["real"] else f"@{x['odds']} odhad", "strength": x["p"],
-                 "hits": f"{x['ok']}/{x['n']}", "why": f"vyšlo {x['ok']}/{x['n']}, forma {x['form']}, " + (f"{x['book']} {x['odds']}" if x["real"] else f"odhad kurzu {x['odds']}")}
-                for x in safe]
+        tips = tips_from_reasons(reasons)
         analysis = [l for l in write_analysis(m, hp, ap, exp, compare, []) if not l.startswith("👉")]
         if h2h_sum:
             analysis.append(h2h_sum)
@@ -284,13 +298,10 @@ def main():
             "builder": _builder(tips),
         })
 
-    top = sorted(({**t, "match": r["match"], "kickoff": r["kickoff"], "competition": r["competition"]}
-                  for r in results for t in r["tips"]), key=lambda t: t["strength"], reverse=True)[: C.TOP_TIPS]
-    builders = sorted(({**r["builder"], "match": r["match"], "kickoff": r["kickoff"]} for r in results if r["builder"]),
-                      key=lambda b: -b["prob"])[:8]
+    top, builders = top_and_builders(results)
     comps = sorted({m["competition"] for m in upcoming})
     td = target_date(now, tz)
-    payload = {"generated": now.astimezone(tz).isoformat(), "day_label": f"{td:%d.%m.%Y}", "competitions": comps or ["dnes nic"],
+    payload = {"generated": now.astimezone(tz).isoformat(), "day_label": f"{td:%d.%m.%Y}", "day": td.isoformat(), "competitions": comps or ["dnes nic"],
                "matches": results, "top": top, "builders": builders, "warning": warning,
                "requests_used": used, "requests_remaining": remaining}
     write(payload)

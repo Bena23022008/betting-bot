@@ -85,6 +85,17 @@ def render_html(payload):
         halves = "".join(f'<table class="stats">{thead}<tbody>{"".join(_stat_row(r) for r in part)}</tbody></table>'
                          for part in (rows[:cut], rows[cut:]) if part)
         h2h_html = _h2h_table(m)
+        ai = m.get("ai") or {}
+        ai_html = ""
+        if ai.get("missing"):
+            ai_html = "<div class='ai'><b>🤖 AI rozbor</b>: pro tento zápas chybí, tipy jsou jen ze statistik.</div>"
+        elif ai:
+            parts = [f"<p><b>Shrnutí:</b> {escape(ai['summary'])}</p>" if ai.get("summary") else "",
+                     f"<p><b>Forma:</b> {escape(ai['form'])}</p>" if ai.get("form") else "",
+                     ("<ul>" + "".join(f"<li>{escape(n)}</li>" for n in ai.get("news", [])) + "</ul>") if ai.get("news") else "",
+                     "".join(f"<p class='drop'><b>AI vyřadila {escape(d['tip'])}</b>: {escape(d['reason'])}</p>" for d in ai.get("dropped", [])),
+                     ("<p class='muted'>Zdroje: " + ", ".join(f"<a href='{escape(u)}' rel='nofollow noopener'>{i + 1}</a>" for i, u in enumerate(ai.get("sources", []))) + "</p>") if ai.get("sources") else ""]
+            ai_html = "<div class='ai'><h3>🤖 AI rozbor</h3>" + "".join(parts) + "</div>"
         reasons_html = ("<h3>Odůvodnění tipů</h3><ul class='why'>" + "".join(
             f"<li><span class='badge {k}'>{'Safe' if k == 'safe' else 'Value'}</span> <b>{escape(b)}: {escape(t)}</b> – {escape(w)}</li>"
             for k, b, t, w in ((x["kind"], x["block"], x["tip"], x["why"]) for x in m.get("reasons", []))) + "</ul>") if m.get("reasons") else ""
@@ -99,6 +110,7 @@ def render_html(payload):
 <summary><b>{escape(m['match'])}</b> <span class="muted">{escape(m['competition'])} · {_when(m['kickoff'])}</span> {chips}</summary>
 <p class="mhead"><b>{escape(m['home'])} vs {escape(m['away'])}</b> · Datum: {_when(m['kickoff'])}</p>
 <div class="halves">{halves}</div>
+{ai_html}
 {reasons_html}
 {h2h_html}
 <div class="an">{analysis}{bb_html}<ul>{tips}</ul></div>
@@ -122,11 +134,13 @@ th{{background:#3a1c5c;color:#fff;font-weight:700;font-size:11px;text-transform:
 .match{{background:#131920;border:1px solid #222a33;border-radius:10px;margin:10px 0;padding:10px 14px}}
 .match summary{{cursor:pointer;line-height:1.9}}
 .chip{{display:inline-block;background:#1d2a36;border-radius:12px;padding:0 8px;margin-left:6px;font-size:13px}}
-.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .why{{list-style:none;padding:0;font-size:15px;line-height:1.5}} .why li{{margin:6px 0}}
+.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .ai{{background:#e1eefc;color:#1d0a30;border-left:5px solid #1e6ed2;border-radius:8px;padding:10px 14px;margin:14px 0}} .ai a{{color:#1e6ed2}} .drop{{color:#b00020}}
+.why{{list-style:none;padding:0;font-size:15px;line-height:1.5}} .why li{{margin:6px 0}}
 .mhead{{font-size:18px;margin:12px 0 0}} .an{{margin-top:14px}}
 @media(max-width:900px){{.halves{{grid-template-columns:1fr}}}}
 .grid{{display:grid;grid-template-columns:minmax(300px,540px) 1fr;gap:18px;margin-top:10px}}
-@media(max-width:800px){{.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .why{{list-style:none;padding:0;font-size:15px;line-height:1.5}} .why li{{margin:6px 0}}
+@media(max-width:800px){{.halves{{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px;align-items:start}} .halves table{{font-size:16px}} .ai{{background:#e1eefc;color:#1d0a30;border-left:5px solid #1e6ed2;border-radius:8px;padding:10px 14px;margin:14px 0}} .ai a{{color:#1e6ed2}} .drop{{color:#b00020}}
+.why{{list-style:none;padding:0;font-size:15px;line-height:1.5}} .why li{{margin:6px 0}}
 .mhead{{font-size:18px;margin:12px 0 0}} .an{{margin-top:14px}}
 @media(max-width:900px){{.halves{{grid-template-columns:1fr}}}}
 .grid{{grid-template-columns:1fr}}}}

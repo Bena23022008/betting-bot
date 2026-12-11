@@ -352,8 +352,9 @@ def render_analysis(title, items, width=1696):
     d.text((M, 14), _fit(d, title, ft, width - 2 * M), font=ft, fill=WHITE)
     y = 62
     for topic, lines, hl, h in prepared:
-        bg = {"tip": TOT_BG, "bb": EXP_BG, "safe": (226, 245, 235), "value": (255, 238, 218)}.get(hl, SEC_BG)
-        bar = {"tip": SAFE, "bb": VALUE, "safe": SAFE, "value": VALUE}.get(hl, PURPLE_2)
+        bg = {"tip": TOT_BG, "bb": EXP_BG, "safe": (226, 245, 235), "value": (255, 238, 218),
+              "ai": (225, 238, 252), "drop": (252, 226, 226)}.get(hl, SEC_BG)
+        bar = {"tip": SAFE, "bb": VALUE, "safe": SAFE, "value": VALUE, "ai": (30, 110, 210), "drop": (200, 40, 40)}.get(hl, PURPLE_2)
         d.rectangle([M, y, M + LW, y + h - 1], fill=bg)
         d.rectangle([M, y, M + 6, y + h - 1], fill=bar)
         tl = _wrap(d, topic.upper(), fb, LW - 28)

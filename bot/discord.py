@@ -61,6 +61,17 @@ def _analysis_png(m):
             items.append((topic, text[:1].upper() + text[1:], hl))
         tip_rows = [x for x in items if x[2] == "tip"]
         items = [x for x in items if x[2] != "tip"]
+        ai = m.get("ai") or {}
+        if ai.get("missing"):
+            items.append(("AI rozbor", "Pro tento zápas AI rozbor nedodala, tipy jsou jen ze statistik.", "ai"))
+        if ai.get("summary"):
+            items.append(("AI · shrnutí", ai["summary"], "ai"))
+        if ai.get("form"):
+            items.append(("AI · forma", ai["form"], "ai"))
+        if ai.get("news"):
+            items.append(("AI · zprávy", "\n".join("• " + n for n in ai["news"]), "ai"))
+        for d in ai.get("dropped") or []:
+            items.append((f"AI vyřadila · {d['block']}", f"{d['tip']}: {d['reason']}", "drop"))
         for x in m.get("reasons", []):
             items.append((f"{'Safe' if x['kind'] == 'safe' else 'Value'} · {x['block']}", f"{x['tip']}: {x['why']}", x["kind"]))
         items += tip_rows
@@ -103,6 +114,10 @@ def build_messages(payload, site_url=None):
     head = f"# ⚽ Tipy na {day}"
     if payload.get("warning"):
         head += f"\n⚠️ {payload['warning']}"
+    rep = payload.get("ai_report")
+    if rep:
+        head += (f"\n🤖 AI rozebrala {rep['analysed']} zápasů (zprávy, absence, forma) a vyřadila {rep['dropped']} tipů. "
+                 f"Všechno prošlo kontrolou." if rep["analysed"] else "\n⚠️ AI rozbor dnes chybí, tipy jsou jen ze statistik.")
     top = payload.get("top", [])
     lines = [head, "## 🏆 Nejjistější safe tipy"]
     if not top:
