@@ -107,7 +107,8 @@ def match_messages(m):
 def build_messages(payload, site_url=None):
     one = int(os.environ.get("DISCORD_MAX_MATCHES") or 0)
     if one:  # ladění vzhledu: jen prvních N zápasů, bez souhrnu
-        ms = sorted(payload.get("matches", []), key=lambda m: -len(m.get("tips", [])))[:one]
+        ms = sorted(payload.get("matches", []),
+                    key=lambda m: (not (m.get("ai") or {}).get("summary"), -len(m.get("tips", []))))[:one]
         return [x for m in ms for x in match_messages(m)]
     day = payload.get("day_label") or f"{datetime.fromisoformat(payload['generated']):%d.%m.%Y}"
     out = []
