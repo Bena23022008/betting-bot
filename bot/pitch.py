@@ -30,7 +30,7 @@ WANTED = [
 
 class Pitch:
     def __init__(self, key):
-        self.key, self.used = key, 0
+        self.key, self.used = key.strip(), 0
         self.debug_left = 2
 
     def get(self, path, **params):
