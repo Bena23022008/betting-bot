@@ -154,15 +154,18 @@ def _fetch_match(api, info):
         if d.get("tid") in (None, "None"):
             d["tid"] = str(_g(s, "team_id"))
         own = bool(s.get("is_own_goal"))
-        if s.get("is_on_target") and not own:
+        ev = str(s.get("event_type") or "").lower()
+        # střela na branku = gól nebo chycená střela, ne zablokovaná obráncem (počítá se jako zblokovaná)
+        if s.get("is_on_target") and not own and not s.get("is_blocked") and ev in ("goal", "attemptsaved"):
             d["sot"] += 1
+        d.setdefault("raw", []).append([1 if s.get("is_on_target") else 0, 1 if s.get("is_blocked") else 0, ev[:12]])
         if str(s.get("event_type") or "").lower() == "goal" and not own and not d.get("goals_from_stats"):
             d["goals"] += 1
     return {"date": info["date"], "teams": info["teams"], "players": players}
 
 
 def _cached_leagues(api):
-    p = os.path.join(CACHE_DIR, "pitchv3_leagues.json")
+    p = os.path.join(CACHE_DIR, "pitchv4_leagues.json")
     try:
         if time.time() - os.path.getmtime(p) < 7 * 86400:
             with open(p, encoding="utf-8") as f:
@@ -202,7 +205,7 @@ def sync(key):
                 info = _match_info(m)
                 if not info["id"]:
                     continue
-                path = os.path.join(CACHE_DIR, f"pitchv3_{info['id']}.json")
+                path = os.path.join(CACHE_DIR, f"pitchv4_{info['id']}.json")
                 if os.path.exists(path):
                     continue
                 try:
@@ -223,7 +226,7 @@ def sync(key):
 def load():
     """Hráčská data ze všech uložených zápasů PitchAPI (stejný tvar jako player_sot.load)."""
     teams = {}
-    for path in glob.glob(os.path.join(CACHE_DIR, "pitchv3_m_*.json")):
+    for path in glob.glob(os.path.join(CACHE_DIR, "pitchv4_m_*.json")):
         try:
             with open(path, encoding="utf-8") as f:
                 m = json.load(f)
