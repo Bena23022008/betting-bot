@@ -245,6 +245,7 @@ def main():
             for side in ("home", "away"):
                 hit = match_team(m[side], names_by_div.get(div, []))
                 if hit:
+                    m.setdefault(f"af_{side}_id", m[f"{side}_id"])
                     m[f"{side}_id"] = f"{div}:{hit}"
                 else:
                     print(f"  ! nenašel jsem tým {m[side]} v {div}")
@@ -279,6 +280,32 @@ def main():
                     m["scorers"] = sides
         except Exception as e:
             print(f"! střelci (football-data.org): {e}")
+
+    # střely na branku a góly hráčů zápas po zápase (cache API-Football)
+    try:
+        from . import player_sot as PS
+        ps_db = PS.load()
+        print(f"Hráčská data: {len(ps_db)} týmů v cache API-Football")
+        for m in analysed:
+            sides = {}
+            for side in ("home", "away"):
+                tid = m.get(f"af_{side}_id")
+                if tid is None and not str(m.get(f"{side}_id")).count(":"):
+                    tid = m.get(f"{side}_id")
+                alt = str(m[f"{side}_id"]).split(":", 1)[1] if ":" in str(m.get(f"{side}_id")) else None
+                sides[side] = PS.for_team(ps_db, tid, m[side], alt)
+            m["shooters"] = sides
+            # forma střelců z tabulky (góly v posl. 5 zápasech), když ještě nejsou denní snímky
+            for side in ("home", "away"):
+                for sc in (m.get("scorers") or {}).get(side, []):
+                    if sc.get("recent"):
+                        continue
+                    last = sc["name"].split()[-1].lower()
+                    same = [p for p in sides[side] if p["name"].split()[-1].lower() == last]
+                    if len(same) == 1 and same[0]["apps"] >= PS.MIN_APPS:
+                        sc["recent"] = (sum(same[0]["goals"][:5]), 5)
+    except Exception as e:
+        print(f"! hráčská data: {e}")
 
     results = []
     prepared = []

@@ -16,6 +16,7 @@ VALUE_ODDS = (1.80, 3.00)
 MIN_SAMPLE = 6
 SCORER_MIN_APPS = 5
 SCORER_MIN_GOALS = 3
+PLAYER_MIN_APPS = 5
 SCORER_MAX_P = 0.65  # ani nejlepší střelec nedá gól častěji než ~65 % zápasů (kurz ~1,54)
 
 
@@ -352,4 +353,64 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
             WHY.append({"kind": kind, "block": "Střelci", "tip": t, "why": why, "p": c["p"], "ok": pl["goals"], "n": pl["apps"],
                         "form": f"{c['rec'][0]}/{c['rec'][1]}" if c["rec"] else f"{c['scored5']}/{c['n5']}",
                         "odds": _odds(c["p"]), "real": False, "book": None, "price": c["o"]})
+
+    # STŘELY HRÁČŮ (1+ / 2+ střely na branku, zápas po zápase z API-Football)
+    sh = m.get("shooters")
+    if sh is not None:
+        sec("STŘELY HRÁČŮ NA BRANKU")
+        cands, best, most = [], {}, 0
+        for side, opp, where in (("home", ap, "away"), ("away", hp, "home")):
+            opp_sot = opp.get(f"sot_against_{where}") or opp.get("sot_against")
+            f = 1.0 if not opp_sot else min(1.3, max(0.75, opp_sot / 4.2))
+            team = full_name(H if side == "home" else A)
+            for pl in (sh.get(side) or [])[:4]:
+                most = max(most, pl["apps"])
+                if pl["apps"] < PLAYER_MIN_APPS:
+                    continue
+                avg = sum(pl["sot"]) / pl["apps"]
+                lam = avg * math.sqrt(f)
+                best.setdefault(side, {"pl": pl, "avg": avg, "hits": sum(1 for x in pl["sot"] if x >= 1)})
+                for k, word in ((1, "1+ střela na branku"), (2, "2+ střely na branku")):
+                    ok = sum(1 for x in pl["sot"] if x >= k)
+                    p_emp = (ok + 0.5) / (pl["apps"] + 1)
+                    p_pois = 1 - math.exp(-lam) * (1 if k == 1 else 1 + lam)
+                    p = min(0.85, (p_emp + p_pois) / 2)
+                    last = [x >= k for x in pl["sot"][:RECENT_N]]
+                    cands.append({"t": f"{word}: {pl['name']}", "pl": pl, "team": team, "p": p, "o": 1 / p, "ok": ok,
+                                  "k": k, "rok": sum(last), "rn": len(last), "last2": len(last) >= 2 and not last[0] and not last[1],
+                                  "avg": avg, "f": f, "opp_sot": opp_sot})
+        hb, ab = best.get("home"), best.get("away")
+        nm = lambda b: f"{b['pl']['name']}" if b else "–"
+        R.append(["Nejvíc střílí", nm(hb), nm(ab), ""])
+        row("⌀ SnB hráče", hb and hb["avg"], ab and ab["avg"])
+        R.append(["Zápasy s 1+ SnB", f"{hb['hits']}/{hb['pl']['apps']}" if hb else "–",
+                  f"{ab['hits']}/{ab['pl']['apps']}" if ab else "–", ""])
+        safe_c = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and c["rn"] >= 5 and c["rok"] >= 4 and not c["last2"]]
+        val_c = [c for c in cands if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and c["rn"] >= 5 and c["rok"] >= 2 and not c["last2"]]
+        spk = max(safe_c, key=lambda c: c["p"]) if safe_c else None
+        vpk = max(val_c, key=lambda c: c["p"]) if val_c else None
+
+        def txt2(c):
+            if not c:
+                if not cands:
+                    return f"– data o hráčích se teprve sbírají (zatím max. {most} z {PLAYER_MIN_APPS} zápasů)"
+                return "– žádný hráč, který by držel"
+            return f"{c['t']} · ~{_odds(c['p'])} odhad · {c['ok']}/{c['pl']['apps']} · forma {c['rok']}/{c['rn']}"
+        R.append(["Safe tip", txt2(spk), None, "safe"])
+        R.append(["Value tip", txt2(vpk), None, "value"])
+        for kind, c in (("safe", spk), ("value", vpk)):
+            if not c:
+                continue
+            pl = c["pl"]
+            why = (f"{pl['name']} ({c['team']}) má ⌀ {fmt(c['avg'])} střel na branku na zápas, "
+                   f"{'1+ střelu' if c['k'] == 1 else '2+ střely'} na branku měl v {c['ok']} z {pl['apps']} zápasů, v posledních {c['rn']} v {c['rok']}"
+                   f" (posledně: {', '.join(str(x) for x in pl['sot'][:5])}).")
+            if c["opp_sot"]:
+                why += f" Soupeř pouští ⌀ {fmt(c['opp_sot'])} střel na branku" + (
+                    " – víc než průměr." if c["f"] > 1.05 else " – míň než průměr." if c["f"] < 0.95 else ".")
+            why += f" Odhad šance {_pct(c['p'])}, férový kurz ~{_odds(c['p'])} (kurz sázkovky na hráče v datech nemáme)."
+            why += " Start v sestavě ověřuje AI."
+            WHY.append({"kind": kind, "block": "Střely hráčů", "tip": c["t"], "why": why, "p": c["p"], "ok": c["ok"],
+                        "n": pl["apps"], "form": f"{c['rok']}/{c['rn']}", "odds": _odds(c["p"]), "real": False,
+                        "book": None, "price": c["o"]})
     return R, WHY
