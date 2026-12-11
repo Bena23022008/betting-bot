@@ -264,7 +264,7 @@ def main():
         prepared.append((m, team_profile(m["home_id"], hh[: C.TEAM_LAST_N]), team_profile(m["away_id"], ah[: C.TEAM_LAST_N])))
     odds_by_idx = {}
     ok_key = os.environ.get("ODDSPAPI_KEY")
-    if ok_key and os.environ.get("BOT_DAY", "tomorrow") == "tomorrow" and prepared:
+    if ok_key and prepared:
         try:
             from . import odds as OD
             odds_by_idx = OD.fetch(ok_key, [m for m, _, _ in prepared], target_date(now, tz))
