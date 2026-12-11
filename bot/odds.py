@@ -184,7 +184,7 @@ def fetch(key, matches, day):
                         prices[meta] = float(pl["price"])
             if prices:
                 result[idx] = {"book": bname.replace(" CZ", ""), "prices": prices}
-                kinds = sorted({f"{k[0]}/{k[1]}" for k in prices})
+                kinds = sorted({f"{k[0]}/{k[1]}" for k in prices if "total" in (k[0] or "") or "both" in (k[0] or "")})
                 print(f"      {bname}: {len(prices)} kurzů, trhy: {', '.join(kinds)[:300]}")
     print(f"  OddsPapi: kurzy pro {len(result)} z {len(matches)} zápasů, dotazů tento měsíc {api.quota['used']}/{MONTHLY_LIMIT}")
     return result
