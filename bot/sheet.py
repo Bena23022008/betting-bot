@@ -6,12 +6,17 @@ Safe tip  = kurz 1,30–1,60, ve směru očekávání a musí držet i v posledn
 Value tip = kurz 1,80–3,00 ve směru, kam ukazuje očekávání proti soupeři.
 Řádky: [popis, domácí, hosté, druh]; druh: "" = čísla, "sec" = nadpis bloku, "safe"/"value" = tip přes oba sloupce.
 """
+import math
+
 from .names import full_name
 from .rules import _mix, _rate, fmt
 
 SAFE_ODDS = (1.30, 1.60)
 VALUE_ODDS = (1.80, 3.00)
 MIN_SAMPLE = 6
+SCORER_MIN_APPS = 5
+SCORER_MIN_GOALS = 3
+SCORER_MAX_P = 0.70  # ani nejlepší střelec nedá gól častěji než ~70 % zápasů
 
 
 def _pct(x):
@@ -269,4 +274,80 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
            f"V 1. poločase padá ⌀ {fmt(hp.get('ht_goals'))} a {fmt(ap.get('ht_goals'))} gólu."
            + (f" Ve vzájemných zápasech remíza v poločase {htd}/{len(h2h_rows)}." if h2h_rows else ""))
     tips("Poločas", ctx, _pick(c))
+
+    # STŘELCI (tabulka střelců za sezónu z football-data.org + forma týmu, soupeřova obrana)
+    sc = m.get("scorers") or {}
+    if sc.get("home") or sc.get("away"):
+        sec("STŘELCI")
+        cands = []
+        best = {}
+        for side, prof, opp, hist, tid, ha in (("home", hp, ap, hh, hid, 1.1), ("away", ap, hp, ah, aid, 0.9)):
+            gf = [(x["home_score"] if x["home_id"] == tid else x["away_score"]) for x in hist
+                  if x.get("home_score") is not None and x.get("away_score") is not None]
+            season = sum(gf) / len(gf) if gf else None
+            last5 = gf[:RECENT_N]
+            att = 1.0 if not season or len(last5) < 3 else min(1.25, max(0.75, (sum(last5) / len(last5)) / season))
+            scored5 = sum(1 for g in last5 if g > 0)
+            opp_conc = opp.get("goals_against_away" if side == "home" else "goals_against_home")
+            dfn = 1.0 if opp_conc is None else min(1.4, max(0.7, opp_conc / 1.35))
+            team = full_name(H if side == "home" else A)
+            for pl in sc.get(side) or []:
+                if pl["apps"] < SCORER_MIN_APPS or pl["goals"] < SCORER_MIN_GOALS:
+                    continue
+                rate = (pl["goals"] + 0.75) / (pl["apps"] + 3)  # opatrně: přitažení k průměru 0,25 gólu/zápas
+                rec = pl.get("recent")
+                if rec:
+                    rate = 0.6 * rate + 0.4 * rec[0] / max(rec[1], 1)
+                lam = rate * math.sqrt(att * dfn) * ha
+                p = min(SCORER_MAX_P, 1 - math.exp(-lam))
+                c = {"pl": pl, "team": team, "p": p, "o": 1 / p, "rate": pl["goals"] / pl["apps"], "rec": rec,
+                     "scored5": scored5, "n5": len(last5), "att": att, "dfn": dfn, "conc": opp_conc}
+                cands.append(c)
+                best.setdefault(side, c)
+        hb, ab = best.get("home"), best.get("away")
+        R.append(["Nejlepší střelec", f"{hb['pl']['name']} {hb['pl']['goals']} g." if hb else "–",
+                  f"{ab['pl']['name']} {ab['pl']['goals']} g." if ab else "–", ""])
+        row("⌀ gólů hráče na zápas", hb and hb["rate"], ab and ab["rate"], f=lambda x: "–" if x is None else f"{x:.2f}".replace(".", ","))
+        row("Šance, že dá gól", hb and hb["p"], ab and ab["p"], f=_pct)
+        if (hb and hb["rec"]) or (ab and ab["rec"]):
+            R.append(["Góly v posl. 5 z.", f"{hb['rec'][0]}" if hb and hb["rec"] else "–",
+                      f"{ab['rec'][0]}" if ab and ab["rec"] else "–", ""])
+
+        def form_ok(c, need):
+            if c["rec"] is not None and c["rec"][0] == 0:
+                return False  # hráč nedal gól v posledních 5 zápasech
+            return c["n5"] >= 3 and c["scored5"] >= need
+
+        safe_c = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and form_ok(c, 4)]
+        val_c = [c for c in cands if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and form_ok(c, 3)]
+        sc_pick = max(safe_c, key=lambda c: c["p"]) if safe_c else None
+        vc_pick = max(val_c, key=lambda c: c["p"]) if val_c else None
+
+        def txt(c):
+            if not c:
+                return "– žádný střelec, který by držel"
+            return f"Gól: {c['pl']['name']} · ~{_odds(c['p'])} odhad · {c['pl']['goals']} g./{c['pl']['apps']} z."
+        R.append(["Safe tip", txt(sc_pick), None, "safe"])
+        R.append(["Value tip", txt(vc_pick), None, "value"])
+        for kind, c in (("safe", sc_pick), ("value", vc_pick)):
+            if not c:
+                continue
+            pl = c["pl"]
+            rate_txt = f"{c['rate']:.2f}".replace(".", ",")
+            why = (f"{pl['name']} dal v sezóně {pl['goals']} gólů v {pl['apps']} zápasech (⌀ {rate_txt}"
+                   + (f", z toho {pl['pens']} z penalt" if pl.get("pens") else "") + ").")
+            why += f" Hraje za {c['team']}, ten skóroval v {c['scored5']} z posledních {c['n5']} zápasů"
+            why += (", útok je teď v lepší formě než za sezónu." if c["att"] > 1.05 else
+                    ", útok je teď slabší než za sezónu." if c["att"] < 0.95 else ".")
+            if c["conc"] is not None:
+                why += f" Soupeř inkasuje ⌀ {fmt(c['conc'])} gólu."
+            if c["rec"]:
+                why += f" Hráč dal v posledních {c['rec'][1]} zápasech {c['rec'][0]} gólů."
+            else:
+                why += " Formu hráče v posledních zápasech a jeho start v sestavě ověřuje AI."
+            why += f" Odhad šance na gól {_pct(c['p'])}, férový kurz ~{_odds(c['p'])} (sázkovka kurz na střelce nevypisuje v našich datech)."
+            t = txt(c).split(" · ")[0]
+            WHY.append({"kind": kind, "block": "Střelci", "tip": t, "why": why, "p": c["p"], "ok": pl["goals"], "n": pl["apps"],
+                        "form": f"{c['rec'][0]}/{c['rec'][1]}" if c["rec"] else f"{c['scored5']}/{c['n5']}",
+                        "odds": _odds(c["p"]), "real": False, "book": None, "price": c["o"]})
     return R, WHY

@@ -256,6 +256,30 @@ def main():
         print(f"! football-data.co.uk: {e}")
     analysed.sort(key=lambda m: m["date"])
 
+    # střelci za celou sezónu (football-data.org, volitelný klíč FOOTBALL_DATA_KEY)
+    sc_db = None
+    if fd_key and analysed:
+        try:
+            from . import scorers as SC
+            sc_db = SC.load(fd_key, now.astimezone(tz).date().isoformat())
+            for m in analysed:
+                div = m.get("fduk_div") or (str(m["home_id"]).split(":")[0] if ":" in str(m.get("home_id")) else None)
+                code = SC.code_for({**m, "fduk_div": div})
+                if not code:
+                    continue
+                sides = {}
+                for side in ("home", "away"):
+                    lst = SC.for_team(sc_db, code, m[side])
+                    if not lst and ":" in str(m.get(f"{side}_id")):
+                        lst = SC.for_team(sc_db, code, str(m[f"{side}_id"]).split(":", 1)[1])
+                    sides[side] = [{**p, "recent": SC.recent_form(sc_db, p["id"])} for p in lst[:3]]
+                if sides["home"] or sides["away"]:
+                    m["scorers"] = sides
+                else:
+                    print(f"  ! střelci: nenašel jsem {m['home']} / {m['away']} ({code})")
+        except Exception as e:
+            print(f"! střelci (football-data.org): {e}")
+
     results = []
     prepared = []
     for m in analysed:

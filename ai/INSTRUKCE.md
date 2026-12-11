@@ -9,6 +9,11 @@ Výstup: `data/<den>/ai.json` ve větvi `data`, pak spustit workflow `send.yml` 
    zápasů, motivaci (tabulka, pohár, derby), rotaci kvůli pohárům, počasí/hřiště, rozhodčího pokud je známý.
 2. Ke každému tipu z `reasons` rozhodni `keep: true/false` a napiš krátký důvod (česky, 1–2 věty).
    Vyřaď tip jen s konkrétním důvodem (např. „chybí oba hlavní útočníci“ u tipu na góly).
+   **Forma je hlavní kritérium.** U každého tipu porovnej posledních 5 zápasů obou týmů (výsledky, góly,
+   a pokud jsou k dispozici, rohy/karty/střely). Když poslední zápasy tipu jasně odporují, tip vyřaď.
+   **Střelci (blok „Střelci“, tip „Gól: Jméno“)** – povinně ověř: kolik gólů hráč dal v posledních 5 zápasech,
+   jestli je zdravý a podle preview v základní sestavě. Vyřaď, když je zraněný, nejistý, čeká se lavička/rotace,
+   nebo nedal gól v posledních 5 zápasech a tým je bez formy. Do důvodu napiš jeho poslední góly (např. „3 góly v posl. 5“).
 3. Nepřidávej nové tipy a neměň čísla ani kurzy. Píš česky, věcně, bez sázkařských slibů.
 
 ## Formát ai.json
