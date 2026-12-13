@@ -1,0 +1,17 @@
+name: Hokej – průzkum dat MoneyPuck (dočasné)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: MoneyPuck (zdarma pro nekomerční použití, s uvedením zdroje; jen soubory nabízené na moneypuck.com/data.htm)
+        run: |
+          curl -sS -m 60 -o s.csv -w "%{http_code} %{size_download}\n" https://moneypuck.com/moneypuck/playerData/seasonSummary/2026/regular/skaters.csv || true
+          head -c 1500 s.csv; echo; wc -l s.csv || true
+          curl -sS -m 120 -o g.zip -w "%{http_code} %{size_download}\n" https://peter-tanner.com/moneypuck/downloads/seasonPlayersSummary/skaters/2026.zip || true
+          unzip -l g.zip | head -12 || true
+          f=$(unzip -Z1 g.zip | head -1); unzip -p g.zip "$f" | head -c 2500 || true
