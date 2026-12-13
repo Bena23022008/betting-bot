@@ -1,11 +1,18 @@
-# 🏒 NHL: nejbezpečnější tipy (noc na 14. 12.)
-Pozor: dnes žádný tip nedosáhl hranice jistoty 70 %. Tohle jsou nejbezpečnější tipy na hranicích, které sázkovka opravdu nabízí (šance ~65–67 %). Sázej menší vklad a ne jako AKO.
-**1. Beckett Sennecke získá kanadský bod** · Toronto Maple Leafs – Anaheim Ducks 01:00
-↳ 36 bodů v 30 zápasech; body posl. 5: 1-1-0-3-0. Šance ~67 %, kurz Pinnacle 1,50.
-**2. Yanni Gourde NEzíská bod** · St. Louis Blues – Tampa Bay Lightning 02:00
-↳ 4 body ve 14 zápasech, bez bodu v 10; posl. 5: 0-0-0-1-1. Šance ~67 %, kurz 1,48.
-**3. Sean Monahan NEzíská bod** · New York Rangers – Columbus Blue Jackets 00:00
-↳ 9 bodů v 25 zápasech, bez bodu v 16; posl. 5: 0-0-0-1-0. Šance ~66 %, kurz 1,47.
-**4. Cutter Gauthier získá kanadský bod** · Toronto Maple Leafs – Anaheim Ducks 01:00
-↳ 39 bodů v 33 zápasech; posl. 5: 2-2-0-1-1. Šance ~65 %, kurz 1,47.
-Ber jen za stejný nebo vyšší kurz. _Statistiky: MoneyPuck.com. Žádná záruka._
+# 🏀 NBA: tipy na dnešní noc (13./14. 12.)
+Kurzy Pinnacle (v české sázkovce ber jen za stejný nebo vyšší kurz). Zranění ověřena ve 22:50.
+
+**🔒 Safe**
+**1. Houston Rockets vyhrají** · Chicago Bulls – Houston Rockets 00:00 · kurz 1,26, šance ~77 %
+↳ Houston bez zraněných, Chicagu chybí Norman Powell (hamstring) a křídlo Wilson (ruka), Leonard Miller nejistý. Pinnacle dává Houstonu −10.
+**2. Tari Eason méně než 1,5 trojky** · Chicago Bulls – Houston Rockets 00:00 · kurz 1,43, šance ~65 %
+↳ Eason není střelec z dálky, sázkovka sama počítá s pod.
+
+**💰 Value (menší vklad)**
+**3. Detroit Pistons vyhrají** · Indiana Pacers – Detroit Pistons 23:00 · kurz 1,84
+↳ Haliburton dnes odpoledne vyřazen (lýtko), Indianě chybí i Jackson a Sheppard. Detroit venku 9–3, Indiana doma 4–7. Detroit hraje bez Cunninghama a Durena, proto jen value.
+**4. LA Clippers +6,5** · San Antonio Spurs – LA Clippers 01:00 · kurz 2,01
+↳ Spurs den po prohraném finále NBA Cupu, 3 zápasy za 4 noci, Fox mimo hru, Wembanyama a Harper nejistí (možné šetření).
+**5. Chicago Bulls méně než 108,5 bodu** · Chicago Bulls – Houston Rockets 00:00 · kurz 1,92
+↳ Chicago bez Powella a Wilsona, Houston kompletní. Sázkovka čeká ~108 bodů Chicaga, bez Powella spíš méně.
+
+_Žádná záruka._
