@@ -137,7 +137,7 @@ def block_messages(payload, block, site_url=None):
     if n == 0:
         lines.append("Dnes žádný tip z tohoto bloku neprošel kontrolami.")
     if site_url:
-        lines.append(f"\nCelý rozbor s tabulkami: {site_url}")
+        lines.append(f"\nStatistiky hráčů jsou na webu: {site_url}")
     lines.append("_Kurzy na hráče jsou odhad ze statistik, žádná záruka. Sestavy zkontroluj hodinu před výkopem._")
     out, cur = [], ""
     for line in lines:
@@ -154,7 +154,23 @@ def block_messages(payload, block, site_url=None):
     return [(x, None) for x in out if x.strip()]
 
 
+def _split(text):
+    out, cur = [], ""
+    for line in text.splitlines():
+        if len(cur) + len(line) + 1 > LIMIT:
+            out.append(cur)
+            cur = ""
+        cur += line + "\n"
+    if cur.strip():
+        out.append(cur)
+    return out
+
+
 def build_messages(payload, site_url=None):
+    text_file = os.environ.get("DISCORD_TEXT_FILE")
+    if text_file and os.path.exists(text_file):   # ručně vybrané tipy (rešerše): jen text, nic dalšího
+        with open(text_file, encoding="utf-8") as f:
+            return [(x, None) for x in _split(f.read())]
     only = os.environ.get("DISCORD_ONLY_BLOCK")
     if only:
         return block_messages(payload, only, site_url)
@@ -191,12 +207,12 @@ def build_messages(payload, site_url=None):
         lines += [f"{i}. **{x['match']}** {_hm(x['kickoff'])}: {_leg(x)}" for i, x in enumerate(tk["legs"], 1)]
     if pk:
         lines.append("_Šance je odhad ze statistik (nohy se berou jako nezávislé); kurz bet builderu u sázkovky bývá nižší než součin. U karet Betano počítá i červené._")
-    if payload.get("builders"):
+    if payload.get("builders") and os.environ.get("DISCORD_TABLES", "0") == "1":
         lines.append("## 🧩 Bet buildery")
         for b in payload["builders"]:
             lines.append(f"**{b['match']}** {_hm(b['kickoff'])}: {' + '.join(b['legs'])} {b['stars']}")
     if site_url:
-        lines.append(f"\nCelý rozbor s tabulkami: {site_url}")
+        lines.append(f"\nStatistiky hráčů jsou na webu: {site_url}")
     cur = ""
     for line in lines:
         if len(cur) + len(line) + 1 > LIMIT:
@@ -206,7 +222,7 @@ def build_messages(payload, site_url=None):
     out.append(cur)
     out = [(x, None) for x in out]
     matches = payload.get("matches", [])
-    if matches:
+    if matches and os.environ.get("DISCORD_TABLES", "0") == "1":   # tabulky jen na webu, do Discordu ne
         out.append((f"## 📊 Rozbor zápasů ({len(matches)})", None))
         for m in matches:
             out += match_messages(m)

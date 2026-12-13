@@ -18,6 +18,10 @@ on:
       only_block:
         description: "Poslat do Discordu jen tipy z bloku (např. Střelci), prázdné = všechno"
         default: ""
+      text:
+        description: "Poslat do Discordu jen ručně vybrané tipy z data/<den>/vyber.md"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -48,6 +52,7 @@ jobs:
           mkdir -p in
           git show "FETCH_HEAD:data/$day/tips.json" > in/tips.json
           git show "FETCH_HEAD:data/$day/ai.json" > in/ai.json 2>/dev/null || rm -f in/ai.json
+          if [ "${{ inputs.text }}" = "true" ]; then git show "FETCH_HEAD:data/$day/vyber.md" > in/vyber.md; fi
           if git show "FETCH_HEAD:data/$day/sent.txt" >/dev/null 2>&1; then echo "sent=yes" >> "$GITHUB_OUTPUT"; else echo "sent=no" >> "$GITHUB_OUTPUT"; fi
           ls -la in
       - name: Kontrola a spojení s AI
@@ -59,6 +64,7 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_MAX_MATCHES: ${{ inputs.max_matches || '0' }}
           DISCORD_ONLY_BLOCK: ${{ inputs.only_block || '' }}
+          DISCORD_TEXT_FILE: ${{ inputs.text && 'in/vyber.md' || '' }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: python -m bot.discord site/tips.json
       - name: Označit jako odeslané
