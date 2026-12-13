@@ -63,11 +63,13 @@ Uživatel chce každý den ve 13:00 **jen jistoty**. Počet není omezený (klid
 - **Fotbal:** jen top 10 lig (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Liga Portugal,
   belgická liga, česká liga, turecká Süper Lig), z `data/<den>/tips.json` (`players`, `reasons`).
 - **Hokej:** jen NHL, z `data/<den>/hokej.json` (pole `tips`, `kind` = safe), zápasy dnešní noci.
-- Každá jistota z jiného zápasu. Kolik jich je, tolik jich dej (i 0). Nikdy nedoplňuj slabé tipy.
+- Nejvýš 2 jistoty z jednoho zápasu (různí hráči). Kolik jich je, tolik jich dej (i 0). Nikdy nedoplňuj slabé tipy.
 - Jistota = šance aspoň ~75 % (u NHL aspoň ~70 %, rozhodl uživatel 13. 12.), hráč trefil trh aspoň ve 4 z posledních 5 zápasů (u NHL aspoň 7/10),
   rešerše potvrzuje, že hraje v základu nebo na hlavní lajně (u NHL i první přesilovka), není zraněný a soupeř
   není v té věci nadprůměrně silný. U NHL ověř brankáře soupeře a jestli tým nehraje druhý zápas za dvě noci.
 - U každé jistoty: hráč, trh, zápas a čas (Praha), 1–2 věty proč (čísla přesně z dat a fakta z rešerše) a odkaz na zdroj.
 - Stejný výběr ulož i jako `vyber.md` (do Discordu). Čísla si nevymýšlej. Žádná záruka.
 - **Povolené trhy (uživatel 13. 12. 2026):** fotbal = Gól, 1+ střela na bránu, 2+ střely na bránu, 3+ střely (celkem);
-  NHL = Gól, Kanadský bod (1+ bod), Vyloučení. Nic jiného nenabízej. Vyber pro hráče ten trh, kde je jistota nejsilnější.
+  NHL = Gól, Kanadský bod (1+ bod), 2+/3+/4+ střely na bránu, Vyloučení. Nic jiného nenabízej.
+  **Míchej typy** (uživatel nechce jen 1+ SnB): u každého hráče vyber nejvyšší trh, který je pořád jistota
+  (např. 2+ SnB místo 1+, když vychází). Z jednoho zápasu klidně 2 jistoty od různých hráčů.

@@ -1,4 +1,4 @@
-"""NHL: tipy na jednotlivé hráče (gól, kanadský bod, vyloučení).
+"""NHL: tipy na jednotlivé hráče (gól, kanadský bod, střely na bránu, vyloučení).
 
 Data:
 - statistiky hráčů po zápasech: MoneyPuck.com (zdarma pro nekomerční použití, s uvedením zdroje;
@@ -99,11 +99,15 @@ def _pois_ge(lam, k):
     return 1 - sum(math.exp(-lam) * lam ** i / math.factorial(i) for i in range(k))
 
 
-MARKETS = [  # (název, index ve hře, práh, druh, cap) – jen trhy, které uživatel sází: gól, kanadský bod, vyloučení
+MARKETS = [  # (název, index ve hře, práh, druh, cap) – trhy, které uživatel sází: gól, kanadský bod, střely na bránu, vyloučení
     ("Kanadský bod", 5, 1, "safe", 0.80),
     ("Gól", 3, 1, "safe", 0.80),
     ("Gól", 3, 1, "value", 0.60),
     ("Vyloučení", 8, 1, "safe", 0.80),
+    ("2+ střely na bránu", 6, 2, "safe", 0.80),
+    ("3+ střely na bránu", 6, 3, "safe", 0.80),
+    ("3+ střely na bránu", 6, 3, "value", 0.56),
+    ("4+ střely na bránu", 6, 4, "value", 0.56),
     ("Vyloučení", 8, 1, "value", 0.56),
 ]
 
@@ -221,6 +225,8 @@ def _hockey_market(mtype, hc, outcome):
         return {0.5: "Kanadský bod"}.get(hc)
     if t == "playertotals-goals" and hc == 0.5:
         return "Gól"
+    if "shotsongoal" in t:
+        return {1.5: "2+ střely na bránu", 2.5: "3+ střely na bránu", 3.5: "4+ střely na bránu"}.get(hc)
     if "penalt" in t and hc == 0.5:
         return "Vyloučení"
     return None
@@ -267,6 +273,8 @@ def build(key, now=None):
 
 
 def _pick(tips, kind, n, used):
+    hard = {(t["player"], t["kind"]) for t in tips if t["market"] == "3+ střely na bránu"}
+    tips = [t for t in tips if not (t["market"] == "2+ střely na bránu" and (t["player"], t["kind"]) in hard)]
     out = []
     for t in sorted((t for t in tips if t["kind"] == kind), key=lambda t: -t["prob"]):
         if t["player"] in used:
