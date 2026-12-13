@@ -209,6 +209,19 @@ def fixtures_and_odds(key):
         out.append({"home": h, "away": a, "start": st, "players": pprices, "book": book})
     sample = [k[0] for f in out for k in f["players"]][:6]
     print(f"  ukázka jmen u kurzů: {sample}")
+    team_types = defaultdict(int)
+    for fx_ in fixtures[:2]:
+        for bo in (fx_.get("bookmakerOdds") or {}).values():
+            for mid, mk in (bo.get("markets") or {}).items():
+                meta = markets.get(int(mid)) or {}
+                if meta.get("playerProp"):
+                    continue
+                ocs = {str(o.get("outcomeId")): o.get("outcomeName") for o in meta.get("outcomes") or []}
+                for oid, oc in (mk.get("outcomes") or {}).items():
+                    pr = ((oc.get("players") or {}).get("0") or {}).get("price")
+                    team_types[f"{meta.get('marketType')}|{meta.get('period')}|{meta.get('handicap')}|{ocs.get(str(oid))}={pr}"] += 1
+            break
+    print("  týmové trhy NHL (ukázka): " + " ; ".join(sorted(team_types)[:80]))
     if seen_types:
         print("  hráčské trhy NHL: " + ", ".join(f"{k} ({v})" for k, v in sorted(seen_types.items())[:20]))
     print(f"  OddsPapi NHL: {len(out)} zápasů, dotazů tento měsíc {api.quota['used']}")
