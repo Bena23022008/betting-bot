@@ -64,7 +64,7 @@ Uživatel chce každý den ve 13:00 **jen jistoty**. Počet není omezený (klid
   belgická liga, česká liga, turecká Süper Lig), z `data/<den>/tips.json` (`players`, `reasons`).
 - **Hokej:** jen NHL, z `data/<den>/hokej.json` (pole `tips`, `kind` = safe), zápasy dnešní noci.
 - Každá jistota z jiného zápasu. Kolik jich je, tolik jich dej (i 0). Nikdy nedoplňuj slabé tipy.
-- Jistota = šance aspoň ~75 %, hráč trefil trh aspoň ve 4 z posledních 5 zápasů (u NHL aspoň 7/10),
+- Jistota = šance aspoň ~75 % (u NHL aspoň ~70 %, rozhodl uživatel 13. 12.), hráč trefil trh aspoň ve 4 z posledních 5 zápasů (u NHL aspoň 7/10),
   rešerše potvrzuje, že hraje v základu nebo na hlavní lajně (u NHL i první přesilovka), není zraněný a soupeř
   není v té věci nadprůměrně silný. U NHL ověř brankáře soupeře a jestli tým nehraje druhý zápas za dvě noci.
 - U každé jistoty: hráč, trh, zápas a čas (Praha), 1–2 věty proč (čísla přesně z dat a fakta z rešerše) a odkaz na zdroj.
