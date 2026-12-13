@@ -1,32 +1,34 @@
-# 🔒 Jistoty na dnešek (13. 12.) – opravená verze
-Jen jistoty: fotbal šance aspoň ~75 % a vyšlo 4 z posledních 5, NHL aspoň ~70 % a 7 z posledních 10. Typy sázek namíchané podle toho, co u hráče vychází nejlíp.
+# ⚽ Večerní tipy 13. 12. (zápasy od 20:45)
+Kurzy Betano tam, kde je máme; u hráčů je to odhad (ber jen za stejný nebo vyšší kurz). Sestavy ověřené (Porto jen předpokládaná).
 
-## ⚽ Fotbal
-**1. Mason Greenwood – 1+ střela na bránu** · Fenerbahçe – Trabzonspor 17:00
-↳ Na bránu v každém z posledních 5 (1-5-3-2-3), podle tisku v základu. Šance ~83 %.
-**2. Estéban Lepaul – 1+ střela na bránu** · Rennes – Monaco 17:15
-↳ Posledních 5: 3-3-2-3-1, 3 góly ve 2 zápasech. Monaco dostalo gól v 11 ligových zápasech po sobě. Šance ~89 %.
-**3. Luis Díaz – 1+ střela na bránu** · Hoffenheim – Bayern 17:30
-↳ Bayernu chybí Kane, Olise, Musiala a Kimmich, Díaz je hlavní hrozba. Šance ~77 %.
-**4. Jean-Philippe Mateta – 1+ střela na bránu** · Crystal Palace – Man United 20:00
-↳ Na bránu ve všech 5 posledních (3-1-1-2-2). United dostali 30 gólů ve 14 kolech. Šance ~78 %.
-**5. Tolu Arokodare – 1+ střela na bránu** · Ajax – Cambuur 20:00
-↳ 10 gólů, posledních 5: 0-4-1-2-1. Dolberg zraněný. Cambuur prohrál 4 poslední zápasy s Ajaxem 2:21. Šance ~77 %.
-**6. Kylian Mbappé – 2+ střely na bránu** · Real Madrid – Osasuna 21:00
-↳ 2,9 SnB na zápas, dvě a víc ve 4 z posledních 5 (3-3-4-3-0), je v nominaci. Šance ~77 %.
+**🇮🇹 Napoli – AC Milan · 20:45**
+• Méně než 3,5 gólu @1,44 – vyšlo 12/14, forma 8/10
+• Více než 8,5 rohu @1,57 – 9/14, forma 9/10
+• Méně než 4,5 karty @1,52 – 10/14
+• McTominay 3+ střely (~1,33) – 11/15, posl. 5: 4-6-4-3-7
+• Value: Méně než 2,5 gólu @2,10
+🧩 Builder: Méně než 3,5 gólu + Více než 8,5 rohu + McTominay 3+ střely (~3,0)
 
-## 🏒 NHL (dnes v noci)
-**7. Seth Jarvis – 2+ střely na bránu** · Carolina – Boston 19:00
-↳ Vyšlo 9 z 10 (posledních 5: 4-2-3-5-3). Bostonu chybí Pastrňák, Lindholm a Zadorov. Šance ~75 %.
-**8. Sebastian Aho – kanadský bod** · Carolina – Boston 19:00
-↳ 43 bodů v 31 zápasech, bod v 8 z posledních 10. Šance ~72 %.
-**9. Adam Fantilli – 2+ střely na bránu** · NY Rangers – Columbus 0:00
-↳ Vyšlo 8 z 10 (3-2-2-5-2). Šance ~79 %.
-**10. Auston Matthews – 2+ střely na bránu** · Toronto – Anaheim 1:00
-↳ Vyšlo 8 z 10 (3-2-3-2-7), není na seznamu zraněných. Šance ~79 %.
-**11. Cutter Gauthier – 3+ střely na bránu** · Toronto – Anaheim 1:00
-↳ Průměr 4,1 SnB na zápas, 3+ v 7 z 10 (7-2-2-3-3). Šance ~75 %.
-**12. Jake Guentzel – 2+ střely na bránu** · St. Louis – Tampa Bay 2:00
-↳ Vyšlo 7 z 10. Šance ~73 %.
+**🇫🇷 Lyon – Marseille · 20:45**
+• Méně než 5,5 karty @1,34 – 11/12, forma 9/10
+• Gól v 1. poločase (více než 0,5) @1,40 – 9/12, forma 9/10
+• Gouiri 2+ střely (~1,32) – 12/17, posl. 5: 3-2-5-3-3
+• Tolisso 1+ faul (~1,38) – dnes hraje jako falešná devítka
+🧩 Builder: Méně než 5,5 karty + Gól v 1. poločase + Gouiri 2+ střely (~2,5)
 
-_NHL statistiky: MoneyPuck.com. Sestavy si zkontroluj před zápasem. Žádná záruka._
+**🇪🇸 Real Madrid – Osasuna · 21:00**
+• Více než 9,5 rohu @1,55 – 10/14, forma 8/10
+• Méně než 2,5 gólu v 1. poločase @1,32 – 12/14, forma 10/10
+• Mbappé 2+ střely na bránu (~1,33) – 17/21
+• Vinícius 2+ střely (~1,31) – 12/15
+• Value: Oba týmy dají gól @1,95 – 10/14
+🧩 Builder: Mbappé 2+ střely na bránu + Více než 9,5 rohu + Méně než 2,5 gólu v 1. poločase (~2,7)
+
+**🇵🇹 FC Porto – Estrela · 21:30**
+• Méně než 11,5 rohu @1,36 – 10/12, forma 8/10
+• Pepê 1+ střela (~1,40) – 13/18
+• Value: Méně než 4,5 karty @1,83
+🧩 Builder: Méně než 11,5 rohu + Pepê 1+ střela (~1,9)
+
+Na vítěze zápasu jsem nenašel nic s výhodou, takže ho nedávám. Giménez (zraněný) a Šulc (zraněný) vyřazeni.
+_Žádná záruka._
