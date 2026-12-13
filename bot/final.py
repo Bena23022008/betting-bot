@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 
 from .main import _builder, picks, tips_from_reasons, top_and_builders, write
 
@@ -35,8 +36,36 @@ def _contradicts(a, b):
     return float(under.group(2).replace(",", ".")) <= float(over.group(2).replace(",", "."))
 
 
+MIN_LEAD_MIN = int(os.environ.get("MIN_LEAD_MIN", "20"))   # zápasy, které začínají dřív, se neposílají
+
+
+def _drop_started_and_dupes(payload, report, now=None):
+    """Vyřadí zápasy, které už začaly (nebo začnou do MIN_LEAD_MIN minut), a duplicity
+    (stejný výkop a stejný domácí nebo hostující tým pod jiným názvem)."""
+    now = now or datetime.now(timezone.utc)
+    limit = now + timedelta(minutes=MIN_LEAD_MIN)
+    keep, seen = [], set()
+    for r in payload["matches"]:
+        ko = r.get("kickoff")
+        try:
+            t = datetime.fromisoformat(ko) if ko else None
+        except ValueError:
+            t = None
+        if t and t.tzinfo and t <= limit:
+            report.append(f"{r['match']}: výkop {t.strftime('%H:%M')} už proběhl nebo je moc blízko, neposílám.")
+            continue
+        keys = {(ko, "h", r.get("home")), (ko, "a", r.get("away"))}
+        if ko and keys & seen:
+            report.append(f"{r['match']}: duplicita jiného zápasu ve stejný čas, vynechávám.")
+            continue
+        seen |= keys
+        keep.append(r)
+    payload["matches"] = keep
+
+
 def merge(payload, ai):
     report = []
+    _drop_started_and_dupes(payload, report)
     matches = {r["match"]: r for r in payload["matches"]}
     ai_matches = {}
     if ai is None:
