@@ -39,3 +39,20 @@ Výstup: `data/<den>/ai.json` ve větvi `data`, pak spustit workflow `send.yml` 
 }
 Krok 3 (`bot/final.py`) všechno zkontroluje: neznámé zápasy a tipy zahodí, tip vyřadí jen s důvodem,
 odstraní rozpory, ořízne texty a teprve pak pošle do Discordu a na web.
+
+## Výběr do Discordu: `vyber.md` (od 13. 12. 2026, povinné)
+Uživatel nechce do Discordu tabulky ani dlouhé seznamy, jen **pár nejlepších tipů na hráče s rešerší**.
+Po ai.json napiš `vyber.md` (Markdown, česky, nejvýš ~3500 znaků) a ulož ho do `data/<den>/vyber.md`.
+- Kandidáty ber z `players` (home/away) a `reasons` v tips.json. Čísla (průměr SnB/střel, góly,
+  `last5_sot` = SnB v posledních 5 zápasech) opisuj přesně z dat, nic si nevymýšlej.
+- Hlavní kritérium je **forma v posledních 5 zápasech** (např. trefil bránu ve 4–5 z 5) plus rešerše:
+  je v předpokládané sestavě, není zraněný nebo vykartovaný a soupeř je slabý tam, kde hráč hraje
+  (např. tým pouští nejvíc centrů nebo má zraněné krajní obránce → tip na křídelníka; leaky obrana → útočník).
+  Slabinu soupeře uváděj, jen když ji zdroj opravdu uvádí. Jinak to napiš poctivě.
+- Struktura: nadpis s datem; **✅ Jistější** (3–5 tipů); **💰 Odvážnější** (2–4 tipy); **🎟️ Tikety**
+  (jistější a odvážnější tiket, 3 hráči z různých zápasů); **❌ Vynechal jsem** (krátce proč: nejistý start
+  nebo zranění); poslední řádek „_Sestavy si zkontroluj hodinu před výkopem. Žádná záruka._“
+- U každého tipu: `**N. Jméno 1+ SnB** · Domácí – Hosté HH:MM` a pod tím `↳` důvod s čísly a `Šance ~X %`
+  (Poissonův odhad z průměru: P(1+) = 1 − e^(−λ), P(2+) = 1 − e^(−λ)(1+λ)). Šanci zaokrouhli dolů a nepřeháněj.
+  Skutečný kurz Betano je jen u gólu, jinak napiš, ať si kurz ověří.
+- Nevybírej hráče, jejichž start je nejistý, ani zápasy, které začínají dřív než 30 minut po odeslání.
