@@ -1,0 +1,51 @@
+name: Hokej – NHL tipy na hráče
+
+on:
+  schedule:
+    - cron: "40 12 * * *"   # 13:40 v Praze – tipy na dnešní noc NHL, do Discordu před 14:00
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Jen test (vypsat, neposílat do Discordu)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hockey
+  cancel-in-progress: false
+
+jobs:
+  nhl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache (sdílená s fotbalem kvůli limitu OddsPapi)
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: af-${{ github.run_id }}
+          restore-keys: af-
+      - name: Statistiky MoneyPuck + zápasy a kurzy OddsPapi
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+        run: python -m bot.hockey site/hokej.md
+      - name: Uložit (větev data)
+        if: ${{ !inputs.test }}
+        run: |
+          d=$(TZ=Europe/Prague date +%F)
+          scripts/save_data.sh "$d" site/hokej.md
+      - name: Poslat do Discordu
+        if: ${{ !inputs.test }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_TEXT_FILE: site/hokej.md
+        run: |
+          echo '{}' > /tmp/empty.json
+          python -m bot.discord /tmp/empty.json
