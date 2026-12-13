@@ -87,3 +87,22 @@ Uživatel chce hokej ve stylu „NHL God“ (nhlgod.cz): ne jistoty, ale **sázk
 - Zápis: tip, zápas a čas (Praha), proč (čísla z dat + fakta z rešerše), „šance ~X %, kurz Pinnacle Y, vklad N/10“.
   Kurz je z Pinnacle; uživatel sází v české sázkovce, tak připiš, ať bere jen za stejný nebo vyšší kurz.
 - Když nic nesplňuje, napiš „Dnes v NHL žádná value“. Žádná záruka.
+
+## Poučení z chyb (povinné každý den, uživatel 13. 12. 2026: „vždycky se poučuj ze svých předchozích chyb“)
+**Krok 0, ještě před výběrem:**
+1. Vyhodnoť včerejší výběr: stáhni `data/<včera>/vyber.md`. U fotbalu dohledej skutečné statistiky hráčů
+   (góly, střely, střely na bránu z reportů zápasů), u NHL vezmi `data/<dnes>/nhl_bilance.md` (bot ho počítá sám z MoneyPuck).
+   Každý tip označ ✅ / ❌ / ➖ (nehrál).
+2. U každého ❌ najdi PROČ (hráč střídal, soupeř hrál zavřeně, jiná hranice v sázkovce, hraný zápas už začal, špatná rešerše…)
+   a připiš 1 řádek poučení do `data/pouceni.md` (větev data, soubor se jen doplňuje: `datum – chyba – nové pravidlo`).
+   Ulož přes `scripts/save_data.sh` nejde (ukládá do složky dne), proto: worktree větve data, uprav `data/pouceni.md`, commit, push.
+3. Přečti celý `data/pouceni.md` a jeho pravidla dnes dodrž. Pravidla z poučení mají přednost před čísly bota.
+4. Do zprávy uživateli dej na začátek 1–2 řádky: „Včera: X/Y vyšlo“ a hlavní poučení.
+
+**Dosavadní chyby (už se nesmí opakovat):**
+- 11. 12.: Elche–Sevilla pod 8,5 rohů, celá sezóna sedí, ale poslední zápasy ne → bezpečný tip musí sedět i v posledních 5.
+- 13. 12.: tipy na zápas, který už začal (Mainz–Freiburg), a zápas dvakrát (Vitória) → jen zápasy aspoň 20 min před výkopem, bez duplicit.
+- 13. 12.: NHL „jistoty“ na hranici, kterou sázkovka nevypisuje (Jarvis jen nad 3,5 SnB, Aho jen nad 1,5 bodu, Fantilli a Matthews nad 3, Gauthier nad 4)
+  → tipuj jen hranici, kterou sázkovka opravdu nabízí; u hvězd ji ověř.
+- 13. 12.: NHL celkové góly z celočíselné (asijské) hranice → jen hranice X,5.
+- Zkratky týmů (STL–TBL) → vždy celé názvy týmů.
