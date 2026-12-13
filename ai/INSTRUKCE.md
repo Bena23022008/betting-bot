@@ -59,11 +59,11 @@ Po ai.json napiš `vyber.md` (Markdown, česky, nejvýš ~3500 znaků) a ulož h
 - Nevybírej hráče, jejichž start je nejistý, ani zápasy, které začínají dřív než 30 minut po odeslání.
 
 ## Denní jistoty ve 13:00 (od 14. 12. 2026, hlavní výstup)
-Uživatel chce každý den ve 13:00 **jen jistoty**: nejvýš 5 z fotbalu a nejvýš 5 z NHL.
+Uživatel chce každý den ve 13:00 **jen jistoty**. Počet není omezený (klidně 8 i víc), ale jen opravdové jistoty.
 - **Fotbal:** jen top 10 lig (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Liga Portugal,
   belgická liga, česká liga, turecká Süper Lig), z `data/<den>/tips.json` (`players`, `reasons`).
 - **Hokej:** jen NHL, z `data/<den>/hokej.json` (pole `tips`, `kind` = safe), zápasy dnešní noci.
-- Každá jistota z jiného zápasu. Když dobrých jistot není 5, dej 3 nebo 4, nebo i méně. Nikdy nedoplňuj slabé tipy.
+- Každá jistota z jiného zápasu. Kolik jich je, tolik jich dej (i 0). Nikdy nedoplňuj slabé tipy.
 - Jistota = šance aspoň ~75 %, hráč trefil trh aspoň ve 4 z posledních 5 zápasů (u NHL aspoň 7/10),
   rešerše potvrzuje, že hraje v základu nebo na hlavní lajně (u NHL i první přesilovka), není zraněný a soupeř
   není v té věci nadprůměrně silný. U NHL ověř brankáře soupeře a jestli tým nehraje druhý zápas za dvě noci.
