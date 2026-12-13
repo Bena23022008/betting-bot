@@ -16,6 +16,10 @@ Výstup: `data/<den>/ai.json` ve větvi `data`, pak spustit workflow `send.yml` 
    nebo nedal gól v posledních 5 zápasech a tým je bez formy. Do důvodu napiš jeho poslední góly (např. „3 góly v posl. 5“).
    **Střely hráčů (blok „Střely hráčů“, tip „1+ střela na branku: Jméno“ / „2+ střely…“)** – stejně ověř zdraví
    a základní sestavu (hráč z lavičky střelu na branku často nestihne). Vyřaď při zranění, nejistotě, rotaci nebo změně pozice.
+   **Od 13. 12. 2026 jsou všechny tipy na jednotlivé hráče (blok „Hráči“: gól, asistence, střely na branku,
+   střely celkem, střely mimo branku, žlutá karta, fauly).** U KAŽDÉHO hráče ověř: je zdravý, není vykartovaný,
+   podle preview / předpokládané sestavy začíná v základu a hraje na své obvyklé pozici. Vyřaď ho, když je zraněný,
+   nejistý, čeká se rotace / lavička, nebo je to brankář. U karet a faulů zohledni rozhodčího, pokud je známý.
 3. Nepřidávej nové tipy a neměň čísla ani kurzy. Píš česky, věcně, bez sázkařských slibů.
 
 ## Formát ai.json

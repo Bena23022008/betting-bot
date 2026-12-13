@@ -219,11 +219,11 @@ def picks(results):
     for r in results:
         if best and r["match"] == best["match"]:
             continue
-        cand = [t for t in r["tips"] if t["real"]]
+        cand = [t for t in r["tips"] if t["real"]] or ([t for t in r["tips"]] if C.PLAYER_ONLY else [])
         if cand:
             t = max(cand, key=lambda t: (t["strength"], t.get("form") or ""))
             pool.append(leg(r, t))
-    pool.sort(key=lambda x: (-x["p"], x["kickoff"]))
+    pool.sort(key=lambda x: (not x["real"], -x["p"], x["kickoff"]))
     tickets = []
     for name, part in (("Jistější tiket", pool[:3]), ("Odvážnější tiket", pool[3:6])):
         if len(part) < 2:
