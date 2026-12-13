@@ -101,7 +101,6 @@ def _pois_ge(lam, k):
 
 MARKETS = [  # (název, index ve hře, práh, druh, cap) – jen trhy, které uživatel sází: gól, kanadský bod, vyloučení
     ("Kanadský bod", 5, 1, "safe", 0.80),
-    ("Kanadský bod", 5, 1, "value", 0.56),
     ("Gól", 3, 1, "safe", 0.80),
     ("Gól", 3, 1, "value", 0.60),
     ("Vyloučení", 8, 1, "safe", 0.80),
@@ -337,6 +336,7 @@ def main():
     for t in sorted(tips, key=lambda t: -t["prob"])[:40]:
         print(f"  {t['kind']:5} {t['player']:24} {t['market']:20} p={t['prob']:.2f} {t['hits10']}/10 odds={t['odds']} {t['match']}")
     md = markdown(games, tips)
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(os.path.join(os.path.dirname(out) or ".", "hokej.json"), "w", encoding="utf-8") as f:
         json.dump({"generated": datetime.now(timezone.utc).isoformat(), "source": "MoneyPuck.com + OddsPapi",
                    "games": [{"match": f"{f['home']} – {f['away']}", "teams": [h, a],
