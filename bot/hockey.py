@@ -32,8 +32,8 @@ MP_URL = f"https://peter-tanner.com/moneypuck/downloads/seasonPlayersSummary/ska
 PRAGUE = timezone(timedelta(hours=1))
 
 ODDS_MIN, ODDS_MAX = 1.80, 4.00     # pásmo kurzů jako NHL God (průměr ~2,25)
-EDGE_MIN, EDGE_MAX = 0.04, 0.25     # výhoda proti kurzu; víc než 25 % = spíš chyba modelu
-W_MODEL = 0.5                       # váha modelu proti trhu (zbytek = šance podle Pinnacle bez marže)
+EDGE_MIN, EDGE_MAX = 0.05, 0.22     # výhoda proti kurzu; víc než 25 % = spíš chyba modelu
+W_MODEL = 0.4                       # váha modelu proti trhu (zbytek = šance podle Pinnacle bez marže)
 MAX_TIPS = 5
 
 TEAMS = {  # název týmu (jak ho píšou sázkovky) -> zkratka MoneyPuck
@@ -235,16 +235,16 @@ def candidates(h, a, f, players, teams):
                           ("2", p_a + 0.48 * p_d, f"Vítěz zápasu vč. prodloužení: {f['away']}")):
         o, o2 = T.get(("moneyline", "result", 0.0, side)), T.get(("moneyline", "result", 0.0, "2" if side == "1" else "1"))
         if o:
-            add("Vítěz", lab, pm, o, _novig(o, o2), f"Očekávané góly {gh:.1f}:{ga:.1f}.")
+            add("Vítěz", lab, pm, o, _novig(o, o2), f"Očekávané góly {gh:.1f}:{ga:.1f}".replace(".", ",") + ".")
     # počet gólů v zápase
     for (mt, per, hc, side), o in list(T.items()):
-        if mt == "totals" and per in ("fulltime", "result", None) and side in ("over", "under"):
+        if mt == "totals" and per == "result" and side in ("over", "under") and abs(hc % 1 - 0.5) < 0.01:
             tot = gh + ga
             p_over = 1 - sum(_pois(tot, k) for k in range(int(math.floor(hc)) + 1))
             pm = p_over if side == "over" else 1 - p_over
             o2 = T.get((mt, per, hc, "under" if side == "over" else "over"))
             add("Góly", f"{'Více' if side == 'over' else 'Méně'} než {hc:g} gólů v zápase".replace(".", ","), pm, o,
-                _novig(o, o2), f"Očekávané góly {gh:.1f}:{ga:.1f} (součet {tot:.1f}).")
+                _novig(o, o2), f"Očekávané góly {gh:.1f}:{ga:.1f} (součet {tot:.1f}).".replace(".", ",").rstrip(",") + ".")
     # střely týmů a zápasu (Pinnacle je obvykle nemá -> minimální kurz)
     for lab, mu, back in ((f"střel na bránu {name[h]}", sh, 1.5), (f"střel na bránu {name[a]}", sa, 1.5),
                           ("střel na bránu v zápase", sh + sa, 2.5)):
@@ -338,7 +338,7 @@ def select(cands):
     with_odds.sort(key=lambda c: -c["edge"])
     no_odds.sort(key=lambda c: -c["p"])
     out, per_match = [], defaultdict(int)
-    for c in with_odds + no_odds[:2]:
+    for c in with_odds[:MAX_TIPS - 1] + no_odds[:1] + with_odds[MAX_TIPS - 1:]:
         if per_match[c["match"]] >= 2 or len(out) >= MAX_TIPS:
             continue
         out.append(c)
@@ -363,8 +363,8 @@ def markdown(games, picks):
             pr = f"kurz {c['book']} {_fmt(c['odds'])}, výhoda ~{c['edge'] * 100:.0f} %, vklad {c['stake']}/10"
         else:
             pr = f"kurz nemám: sázej jen za kurz **aspoň {_fmt(c['min_odds'])}**, vklad 4/10"
-        form = f" {c['form']}." if c["form"] else ""
-        lines.append(f"**{i}. {c['tip']}** · {c['match']} {c['time']}\n↳ {c['why'].rstrip(',')}{form} "
+        why = c["why"].rstrip(",. ") + (f"; {c['form']}" if c["form"] else "") + "."
+        lines.append(f"**{i}. {c['tip']}** · {c['match']} {c['time']}\n↳ {why} "
                      f"Naše šance ~{c['p'] * 100:.0f} % ({pr}).")
     lines.append("_Statistiky: MoneyPuck.com, kurzy: Pinnacle. Brankáře a sestavy si ověř před zápasem. Žádná záruka._")
     return "\n".join(lines) + "\n"
