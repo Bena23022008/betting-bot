@@ -1,0 +1,8 @@
+# Poučení z chyb (doplňuje se každý den, nic se nemaže)
+Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další výběr.
+
+- 2026-12-11 – Elche–Sevilla pod 8,5 rohů: sezóna sedí, poslední zápasy ne – bezpečný tip musí sedět i v posledních 5 zápasech.
+- 2026-12-13 – tip na zápas, který už začal (Mainz–Freiburg), a zápas dvakrát (Vitória) – jen zápasy aspoň 20 min před začátkem, bez duplicit.
+- 2026-12-13 – NHL jistoty na hranici, kterou sázkovka nevypisuje (Jarvis, Aho, Fantilli, Matthews, Gauthier) – tipovat jen hranici, kterou sázkovka opravdu nabízí.
+- 2026-12-13 – NHL góly v zápase z celé (asijské) hranice – jen hranice X,5.
+- 2026-12-13 – zkratky týmů (STL–TBL) – vždy celé názvy týmů.
