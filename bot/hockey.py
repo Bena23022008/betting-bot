@@ -163,11 +163,16 @@ def fixtures_and_odds(key):
     if not nhl:
         raise RuntimeError("OddsPapi: nenašel jsem soutěž NHL")
     tid = nhl[0]["tournamentId"]
+    print(f"  NHL = {nhl[0].get('tournamentName')} ({nhl[0].get('categoryName')}), id {tid}")
     parts = api.cached("participants_hockey", 7, "participants", sportId=sid)
     books = _pick_books(api.cached("bookmakers", 30, "bookmakers"))
     fixtures = []
     for slug, bname in books[:1] + [("pinnacle", "Pinnacle")]:
-        data = api.get("odds-by-tournaments", tournamentIds=str(tid), bookmaker=slug)
+        try:
+            data = api.get("odds-by-tournaments", tournamentIds=str(tid), bookmaker=slug)
+        except RuntimeError as e:
+            print(f"  ! {bname}: {str(e)[:120]}")
+            continue
         fixtures = data if isinstance(data, list) else data.get("data", [])
         print(f"  NHL kurzy z {bname}: {len(fixtures)} zápasů")
         if fixtures:
