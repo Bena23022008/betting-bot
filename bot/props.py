@@ -16,7 +16,9 @@ from .scorers import _strict
 
 SAFE_ODDS = (1.30, 1.60)
 VALUE_ODDS = (1.80, 3.00)
-MIN_STARTS = 5
+MIN_STARTS = 5        # value tip
+MIN_STARTS_SAFE = 8   # safe tip
+PER_FAMILY = 2        # max. tipů stejného druhu (např. fauly) v jednom zápase
 RECENT = 5
 
 # (název trhu, funkce počtu z detailu zápasu, práh, faktor soupeře: "shots"/"sot"/None, strop p)
@@ -54,6 +56,9 @@ def _fam(name):
 def _norm(n):
     import unicodedata
     n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
+    if "," in n:  # sázkovka píše „Příjmení, Jméno“
+        last, _, first = n.partition(",")
+        n = f"{first} {last}"
     return " ".join(w for w in n.replace("-", " ").replace(".", " ").split() if w)
 
 
@@ -129,11 +134,11 @@ def _opp_factor(db, opp_key, avg):
     return ({"shots": min(1.3, max(0.75, sh / avg[0])), "sot": min(1.35, max(0.7, so / avg[1]))}, sh, so)
 
 
-def _starters(team, lineup_ids):
-    """Hráči do rozboru: ze sestavy (předpokládané/potvrzené), jinak kdo startoval aspoň 3 z posledních 5."""
+def _starters(team, lineup_ids, gk=()):
+    """Hráči do rozboru: ze sestavy (předpokládané/potvrzené), jinak kdo startoval aspoň 3 z posledních 5. Bez brankářů."""
     pl = team.get("players", {})
     if lineup_ids:
-        return [pid for pid in lineup_ids if pid in pl], True
+        return [pid for pid in lineup_ids if pid in pl and pid not in gk], True
     recent = {}
     for pid, d in pl.items():
         starts = [g for g in d["games"][:8] if g[3]["start"]]
@@ -156,7 +161,7 @@ def analyse(m, db, up, avg, prices=None):
     confirmed = bool((u or {}).get("confirmed"))
     for side, key, okey, lineup in sides:
         team = db.get(key) or {}
-        pids, from_lineup = _starters(team, lineup)
+        pids, from_lineup = _starters(team, lineup, set((u or {}).get("gk") or []))
         fac, opp_sh, opp_so = _opp_factor(db, okey, avg)
         for pid in pids:
             d = team["players"].get(pid)
@@ -172,6 +177,8 @@ def analyse(m, db, up, avg, prices=None):
                    "shots": avg_of(lambda g: g["shots"]), "off": avg_of(lambda g: g["off"]),
                    "yc": sum(g["yc"] for g in starts), "fouls": avg_of(lambda g: g["fouls"]) if any(g["fouls"] is not None for g in starts) else None,
                    "last5_sot": [g["sot"] for g in starts[:RECENT]], "lineup": from_lineup}
+            if not from_lineup and row["shots"] == 0 and n >= 3:
+                continue  # nejspíš brankář
             rows[side].append(row)
             if n < MIN_STARTS or row["shots"] == 0 and row["fouls"] is None:
                 continue
@@ -193,7 +200,7 @@ def analyse(m, db, up, avg, prices=None):
                               "ok5": ok5, "n5": len(last), "last2": len(last) >= 2 and not last[0] and not last[1],
                               "vals": vals[:RECENT], "real": real, "o": real or 1 / p, "fac": fac.get(fk) if fk else None,
                               "opp_sh": opp_sh, "opp_so": opp_so, "from_lineup": from_lineup, "k": k, "fk": fk})
-    safe = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 4
+    safe = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 4 and c["n"] >= MIN_STARTS_SAFE
             and not c["last2"] and (not c["real"] or c["p"] * c["real"] >= 0.97)]
     value = [c for c in cands if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 2
              and not c["last2"] and (not c["real"] or 1.05 <= c["p"] * c["real"] <= 1.40)]
@@ -203,6 +210,8 @@ def analyse(m, db, up, avg, prices=None):
         used = set()
         for c in sorted(pool, key=key, reverse=True):
             if (c["player"], kind) in used or (c["player"], c["fam"]) in {(t["player"], t["fam"]) for t in tips}:
+                continue
+            if sum(1 for t in tips if t["kind"] == kind and t["fam"] == c["fam"]) >= PER_FAMILY:
                 continue
             used.add((c["player"], kind))
             tips.append({**c, "kind": kind})
@@ -229,6 +238,8 @@ def analyse(m, db, up, avg, prices=None):
                         "form": f"{c['ok5']}/{c['n5']}", "odds": _odds(1 / c["real"]) if c["real"] else _odds(c["p"]),
                         "real": bool(c["real"]), "book": "Betano" if c["real"] else None, "price": c["o"],
                         "player": c["player"], "market": c["market"], "side": c["side"]})
+    for side in rows:
+        rows[side].sort(key=lambda r: (-(r["shots"] or 0), -r["n"]))
     info = {"lineup": "potvrzená" if confirmed else ("předpokládaná" if u else "podle posledních zápasů"),
             "found": bool(u)}
     return rows, reasons, info

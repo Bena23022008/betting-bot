@@ -36,8 +36,9 @@ def _png(m):
             from .table_image import render_players
             d = datetime.fromisoformat(m["kickoff"])
             pl = m["players"]
-            return render_players(f"{m['home']} vs {m['away']}", f"Datum: {d:%d.%m.%Y %H:%M} · {m['competition']} · hráči v základu",
-                                  m["home"], m["away"], pl.get("home", []), pl.get("away", []))
+            from .names import full_name
+            return render_players(f"{full_name(m['home'])} vs {full_name(m['away'])}", f"Datum: {d:%d.%m.%Y %H:%M} · {m['competition']} · hráči v základu",
+                                  full_name(m["home"]), full_name(m["away"]), pl.get("home", []), pl.get("away", []))
         except Exception as e:
             print(f"  ! obrázek hráčů: {e}")
             return None

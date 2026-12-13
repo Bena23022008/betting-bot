@@ -226,7 +226,9 @@ def fetch(key, matches, day):
             if prices or pprices:
                 result[idx] = {"book": bname.replace(" CZ", ""), "prices": prices, "players": pprices}
                 if pprices:
-                    print(f"      hráčské kurzy: {len(pprices)}")
+                    from collections import Counter
+                    cnt = Counter(k[1] for k in pprices)
+                    print(f"      hráčské kurzy: {len(pprices)} ({', '.join(f'{a} {b}' for a, b in cnt.most_common())})")
                 kinds = sorted({f"{k[0]}/{k[1]}" for k in prices if (k[0] or "").startswith("totals")})
                 print(f"      {bname}: {len(prices)} kurzů, trhy: {', '.join(kinds)[:300]}")
     print(f"  OddsPapi: kurzy pro {len(result)} z {len(matches)} zápasů, dotazů tento měsíc {api.quota['used']}/{MONTHLY_LIMIT}")

@@ -239,6 +239,7 @@ def upcoming(key, days=2):
                         sheet = data.get(side) or {}
                         starters = sheet.get("starters") or []
                         info["lineup"][tid] = [_pid(x.get("player") if isinstance(x.get("player"), dict) else x) for x in starters]
+                        info.setdefault("gk", []).extend(_pid(x) for x in starters if x.get("position_id") == 11)
                         info["lineup_names_" + side] = [str(_g(x.get("player") if isinstance(x.get("player"), dict) else x, "name") or "") for x in starters]
                         info["confirmed"] = info["confirmed"] or bool(sheet.get("confirmed"))
                 except RuntimeError as e:
