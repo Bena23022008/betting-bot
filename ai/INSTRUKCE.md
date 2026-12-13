@@ -62,17 +62,28 @@ Po ai.json napiš `vyber.md` (Markdown, česky, nejvýš ~3500 znaků) a ulož h
 Uživatel chce každý den ve 13:00 **jen jistoty**. Počet není omezený (klidně 8 i víc), ale jen opravdové jistoty.
 - **Fotbal:** jen top 10 lig (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Liga Portugal,
   belgická liga, česká liga, turecká Süper Lig), z `data/<den>/tips.json` (`players`, `reasons`).
-- **Hokej:** jen NHL, z `data/<den>/hokej.json` (pole `tips`, `kind` = safe), zápasy dnešní noci.
+- **Hokej:** jen NHL, ale NE jistoty: value tipy (viz sekce „NHL value tipy“ níže). Pravidla jistot níže platí jen pro fotbal.
 - Nejvýš 2 jistoty z jednoho zápasu (různí hráči). Kolik jich je, tolik jich dej (i 0). Nikdy nedoplňuj slabé tipy.
-- Jistota = šance aspoň ~75 % (u NHL aspoň ~70 %, rozhodl uživatel 13. 12.), hráč trefil trh aspoň ve 4 z posledních 5 zápasů (u NHL aspoň 7/10),
-  rešerše potvrzuje, že hraje v základu nebo na hlavní lajně (u NHL i první přesilovka), není zraněný a soupeř
-  není v té věci nadprůměrně silný. U NHL ověř brankáře soupeře a jestli tým nehraje druhý zápas za dvě noci.
+- Jistota = šance aspoň ~75 %, hráč trefil trh aspoň ve 4 z posledních 5 zápasů,
+  rešerše potvrzuje, že hraje v základu, není zraněný a soupeř není v té věci nadprůměrně silný.
 - U každé jistoty: hráč, trh, zápas a čas (Praha), 1–2 věty proč (čísla přesně z dat a fakta z rešerše) a odkaz na zdroj.
 - Stejný výběr ulož i jako `vyber.md` (do Discordu). Čísla si nevymýšlej. Žádná záruka.
-- **Povolené trhy (uživatel 13. 12. 2026):** fotbal = Gól, 1+ střela na bránu, 2+ střely na bránu, 3+ střely (celkem);
-  NHL = Gól, Kanadský bod (1+ bod), 2+/3+/4+ střely na bránu, Vyloučení. Nic jiného nenabízej.
+- **Povolené trhy (uživatel 13. 12. 2026):** fotbal = Gól, 1+ střela na bránu, 2+ střely na bránu, 3+ střely (celkem). Nic jiného nenabízej.
   **Míchej typy** (uživatel nechce jen 1+ SnB): u každého hráče vyber nejvyšší trh, který je pořád jistota
   (např. 2+ SnB místo 1+, když vychází). Z jednoho zápasu klidně 2 jistoty od různých hráčů.
 - **Hranici piš vždy přesně jako sázkovka** (např. „nad 0,5 kanadského bodu“, „nad 1,5 střely na bránu“). Uživatel
   hlásil, že sázkovka (Tipsport/Betano) u hvězd často nabízí jen vyšší hranici (Jarvis jen nad 3,5 SnB, Aho jen nad 1,5 bodu).
   U hvězdných hráčů proto přidej i šanci na o stupeň vyšší hranici a jistotu dej jen na hranici, která je jistota.
+
+## NHL value tipy (od 14. 12. 2026, nahrazuje NHL jistoty)
+Uživatel chce hokej ve stylu „NHL God“ (nhlgod.cz): ne jistoty, ale **sázky s výhodou proti kurzu**.
+- Zdroj: `data/<den>/hokej.json`, pole `picks` (návrh bota, max 5) a `candidates` (všechny trhy s `p`, `odds`, `edge`).
+- Trhy: hráč dá gól, hráč získá kanadský bod, hráč NEzíská bod, hráč nad X,5 střel na bránu, vítěz zápasu vč. prodloužení,
+  počet gólů v zápase (jen hranice X,5), střely týmu/zápasu a „každý tým 3+ trestů“ (ty nemají kurz: uveď „sázej jen za kurz aspoň X“).
+- Kurz 1,80–4,00, výhoda (edge) 5–22 %. Vklad 4–6/10 podle výhody (z dat). 2–5 tipů za noc, max 2 z jednoho zápasu.
+- Rešerše u každého tipu (povinně): potvrzení brankáři (DailyFaceoff, oficiální zprávy klubů), sestavy a lajny,
+  přesilovka, zranění, back-to-back. Když rešerše tip vyvrací (hráč nehraje, spadl do 4. lajny, změna brankáře proti tipu),
+  tip vyhoď. Můžeš vzít i jiného kandidáta z `candidates`, který splňuje kurz a výhodu, nikdy nevymýšlej čísla ani kurzy.
+- Zápis: tip, zápas a čas (Praha), proč (čísla z dat + fakta z rešerše), „šance ~X %, kurz Pinnacle Y, vklad N/10“.
+  Kurz je z Pinnacle; uživatel sází v české sázkovce, tak připiš, ať bere jen za stejný nebo vyšší kurz.
+- Když nic nesplňuje, napiš „Dnes v NHL žádná value“. Žádná záruka.
