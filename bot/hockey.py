@@ -222,7 +222,7 @@ def _hockey_market(mtype, hc, outcome):
     if o not in ("over", "nad"):
         return None
     if "points" in t:
-        return {0.5: "Kanadský bod"}.get(hc)
+        return {0.5: "Kanadský bod", 1.5: "2+ body"}.get(hc)
     if t == "playertotals-goals" and hc == 0.5:
         return "Gól"
     if "shotsongoal" in t:
@@ -267,6 +267,13 @@ def build(key, now=None):
             t["match"] = f"{f['home']} – {f['away']}"
             t["time"] = st.astimezone(PRAGUE).strftime("%H:%M")
             t["odds"] = _price(f["players"], t["player"], t["market"])
+            fam_of = lambda mk: "SnB" if "bránu" in mk else ("bod" if "bod" in mk else mk)
+            offered = [mk for (nm, mk) in f["players"] if _price({(nm, mk): 1}, t["player"], mk)
+                       and fam_of(mk) == fam_of(t["market"])]
+            if offered and not t["odds"]:
+                # sázkovka u hráče nabízí jinou hranici (typicky vyšší) -> tip na nižší hranici nejde vsadit
+                print(f"  - {t['player']} {t['market']}: sázkovka nabízí jen {', '.join(sorted(set(offered)))}, vynechávám")
+                continue
             t["book"] = f.get("book") or "sázkovka"
             tips.append(t)
     return games, tips
