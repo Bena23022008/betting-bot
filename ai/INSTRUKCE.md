@@ -57,3 +57,15 @@ Po ai.json napiš `vyber.md` (Markdown, česky, nejvýš ~3500 znaků) a ulož h
   (Poissonův odhad z průměru: P(1+) = 1 − e^(−λ), P(2+) = 1 − e^(−λ)(1+λ)). Šanci zaokrouhli dolů a nepřeháněj.
   Skutečný kurz Betano je jen u gólu, jinak napiš, ať si kurz ověří.
 - Nevybírej hráče, jejichž start je nejistý, ani zápasy, které začínají dřív než 30 minut po odeslání.
+
+## Denní jistoty ve 13:00 (od 14. 12. 2026, hlavní výstup)
+Uživatel chce každý den ve 13:00 **jen jistoty**: nejvýš 5 z fotbalu a nejvýš 5 z NHL.
+- **Fotbal:** jen top 10 lig (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Liga Portugal,
+  belgická liga, česká liga, turecká Süper Lig), z `data/<den>/tips.json` (`players`, `reasons`).
+- **Hokej:** jen NHL, z `data/<den>/hokej.json` (pole `tips`, `kind` = safe), zápasy dnešní noci.
+- Každá jistota z jiného zápasu. Když dobrých jistot není 5, dej 3 nebo 4, nebo i méně. Nikdy nedoplňuj slabé tipy.
+- Jistota = šance aspoň ~75 %, hráč trefil trh aspoň ve 4 z posledních 5 zápasů (u NHL aspoň 7/10),
+  rešerše potvrzuje, že hraje v základu nebo na hlavní lajně (u NHL i první přesilovka), není zraněný a soupeř
+  není v té věci nadprůměrně silný. U NHL ověř brankáře soupeře a jestli tým nehraje druhý zápas za dvě noci.
+- U každé jistoty: hráč, trh, zápas a čas (Praha), 1–2 věty proč (čísla přesně z dat a fakta z rešerše) a odkaz na zdroj.
+- Stejný výběr ulož i jako `vyber.md` (do Discordu). Čísla si nevymýšlej. Žádná záruka.

@@ -2,7 +2,7 @@ name: Hokej – NHL tipy na hráče
 
 on:
   schedule:
-    - cron: "40 12 * * *"   # 13:40 v Praze – tipy na dnešní noc NHL, do Discordu před 14:00
+    - cron: "10 11 * * *"   # 12:10 v Praze – data pro výběr jistot ve 13:00 (Discord jen při ručním spuštění)
   workflow_dispatch:
     inputs:
       test:
@@ -40,9 +40,9 @@ jobs:
         if: ${{ !inputs.test }}
         run: |
           d=$(TZ=Europe/Prague date +%F)
-          scripts/save_data.sh "$d" site/hokej.md
-      - name: Poslat do Discordu
-        if: ${{ !inputs.test }}
+          scripts/save_data.sh "$d" site/hokej.md site/hokej.json
+      - name: Poslat do Discordu (jen ruční spuštění)
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.test }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_TEXT_FILE: site/hokej.md

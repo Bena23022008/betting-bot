@@ -340,6 +340,11 @@ def main():
     for t in sorted(tips, key=lambda t: -t["prob"])[:40]:
         print(f"  {t['kind']:5} {t['player']:24} {t['market']:20} p={t['prob']:.2f} {t['hits10']}/10 odds={t['odds']} {t['match']}")
     md = markdown(games, tips)
+    with open(os.path.join(os.path.dirname(out) or ".", "hokej.json"), "w", encoding="utf-8") as f:
+        json.dump({"generated": datetime.now(timezone.utc).isoformat(), "source": "MoneyPuck.com + OddsPapi",
+                   "games": [{"match": f"{f['home']} – {f['away']}", "teams": [h, a],
+                              "start_prague": st.astimezone(PRAGUE).strftime("%d.%m. %H:%M")} for st, f, h, a in games],
+                   "tips": sorted(tips, key=lambda t: -t["prob"])}, f, ensure_ascii=False, indent=1)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(md)
