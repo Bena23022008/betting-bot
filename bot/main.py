@@ -176,7 +176,7 @@ def collect_af(key, now, tz):
 def tips_from_reasons(reasons):
     """Hlavní tipy = jen safe tipy, které prošly všemi kontrolami (sezóna, forma, směr, kurz)."""
     safe = sorted((x for x in reasons if x["kind"] == "safe"), key=lambda x: -x["p"])
-    return [{"tip": x["tip"], "market": x["block"], "price": x["price"], "real": x["real"],
+    return [{"tip": x["tip"], "market": x.get("player") or x["block"], "price": x["price"], "real": x["real"],
              "stars": f"{x['book']} @{x['odds']}" if x["real"] else f"@{x['odds']} odhad", "strength": x["p"],
              "hits": f"{x['ok']}/{x['n']}", "form": x.get("form"), "odds_txt": x["odds"],
              "why": f"vyšlo {x['ok']}/{x['n']}, forma {x['form']}, " + (f"{x['book']} {x['odds']}" if x["real"] else f"odhad kurzu {x['odds']}")}
