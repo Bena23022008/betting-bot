@@ -1,27 +1,26 @@
-# 🎯 Nejlepší tipy na hráče: neděle 13. 12.
-Vybráno ze statistik hráčů (celá sezóna + posledních 5 zápasů) a z rešerše sestav, absencí a slabin soupeře. Kurzy si ověř v Betanu, u střel na bránu mám jen odhad.
+# ➕ Doplněk: další zápasy dnes (13. 12.)
+Prošel jsem zbylé večerní zápasy, přidávám jen ty, kde forma hráče i rešerše sedí.
 
-## ✅ Jistější tipy
-**1. Kylian Mbappé 1+ střela na bránu** · Real Madrid – Osasuna 21:00
-↳ Průměr 2,9 SnB na zápas, v posledních 5 zápasech 3-3-4-3-0. Je v nominaci a vede útok. Osasuna jde na Bernabéu s pěti obránci a bez zraněných Bretonese a Moi Gómeze. Šance ~93 %.
-**2. Estéban Lepaul 1+ SnB** · Rennes – Monaco 17:15
-↳ 2,3 SnB na zápas, posledních 5: 3-3-2-3-1, ve 2 posledních zápasech 3 góly. Monaco dostalo gól v 11 ligových zápasech v řadě. Šance ~89 %.
-**3. Niclas Füllkrug 1+ SnB** · Werder – Leverkusen 19:30
-↳ 2,0 SnB na zápas a trefil bránu v každém z posledních 5. Leverkusen venku inkasoval 13 gólů v 6 zápasech. Pozor: ve středu trénoval jen individuálně (šetření), sestavu si ověř. Šance ~85 %.
-**4. Mason Greenwood 1+ SnB** · Fenerbahçe – Trabzonspor 17:00
-↳ 1,8 SnB na zápas, posledních 5: 1-5-3-2-3. Turecký tisk ho má v základu. Šance ~83 %.
+## ✅ Jistější
+**1. Luis Díaz 1+ SnB** · Hoffenheim – Bayern 17:30
+↳ Bayernu chybí Kane, Olise, Musiala a Kimmich (karta), takže Díaz je hlavní hrozba. Průměr 1,5 SnB, posledních 5: 1-4-2-0-1. Šance ~77 %.
+**2. Jean-Philippe Mateta 1+ SnB** · Crystal Palace – Man United 20:00
+↳ Trefil bránu ve všech 5 posledních (3-1-1-2-2), v předpokládané sestavě. United dostali v lize 30 gólů ve 14 zápasech. Šance ~78 %.
+**3. Tolu Arokodare 1+ SnB** · Ajax – Cambuur 20:00
+↳ 10 gólů, průměr 1,5 SnB, posledních 5: 0-4-1-2-1. Dolberg je zraněný, takže hraje on. Cambuur prohrál 4 poslední zápasy s Ajaxem se skóre 2:21. Šance ~77 %.
 
-## 💰 Odvážnější tipy
-**5. Mbappé 2+ střely na bránu** · Real – Osasuna 21:00
-↳ Dvě a víc SnB měl ve 4 z 5 posledních zápasů. Šance ~75 %, chtěl bych kurz aspoň 1,50.
-**6. Afonso Moreira 1+ SnB** · Werder – Leverkusen 19:30
-↳ Tip přes křídlo: Werder pouští ze všech týmů bundesligy nejvíc centrů a nejslabší má podle rozboru právě kraje. Bez Weisera a Demana na krajích obrany. Moreira trefil bránu ve všech 5 posledních zápasech. Šance ~70 %.
-**7. Vedat Muriqi 1+ SnB** · Fenerbahçe – Trabzonspor 17:00
-↳ 1,7 SnB na zápas, trefil bránu ve všech 5 posledních. Šance ~80 %.
+## 💰 Odvážnější
+**4. Mateo Pellegrino 1+ SnB** · Parma – Fiorentina 18:00
+↳ Jediný útočník Fiorentiny, posledních 5: 4-1-1-2-2. Šance ~70 %.
+**5. Fisnik Asllani 1+ SnB** · Hoffenheim – Bayern 17:30
+↳ Bayern bez Neuera, Laimera a Kimmicha. Asllani má 1,3 SnB na zápas, posledních 5: 5-0-1-1-2. Šance ~70 %.
+**6. Amine Gouiri 1+ SnB** · Lyon – Marseille 20:45
+↳ 11 gólů, posledních 5: 0-1-3-2-2. Lyon doma dostal ve 2 posledních zápasech pokaždé víc gólů. Šance ~72 %.
+**7. Arokodare dá gól** · Ajax – Cambuur 20:00
+↳ 10 gólů ve 13 zápasech proti slabé obraně. Ber jen za kurz aspoň 1,80.
 
-## 🎟️ Tikety
-**Jistější:** Mbappé 1+ SnB + Lepaul 1+ SnB + Greenwood 1+ SnB (šance ~70 %)
-**Odvážnější:** Mbappé 2+ SnB + Füllkrug 1+ SnB + Moreira 1+ SnB (šance ~45 %)
+## 🎟️ Večerní tiket
+Díaz 1+ SnB + Mateta 1+ SnB + Arokodare 1+ SnB (šance ~47 %)
 
-⚠️ Vynechal jsem: Salaha (Trabzonspor), o jeho startu se rozhodne až dnes, a Schicka (Leverkusen), který ve čtvrtek odešel s bolestí.
+❌ Napoli – Milan a Real Sociedad – Getafe vynechávám: Milan je ve formě a útočníci Napoli střílí na bránu nepravidelně (Højlund 3-0-0-1-2). Real Sociedad prohrála 4× za sebou a hrozí rotace. U Slavie jsem nenašel aktuální zprávy o sestavě.
 _Sestavy si zkontroluj hodinu před výkopem. Žádná záruka._
