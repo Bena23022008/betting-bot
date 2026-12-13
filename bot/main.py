@@ -338,6 +338,7 @@ def main():
                 from . import pitch as PT
                 PT.sync(os.environ["PITCHAPI_KEY"])
                 pitch_db = PT.load()
+                pitch_up = PT.upcoming(os.environ["PITCHAPI_KEY"])
                 print(f"Hráčská data PitchAPI: {len(pitch_db)} týmů")
             except Exception as e:
                 print(f"! PitchAPI: {e}")

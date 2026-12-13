@@ -11,7 +11,7 @@ import os
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 BASE = "https://api.pitchapi.dev/v1"
 CACHE_DIR = os.environ.get("BOT_CACHE_DIR", "cache")
@@ -123,49 +123,135 @@ def _players(j, teams):
     return out
 
 
+KEEP = ("minutes_played", "goals", "assists", "total_shots", "expected_goals", "expected_assists", "chances_created",
+        "rating", "touches", "dribbles", "offsides")
+KEEP_PARTS = ("foul", "card", "shot", "offside", "tackle", "duel", "dribbl", "cross")
+
+
+def _stats(line):
+    st = {}
+    for grp in line.get("stats") or []:
+        for v in (grp.get("stats") or {}).values():
+            if isinstance(v, dict) and v.get("key"):
+                k = v["key"]
+                if k in KEEP or any(x in k for x in KEEP_PARTS):
+                    val = (v.get("stat") or {}).get("value")
+                    if isinstance(val, (int, float)):
+                        st[k] = val
+    return st
+
+
+def _events(j):
+    data = j.get("data", j) if isinstance(j, dict) else j
+    evs = _items(data) if not isinstance(data, list) else data
+    if isinstance(data, dict) and not evs:
+        for k in ("events", "timeline"):
+            if isinstance(data.get(k), list):
+                evs = data[k]
+    return [e for e in evs if isinstance(e, dict)]
+
+
+def _pid(x):
+    if isinstance(x, dict):
+        return str(_g(x, "id", "player_id") or "")
+    return str(x or "")
+
+
 def _fetch_match(api, info):
+    """Na zápas 3 dotazy: hráči (statistiky), střely, události (karty, střídání)."""
     pl = api.get(f"matches/{info['id']}/players")
     api.show("players", pl)
     sh = api.get(f"matches/{info['id']}/shots")
-    api.show("shots", sh)
+    ev = api.get(f"matches/{info['id']}/events")
+    api.show("events", ev)
     players = {}
     for line in _items(pl):
         p = line.get("player") or {}
-        pid = str(_g(p, "id") or "")
+        pid = _pid(p)
         if not pid:
             continue
-        st = {}
-        for grp in line.get("stats") or []:
-            for v in (grp.get("stats") or {}).values():
-                if isinstance(v, dict) and v.get("key"):
-                    st[v["key"]] = (v.get("stat") or {}).get("value")
-        if st and not st.get("minutes_played"):
+        st = _stats(line)
+        if not st.get("minutes_played"):
             continue  # nenastoupil
-        players[pid] = {"name": _g(p, "name") or "?", "tid": str(_g(line, "team_id")), "sot": 0,
-                        "goals": int(st.get("goals") or 0), "goals_from_stats": "goals" in st}
+        players[pid] = {"name": _g(p, "name") or "?", "tid": str(_g(line, "team_id")), "st": st,
+                        "sot": 0, "off": 0, "blk": 0, "shots": 0, "yc": 0, "rc": 0, "sub": 0}
     data = sh.get("data", sh) if isinstance(sh, dict) else {}
     shots = [x for per in (data.get("periods") or []) for x in (per.get("shots") or [])] or _items(sh)
+    team_sh = {}
     for s in shots:
-        p = s.get("player") or {}
-        pid = str(_g(p, "id") or _g(s, "player_id") or "")
-        if not pid:
+        if s.get("is_own_goal"):
             continue
-        d = players.setdefault(pid, {"name": _g(p, "name") or "?", "tid": str(_g(s, "team_id")), "sot": 0, "goals": 0})
-        if d.get("tid") in (None, "None"):
-            d["tid"] = str(_g(s, "team_id"))
-        own = bool(s.get("is_own_goal"))
-        ev = str(s.get("event_type") or "").lower()
-        # střela na branku = gól nebo chycená střela, ne zablokovaná obráncem (počítá se jako zblokovaná)
-        if s.get("is_on_target") and not own and not s.get("is_blocked") and ev in ("goal", "attemptsaved"):
+        pid = _pid(s.get("player")) or str(_g(s, "player_id") or "")
+        tid = str(_g(s, "team_id"))
+        ev_t = str(s.get("event_type") or "").lower()
+        on = bool(s.get("is_on_target")) and not s.get("is_blocked") and ev_t in ("goal", "attemptsaved")
+        t = team_sh.setdefault(tid, [0, 0])
+        t[0] += 1
+        t[1] += 1 if on else 0
+        d = players.get(pid)
+        if not d:
+            continue
+        d["shots"] += 1
+        if on:
             d["sot"] += 1
-        d.setdefault("raw", []).append([1 if s.get("is_on_target") else 0, 1 if s.get("is_blocked") else 0, ev[:12]])
-        if str(s.get("event_type") or "").lower() == "goal" and not own and not d.get("goals_from_stats"):
-            d["goals"] += 1
-    return {"date": info["date"], "teams": info["teams"], "players": players}
+        elif s.get("is_blocked"):
+            d["blk"] += 1
+        else:
+            d["off"] += 1  # mimo branku / tyč
+    for e in _events(ev):
+        typ = str(_g(e, "type", "event_type", "kind") or "").lower().replace("_", "").replace(" ", "")
+        if typ in ("yellowcard", "redcard", "card"):
+            d = players.get(_pid(e.get("player")) or str(_g(e, "player_id") or ""))
+            if d:
+                if typ == "redcard" or "red" in str(_g(e, "card", "card_type", "color") or "").lower():
+                    d["rc"] += 1
+                else:
+                    d["yc"] += 1
+        elif typ in ("substitution", "sub"):
+            d = players.get(_pid(e.get("sub_in_player")) or str(_g(e, "sub_in_player_id") or ""))
+            if d:
+                d["sub"] = 1
+    return {"date": info["date"], "teams": info["teams"], "players": players, "team_shots": team_sh}
+
+
+def upcoming(key, days=2):
+    """Nadcházející zápasy sledovaných soutěží s předpokládanou/potvrzenou sestavou.
+    Vrací seznam {id, date, time_utc, teams{tid: jméno}, home, away, lineup{tid: [pid…]}, confirmed}."""
+    api = Pitch(key)
+    out = []
+    try:
+        for lg in _cached_leagues(api):
+            j = api.get(f"leagues/{lg['id']}/matches", status="upcoming")
+            for m in _items(j)[:40]:
+                info = _match_info(m)
+                if not info["id"] or not info["date"]:
+                    continue
+                if info["date"] > (datetime.now(timezone.utc).date() + timedelta(days=days)).isoformat():
+                    continue
+                home, away = _team(_g(m, "home", "home_team") or {}), _team(_g(m, "away", "away_team") or {})
+                info.update(home=home[1], away=away[1], home_id=str(home[0]), away_id=str(away[0]),
+                            time_utc=_g(m, "time_utc"), league=lg["name"], lineup={}, confirmed=False)
+                try:
+                    lu = api.get(f"matches/{info['id']}/lineups")
+                    api.show("lineups", lu)
+                    data = lu.get("data", lu) if isinstance(lu, dict) else {}
+                    for side, tid in (("home", info["home_id"]), ("away", info["away_id"])):
+                        sheet = data.get(side) or {}
+                        starters = sheet.get("starters") or []
+                        info["lineup"][tid] = [_pid(x.get("player") if isinstance(x.get("player"), dict) else x) for x in starters]
+                        info["lineup_names_" + side] = [str(_g(x.get("player") if isinstance(x.get("player"), dict) else x, "name") or "") for x in starters]
+                        info["confirmed"] = info["confirmed"] or bool(sheet.get("confirmed"))
+                except RuntimeError as e:
+                    print(f"  ! sestava {info['id']}: {e}")
+                out.append(info)
+    except RuntimeError as e:
+        print(f"  ! PitchAPI nadcházející: {e}")
+    print(f"PitchAPI: {len(out)} nadcházejících zápasů se sestavou, dotazů {api.used}")
+    return out
 
 
 def _cached_leagues(api):
-    p = os.path.join(CACHE_DIR, "pitchv4_leagues.json")
+    p = os.path.join(CACHE_DIR, "pitchv5_leagues.json")
     try:
         if time.time() - os.path.getmtime(p) < 7 * 86400:
             with open(p, encoding="utf-8") as f:
@@ -205,7 +291,7 @@ def sync(key):
                 info = _match_info(m)
                 if not info["id"]:
                     continue
-                path = os.path.join(CACHE_DIR, f"pitchv4_{info['id']}.json")
+                path = os.path.join(CACHE_DIR, f"pitchv5_{info['id']}.json")
                 if os.path.exists(path):
                     continue
                 try:
@@ -223,24 +309,45 @@ def sync(key):
     print(f"PitchAPI: nově staženo {new} zápasů, dotazů {api.used}")
 
 
+def _fouls(st):
+    for k, v in st.items():
+        if "foul" in k and not any(x in k for x in ("was", "won", "drawn", "suffer")):
+            return v
+    return None
+
+
 def load():
-    """Hráčská data ze všech uložených zápasů PitchAPI (stejný tvar jako player_sot.load)."""
+    """Hráčská data ze všech uložených zápasů PitchAPI.
+    {"p:<tid>": {"name", "players": {pid: {"name", "games": [(datum, sot, góly, detail), …]}}, "conc": [(střely, sot) soupeře]}}
+    detail = {min, start, goals, assists, shots, sot, off, blk, yc, rc, fouls, opp}"""
     teams = {}
-    for path in glob.glob(os.path.join(CACHE_DIR, "pitchv4_m_*.json")):
+    for path in glob.glob(os.path.join(CACHE_DIR, "pitchv5_m_*.json")):
         try:
             with open(path, encoding="utf-8") as f:
                 m = json.load(f)
         except (OSError, ValueError):
             continue
+        tids = list((m.get("teams") or {}).keys())
+        ts = m.get("team_shots") or {}
+        for tid in tids:
+            opp = next((x for x in tids if x != tid), None)
+            t = teams.setdefault(f"p:{tid}", {"name": (m.get("teams") or {}).get(tid) or "", "players": {}, "conc": []})
+            if opp in ts:
+                t["conc"].append((m.get("date") or "", ts[opp][0], ts[opp][1]))
         for pid, p in (m.get("players") or {}).items():
             tid = p.get("tid")
-            tname = (m.get("teams") or {}).get(tid) or ""
-            t = teams.setdefault(f"p:{tid}", {"name": tname, "players": {}})
-            if not t["name"] and tname:
-                t["name"] = tname
+            t = teams.setdefault(f"p:{tid}", {"name": (m.get("teams") or {}).get(tid) or "", "players": {}, "conc": []})
+            st = p.get("st") or {}
+            opp = next((x for x in tids if x != tid), None)
+            det = {"min": st.get("minutes_played") or 0, "start": 0 if p.get("sub") else 1,
+                   "goals": int(st.get("goals") or 0), "assists": int(st.get("assists") or 0),
+                   "shots": int(p.get("shots") or 0), "sot": int(p.get("sot") or 0), "off": int(p.get("off") or 0),
+                   "blk": int(p.get("blk") or 0), "yc": int(p.get("yc") or 0), "rc": int(p.get("rc") or 0),
+                   "fouls": _fouls(st), "opp": f"p:{opp}"}
             d = t["players"].setdefault(pid, {"name": p.get("name") or "?", "games": []})
-            d["games"].append((m.get("date") or "", int(p.get("sot") or 0), int(p.get("goals") or 0)))
+            d["games"].append((m.get("date") or "", det["sot"], det["goals"], det))
     for t in teams.values():
+        t["conc"].sort(reverse=True)
         for d in t["players"].values():
-            d["games"].sort(reverse=True)
+            d["games"].sort(key=lambda g: g[0], reverse=True)
     return teams
