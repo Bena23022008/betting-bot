@@ -1,5 +1,5 @@
 # 🔒 Jistoty na dnešek (13. 12.)
-Jen opravdové jistoty (šance aspoň ~75 %, vyšlo ve 4 z posledních 5 / u NHL 7 z 10), ověřené rešerší.
+Jen opravdové jistoty (fotbal šance aspoň ~75 % a vyšlo ve 4 z posledních 5, NHL aspoň ~70 % a 7 z 10), ověřené rešerší.
 
 ## ⚽ Fotbal – 1+ střela na bránu
 **1. Mason Greenwood** · Fenerbahçe – Trabzonspor 17:00
@@ -15,12 +15,8 @@ Jen opravdové jistoty (šance aspoň ~75 %, vyšlo ve 4 z posledních 5 / u NHL
 **6. Kylian Mbappé** · Real Madrid – Osasuna 21:00
 ↳ 2,9 SnB na zápas, posledních 5: 3-3-4-3-0, je v nominaci. Šance ~93 %.
 
-## 🏒 NHL – 2+ střely na bránu (dnes v noci)
-**7. Seth Jarvis** · Carolina – Boston 19:00
-↳ Vyšlo 9 z 10, posledních 5: 4-2-3-5-3. Bostonu chybí Pastrňák, Lindholm a Zadorov. Šance ~75 %.
-**8. Adam Fantilli** · NY Rangers – Columbus 0:00
-↳ Vyšlo 8 z 10, posledních 5: 3-2-2-5-2. Šance ~79 %.
-**9. Auston Matthews** · Toronto – Anaheim 1:00
-↳ Vyšlo 8 z 10, posledních 5: 3-2-3-2-7, není na seznamu zraněných. Šance ~79 %.
+## 🏒 NHL – kanadský bod (dnes v noci)
+**7. Sebastian Aho** · Carolina – Boston 19:00
+↳ 43 bodů v 31 zápasech, bod v 8 z posledních 10 (posledních 5: 1-0-2-3-2), 20 minut na ledě. Bostonu chybí Pastrňák, Lindholm a Zadorov. Šance ~72 %.
 
-_NHL statistiky: MoneyPuck.com. Sestavy si zkontroluj před zápasem. Žádná záruka._
+_Oprava: předchozí NHL tipy na střely na bránu ruším, beru jen gól, kanadský bod a vyloučení. NHL statistiky: MoneyPuck.com. Sestavy si zkontroluj před zápasem. Žádná záruka._
