@@ -69,3 +69,5 @@ Uživatel chce každý den ve 13:00 **jen jistoty**. Počet není omezený (klid
   není v té věci nadprůměrně silný. U NHL ověř brankáře soupeře a jestli tým nehraje druhý zápas za dvě noci.
 - U každé jistoty: hráč, trh, zápas a čas (Praha), 1–2 věty proč (čísla přesně z dat a fakta z rešerše) a odkaz na zdroj.
 - Stejný výběr ulož i jako `vyber.md` (do Discordu). Čísla si nevymýšlej. Žádná záruka.
+- **Povolené trhy (uživatel 13. 12. 2026):** fotbal = Gól, 1+ střela na bránu, 2+ střely na bránu, 3+ střely (celkem);
+  NHL = Gól, Kanadský bod (1+ bod), Vyloučení. Nic jiného nenabízej. Vyber pro hráče ten trh, kde je jistota nejsilnější.

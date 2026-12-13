@@ -22,20 +22,11 @@ PER_FAMILY = 2        # max. tipů stejného druhu (např. fauly) v jednom zápa
 RECENT = 5
 
 # (název trhu, funkce počtu z detailu zápasu, práh, faktor soupeře: "shots"/"sot"/None, strop p)
-MARKETS = [
+MARKETS = [  # jen trhy, které uživatel sází (13. 12. 2026): gól, 1+/2+ střely na bránu, 3+ střely
     ("Gól", lambda g: g["goals"], 1, "sot", 0.65),
-    ("Asistence", lambda g: g["assists"], 1, "sot", 0.55),
-    ("Gól nebo asistence", lambda g: g["goals"] + g["assists"], 1, "sot", 0.75),
     ("1+ střela na branku", lambda g: g["sot"], 1, "sot", 0.85),
     ("2+ střely na branku", lambda g: g["sot"], 2, "sot", 0.75),
-    ("1+ střela", lambda g: g["shots"], 1, "shots", 0.90),
-    ("2+ střely", lambda g: g["shots"], 2, "shots", 0.85),
     ("3+ střely", lambda g: g["shots"], 3, "shots", 0.80),
-    ("1+ střela mimo branku", lambda g: g["off"], 1, "shots", 0.85),
-    ("2+ střely mimo branku", lambda g: g["off"], 2, "shots", 0.75),
-    ("Žlutá karta", lambda g: g["yc"], 1, None, 0.50),
-    ("1+ faul", lambda g: g["fouls"], 1, None, 0.88),
-    ("2+ fauly", lambda g: g["fouls"], 2, None, 0.80),
 ]
 # které trhy na sebe navazují (u jednoho hráče stačí ten nejlepší z rodiny)
 FAMILY = {"Gól": "g", "Asistence": "a", "Gól nebo asistence": "ga", "Žlutá karta": "yc"}

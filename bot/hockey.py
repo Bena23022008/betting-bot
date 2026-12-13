@@ -1,4 +1,4 @@
-"""NHL: tipy na jednotlivé hráče (gól, bod, asistence, střely na bránu).
+"""NHL: tipy na jednotlivé hráče (gól, kanadský bod, vyloučení).
 
 Data:
 - statistiky hráčů po zápasech: MoneyPuck.com (zdarma pro nekomerční použití, s uvedením zdroje;
@@ -77,10 +77,11 @@ def load_games():
             g = int(float(row["I_F_goals"] or 0))
             a = int(float(row["I_F_primaryAssists"] or 0)) + int(float(row["I_F_secondaryAssists"] or 0))
             sog = int(float(row["I_F_shotsOnGoal"] or 0))
+            pen = int(float(row.get("penalties") or 0))
             toi = float(row["icetime"] or 0) / 60
             p = players.setdefault(pid, {"name": row["name"], "team": team, "pos": row["position"], "games": []})
             p["team"] = team
-            p["games"].append((d, gid, toi, g, a, g + a, sog, opp))
+            p["games"].append((d, gid, toi, g, a, g + a, sog, opp, pen))
             team_games[team][gid] = d
             against[opp][gid][0] += g
             against[opp][gid][1] += sog
@@ -98,15 +99,13 @@ def _pois_ge(lam, k):
     return 1 - sum(math.exp(-lam) * lam ** i / math.factorial(i) for i in range(k))
 
 
-MARKETS = [  # (název, index ve hře, práh, druh, cap)
-    ("1+ bod", 5, 1, "safe", 0.80),
-    ("2+ střely na bránu", 6, 2, "safe", 0.80),
-    ("3+ střely na bránu", 6, 3, "safe", 0.80),
-    ("3+ střely na bránu", 6, 3, "value", 0.56),
+MARKETS = [  # (název, index ve hře, práh, druh, cap) – jen trhy, které uživatel sází: gól, kanadský bod, vyloučení
+    ("Kanadský bod", 5, 1, "safe", 0.80),
+    ("Kanadský bod", 5, 1, "value", 0.56),
+    ("Gól", 3, 1, "safe", 0.80),
     ("Gól", 3, 1, "value", 0.60),
-    ("Asistence", 4, 1, "value", 0.65),
-    ("4+ střely na bránu", 6, 4, "value", 0.60),
-    ("2+ body", 5, 2, "value", 0.45),
+    ("Vyloučení", 8, 1, "safe", 0.80),
+    ("Vyloučení", 8, 1, "value", 0.56),
 ]
 
 
@@ -129,7 +128,7 @@ def analyse(home, away, team_games, players, defence):
                 continue
             for mname, i, k, kind, cap in MARKETS:
                 lam = 0.45 * _rate([x[i] for x in gs]) + 0.55 * _rate([x[i] for x in last10])
-                lam *= f_sog if i == 6 else f_goal
+                lam *= 1.0 if i == 8 else (f_sog if i == 6 else f_goal)
                 prob = min(cap, _pois_ge(lam, k))
                 hits10 = sum(1 for x in last10 if x[i] >= k)
                 hits5 = sum(1 for x in gs[-5:] if x[i] >= k)
@@ -144,7 +143,7 @@ def analyse(home, away, team_games, players, defence):
                     "player": p["name"], "team": team, "opp": opp, "market": mname, "kind": kind, "prob": prob,
                     "hits10": hits10, "n": len(gs), "toi": toi,
                     "season": sum(x[i] for x in gs), "avg": _rate([x[i] for x in gs]),
-                    "last5": [x[i] for x in gs[-5:]], "f": f_sog if i == 6 else f_goal,
+                    "last5": [x[i] for x in gs[-5:]], "f": 1.0 if i == 8 else (f_sog if i == 6 else f_goal),
                 })
     return out
 
@@ -220,11 +219,11 @@ def _hockey_market(mtype, hc, outcome):
     if o not in ("over", "nad"):
         return None
     if "points" in t:
-        return {0.5: "1+ bod", 1.5: "2+ body"}.get(hc)
-    if "assists" in t:
-        return {0.5: "Asistence"}.get(hc)
-    if "shotsongoal" in t or "shots" in t:
-        return {1.5: "2+ střely na bránu", 2.5: "3+ střely na bránu", 3.5: "4+ střely na bránu"}.get(hc)
+        return {0.5: "Kanadský bod"}.get(hc)
+    if t == "playertotals-goals" and hc == 0.5:
+        return "Gól"
+    if "penalt" in t and hc == 0.5:
+        return "Vyloučení"
     return None
 
 
@@ -269,8 +268,6 @@ def build(key, now=None):
 
 
 def _pick(tips, kind, n, used):
-    hard = {(t["player"], t["kind"]) for t in tips if t["market"] == "3+ střely na bránu"}
-    tips = [t for t in tips if not (t["market"] == "2+ střely na bránu" and (t["player"], t["kind"]) in hard)]
     out = []
     for t in sorted((t for t in tips if t["kind"] == kind), key=lambda t: -t["prob"]):
         if t["player"] in used:
@@ -291,8 +288,8 @@ def _line(i, t):
         stat = f"průměr {t['avg']:.1f} střel na bránu".replace(".", ",") + f", posledních 5: {l5}"
     elif t["market"] in ("Gól",):
         stat = f"{t['season']} gólů v {t['n']} zápasech, posledních 5: {l5}"
-    elif t["market"] == "Asistence":
-        stat = f"{t['season']} asistencí v {t['n']} zápasech, posledních 5: {l5}"
+    elif t["market"] == "Vyloučení":
+        stat = f"{t['season']}× vyloučen v {t['n']} zápasech, posledních 5: {l5}"
     else:
         stat = f"{t['season']} bodů v {t['n']} zápasech, posledních 5: {l5}"
     opp = "" if abs(t["f"] - 1) < 0.05 else (" Soupeř v posledních zápasech pouští víc než průměr ligy." if t["f"] > 1 else " Pozor, soupeř brání nadprůměrně.")
