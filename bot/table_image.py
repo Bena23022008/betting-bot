@@ -389,3 +389,69 @@ def join_pngs(pngs, gap=10):
     buf = io.BytesIO()
     out.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+# ---------- tabulka hráčů (tipy jen na hráče) ----------
+
+PCOLS = [("HRÁČ", None), ("ZÁP.", "n"), ("G", "goals"), ("A", "assists"), ("SNB ⌀", "sot"), ("STŘ. ⌀", "shots"),
+         ("MIMO ⌀", "off"), ("ŽK", "yc"), ("FAUL ⌀", "fouls"), ("SNB POSL. 5", "last5_sot")]
+
+
+def _players_panel(d, x0, y0, W, team, col, rows, F):
+    f, fb, fs = F
+    widths = [W - 70 * 6 - 80 - 130] + [70, 50, 50, 80, 80, 80, 50, 80, 130][:0]
+    widths = [W - (60 + 46 + 46 + 78 + 78 + 78 + 46 + 78 + 120)] + [60, 46, 46, 78, 78, 78, 46, 78, 120]
+    d.rectangle([x0, y0, x0 + W, y0 + 44], fill=PURPLE_2)
+    d.ellipse([x0 + 14, y0 + 16, x0 + 26, y0 + 28], fill=col)
+    d.text((x0 + 34, y0 + 11), _fit(d, team.upper(), _font(True, 18), W - 50), font=_font(True, 18), fill=WHITE)
+    y = y0 + 44
+    d.rectangle([x0, y, x0 + W, y + 32], fill=SEC_BG)
+    x = x0
+    for w, (lab, _) in zip(widths, PCOLS):
+        tw = d.textlength(lab, font=fs)
+        d.text((x + 12 if lab == "HRÁČ" else x + (w - tw) / 2, y + 8), lab, font=fs, fill=PURPLE)
+        x += w
+    y += 32
+    best = {k: max((r.get(k) or 0) for r in rows) if rows else 0 for _, k in PCOLS if k and k != "last5_sot"}
+    for i, r in enumerate(rows):
+        if i % 2:
+            d.rectangle([x0, y, x0 + W, y + 37], fill=(250, 248, 252))
+        x = x0
+        for w, (lab, k) in zip(widths, PCOLS):
+            if k is None:
+                t = r["name"] + ("" if r.get("lineup") else " *")
+            elif k == "last5_sot":
+                t = " ".join(str(v) for v in r.get(k) or []) or "–"
+            elif k in ("sot", "shots", "off", "fouls"):
+                t = "–" if r.get(k) is None else f"{r[k]:.1f}".replace(".", ",")
+            else:
+                t = str(r.get(k) if r.get(k) is not None else "–")
+            hi = k and k != "last5_sot" and r.get(k) and r.get(k) == best.get(k) and best.get(k)
+            font = fb if (k is None or hi) else f
+            t = _fit(d, t, font, w - 14)
+            tw = d.textlength(t, font=font)
+            d.text((x + 12 if k is None else x + (w - tw) / 2, y + 8), t, font=font, fill=TEXT)
+            x += w
+        d.line([x0, y + 37, x0 + W, y + 37], fill=LINE)
+        y += 38
+    return y
+
+
+def render_players(title, subtitle, home, away, rows_home, rows_away):
+    F = (_font(size=17), _font(True, 17), _font(True, 14))
+    M, GAP, PW = 24, 28, 820
+    W = M * 2 + PW * 2 + GAP
+    n = max(len(rows_home), len(rows_away), 1)
+    H = 110 + 44 + 32 + 38 * n + 50
+    img = Image.new("RGB", (W, H), WHITE)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 95], fill=PURPLE)
+    d.text((M, 14), _fit(d, title, _font(True, 30), W - 2 * M), font=_font(True, 30), fill=WHITE)
+    d.text((M, 58), _fit(d, subtitle, _font(size=19), W - 2 * M), font=_font(size=19), fill=(196, 182, 214))
+    _players_panel(d, M, 110, PW, home, HOME, rows_home, F)
+    _players_panel(d, M + PW + GAP, 110, PW, away, AWAY, rows_away, F)
+    d.text((M, H - 34), "Průměry na zápas v základu · ZÁP. = počet zápasů v základu · * = není v předpokládané sestavě, "
+           "vybrán podle posledních zápasů", font=_font(size=15), fill=MUTED)
+    buf = io.BytesIO()
+    img.save(buf, "PNG", optimize=True)
+    return buf.getvalue()

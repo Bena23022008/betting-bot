@@ -14,6 +14,10 @@ on:
         description: "Jen test (bez kurzů, bez uložení a bez nasazení webu)"
         type: boolean
         default: false
+      odds:
+        description: "I v testu stáhnout kurzy (spotřebuje pár dotazů OddsPapi)"
+        type: boolean
+        default: false
       pitch_max:
         description: "Max. dotazů na PitchAPI v tomto běhu"
         default: "1500"
@@ -48,11 +52,16 @@ jobs:
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
-          ODDSPAPI_KEY: ${{ !inputs.test && secrets.ODDSPAPI_KEY || '' }}
+          ODDSPAPI_KEY: ${{ (!inputs.test || inputs.odds) && secrets.ODDSPAPI_KEY || '' }}
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
           PITCH_MAX_REQ: ${{ inputs.pitch_max || '1500' }}
           BOT_DAY: ${{ inputs.day || 'tomorrow' }}
         run: python -m bot.main
+      - name: Náhled pro kontrolu (jen test)
+        if: ${{ inputs.test }}
+        run: |
+          python -m bot.preview site/tips.json 3
+          scripts/save_data.sh test site/tips.json preview/*.png
       - name: Uložit data pro AI (větev data)
         if: ${{ !inputs.test }}
         run: scripts/save_data.sh "$(python -c "import json;print(json.load(open('site/tips.json'))['day'])")" site/tips.json

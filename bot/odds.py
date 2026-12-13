@@ -126,15 +126,45 @@ def _pick_tournaments(tours, wanted_ids):
     return out
 
 
+def _player_market(mtype, handicap, outcome):
+    """Hráčský trh OddsPapi -> náš název trhu (props.MARKETS), nebo None."""
+    t, o = (mtype or "").lower(), (outcome or "").lower().replace(" ", "")
+    if t == "players-anytimegoalscorer" and o in ("yes", "ano"):
+        return "Gól"
+    if t == "players-cards" and o in ("yes", "ano"):
+        return "Žlutá karta"
+    counts = {"players-shotsongoal": ("1+ střela na branku", "2+ střely na branku", None),
+              "players-shots": ("1+ střela", "2+ střely", "3+ střely"),
+              "players-assists": ("Asistence", None, None),
+              "players-fouls": ("1+ faul", "2+ fauly", None), "players-foulscommitted": ("1+ faul", "2+ fauly", None)}
+    totals = {"playertotals-shotsongoal": counts["players-shotsongoal"], "playertotals-shots": counts["players-shots"],
+              "playertotals-assists": counts["players-assists"], "playertotals-fouls": counts["players-fouls"],
+              "playertotals-foulscommitted": counts["players-fouls"]}
+    if t in counts and o in ("1+", "2+", "3+"):
+        return counts[t][int(o[0]) - 1]
+    if t in totals and o in ("over", "nad") and handicap in (0.5, 1.5, 2.5):
+        return totals[t][int(handicap)]
+    return None
+
+
 def _market_index(markets):
     idx = {}
     for mk in markets:
-        if mk.get("sportId") not in (SOCCER, None) or mk.get("playerProp"):
+        if mk.get("sportId") not in (SOCCER, None):
+            continue
+        if mk.get("playerProp"):
+            for oc in mk.get("outcomes") or []:
+                ours = _player_market(mk.get("marketType"), float(mk.get("handicap") or 0), oc.get("outcomeName"))
+                if ours and mk.get("period") in ("fulltime", None):
+                    idx[(mk["marketId"], oc["outcomeId"])] = ("PLAYER", ours)
             continue
         for oc in mk.get("outcomes") or []:
             idx[(mk["marketId"], oc["outcomeId"])] = (mk.get("marketType"), mk.get("period"),
                                                      float(mk.get("handicap") or 0), _norm(oc.get("outcomeName")))
     return idx
+
+
+_DEBUG = {"left": 4}
 
 
 def fetch(key, matches, day):
@@ -174,16 +204,29 @@ def fetch(key, matches, day):
             fx = _find_fixture(fixtures, m, tid, parts)
             if not fx:
                 continue
-            prices = {}
+            prices, pprices = {}, {}
             bo = (fx.get("bookmakerOdds") or {}).get(slug) or next(iter((fx.get("bookmakerOdds") or {}).values()), {})
             for mid, mk in (bo.get("markets") or {}).items():
                 for oid, oc in (mk.get("outcomes") or {}).items():
-                    pl = (oc.get("players") or {}).get("0")
                     meta = markets.get((int(mid), int(oid)))
+                    if meta and meta[0] == "PLAYER":
+                        for plid, pl in (oc.get("players") or {}).items():
+                            if plid == "0" or not pl.get("price") or not pl.get("active", True):
+                                continue
+                            name = pl.get("playerName") or pl.get("name") or pl.get("participantName") or pl.get("label")
+                            if _DEBUG["left"] > 0:
+                                _DEBUG["left"] -= 1
+                                print(f"      [hráčský kurz] {meta[1]} {plid}: {json.dumps(pl, ensure_ascii=False)[:300]}")
+                            if name:
+                                pprices[(name, meta[1])] = float(pl["price"])
+                        continue
+                    pl = (oc.get("players") or {}).get("0")
                     if pl and meta and pl.get("active", True) and pl.get("price"):
                         prices[meta] = float(pl["price"])
-            if prices:
-                result[idx] = {"book": bname.replace(" CZ", ""), "prices": prices}
+            if prices or pprices:
+                result[idx] = {"book": bname.replace(" CZ", ""), "prices": prices, "players": pprices}
+                if pprices:
+                    print(f"      hráčské kurzy: {len(pprices)}")
                 kinds = sorted({f"{k[0]}/{k[1]}" for k in prices if (k[0] or "").startswith("totals")})
                 print(f"      {bname}: {len(prices)} kurzů, trhy: {', '.join(kinds)[:300]}")
     print(f"  OddsPapi: kurzy pro {len(result)} z {len(matches)} zápasů, dotazů tento měsíc {api.quota['used']}/{MONTHLY_LIMIT}")

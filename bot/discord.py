@@ -31,6 +31,16 @@ def _table(m):
 
 
 def _png(m):
+    if m.get("players"):
+        try:
+            from .table_image import render_players
+            d = datetime.fromisoformat(m["kickoff"])
+            pl = m["players"]
+            return render_players(f"{m['home']} vs {m['away']}", f"Datum: {d:%d.%m.%Y %H:%M} · {m['competition']} · hráči v základu",
+                                  m["home"], m["away"], pl.get("home", []), pl.get("away", []))
+        except Exception as e:
+            print(f"  ! obrázek hráčů: {e}")
+            return None
     try:
         from .table_image import render_png
         d = datetime.fromisoformat(m["kickoff"])
@@ -73,7 +83,8 @@ def _analysis_png(m):
         for d in ai.get("dropped") or []:
             items.append((f"AI vyřadila · {d['block']}", f"{d['tip']}: {d['reason']}", "drop"))
         for x in m.get("reasons", []):
-            items.append((f"{'Safe' if x['kind'] == 'safe' else 'Value'} · {x['block']}", f"{x['tip']}: {x['why']}", x["kind"]))
+            src = f"{x['book']} {x['odds']}" if x.get("real") else f"~{x['odds']} odhad"
+            items.append((f"{'Safe' if x['kind'] == 'safe' else 'Value'} · {x['block']}", f"{x['tip']} ({src}): {x['why']}", x["kind"]))
         items += tip_rows
         bb = m.get("builder")
         if bb:
@@ -91,7 +102,7 @@ def match_messages(m):
     bb = m.get("builder")
     if bb:
         body += f"\n🧩 Bet builder: {' + '.join(bb['legs'])} {bb['stars']}"
-    png = _png(m) if m.get("table") else None
+    png = _png(m) if (m.get("table") or m.get("players")) else None
     if png:
         an = _analysis_png(m)
         if an:

@@ -1,0 +1,234 @@
+"""Tipy na jednotlivé hráče: gól, asistence, gól nebo asistence, střely na branku, střely celkem,
+střely mimo branku, žlutá karta, fauly.
+
+Data: PitchAPI (každý zápas sezóny: minuty, start/střídání, góly, asistence, střely rozdělené na
+na branku / mimo / zblokované, karty, fauly) + předpokládaná nebo potvrzená sestava zápasu.
+
+Pravděpodobnost = 45 % sezóna (jen zápasy v základu) + 25 % posledních 5 startů + 30 % Poissonův odhad
+z průměru na start upravený podle soupeře (kolik střel / střel na branku pouští). Opatrné přitažení k 50 %.
+Safe tip  = kurz 1,30–1,60 a v posledních 5 startech vyšel aspoň 4×, nesměl selhat ve 2 posledních po sobě.
+Value tip = kurz 1,80–3,00, v posledních 5 startech aspoň 2×, nesměl selhat ve 2 posledních po sobě.
+Se skutečným kurzem sázkovky musí safe mít p × kurz ≥ 0,97, value výhodu 5–40 %.
+"""
+import math
+
+from .scorers import _strict
+
+SAFE_ODDS = (1.30, 1.60)
+VALUE_ODDS = (1.80, 3.00)
+MIN_STARTS = 5
+RECENT = 5
+
+# (název trhu, funkce počtu z detailu zápasu, práh, faktor soupeře: "shots"/"sot"/None, strop p)
+MARKETS = [
+    ("Gól", lambda g: g["goals"], 1, "sot", 0.65),
+    ("Asistence", lambda g: g["assists"], 1, "sot", 0.55),
+    ("Gól nebo asistence", lambda g: g["goals"] + g["assists"], 1, "sot", 0.75),
+    ("1+ střela na branku", lambda g: g["sot"], 1, "sot", 0.85),
+    ("2+ střely na branku", lambda g: g["sot"], 2, "sot", 0.75),
+    ("1+ střela", lambda g: g["shots"], 1, "shots", 0.90),
+    ("2+ střely", lambda g: g["shots"], 2, "shots", 0.85),
+    ("3+ střely", lambda g: g["shots"], 3, "shots", 0.80),
+    ("1+ střela mimo branku", lambda g: g["off"], 1, "shots", 0.85),
+    ("2+ střely mimo branku", lambda g: g["off"], 2, "shots", 0.75),
+    ("Žlutá karta", lambda g: g["yc"], 1, None, 0.50),
+    ("1+ faul", lambda g: g["fouls"], 1, None, 0.88),
+    ("2+ fauly", lambda g: g["fouls"], 2, None, 0.80),
+]
+# které trhy na sebe navazují (u jednoho hráče stačí ten nejlepší z rodiny)
+FAMILY = {"Gól": "g", "Asistence": "a", "Gól nebo asistence": "ga", "Žlutá karta": "yc"}
+
+
+def _fam(name):
+    if name in FAMILY:
+        return FAMILY[name]
+    if "na branku" in name:
+        return "sot"
+    if "mimo" in name:
+        return "off"
+    if "faul" in name:
+        return "fouls"
+    return "shots"
+
+
+def _norm(n):
+    import unicodedata
+    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
+    return " ".join(w for w in n.replace("-", " ").replace(".", " ").split() if w)
+
+
+def _price(prices, player, market):
+    """Kurz sázkovky pro hráče a trh; jméno se páruje přesně, jinak podle příjmení a iniciály (jen jednoznačně)."""
+    if not prices:
+        return None
+    if (player, market) in prices:
+        return prices[(player, market)]
+    pn = _norm(player).split()
+    if not pn:
+        return None
+    hits = []
+    for (name, mk), v in prices.items():
+        if mk != market:
+            continue
+        nn = _norm(name).split()
+        if not nn:
+            continue
+        if nn == pn or (nn[-1] == pn[-1] and nn[0][0] == pn[0][0]) or (len(pn) == 1 and pn[0] in nn) or (len(nn) == 1 and nn[0] in pn):
+            hits.append(v)
+    return hits[0] if len(hits) == 1 else None
+
+
+def _odds(p):
+    return f"{1 / p:.2f}".replace(".", ",")
+
+
+def _fmt(x, d=1):
+    return "–" if x is None else f"{x:.{d}f}".replace(".", ",")
+
+
+def find_match(m, upcoming):
+    """Najde zápas v nadcházejících zápasech PitchAPI podle jmen týmů a data."""
+    day = str(m.get("date") or "")[:10]
+    best = None
+    for u in upcoming or []:
+        if day and u.get("date") and abs((_d(u["date"]) - _d(day))) > 1:
+            continue
+        hit_h = _strict([m["home"]], {u["home"]: [{"tid": "h"}]}) if u.get("home") else None
+        hit_a = _strict([m["away"]], {u["away"]: [{"tid": "a"}]}) if u.get("away") else None
+        if hit_h and hit_a:
+            best = u
+            break
+    return best
+
+
+def _d(s):
+    from datetime import date
+    return date.fromisoformat(str(s)[:10]).toordinal()
+
+
+def _team_key(db, tid, name):
+    if tid and f"p:{tid}" in db:
+        return f"p:{tid}"
+    by_name = {v["name"]: [{"tid": k}] for k, v in db.items() if v.get("name")}
+    hit = _strict([name], by_name)
+    return by_name[hit][0]["tid"] if hit else None
+
+
+def _league_avg(db):
+    sh = [c[1] for t in db.values() for c in t.get("conc", [])[:15]]
+    so = [c[2] for t in db.values() for c in t.get("conc", [])[:15]]
+    return (sum(sh) / len(sh) if sh else 12.0), (sum(so) / len(so) if so else 4.2)
+
+
+def _opp_factor(db, opp_key, avg):
+    conc = (db.get(opp_key) or {}).get("conc", [])[:15]
+    if len(conc) < 4:
+        return {"shots": 1.0, "sot": 1.0}, None, None
+    sh = sum(c[1] for c in conc) / len(conc)
+    so = sum(c[2] for c in conc) / len(conc)
+    return ({"shots": min(1.3, max(0.75, sh / avg[0])), "sot": min(1.35, max(0.7, so / avg[1]))}, sh, so)
+
+
+def _starters(team, lineup_ids):
+    """Hráči do rozboru: ze sestavy (předpokládané/potvrzené), jinak kdo startoval aspoň 3 z posledních 5."""
+    pl = team.get("players", {})
+    if lineup_ids:
+        return [pid for pid in lineup_ids if pid in pl], True
+    recent = {}
+    for pid, d in pl.items():
+        starts = [g for g in d["games"][:8] if g[3]["start"]]
+        if len(starts) >= 3:
+            recent[pid] = sum(g[3]["min"] for g in d["games"][:5])
+    return sorted(recent, key=lambda p: -recent[p])[:11], False
+
+
+def analyse(m, db, up, avg, prices=None):
+    """Vrací (hráčské řádky pro tabulku, tipy [reason dict]) pro jeden zápas."""
+    u = find_match(m, up)
+    sides = []
+    for side in ("home", "away"):
+        tid = (u or {}).get(f"{side}_id")
+        key = _team_key(db, tid, m[side])
+        okey = _team_key(db, (u or {}).get("away_id" if side == "home" else "home_id"), m["away" if side == "home" else "home"])
+        lineup = ((u or {}).get("lineup") or {}).get(tid) if tid else None
+        sides.append((side, key, okey, lineup))
+    rows, cands = {"home": [], "away": []}, []
+    confirmed = bool((u or {}).get("confirmed"))
+    for side, key, okey, lineup in sides:
+        team = db.get(key) or {}
+        pids, from_lineup = _starters(team, lineup)
+        fac, opp_sh, opp_so = _opp_factor(db, okey, avg)
+        for pid in pids:
+            d = team["players"].get(pid)
+            if not d:
+                continue
+            starts = [g[3] for g in d["games"] if g[3]["start"] and g[3]["min"] >= 45]
+            n = len(starts)
+            if n == 0:
+                continue
+            avg_of = lambda f: sum((f(g) or 0) for g in starts) / n
+            row = {"name": d["name"], "n": n, "goals": sum(g["goals"] for g in starts),
+                   "assists": sum(g["assists"] for g in starts), "sot": avg_of(lambda g: g["sot"]),
+                   "shots": avg_of(lambda g: g["shots"]), "off": avg_of(lambda g: g["off"]),
+                   "yc": sum(g["yc"] for g in starts), "fouls": avg_of(lambda g: g["fouls"]) if any(g["fouls"] is not None for g in starts) else None,
+                   "last5_sot": [g["sot"] for g in starts[:RECENT]], "lineup": from_lineup}
+            rows[side].append(row)
+            if n < MIN_STARTS or row["shots"] == 0 and row["fouls"] is None:
+                continue
+            for name, fn, k, fk, cap in MARKETS:
+                vals = [fn(g) for g in starts]
+                if any(v is None for v in vals):
+                    continue
+                ok = sum(1 for v in vals if v >= k)
+                last = [v >= k for v in vals[:RECENT]]
+                ok5 = sum(last)
+                lam = (sum(vals) / n) * (math.sqrt(fac[fk]) if fk else 1.0)
+                p_pois = 1 - sum(math.exp(-lam) * lam ** i / math.factorial(i) for i in range(k))
+                p = 0.45 * (ok + 0.5) / (n + 1) + 0.25 * (ok5 + 0.5) / (len(last) + 1) + 0.30 * p_pois
+                p = min(cap, p)
+                if p <= 0.05:
+                    continue
+                real = _price(prices, d["name"], name)
+                cands.append({"side": side, "player": d["name"], "market": name, "fam": _fam(name), "p": p, "ok": ok, "n": n,
+                              "ok5": ok5, "n5": len(last), "last2": len(last) >= 2 and not last[0] and not last[1],
+                              "vals": vals[:RECENT], "real": real, "o": real or 1 / p, "fac": fac.get(fk) if fk else None,
+                              "opp_sh": opp_sh, "opp_so": opp_so, "from_lineup": from_lineup, "k": k, "fk": fk})
+    safe = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 4
+            and not c["last2"] and (not c["real"] or c["p"] * c["real"] >= 0.97)]
+    value = [c for c in cands if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 2
+             and not c["last2"] and (not c["real"] or 1.05 <= c["p"] * c["real"] <= 1.40)]
+    tips = []
+    for kind, pool, key, limit in (("safe", safe, lambda c: (bool(c["real"]), c["p"]), 4),
+                                   ("value", value, lambda c: (bool(c["real"]), c["p"] * c["o"], c["p"]), 3)):
+        used = set()
+        for c in sorted(pool, key=key, reverse=True):
+            if (c["player"], kind) in used or (c["player"], c["fam"]) in {(t["player"], t["fam"]) for t in tips}:
+                continue
+            used.add((c["player"], kind))
+            tips.append({**c, "kind": kind})
+            if sum(1 for t in tips if t["kind"] == kind) >= limit:
+                break
+    team_name = {"home": m["home"], "away": m["away"]}
+    reasons = []
+    for c in tips:
+        tip = f"{c['market']}: {c['player']}"
+        src = "v potvrzené sestavě" if confirmed and c["from_lineup"] else (
+            "v předpokládané sestavě" if c["from_lineup"] else "pravidelně v základu")
+        why = (f"{c['player']} ({team_name[c['side']]}, {src}): {c['market'].lower()} měl v {c['ok']} z {c['n']} zápasů, "
+               f"kdy začínal, v posledních {c['n5']} v {c['ok5']} (posledně: {', '.join(str(v) for v in c['vals'])}).")
+        if c["fac"] and c["market"] not in ("Žlutá karta",) and "faul" not in c["market"]:
+            what = "střel na branku" if c["fk"] == "sot" else "střel"
+            val = c["opp_so"] if what == "střel na branku" else c["opp_sh"]
+            if val is not None:
+                why += f" Soupeř pouští ⌀ {_fmt(val)} {what} na zápas" + (
+                    " – víc než průměr ligy." if c["fac"] > 1.05 else " – míň než průměr ligy." if c["fac"] < 0.95 else ".")
+        why += f" Odhad šance {c['p']:.0%}".replace("%", " %") + (
+            f", Betano {_odds(1 / c['real'])} (výhoda {(c['p'] * c['real'] - 1) * 100:+.0f} %)." if c["real"]
+            else f", férový kurz ~{_odds(c['p'])} (kurz sázkovky nemáme).")
+        reasons.append({"kind": c["kind"], "block": "Hráči", "tip": tip, "why": why, "p": c["p"], "ok": c["ok"], "n": c["n"],
+                        "form": f"{c['ok5']}/{c['n5']}", "odds": _odds(1 / c["real"]) if c["real"] else _odds(c["p"]),
+                        "real": bool(c["real"]), "book": "Betano" if c["real"] else None, "price": c["o"],
+                        "player": c["player"], "market": c["market"], "side": c["side"]})
+    info = {"lineup": "potvrzená" if confirmed else ("předpokládaná" if u else "podle posledních zápasů"),
+            "found": bool(u)}
+    return rows, reasons, info

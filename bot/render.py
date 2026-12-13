@@ -102,6 +102,16 @@ def render_html(payload):
                  f"<th><b class='dot a'></b>Hosté<br>{escape(m['away'])}</th></tr></thead>")
         halves = "".join(f'<table class="stats">{thead}<tbody>{"".join(_stat_row(r) for r in part)}</tbody></table>'
                          for part in (rows[:cut], rows[cut:]) if part)
+        if m.get("players"):
+            def _pt(team, rs):
+                head = "<tr><th>Hráč</th><th>Záp.</th><th>G</th><th>A</th><th>SnB ⌀</th><th>Stř. ⌀</th><th>Mimo ⌀</th><th>ŽK</th><th>Faul ⌀</th><th>SnB posl. 5</th></tr>"
+                f1 = lambda v: "–" if v is None else f"{v:.1f}".replace(".", ",")
+                body = "".join(
+                    f"<tr><td>{escape(r['name'])}{'' if r.get('lineup') else ' *'}</td><td>{r['n']}</td><td>{r['goals']}</td><td>{r['assists']}</td>"
+                    f"<td>{f1(r['sot'])}</td><td>{f1(r['shots'])}</td><td>{f1(r['off'])}</td><td>{r['yc']}</td><td>{f1(r.get('fouls'))}</td>"
+                    f"<td>{' '.join(str(v) for v in r.get('last5_sot') or [])}</td></tr>" for r in rs)
+                return f'<table class="stats"><thead><tr><th colspan="10">{escape(team)}</th></tr>{head}</thead><tbody>{body}</tbody></table>'
+            halves = _pt(m["home"], m["players"].get("home", [])) + _pt(m["away"], m["players"].get("away", []))
         h2h_html = _h2h_table(m)
         ai = m.get("ai") or {}
         ai_html = ""

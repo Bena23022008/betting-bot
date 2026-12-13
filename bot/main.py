@@ -332,7 +332,7 @@ def main():
         from . import player_sot as PS
         ps_db = PS.load()
         print(f"Hráčská data: {len(ps_db)} týmů v cache API-Football")
-        pitch_db = {}
+        pitch_db, pitch_up = {}, []
         if os.environ.get("PITCHAPI_KEY"):
             try:
                 from . import pitch as PT
@@ -378,17 +378,31 @@ def main():
             odds_by_idx = OD.fetch(ok_key, [m for m, _, _ in prepared], target_date(now, tz))
         except Exception as e:
             print(f"! OddsPapi: {e}")
+    p_avg = None
+    if C.PLAYER_ONLY and pitch_db:
+        from . import props as PR
+        p_avg = PR._league_avg(pitch_db)
     base = baselines([p for _, hp, ap in prepared for p in (hp, ap) if p["n"] >= C.MIN_MATCHES])
     for i, (m, hp, ap) in enumerate(prepared):
         tips, exp, compare = evaluate(m, hp, ap, base)
         h2h_rows, h2h_sum, (hn_set, an_set) = get_h2h(m, now.astimezone(tz).date())
         print(f"== {m['home']} – {m['away']}")
-        table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set, odds_by_idx.get(i))
+        players_rows, lineup_info = None, None
+        if C.PLAYER_ONLY and pitch_db:
+            from . import props as PR
+            players_rows, reasons, lineup_info = PR.analyse(m, pitch_db, pitch_up, p_avg,
+                                                            (odds_by_idx.get(i) or {}).get("players"))
+            table_rows = []
+        else:
+            table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set, odds_by_idx.get(i))
         for x in reasons:
             print(f"    {x['kind']} {x['block']}: {x['tip']} @{x['odds']} {'(' + x['book'] + ')' if x['real'] else '(odhad)'} {x['ok']}/{x['n']} forma {x['form']}")
         # hlavní tipy = jen safe tipy, které prošly všemi kontrolami (sezóna, forma, směr)
         tips = tips_from_reasons(reasons)
-        analysis = [l for l in write_analysis(m, hp, ap, exp, compare, []) if not l.startswith("👉")]
+        if players_rows is not None:
+            analysis = [f"Sestava: {lineup_info['lineup']}" + ("" if lineup_info["found"] else " (zápas jsem v PitchAPI nenašel)") + "."]
+        else:
+            analysis = [l for l in write_analysis(m, hp, ap, exp, compare, []) if not l.startswith("👉")]
         if h2h_sum:
             analysis.append(h2h_sum)
         if tips:
@@ -399,6 +413,7 @@ def main():
             "kickoff": parse_dt(m["date"]).astimezone(tz).isoformat(),
             "home": m["home"], "away": m["away"],
             "table": table_rows,
+            "players": players_rows,
             "reasons": reasons,
             "analysis": analysis,
             "h2h": h2h_rows,

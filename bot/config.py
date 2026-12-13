@@ -71,3 +71,7 @@ SCORER_MIN_RATE = 0.45          # gólů na zápas
 SCORER_MIN_APPS = 5
 
 TOP_TIPS = 12                   # kolik tipů dát do „Top tipy“
+
+# Tipy jen na jednotlivé hráče (gól, asistence, střely, karta, fauly) – přání Béni od 13. 12. 2026.
+# False = zpět na týmové trhy (góly, rohy, karty, fauly zápasu).
+PLAYER_ONLY = True
