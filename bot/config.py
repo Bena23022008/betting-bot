@@ -1,3 +1,4 @@
+import os
 """Nastavení asistenta. Všechny prahy jsou tady, aby šly snadno měnit."""
 
 # Soutěže: ID v API-Football -> český název.
@@ -74,4 +75,4 @@ TOP_TIPS = 12                   # kolik tipů dát do „Top tipy“
 
 # Tipy jen na jednotlivé hráče (gól, asistence, střely, karta, fauly) – přání Béni od 13. 12. 2026.
 # False = zpět na týmové trhy (góly, rohy, karty, fauly zápasu).
-PLAYER_ONLY = True
+PLAYER_ONLY = os.environ.get("PLAYER_ONLY", "1") != "0"
