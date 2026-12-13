@@ -42,7 +42,8 @@ odstraní rozpory, ořízne texty a teprve pak pošle do Discordu a na web.
 
 ## Výběr do Discordu: `vyber.md` (od 13. 12. 2026, povinné)
 Uživatel nechce do Discordu tabulky ani dlouhé seznamy, jen **pár nejlepších tipů na hráče s rešerší**.
-Po ai.json napiš `vyber.md` (Markdown, česky, nejvýš ~3500 znaků) a ulož ho do `data/<den>/vyber.md`.
+Po ai.json napiš `vyber.md` (Markdown, česky, nejvýš ~3500 znaků) a ulož ho do větve data **před spuštěním send.yml**:
+`cp /tmp/vyber.md vyber.md && scripts/save_data.sh <den> vyber.md && rm vyber.md`. Krok 3 ho pak pošle do Discordu místo všeho ostatního.
 - Kandidáty ber z `players` (home/away) a `reasons` v tips.json. Čísla (průměr SnB/střel, góly,
   `last5_sot` = SnB v posledních 5 zápasech) opisuj přesně z dat, nic si nevymýšlej.
 - Hlavní kritérium je **forma v posledních 5 zápasech** (např. trefil bránu ve 4–5 z 5) plus rešerše:
