@@ -221,10 +221,10 @@ def candidates(h, a, f, players, teams):
     T = f["team"]
     name = {h: f["home"], a: f["away"]}
 
-    def add(kind, label, p_model, odds=None, p_market=None, why="", form=""):
+    def add(kind, label, p_model, odds=None, p_market=None, why="", form="", settle=None):
         p = p_model if p_market is None else W_MODEL * p_model + (1 - W_MODEL) * p_market
         out.append({"kind": kind, "tip": label, "p": p, "p_model": p_model, "odds": odds, "why": why, "form": form,
-                    "fair": 1 / p if p > 0 else None})
+                    "fair": 1 / p if p > 0 else None, "settle": settle})
 
     # vítěz vč. prodloužení (z Poissonova modelu gólů)
     pr = [[_pois(gh, i) * _pois(ga, j) for j in range(12)] for i in range(12)]
@@ -235,7 +235,8 @@ def candidates(h, a, f, players, teams):
                           ("2", p_a + 0.48 * p_d, f"Vítěz zápasu vč. prodloužení: {f['away']}")):
         o, o2 = T.get(("moneyline", "result", 0.0, side)), T.get(("moneyline", "result", 0.0, "2" if side == "1" else "1"))
         if o:
-            add("Vítěz", lab, pm, o, _novig(o, o2), f"Očekávané góly {gh:.1f}:{ga:.1f}".replace(".", ",") + ".")
+            add("Vítěz", lab, pm, o, _novig(o, o2), f"Očekávané góly {gh:.1f}:{ga:.1f}".replace(".", ",") + ".",
+                settle={"t": "win", "team": h if side == "1" else a})
     # počet gólů v zápase
     for (mt, per, hc, side), o in list(T.items()):
         if mt == "totals" and per == "result" and side in ("over", "under") and abs(hc % 1 - 0.5) < 0.01:
@@ -244,16 +245,18 @@ def candidates(h, a, f, players, teams):
             pm = p_over if side == "over" else 1 - p_over
             o2 = T.get((mt, per, hc, "under" if side == "over" else "over"))
             add("Góly", f"{'Více' if side == 'over' else 'Méně'} než {hc:g} gólů v zápase".replace(".", ","), pm, o,
-                _novig(o, o2), f"Očekávané góly {gh:.1f}:{ga:.1f} (součet {tot:.1f}).".replace(".", ",").rstrip(",") + ".")
+                _novig(o, o2), f"Očekávané góly {gh:.1f}:{ga:.1f} (součet {tot:.1f}).".replace(".", ",").rstrip(",") + ".",
+                settle={"t": "tot", "team": h, "line": hc, "side": side})
     # střely týmů a zápasu (Pinnacle je obvykle nemá -> minimální kurz)
-    for lab, mu, back in ((f"střel na bránu {name[h]}", sh, 1.5), (f"střel na bránu {name[a]}", sa, 1.5),
-                          ("střel na bránu v zápase", sh + sa, 2.5)):
+    for lab, mu, back, who in ((f"střel na bránu {name[h]}", sh, 1.5, h), (f"střel na bránu {name[a]}", sa, 1.5, a),
+                               ("střel na bránu v zápase", sh + sa, 2.5, None)):
         line = math.floor(mu) - back
         pm = _norm_over(mu, math.sqrt(1.6 * mu), line)
-        add("Střely", f"Více než {line:g} {lab}".replace(".", ","), pm, None, None, f"Očekávám {mu:.1f} ({lab}).")
+        add("Střely", f"Více než {line:g} {lab}".replace(".", ","), pm, None, None, f"Očekávám {mu:.1f} ({lab}).",
+            settle={"t": "sog", "team": h, "who": who, "line": line})
     # tresty: každý tým 3+ trestů
     add("Tresty", "Každý tým 3+ trestů", _pois_ge(ph, 3) * _pois_ge(pa, 3), None, None,
-        f"Očekávané tresty {ph:.1f} a {pa:.1f}.")
+        f"Očekávané tresty {ph:.1f} a {pa:.1f}.", settle={"t": "pen", "team": h, "n": 3})
 
     # hráči
     P = f["players"]
@@ -276,22 +279,26 @@ def candidates(h, a, f, players, teams):
             o = _pp(P, nm, "playertotals-goals", 0.5, "over") or _pp(P, nm, "players-anytimegoalscorer", 0.0, "yes")
             if o:
                 add("Gól", f"{nm} dá gól", 1 - math.exp(-lam_g), o, _novig(o, None),
-                    f"{sum(x[3] for x in gs)} gólů v {len(gs)} zápasech,", f"góly posl. 5: {l5(3)}")
+                    f"{sum(x[3] for x in gs)} gólů v {len(gs)} zápasech,", f"góly posl. 5: {l5(3)}",
+                    settle={"t": "p", "pid": pid, "team": team, "i": 3, "line": 0.5, "side": "over"})
             o, o2 = _pp(P, nm, "playertotals-points", 0.5, "over"), _pp(P, nm, "playertotals-points", 0.5, "under")
             pp = 1 - math.exp(-lam_p)
             if o:
                 add("Bod", f"{nm} získá kanadský bod", pp, o, _novig(o, o2),
-                    f"{sum(x[5] for x in gs)} bodů v {len(gs)} zápasech,", f"body posl. 5: {l5(5)}")
+                    f"{sum(x[5] for x in gs)} bodů v {len(gs)} zápasech,", f"body posl. 5: {l5(5)}",
+                    settle={"t": "p", "pid": pid, "team": team, "i": 5, "line": 0.5, "side": "over"})
             if o2:
                 add("Bez bodu", f"{nm} NEzíská bod", 1 - pp, o2, _novig(o2, o),
                     f"{sum(x[5] for x in gs)} bodů v {len(gs)} zápasech, bez bodu v {sum(1 for x in gs if x[5] == 0)},",
-                    f"body posl. 5: {l5(5)}")
+                    f"body posl. 5: {l5(5)}",
+                    settle={"t": "p", "pid": pid, "team": team, "i": 5, "line": 0.5, "side": "under"})
             for hc in (1.5, 2.5, 3.5, 4.5):
                 o, o2 = _pp(P, nm, "playertotals-shotsongoal", hc, "over"), _pp(P, nm, "playertotals-shotsongoal", hc, "under")
                 if o:
                     add("Střely hráče", f"{nm} více než {hc:g} střel na bránu".replace(".", ","),
                         _pois_ge(lam_s, int(hc + 0.5)), o, _novig(o, o2),
-                        f"průměr {_avg([x[6] for x in gs]):.1f} střel na bránu,".replace(".", ","), f"posl. 5: {l5(6)}")
+                        f"průměr {_avg([x[6] for x in gs]):.1f} střel na bránu,".replace(".", ","), f"posl. 5: {l5(6)}",
+                        settle={"t": "p", "pid": pid, "team": team, "i": 6, "line": hc, "side": "over"})
     return out
 
 
@@ -316,17 +323,22 @@ def build(key, now=None):
             c["match"] = f"{f['home']} – {f['away']}"
             c["time"] = st.astimezone(PRAGUE).strftime("%H:%M")
             c["book"] = f["book"] or "sázkovka"
+            c["start"] = st.isoformat()
             cands.append(c)
     return games, cands
 
 
-def select(cands):
+def select(cands, adj=None):
     """s kurzem: výhoda 4–25 % a kurz 1,8–4; bez kurzu: férový kurz 1,5–3,5 a šance ≥ 30 % (uživatel porovná s Tipsportem)."""
     with_odds, no_odds = [], []
+    adj = adj or {}
     for c in cands:
+        if c["kind"] in adj and adj[c["kind"]] is None:
+            continue   # typ dlouhodobě prodělává -> vypnutý (bot/nhl_eval.py)
+        extra = adj.get(c["kind"]) or 0.0
         if c["odds"]:
             edge = c["p"] * c["odds"] - 1
-            if ODDS_MIN <= c["odds"] <= ODDS_MAX and EDGE_MIN <= edge <= EDGE_MAX:
+            if ODDS_MIN <= c["odds"] <= ODDS_MAX and EDGE_MIN + extra <= edge <= EDGE_MAX:
                 c["edge"] = edge
                 c["stake"] = 6 if edge >= 0.12 else 5 if edge >= 0.08 else 4
                 with_odds.append(c)
@@ -377,13 +389,22 @@ def main():
         print("Chybí ODDSPAPI_KEY.")
         sys.exit(1)
     games, cands = build(key)
+    # poučení z minulých tipů (historie z větve data stažená workflowem do NHL_HIST)
+    from . import nhl_eval
+    players, teams = load_games()
+    hist = os.environ.get("NHL_HIST", "hist")
+    rows, by = nhl_eval.evaluate(hist, players, teams) if os.path.isdir(hist) else ([], {})
+    adj = nhl_eval.adjustments(by)
+    bil = nhl_eval.markdown(rows, by, adj)
+    print(bil)
+    print("  ukázka data MoneyPuck:", next(iter(teams.values()))[-1][:2] if teams else "-")
     for st, f, h, a in games:
         print(f"== {f['home']} – {f['away']} ({h}–{a}) {st.astimezone(PRAGUE):%d.%m. %H:%M}, "
               f"týmových kurzů {len(f['team'])}, hráčských {len(f['players'])}")
     for c in sorted(cands, key=lambda c: -((c["p"] * c["odds"] - 1) if c["odds"] else -1))[:30]:
         e = f"edge {c['p'] * c['odds'] - 1:+.2f}" if c["odds"] else f"fair {c['fair']:.2f}"
         print(f"  {c['kind']:12} {c['tip'][:50]:50} p={c['p']:.2f} (model {c['p_model']:.2f}) odds={c['odds']} {e}")
-    picks = select(cands)
+    picks = select(cands, adj)
     md = markdown(games, picks)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
@@ -393,6 +414,10 @@ def main():
                    "games": [{"match": f"{f['home']} – {f['away']}", "start_prague": st.astimezone(PRAGUE).strftime("%d.%m. %H:%M")}
                              for st, f, h, a in games],
                    "picks": picks, "candidates": sorted(cands, key=lambda c: -c["p"])[:150]}, fh, ensure_ascii=False, indent=1)
+    with open(os.path.join(os.path.dirname(out) or ".", "nhl_bilance.md"), "w", encoding="utf-8") as fh:
+        fh.write(bil)
+    with open(os.path.join(os.path.dirname(out) or ".", "nhl_bilance.json"), "w", encoding="utf-8") as fh:
+        json.dump({"rows": rows, "by_kind": by, "adjustments": adj}, fh, ensure_ascii=False, indent=1)
     print(md)
 
 

@@ -9,6 +9,10 @@ on:
         description: "Jen test (vypsat, neposílat do Discordu)"
         type: boolean
         default: true
+      discord:
+        description: "Poslat tipy bota i do Discordu (jen když test = false)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -32,6 +36,15 @@ jobs:
           path: cache
           key: af-${{ github.run_id }}
           restore-keys: af-
+      - name: Historie tipů z větve data (pro vyhodnocení a poučení)
+        run: |
+          mkdir -p hist
+          if git fetch -q --depth 1 origin data; then
+            for f in $(git ls-tree -r --name-only FETCH_HEAD data | grep '/hokej.json$'); do
+              d=$(basename "$(dirname "$f")"); mkdir -p "hist/$d"; git show "FETCH_HEAD:$f" > "hist/$d/hokej.json"
+            done
+          fi
+          ls hist
       - name: Statistiky MoneyPuck + zápasy a kurzy OddsPapi
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
@@ -40,9 +53,9 @@ jobs:
         if: ${{ !inputs.test }}
         run: |
           d=$(TZ=Europe/Prague date +%F)
-          scripts/save_data.sh "$d" site/hokej.md site/hokej.json
+          scripts/save_data.sh "$d" site/hokej.md site/hokej.json site/nhl_bilance.md site/nhl_bilance.json
       - name: Poslat do Discordu (jen ruční spuštění)
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.test }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.test && inputs.discord }}
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_TEXT_FILE: site/hokej.md
