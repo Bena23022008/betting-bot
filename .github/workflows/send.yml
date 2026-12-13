@@ -2,11 +2,11 @@ name: Krok 3 – kontrola a odeslání
 
 on:
   schedule:
-    - cron: "15 17 * * *"   # 18:15 v Praze – pojistka: když AI do té doby neodeslala, pošle se bez ní
+    - cron: "0 13 * * *"   # 14:00 v Praze – pojistka: když AI do té doby neodeslala, pošle se bez ní
   workflow_dispatch:
     inputs:
       day:
-        description: "Den zápasů (YYYY-MM-DD), prázdné = zítřek"
+        description: "Den zápasů (YYYY-MM-DD), prázdné = dnešek"
         default: ""
       force:
         description: "Poslat znovu, i když už odesláno"
@@ -46,7 +46,7 @@ jobs:
         id: data
         run: |
           day="${{ inputs.day }}"
-          if [ -z "$day" ]; then day=$(TZ=Europe/Prague date -d tomorrow +%F); fi
+          if [ -z "$day" ]; then day=$(TZ=Europe/Prague date +%F); fi
           echo "day=$day" >> "$GITHUB_OUTPUT"
           git fetch --depth 1 origin data
           mkdir -p in

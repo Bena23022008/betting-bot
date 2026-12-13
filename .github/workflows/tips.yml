@@ -2,7 +2,7 @@ name: Krok 1 – statistiky a kurzy
 
 on:
   schedule:
-    - cron: "30 15 * * *"   # 16:30 v Praze (zimní čas) – data na ZÍTŘEK, pak AI rozbor (krok 2) a odeslání (krok 3)
+    - cron: "0 11 * * *"   # 12:00 v Praze (zimní čas) – data na DNEŠEK, pak AI rozbor ve 13:00 (krok 2) a odeslání do 14:00 (krok 3)
   workflow_dispatch:
     inputs:
       day:
@@ -55,7 +55,7 @@ jobs:
           ODDSPAPI_KEY: ${{ (!inputs.test || inputs.odds) && secrets.ODDSPAPI_KEY || '' }}
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
           PITCH_MAX_REQ: ${{ inputs.pitch_max || '1500' }}
-          BOT_DAY: ${{ inputs.day || 'tomorrow' }}
+          BOT_DAY: ${{ inputs.day || 'today' }}
         run: python -m bot.main
       - name: Náhled pro kontrolu (jen test)
         if: ${{ inputs.test }}
