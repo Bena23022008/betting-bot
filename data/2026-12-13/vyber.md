@@ -1,18 +1,22 @@
-# 🏀 NBA: tipy na dnešní noc (13./14. 12.)
-Kurzy Pinnacle (v české sázkovce ber jen za stejný nebo vyšší kurz). Zranění ověřena ve 22:50.
+# 🏀 NBA: další možnosti na dnešní noc
+Kurzy Pinnacle, šance podle trhu bez marže. Hráčské tipy stojí na tom, kdo dnes chybí (víc míčů pro ostatní).
 
-**🔒 Safe**
-**1. Houston Rockets vyhrají** · Chicago Bulls – Houston Rockets 00:00 · kurz 1,26, šance ~77 %
-↳ Houston bez zraněných, Chicagu chybí Norman Powell (hamstring) a křídlo Wilson (ruka), Leonard Miller nejistý. Pinnacle dává Houstonu −10.
-**2. Tari Eason méně než 1,5 trojky** · Chicago Bulls – Houston Rockets 00:00 · kurz 1,43, šance ~65 %
-↳ Eason není střelec z dálky, sázkovka sama počítá s pod.
+**🔒 Bezpečnější**
+• **New Orleans Pelicans vyhrají** · Sacramento Kings – New Orleans Pelicans 03:00 · 1,55 (~62 %). Pelicans letos vyhráli oba vzájemné zápasy.
+• **Houston Rockets −9,5** · Chicago Bulls – Houston Rockets 00:00 · 1,82 (~53 %). Chicago bez Powella a Wilsona.
+• **Amen Thompson více než 6,5 doskoku** · Chicago – Houston · 1,74 (~54 %).
 
-**💰 Value (menší vklad)**
-**3. Detroit Pistons vyhrají** · Indiana Pacers – Detroit Pistons 23:00 · kurz 1,84
-↳ Haliburton dnes odpoledne vyřazen (lýtko), Indianě chybí i Jackson a Sheppard. Detroit venku 9–3, Indiana doma 4–7. Detroit hraje bez Cunninghama a Durena, proto jen value.
-**4. LA Clippers +6,5** · San Antonio Spurs – LA Clippers 01:00 · kurz 2,01
-↳ Spurs den po prohraném finále NBA Cupu, 3 zápasy za 4 noci, Fox mimo hru, Wembanyama a Harper nejistí (možné šetření).
-**5. Chicago Bulls méně než 108,5 bodu** · Chicago Bulls – Houston Rockets 00:00 · kurz 1,92
-↳ Chicago bez Powella a Wilsona, Houston kompletní. Sázkovka čeká ~108 bodů Chicaga, bez Powella spíš méně.
+**💰 Hráči (víc prostoru kvůli zraněním)**
+• **Stephon Castle více než 22,5 bodu** · San Antonio Spurs – LA Clippers 01:00 · 1,93. Fox nehraje, Wembanyama a Harper nejistí → Castle povede útok.
+• **Andrew Nembhard více než 6,5 asistence** · Indiana Pacers – Detroit Pistons 23:00 · 1,81. Haliburton nehraje, rozehrává Nembhard.
+• **Daniss Jenkins více než 4,5 asistence** · Indiana – Detroit · 1,75. Detroit bez Cunninghama, Jenkins na rozehře.
+• **Matas Buzelis více než 16,5 bodu** · Chicago – Houston · 1,79. Bez Powella víc střel pro Buzelise.
 
-_Žádná záruka._
+**🎯 Zápasy**
+• **Méně než 216,5 bodu** · Indiana – Detroit · 1,90. Chybí Haliburton i Cunningham, oba hlavní tvůrci hry.
+
+**🧾 Tikety**
+• Bezpečnější AKO: Rockets vyhrají + Pelicans vyhrají · ~1,95
+• Odvážnější AKO: Rockets vyhrají + Pelicans vyhrají + Pistons vyhrají · ~3,6
+
+_Na NBA zatím nemám vlastní model, rozhodují zprávy o sestavách. Žádná záruka._
