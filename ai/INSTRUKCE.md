@@ -73,3 +73,6 @@ Uživatel chce každý den ve 13:00 **jen jistoty**. Počet není omezený (klid
   NHL = Gól, Kanadský bod (1+ bod), 2+/3+/4+ střely na bránu, Vyloučení. Nic jiného nenabízej.
   **Míchej typy** (uživatel nechce jen 1+ SnB): u každého hráče vyber nejvyšší trh, který je pořád jistota
   (např. 2+ SnB místo 1+, když vychází). Z jednoho zápasu klidně 2 jistoty od různých hráčů.
+- **Hranici piš vždy přesně jako sázkovka** (např. „nad 0,5 kanadského bodu“, „nad 1,5 střely na bránu“). Uživatel
+  hlásil, že sázkovka (Tipsport/Betano) u hvězd často nabízí jen vyšší hranici (Jarvis jen nad 3,5 SnB, Aho jen nad 1,5 bodu).
+  U hvězdných hráčů proto přidej i šanci na o stupeň vyšší hranici a jistotu dej jen na hranici, která je jistota.
