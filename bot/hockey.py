@@ -100,8 +100,9 @@ def _pois_ge(lam, k):
 
 MARKETS = [  # (název, index ve hře, práh, druh, cap)
     ("1+ bod", 5, 1, "safe", 0.80),
-    ("2+ střely na bránu", 6, 2, "safe", 0.88),
+    ("2+ střely na bránu", 6, 2, "safe", 0.80),
     ("3+ střely na bránu", 6, 3, "safe", 0.80),
+    ("3+ střely na bránu", 6, 3, "value", 0.56),
     ("Gól", 3, 1, "value", 0.60),
     ("Asistence", 4, 1, "value", 0.65),
     ("4+ střely na bránu", 6, 4, "value", 0.60),
@@ -134,9 +135,10 @@ def analyse(home, away, team_games, players, defence):
                 hits5 = sum(1 for x in gs[-5:] if x[i] >= k)
                 emp = sum(1 for x in gs if x[i] >= k) / len(gs)
                 prob = min(cap, 0.6 * prob + 0.4 * emp)
-                if kind == "safe" and not (prob >= 0.68 and hits10 >= 7 and hits5 >= 4):
+                # safe = kurz zhruba 1,25–1,60 (šance 63–80 %), value = kurz 1,80+ (šance 33–55 %)
+                if kind == "safe" and not (0.63 <= prob <= 0.80 and hits10 >= 6 and hits5 >= 3):
                     continue
-                if kind == "value" and not (0.33 <= prob and hits10 >= 4 and hits5 >= 2):
+                if kind == "value" and not (0.33 <= prob <= 0.56 and hits10 >= 4 and hits5 >= 2):
                     continue
                 out.append({
                     "player": p["name"], "team": team, "opp": opp, "market": mname, "kind": kind, "prob": prob,
@@ -166,7 +168,7 @@ def fixtures_and_odds(key):
     print(f"  NHL = {nhl[0].get('tournamentName')} ({nhl[0].get('categoryName')}), id {tid}")
     parts = api.cached("participants_hockey", 7, "participants", sportId=sid)
     books = _pick_books(api.cached("bookmakers", 30, "bookmakers"))
-    fixtures = []
+    fixtures, book = [], ""
     for slug, bname in books[:1] + [("pinnacle", "Pinnacle")]:
         try:
             data = api.get("odds-by-tournaments", tournamentIds=str(tid), bookmaker=slug)
@@ -176,6 +178,7 @@ def fixtures_and_odds(key):
         fixtures = data if isinstance(data, list) else data.get("data", [])
         print(f"  NHL kurzy z {bname}: {len(fixtures)} zápasů")
         if fixtures:
+            book = bname.replace(" CZ", "")
             break
     markets = {m["marketId"]: m for m in api.cached("markets", 30, "markets")}
     out = []
@@ -201,7 +204,9 @@ def fixtures_and_odds(key):
                         if plid != "0" and nm and pl.get("price") and pl.get("active", True):
                             pprices[(nm, ours)] = float(pl["price"])
             break
-        out.append({"home": h, "away": a, "start": st, "players": pprices})
+        out.append({"home": h, "away": a, "start": st, "players": pprices, "book": book})
+    sample = [k[0] for f in out for k in f["players"]][:6]
+    print(f"  ukázka jmen u kurzů: {sample}")
     if seen_types:
         print("  hráčské trhy NHL: " + ", ".join(f"{k} ({v})" for k, v in sorted(seen_types.items())[:20]))
     print(f"  OddsPapi NHL: {len(out)} zápasů, dotazů tento měsíc {api.quota['used']}")
@@ -258,11 +263,14 @@ def build(key, now=None):
             t["match"] = f"{f['home']} – {f['away']}"
             t["time"] = st.astimezone(PRAGUE).strftime("%H:%M")
             t["odds"] = _price(f["players"], t["player"], t["market"])
+            t["book"] = f.get("book") or "sázkovka"
             tips.append(t)
     return games, tips
 
 
 def _pick(tips, kind, n, used):
+    hard = {(t["player"], t["kind"]) for t in tips if t["market"] == "3+ střely na bránu"}
+    tips = [t for t in tips if not (t["market"] == "2+ střely na bránu" and (t["player"], t["kind"]) in hard)]
     out = []
     for t in sorted((t for t in tips if t["kind"] == kind), key=lambda t: -t["prob"]):
         if t["player"] in used:
@@ -277,10 +285,10 @@ def _pick(tips, kind, n, used):
 
 
 def _line(i, t):
-    odds = f"Betano {t['odds']:.2f}".replace(".", ",") if t["odds"] else "kurz si ověř"
+    odds = f"{t['book']} {t['odds']:.2f}".replace(".", ",") if t["odds"] else "kurz si ověř"
     l5 = "-".join(str(x) for x in t["last5"])
     if "bránu" in t["market"]:
-        stat = f"průměr {t['avg']:.1f} střel na bránu, posledních 5: {l5}"
+        stat = f"průměr {t['avg']:.1f} střel na bránu".replace(".", ",") + f", posledních 5: {l5}"
     elif t["market"] in ("Gól",):
         stat = f"{t['season']} gólů v {t['n']} zápasech, posledních 5: {l5}"
     elif t["market"] == "Asistence":
