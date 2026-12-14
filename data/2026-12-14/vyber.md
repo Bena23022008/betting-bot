@@ -3,13 +3,13 @@ Včera: 0/0 vyhodnoceno – 13. 12. odešlo jen NBA a výsledky se nepodařilo d
 # ⚽ Střelci na 14. 12. 2026
 
 **⚽ Střelci – jistoty**
-Dnes žádná. Jediný kandidát s kalibrovanou šancí přes 75 % byl Vangelis Pavlidis (Benfica, nad 0,5 střely na bránu, 76 %), ale SC Braga pouští jen 2,9 střely na bránu na zápas, což je jedna z nejlepších obran ligy. Proti tak silné obraně to jistota není.
+Dnes žádná. Jediný kandidát s kalibrovanou šancí přes 75 % byl Vangelis Pavlidis (Benfica, nad 0,5 střely na bránu, 76 %), ale SC Braga pouští jen 2,9 střely na bránu na zápas, výrazně méně než průměr ligy. Proti tak silné obraně to jistota není.
 
 **⚽ Střelci s hodnotou**
 1. **Nikola Krstović dá gól** · Atalanta Bergamo – Genoa CFC 18:30 · šance ~57 %, Betano 2,07
 ↳ 8 gólů v 10 zápasech v základu, ⌀ 1,8 střely na bránu, posledních 5 zápasů vždy 2 na bránu. Hraje hrot v předpokládané sestavě (SOS Fanta), Genoa bez stopera Østigårda. Pozor: Genoa jinak pouští málo střel na bránu a výhoda +19 % je podezřele vysoká, proto jen menší vklad.
 2. **Christophe Kabongo nad 2,5 střely (celkem)** · FC Zlín – FC Viktoria Plzeň 17:00 · šance ~53 %, férový kurz ~1,89
-↳ ⌀ 2,4 střely a 1,1 na bránu, 3+ střel v 7 z 15 startů, 10 gólů; Zlín pouští ⌀ 14,8 střel na zápas. Kabongo kope za Plzeň penalty.
+↳ ⌀ 2,4 střely a 1,1 na bránu, 3+ střel v 7 z 15 startů, 10 gólů; Zlín pouští ⌀ 14,8 střel na zápas. V základu (bot i poslední sestavy), proti Zlínu v srpnu proměnil penaltu.
 3. **Teun Koopmeiners nad 0,5 střely na bránu** · Juventus FC – AC Monza 20:45 · šance ~56 %, férový kurz ~1,80
 ↳ 1+ na bránu v 6 z 10 startů. Podle SOS Fanta jistě v základu ve středu zálohy, Monza pouští ⌀ 5,8 střely na bránu (víc než průměr ligy) a chybí jí Birindelli a nejspíš Lucchesi.
 4. **Nick Woltemade nad 0,5 střely na bránu** · Juventus FC – AC Monza 20:45 · šance ~55 %, férový kurz ~1,82
