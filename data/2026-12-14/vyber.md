@@ -1,26 +1,27 @@
-# ⚽ Tipy na 14. 12. – sólo sázky a bet buildery
-Šance u střel jsou kalibrované zpětným testem; u faulů je to odhad z průměru (sníženo kvůli přecenění). U každé sázky je minimální kurz, za který se vyplatí.
+Včera: 0/0 vyhodnoceno – 13. 12. odešlo jen NBA a výsledky se nepodařilo dohledat. Poučení: distanc ověřuji u každého hráče zvlášť (bot měl McBurnieho v sestavě, ale je vyloučený).
 
-**🔒 4 nejjistější**
-1. **Nikola Krstović 2+ střely** · Atalanta – Genoa 18:30 · ~82 %, kurz aspoň 1,22
-↳ ⌀ 3,7 střely na start, posledních 5 zápasů vždy 2 střely na bránu; hraje hrot, Genoa bez stopera Østigårda.
-2. **Matěj Pulkrab 1+ faul** · Teplice – Sparta Praha 19:00 · ~80 %, kurz aspoň 1,25
-↳ ⌀ 2,1 faulu na start, hrot Teplic v předpokládané sestavě proti stoperům Sparty.
-3. **Josef Švanda 1+ faul** · Teplice – Sparta Praha 19:00 · ~78 %, kurz aspoň 1,28
-↳ ⌀ 1,9 faulu, pravý bek proti Mercadovi.
-4. **Jonatan Braut Brunes 2+ střely** · Teplice – Sparta Praha 19:00 · ~70 %, kurz aspoň 1,43
-↳ ⌀ 2,8 střely, od 12. kola nejlepší střelec ligy (o 4 góly víc než kdokoli); Teplice pouští víc střel na bránu než průměr.
+# ⚽ Střelci na 14. 12. 2026
 
-**🎯 Další sólo sázky**
-5. **Patrik Vydra 2+ střely** · Teplice – Sparta Praha 19:00 · ~70 %, aspoň 1,43
-6. **Leandro Trossard 2+ střely** · Gaziantep FK – Beşiktaş 18:00 · ~71 %, aspoň 1,41 (sestava jen odhad)
-7. **Pau Víctor 1+ faul** · Benfica – SC Braga 21:15 · ~73 %, aspoň 1,37
-8. **Gianluca Prestianni 1+ střela mimo bránu** · Benfica – SC Braga 21:15 · ~68 %, aspoň 1,47
+**⚽ Střelci – jistoty**
+Dnes žádná. Jediný kandidát s kalibrovanou šancí přes 75 % byl Vangelis Pavlidis (Benfica, nad 0,5 střely na bránu, 76 %), ale SC Braga pouští jen 2,9 střely na bránu na zápas, což je jedna z nejlepších obran ligy. Proti tak silné obraně to jistota není.
 
-**🧩 Bet buildery**
-• **Teplice – Sparta Praha:** Brunes 2+ střely + Vydra 1+ střela + Pulkrab 1+ faul · šance ~52 %, férový kurz ~1,9
-• **Atalanta – Genoa:** Krstović 2+ střely + Krstović 1+ střela na bránu · šance ~70 %, férový kurz ~1,45
-• **Benfica – SC Braga:** Prestianni 1+ střela mimo bránu + Pau Víctor 1+ faul + Palhinha 1+ faul · šance ~36 %, férový kurz ~2,8
-• **Juventus – Monza 20:45:** Woltemade 1+ střela + Koopmeiners 1+ faul + Kouadio 1+ faul · šance ~42 %, férový kurz ~2,4
+**⚽ Střelci s hodnotou**
+1. **Nikola Krstović dá gól** · Atalanta Bergamo – Genoa CFC 18:30 · šance ~57 %, Betano 2,07
+↳ 8 gólů v 10 zápasech v základu, ⌀ 1,8 střely na bránu, posledních 5 zápasů vždy 2 na bránu. Hraje hrot v předpokládané sestavě (SOS Fanta), Genoa bez stopera Østigårda. Pozor: Genoa jinak pouští málo střel na bránu a výhoda +19 % je podezřele vysoká, proto jen menší vklad.
+2. **Christophe Kabongo nad 2,5 střely (celkem)** · FC Zlín – FC Viktoria Plzeň 17:00 · šance ~53 %, férový kurz ~1,89
+↳ ⌀ 2,4 střely a 1,1 na bránu, 3+ střel v 7 z 15 startů, 10 gólů; Zlín pouští ⌀ 14,8 střel na zápas. Kabongo kope za Plzeň penalty.
+3. **Teun Koopmeiners nad 0,5 střely na bránu** · Juventus FC – AC Monza 20:45 · šance ~56 %, férový kurz ~1,80
+↳ 1+ na bránu v 6 z 10 startů. Podle SOS Fanta jistě v základu ve středu zálohy, Monza pouští ⌀ 5,8 střely na bránu (víc než průměr ligy) a chybí jí Birindelli a nejspíš Lucchesi.
+4. **Nick Woltemade nad 0,5 střely na bránu** · Juventus FC – AC Monza 20:45 · šance ~55 %, férový kurz ~1,82
+↳ ⌀ 1,0 střely na bránu, 5 gólů v 9 startech. Hraje hrot, protože Kolo Muani má distanc. Ber jen za kurz aspoň 1,85.
 
-Vyřazen: Varela (Monza, nejistý start po zdravotních potížích). Sestavy jsou zatím předpokládané. _Žádná záruka._
+Vyřazen: Oli McBurnie (Hull City – Tottenham Hotspur, gól ~46 %), protože má distanc (Squawka). Jutglà a Hugo Álvarez (Espanyol) mají nejistý start a Gabriel Silva (Braga) má jen 5 zápasů dat.
+
+Kurzy u střel nemáme, bereš jen za kurz vyšší než férový. Sestavy jsou zatím předpokládané, zkontroluj je hodinu před výkopem.
+
+**🏒 NHL krátce**
+Dnes bez tipu: hokejová data na dnešek zatím nejsou (hokej.json chybí).
+
+Zdroje: [SOS Fanta Atalanta–Genoa](https://www.sosfanta.com/news/atalanta-genoa-probabili-formazioni-rowe-vitinha-zalewski-elmas-kessie-el-shaarawy-krstovic/) · [SOS Fanta Juventus–Monza](https://www.sosfanta.com/news/probabili-formazioni-juve-monza-varela-conceicao-boga-cutrone-alajbegovic-lucumi/) · [Squawka Hull–Tottenham](https://www.squawka.com/us/news/premier-league/match-preview-hull-city-vs-tottenham-14-12-26-premier-league/) · [Mediapronos Benfica–Braga](https://mediapronos.com/pronostic-benfica-sporting-braga-compo-probable-14-12/). Statistiky NHL: MoneyPuck.com.
+
+Žádná záruka.
