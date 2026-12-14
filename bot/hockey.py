@@ -168,7 +168,8 @@ def fixtures_and_odds(key):
     parts = api.cached("participants_hockey", 7, "participants", sportId=sid)
     books = _pick_books(api.cached("bookmakers", 30, "bookmakers"))
     fixtures, book = [], ""
-    for slug, bname in books[:1] + [("pinnacle", "Pinnacle")]:
+    # Pinnacle první: má hráčské trhy u všech zápasů a je to nejostřejší kurz (Betano NHL často bez hráčů)
+    for slug, bname in [("pinnacle", "Pinnacle")] + books[:1]:
         try:
             data = api.get("odds-by-tournaments", tournamentIds=str(tid), bookmaker=slug)
         except RuntimeError as e:
