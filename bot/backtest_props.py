@@ -106,10 +106,12 @@ def report(acc, rules, feat):
         rows.sort()
         out.append(f"## {mk}")
         out += [r for _, _, r in rows]
-        out.append(f"Nejlepší: **{rows[0][1]}**. Kalibrace dnešního modelu:")
-        for k, (n, h, sp) in sorted(acc.d[(mk, "dnešní model")]["bins"].items()):
-            if n >= 50:
-                out.append(f"  {k * 10}–{k * 10 + 10} %: n={n}, předpověď {sp / n * 100:.1f} %, vyšlo {h / n * 100:.1f} %")
+        out.append(f"Nejlepší: **{rows[0][1]}**.")
+        for meth in ("dnešní model", rows[0][1], "Poisson sezóna + soupeř"):
+            out.append(f"Kalibrace – {meth}:")
+            for k, (n, h, sp) in sorted(acc.d[(mk, meth)]["bins"].items()):
+                if n >= 30:
+                    out.append(f"  {k * 10}–{k * 10 + 10} %: n={n}, předpověď {sp / n * 100:.1f} %, vyšlo {h / n * 100:.1f} %")
         out.append("")
     out.append("## Naše pravidla v praxi")
     for (mk, name), (n, h, sp) in sorted(rules.items()):

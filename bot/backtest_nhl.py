@@ -141,6 +141,7 @@ def run():
                     "posl. 10": s10,
                     "posl. 5": s5,
                     "střely/60 × TOI + soupeř": rate_mix * f_opp,
+                    "NOVÝ: sezóna, ½ soupeř, doma/venku, b2b": s_all * (1 + (f_opp - 1) * 0.5) * (1.015 if g["home"] else 0.985) * (0.97 if b2b else 1.0),
                     "+ pokusy o střelu": (0.7 * rate_mix + 0.3 * att10 * (s_all / max(0.1, avg([x["att"] for x in prev])))) * f_opp,
                 }
                 for k in (2, 3, 4):
@@ -192,6 +193,12 @@ def report(recs, feat):
         out += [r for _, _, r in rows]
         best = rows[0][1]
         out.append(f"Nejlepší metoda: **{best}**")
+        for extra in ("NOVÝ: sezóna, ½ soupeř, doma/venku, b2b [NB]", "jen sezóna", "xG sezóna"):
+            if (mk, extra) in by and extra != best:
+                out.append(f"Kalibrace – {extra}:")
+                for k, (n, h, sp) in sorted(by[(mk, extra)]["bins"].items()):
+                    if n >= 50:
+                        out.append(f"  {k * 10}–{k * 10 + 10} %: n={n}, předpověď {sp / n * 100:.1f} %, vyšlo {h / n * 100:.1f} %")
         out.append("Kalibrace (předpověď → skutečnost):")
         for k, (n, h, sp) in sorted(by[(mk, best)]["bins"].items()):
             if n >= 50:
