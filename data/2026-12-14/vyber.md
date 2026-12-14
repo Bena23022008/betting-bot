@@ -1,25 +1,20 @@
-⚠️ **OPRAVA k ranním tipům:** Leandro Trossard (Beşiktaş) je dnes **vyloučen za žluté karty** – tip „Trossard 2+ střely" NEPLATÍ.
+🏴 **Hull City – Tottenham · 21:00 – další možnosti**
+(hráči ověření v předpokládané sestavě; @ = kurz Betana, v závorce minimální kurz)
 
-**4 nejlepší zápasy na pondělí 14. 12.** (sestavy a absence ověřené)
-@ = skutečný kurz Betana, ~ = odhad kurzu tiketu
+**Týmové trhy**
+• Méně než 10,5 rohu @1,55 – 10/13, forma 7/10
+• Value: Oba týmy dají gól – NE @1,95 – 8/13 (Hullu chybí nejlepší střelec McBurnie)
 
-⭐ **1. Atalanta – Genoa · 18:30**
-Gól v 1. poločase @1,34 + Krstović 2+ střely + Méně než 4,5 karty @1,42 → ~2,2
-Proč: Krstović hraje od začátku, 3,7 střely na zápas, posledních 5 zápasů vždy 2 střely na bránu. Gól v 1. poločase 11/13.
+**Hráči**
+• Maddison 1+ střela – ~87 % (1,15), 2,2 střely na zápas
+• Solanke 1+ faul – ~83 % (1,21)
+• Kudus 1+ střela – ~80 % (1,25)
+• Sorba Thomas (Hull) 1+ střela – ~78 % (1,28)
+• Solanke 2+ střely – ~66 % (1,52)
+• Maddison 1+ střela na bránu – ~65 % (1,55), posl. 5: 2-2-1-0-1
 
-**2. Benfica – SC Braga · 21:15**
-Méně než 4,5 gólu @1,31 + Prestianni 2+ střely + Pavlidis 1+ střela na bránu → ~2,4
-Proč: pod 4,5 gólu 13/13. Prestianni 3,2 střely na zápas, Pavlidis 1,5 střely na bránu na zápas (posl. 5: 2-3-2-0-1).
-
-**3. Hull City – Tottenham · 21:00**
-Méně než 3,5 gólu @1,35 + Méně než 1,5 gólu v 1. poločase @1,40 + Bentancur 1+ faul → ~2,2
-Proč: Hullu chybí vyloučený nejlepší střelec McBurnie a 6 zraněných. Pod 3,5 gólu 11/13, Bentancur 2 fauly na zápas.
-
-**4. Gaziantep FK – Beşiktaş · 18:00**
-Méně než 5,5 karty @1,47 + Méně než 10,5 rohu @1,52 + Kökçü 2+ střely → ~2,8
-(bezpečněji Kökçü 1+ střela → ~2,2)
-Proč: Beşiktaşi chybí Trossard, Ndidi, Agbadou a Bulut. Karty forma 9/10, rohy 9/13. Kökçü 3 střely na zápas.
-
-🎫 **Tiket přes všechny 4 zápasy:** Krstović 2+ střely + Méně než 4,5 gólu (Benfica) + Méně než 3,5 gólu (Hull) + Méně než 5,5 karty (Gaziantep) → ~2,6
+🧩 **Builder A (bezpečnější):** Méně než 3,5 gólu + Maddison 1+ střela + Solanke 1+ faul → ~1,9
+🧩 **Builder B (odvážnější):** Méně než 10,5 rohu + Solanke 2+ střely + Maddison 1+ střela na bránu → ~3,8
+🧩 **Builder C (góly):** Méně než 3,5 gólu + Oba týmy dají gól – NE + Kudus 1+ střela → ~3,0
 
 Sestavy zkontroluj hodinu před výkopem. Žádná záruka.
