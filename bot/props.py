@@ -4,8 +4,8 @@ střely mimo branku, žlutá karta, fauly.
 Data: PitchAPI (každý zápas sezóny: minuty, start/střídání, góly, asistence, střely rozdělené na
 na branku / mimo / zblokované, karty, fauly) + předpokládaná nebo potvrzená sestava zápasu.
 
-Pravděpodobnost = 45 % sezóna (jen zápasy v základu) + 25 % posledních 5 startů + 30 % Poissonův odhad
-z průměru na start upravený podle soupeře (kolik střel / střel na branku pouští). Opatrné přitažení k 50 %.
+Pravděpodobnost = Poissonův odhad z průměru na start (celá sezóna, jen zápasy v základu) × soupeř (kolik střel /
+střel na branku pouští), přepočtený kalibrační tabulkou ze zpětného testu (CALIB). Forma posl. 5 jen jako filtr.
 Safe tip  = kurz 1,30–1,60 a v posledních 5 startech vyšel aspoň 4×, nesměl selhat ve 2 posledních po sobě.
 Value tip = kurz 1,80–3,00, v posledních 5 startech aspoň 2×, nesměl selhat ve 2 posledních po sobě.
 Se skutečným kurzem sázkovky musí safe mít p × kurz ≥ 0,97, value výhodu 5–40 %.
@@ -28,6 +28,28 @@ MARKETS = [  # jen trhy, které uživatel sází (13. 12. 2026): gól, 1+/2+ st�
     ("2+ střely na branku", lambda g: g["sot"], 2, "sot", 0.75),
     ("3+ střely", lambda g: g["shots"], 3, "shots", 0.80),
 ]
+# Kalibrace ze zpětného testu 14. 12. 2026 (PitchAPI, celá sezóna, 9 102 startů hráčů): model „Poisson z průměru
+# na start × soupeř“ je nejpřesnější, ale nahoře přeceňuje (např. 75 % → ve skutečnosti 61 %). Proto přepočet.
+# Hit rate z posledních 5 zápasů (forma) se ukázal jako nejhorší ukazatel → už se nepoužívá do šance.
+CALIB = {
+    "1+ střela na branku": [(0.029, 0.08), (0.149, 0.183), (0.247, 0.241), (0.349, 0.326), (0.45, 0.421), (0.548, 0.528),
+                            (0.646, 0.599), (0.746, 0.614), (0.835, 0.754), (0.928, 0.903)],
+    "2+ střely na branku": [(0.025, 0.03), (0.144, 0.152), (0.247, 0.229), (0.347, 0.26), (0.446, 0.311), (0.539, 0.418)],
+    "3+ střely": [(0.027, 0.042), (0.146, 0.17), (0.247, 0.25), (0.349, 0.328), (0.445, 0.431), (0.548, 0.476),
+                  (0.642, 0.555), (0.745, 0.64), (0.845, 0.80)],
+    "Gól": [(0.026, 0.047), (0.144, 0.131), (0.245, 0.191), (0.349, 0.288), (0.449, 0.337), (0.543, 0.357), (0.639, 0.492)],
+}
+
+
+def calib(p, table):
+    if p <= table[0][0]:
+        return table[0][1]
+    for (x0, y0), (x1, y1) in zip(table, table[1:]):
+        if p <= x1:
+            return y0 + (y1 - y0) * (p - x0) / (x1 - x0)
+    return table[-1][1]
+
+
 # které trhy na sebe navazují (u jednoho hráče stačí ten nejlepší z rodiny)
 FAMILY = {"Gól": "g", "Asistence": "a", "Gól nebo asistence": "ga", "Žlutá karta": "yc"}
 
@@ -180,9 +202,9 @@ def analyse(m, db, up, avg, prices=None):
                 ok = sum(1 for v in vals if v >= k)
                 last = [v >= k for v in vals[:RECENT]]
                 ok5 = sum(last)
-                lam = (sum(vals) / n) * (math.sqrt(fac[fk]) if fk else 1.0)
+                lam = (sum(vals) / n) * (fac[fk] if fk else 1.0)
                 p_pois = 1 - sum(math.exp(-lam) * lam ** i / math.factorial(i) for i in range(k))
-                p = 0.45 * (ok + 0.5) / (n + 1) + 0.25 * (ok5 + 0.5) / (len(last) + 1) + 0.30 * p_pois
+                p = calib(p_pois, CALIB[name]) if name in CALIB else p_pois
                 p = min(cap, p)
                 if p <= 0.05:
                     continue

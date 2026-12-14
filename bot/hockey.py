@@ -86,7 +86,7 @@ def load_games():
             toi = float(row["icetime"] or 0) / 60
             p = players.setdefault(pid, {"name": row["name"], "team": team, "pos": row["position"], "games": []})
             p["team"] = team
-            p["games"].append((d, gid, toi, g, a, g + a, sog, opp, pen))
+            p["games"].append((d, gid, toi, g, a, g + a, sog, opp, pen, float(row.get("I_F_xGoals") or 0)))
             t = tg[(team, gid)]
             t["date"], t["opp"] = d, opp
             t["g"] += g
@@ -120,6 +120,29 @@ def _pois(lam, k):
 
 def _pois_ge(lam, k):
     return 1 - sum(_pois(lam, i) for i in range(k))
+
+
+def _nb_ge(mu, k, r=8):
+    """negativně binomické P(X >= k): střely mají větší rozptyl než Poisson (zpětný test 14. 12. 2026)."""
+    q = r / (r + mu)
+    return 1 - sum(math.comb(i + r - 1, i) * q ** r * (1 - q) ** i for i in range(k))
+
+
+def calib(p, table):
+    """přepočet šance podle kalibrační tabulky ze zpětného testu [(předpověď, skutečnost), …]"""
+    if p <= table[0][0]:
+        return table[0][1] * p / table[0][0] if table[0][0] else table[0][1]
+    for (x0, y0), (x1, y1) in zip(table, table[1:]):
+        if p <= x1:
+            return y0 + (y1 - y0) * (p - x0) / (x1 - x0)
+    return table[-1][1]
+
+
+# zpětný test MoneyPuck 2025/26 + 2026/27 (42 294 zápasů hráčů): body podle sezónního průměru jsou nahoře přecenění
+CAL_POINTS = [(0.067, 0.217), (0.16, 0.224), (0.253, 0.282), (0.349, 0.344), (0.448, 0.434), (0.547, 0.534),
+              (0.645, 0.62), (0.734, 0.685), (0.825, 0.786)]
+CAL_SOG3 = [(0.064, 0.085), (0.148, 0.152), (0.247, 0.248), (0.349, 0.342), (0.445, 0.438), (0.544, 0.519),
+            (0.642, 0.633), (0.737, 0.693)]
 
 
 def _norm_over(mu, sd, line):
@@ -273,16 +296,23 @@ def candidates(h, a, f, players, teams):
                 continue
             nm = p["name"]
             l5 = lambda i: "-".join(str(x[i]) for x in gs[-5:])
-            lam_g = _blend(gs, 3, 10) * f_g
-            lam_p = _blend(gs, 5, 10) * f_g
-            lam_s = _blend(gs, 6, 10) * f_s
+            # model podle zpětného testu (14. 12. 2026): celá sezóna je lepší než forma posledních zápasů,
+            # soupeř jen poloviční vliv, venku a druhý zápas za dvě noci méně střel, góly podle xG, body kalibrované
+            from datetime import date as _date
+            dd = lambda s_: _date(int(s_[:4]), int(s_[4:6]), int(s_[6:8]))
+            nxt = (datetime.fromisoformat(f["start"].replace("Z", "+00:00")) - timedelta(hours=6)).date()
+            b2b = (nxt - dd(gs[-1][0])).days == 1
+            home = team == h
+            lam_g = _avg([x[9] for x in gs]) * (1 + (f_s - 1) * 0.5)
+            lam_p = _avg([x[5] for x in gs])
+            lam_s = _avg([x[6] for x in gs]) * (1 + (f_s - 1) * 0.5) * (1.015 if home else 0.985) * (0.97 if b2b else 1.0)
             o = _pp(P, nm, "playertotals-goals", 0.5, "over") or _pp(P, nm, "players-anytimegoalscorer", 0.0, "yes")
             if o:
                 add("Gól", f"{nm} dá gól", 1 - math.exp(-lam_g), o, _novig(o, None),
                     f"{sum(x[3] for x in gs)} gólů v {len(gs)} zápasech,", f"góly posl. 5: {l5(3)}",
                     settle={"t": "p", "pid": pid, "team": team, "i": 3, "line": 0.5, "side": "over"})
             o, o2 = _pp(P, nm, "playertotals-points", 0.5, "over"), _pp(P, nm, "playertotals-points", 0.5, "under")
-            pp = 1 - math.exp(-lam_p)
+            pp = calib(1 - math.exp(-lam_p), CAL_POINTS)
             if o:
                 add("Bod", f"{nm} získá kanadský bod", pp, o, _novig(o, o2),
                     f"{sum(x[5] for x in gs)} bodů v {len(gs)} zápasech,", f"body posl. 5: {l5(5)}",
@@ -296,7 +326,8 @@ def candidates(h, a, f, players, teams):
                 o, o2 = _pp(P, nm, "playertotals-shotsongoal", hc, "over"), _pp(P, nm, "playertotals-shotsongoal", hc, "under")
                 if o:
                     add("Střely hráče", f"{nm} více než {hc:g} střel na bránu".replace(".", ","),
-                        _pois_ge(lam_s, int(hc + 0.5)), o, _novig(o, o2),
+                        (lambda k_: calib(_nb_ge(lam_s, k_), CAL_SOG3) if k_ == 3 else _nb_ge(lam_s, k_))(int(hc + 0.5)),
+                        o, _novig(o, o2),
                         f"průměr {_avg([x[6] for x in gs]):.1f} střel na bránu,".replace(".", ","), f"posl. 5: {l5(6)}",
                         settle={"t": "p", "pid": pid, "team": team, "i": 6, "line": hc, "side": "over"})
     return out
