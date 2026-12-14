@@ -23,6 +23,13 @@ Kalibrace (předpověď → skutečnost):
 - dnešní (sezóna+15): Brier 0.1382, log-loss 0.4937, n=42294, četnost 17 %; 1 tipů ≥70 %: vyšlo 100 % (čekáno 72 %)
 - posl. 10: Brier 0.1439, log-loss 0.6849, n=42294, četnost 17 %; 14 tipů ≥70 %: vyšlo 57 % (čekáno 76 %)
 Nejlepší metoda: **xG sezóna**
+Kalibrace – jen sezóna:
+  0–10 %: n=14024, předpověď 4.8 %, vyšlo 8.3 %
+  10–20 %: n=13330, předpověď 15.0 %, vyšlo 16.2 %
+  20–30 %: n=8772, předpověď 24.5 %, vyšlo 23.2 %
+  30–40 %: n=4107, předpověď 34.4 %, vyšlo 29.3 %
+  40–50 %: n=1788, předpověď 43.7 %, vyšlo 36.8 %
+  50–60 %: n=244, předpověď 53.8 %, vyšlo 39.8 %
 Kalibrace (předpověď → skutečnost):
   0–10 %: n=12426, předpověď 5.8 %, vyšlo 6.8 %
   10–20 %: n=14604, předpověď 15.1 %, vyšlo 16.0 %
@@ -31,7 +38,9 @@ Kalibrace (předpověď → skutečnost):
   40–50 %: n=593, předpověď 42.9 %, vyšlo 40.8 %
 
 ## SOG 2+
+- NOVÝ: sezóna, ½ soupeř, doma/venku, b2b [NB]: Brier 0.2219, log-loss 0.6352, n=42294, četnost 47 %; 4402 tipů ≥70 %: vyšlo 77 % (čekáno 77 %)
 - jen sezóna [NB]: Brier 0.2224, log-loss 0.6362, n=42294, četnost 47 %; 4367 tipů ≥70 %: vyšlo 77 % (čekáno 77 %)
+- NOVÝ: sezóna, ½ soupeř, doma/venku, b2b: Brier 0.2224, log-loss 0.6367, n=42294, četnost 47 %; 6626 tipů ≥70 %: vyšlo 74 % (čekáno 79 %)
 - dnešní (sezóna+15, soupeř) [NB]: Brier 0.2225, log-loss 0.6366, n=42294, četnost 47 %; 4827 tipů ≥70 %: vyšlo 77 % (čekáno 77 %)
 - střely/60 × TOI + soupeř [NB]: Brier 0.2227, log-loss 0.6370, n=42294, četnost 47 %; 4987 tipů ≥70 %: vyšlo 76 % (čekáno 77 %)
 - + pokusy o střelu [NB]: Brier 0.2228, log-loss 0.6373, n=42294, četnost 47 %; 4982 tipů ≥70 %: vyšlo 76 % (čekáno 77 %)
@@ -44,20 +53,33 @@ Kalibrace (předpověď → skutečnost):
 - hit rate posl. 10: Brier 0.2374, log-loss 0.6810, n=42294, četnost 47 %; 10646 tipů ≥70 %: vyšlo 67 % (čekáno 79 %)
 - posl. 5 [NB]: Brier 0.2380, log-loss 0.6903, n=42294, četnost 47 %; 5989 tipů ≥70 %: vyšlo 71 % (čekáno 79 %)
 - posl. 5: Brier 0.2407, log-loss 0.6994, n=42294, četnost 47 %; 7829 tipů ≥70 %: vyšlo 69 % (čekáno 81 %)
-Nejlepší metoda: **jen sezóna [NB]**
+Nejlepší metoda: **NOVÝ: sezóna, ½ soupeř, doma/venku, b2b [NB]**
+Kalibrace – jen sezóna:
+  0–10 %: n=273, předpověď 7.0 %, vyšlo 19.8 %
+  10–20 %: n=2874, předpověď 16.0 %, vyšlo 22.7 %
+  20–30 %: n=5951, předpověď 25.4 %, vyšlo 29.0 %
+  30–40 %: n=7337, předpověď 35.0 %, vyšlo 36.1 %
+  40–50 %: n=6894, předpověď 44.8 %, vyšlo 43.5 %
+  50–60 %: n=6037, předpověď 55.0 %, vyšlo 52.5 %
+  60–70 %: n=6300, předpověď 64.9 %, vyšlo 62.0 %
+  70–80 %: n=4117, předpověď 74.4 %, vyšlo 69.8 %
+  80–90 %: n=2177, předpověď 84.5 %, vyšlo 79.9 %
+  90–100 %: n=334, předpověď 92.3 %, vyšlo 89.2 %
 Kalibrace (předpověď → skutečnost):
-  0–10 %: n=247, předpověď 7.1 %, vyšlo 19.0 %
-  10–20 %: n=2747, předpověď 16.1 %, vyšlo 22.4 %
-  20–30 %: n=6338, předpověď 25.5 %, vyšlo 29.2 %
-  30–40 %: n=7946, předpověď 35.0 %, vyšlo 36.7 %
-  40–50 %: n=7541, předpověď 44.9 %, vyšlo 44.8 %
-  50–60 %: n=6794, předpověď 55.3 %, vyšlo 56.2 %
-  60–70 %: n=6314, předpověď 64.6 %, vyšlo 64.6 %
-  70–80 %: n=3122, předpověď 74.3 %, vyšlo 73.5 %
-  80–90 %: n=1232, předpověď 83.5 %, vyšlo 85.2 %
+  0–10 %: n=256, předpověď 7.1 %, vyšlo 18.0 %
+  10–20 %: n=2852, předpověď 16.2 %, vyšlo 22.2 %
+  20–30 %: n=6351, předpověď 25.5 %, vyšlo 28.8 %
+  30–40 %: n=7962, předpověď 35.0 %, vyšlo 37.1 %
+  40–50 %: n=7356, předpověď 44.8 %, vyšlo 44.9 %
+  50–60 %: n=6988, předpověď 55.1 %, vyšlo 55.8 %
+  60–70 %: n=6127, předpověď 64.6 %, vyšlo 65.6 %
+  70–80 %: n=3177, předpověď 74.3 %, vyšlo 73.7 %
+  80–90 %: n=1194, předpověď 83.5 %, vyšlo 84.7 %
 
 ## SOG 3+
+- NOVÝ: sezóna, ½ soupeř, doma/venku, b2b [NB]: Brier 0.1669, log-loss 0.5077, n=42294, četnost 25 %; 285 tipů ≥70 %: vyšlo 69 % (čekáno 74 %)
 - jen sezóna [NB]: Brier 0.1672, log-loss 0.5088, n=42294, četnost 25 %; 280 tipů ≥70 %: vyšlo 69 % (čekáno 74 %)
+- NOVÝ: sezóna, ½ soupeř, doma/venku, b2b: Brier 0.1674, log-loss 0.5097, n=42294, četnost 25 %; 740 tipů ≥70 %: vyšlo 66 % (čekáno 76 %)
 - dnešní (sezóna+15, soupeř) [NB]: Brier 0.1676, log-loss 0.5096, n=42294, četnost 25 %; 364 tipů ≥70 %: vyšlo 70 % (čekáno 74 %)
 - jen sezóna: Brier 0.1678, log-loss 0.5108, n=42294, četnost 25 %; 713 tipů ≥70 %: vyšlo 65 % (čekáno 76 %)
 - střely/60 × TOI + soupeř [NB]: Brier 0.1679, log-loss 0.5101, n=42294, četnost 25 %; 380 tipů ≥70 %: vyšlo 69 % (čekáno 74 %)
@@ -70,18 +92,30 @@ Kalibrace (předpověď → skutečnost):
 - hit rate posl. 10: Brier 0.1788, log-loss 0.5472, n=42294, četnost 25 %; 2099 tipů ≥70 %: vyšlo 55 % (čekáno 75 %)
 - posl. 5 [NB]: Brier 0.1792, log-loss 0.5535, n=42294, četnost 25 %; 923 tipů ≥70 %: vyšlo 55 % (čekáno 75 %)
 - posl. 5: Brier 0.1819, log-loss 0.5634, n=42294, četnost 25 %; 1313 tipů ≥70 %: vyšlo 54 % (čekáno 79 %)
-Nejlepší metoda: **jen sezóna [NB]**
+Nejlepší metoda: **NOVÝ: sezóna, ½ soupeř, doma/venku, b2b [NB]**
+Kalibrace – jen sezóna:
+  0–10 %: n=9279, předpověď 6.2 %, vyšlo 9.2 %
+  10–20 %: n=11062, předpověď 14.7 %, vyšlo 16.0 %
+  20–30 %: n=7148, předpověď 24.7 %, vyšlo 25.3 %
+  30–40 %: n=6259, předpověď 35.0 %, vyšlo 33.9 %
+  40–50 %: n=4203, předpověď 44.7 %, vyšlo 42.2 %
+  50–60 %: n=2332, předpověď 54.4 %, vyšlo 48.5 %
+  60–70 %: n=1298, předpověď 65.0 %, vyšlo 60.2 %
+  70–80 %: n=581, předpověď 74.0 %, vyšlo 63.2 %
+  80–90 %: n=132, předpověď 82.5 %, vyšlo 72.0 %
 Kalibrace (předpověď → skutečnost):
-  0–10 %: n=7824, předpověď 6.4 %, vyšlo 8.4 %
-  10–20 %: n=11505, předpověď 14.7 %, vyšlo 15.3 %
-  20–30 %: n=8029, předpověď 24.6 %, vyšlo 24.6 %
-  30–40 %: n=6911, předpověď 34.8 %, vyšlo 33.9 %
-  40–50 %: n=4535, předpověď 44.5 %, vyšlo 43.7 %
-  50–60 %: n=2084, předpověď 54.3 %, vyšlo 51.4 %
-  60–70 %: n=1126, předpověď 64.1 %, vyšlo 62.9 %
-  70–80 %: n=279, předpověď 73.6 %, vyšlo 69.2 %
+  0–10 %: n=7934, předpověď 6.4 %, vyšlo 8.5 %
+  10–20 %: n=11576, předpověď 14.8 %, vyšlo 15.2 %
+  20–30 %: n=8034, předpověď 24.7 %, vyšlo 24.8 %
+  30–40 %: n=6798, předpověď 34.9 %, vyšlo 34.2 %
+  40–50 %: n=4413, předpověď 44.5 %, vyšlo 43.8 %
+  50–60 %: n=2143, předpověď 54.4 %, vyšlo 51.9 %
+  60–70 %: n=1111, předpověď 64.2 %, vyšlo 63.3 %
+  70–80 %: n=280, předpověď 73.7 %, vyšlo 69.3 %
 
 ## SOG 4+
+- NOVÝ: sezóna, ½ soupeř, doma/venku, b2b [NB]: Brier 0.0959, log-loss 0.3241, n=42294, četnost 12 %; žádné ≥70 %
+- NOVÝ: sezóna, ½ soupeř, doma/venku, b2b: Brier 0.0960, log-loss 0.3255, n=42294, četnost 12 %; 18 tipů ≥70 %: vyšlo 44 % (čekáno 72 %)
 - jen sezóna [NB]: Brier 0.0961, log-loss 0.3249, n=42294, četnost 12 %; žádné ≥70 %
 - jen sezóna: Brier 0.0963, log-loss 0.3263, n=42294, četnost 12 %; 5 tipů ≥70 %: vyšlo 20 % (čekáno 71 %)
 - dnešní (sezóna+15, soupeř) [NB]: Brier 0.0964, log-loss 0.3259, n=42294, četnost 12 %; 3 tipů ≥70 %: vyšlo 33 % (čekáno 71 %)
@@ -95,15 +129,23 @@ Kalibrace (předpověď → skutečnost):
 - hit rate posl. 10: Brier 0.1025, log-loss 0.3503, n=42294, četnost 12 %; 217 tipů ≥70 %: vyšlo 42 % (čekáno 72 %)
 - posl. 5 [NB]: Brier 0.1030, log-loss 0.3564, n=42294, četnost 12 %; 63 tipů ≥70 %: vyšlo 43 % (čekáno 74 %)
 - posl. 5: Brier 0.1040, log-loss 0.3628, n=42294, četnost 12 %; 199 tipů ≥70 %: vyšlo 47 % (čekáno 76 %)
-Nejlepší metoda: **jen sezóna [NB]**
+Nejlepší metoda: **NOVÝ: sezóna, ½ soupeř, doma/venku, b2b [NB]**
+Kalibrace – jen sezóna:
+  0–10 %: n=24625, předpověď 4.0 %, vyšlo 5.3 %
+  10–20 %: n=9285, předpověď 14.7 %, vyšlo 15.2 %
+  20–30 %: n=4691, předpověď 24.4 %, vyšlo 22.8 %
+  30–40 %: n=1977, předpověď 34.2 %, vyšlo 29.5 %
+  40–50 %: n=1089, předpověď 44.7 %, vyšlo 39.9 %
+  50–60 %: n=444, předpověď 53.9 %, vyšlo 43.5 %
+  60–70 %: n=178, předpověď 64.1 %, vyšlo 50.6 %
 Kalibrace (předpověď → skutečnost):
-  0–10 %: n=22391, předpověď 4.5 %, vyšlo 4.7 %
-  10–20 %: n=10272, předpověď 14.8 %, vyšlo 13.9 %
-  20–30 %: n=5742, předpověď 24.4 %, vyšlo 21.5 %
-  30–40 %: n=2304, předpověď 34.1 %, vyšlo 30.1 %
-  40–50 %: n=1184, předpověď 44.4 %, vyšlo 40.6 %
-  50–60 %: n=340, předpověď 54.2 %, vyšlo 45.6 %
-  60–70 %: n=61, předpověď 61.7 %, vyšlo 47.5 %
+  0–10 %: n=22459, předpověď 4.5 %, vyšlo 4.7 %
+  10–20 %: n=10195, předpověď 14.7 %, vyšlo 13.8 %
+  20–30 %: n=5734, předpověď 24.3 %, vyšlo 21.9 %
+  30–40 %: n=2322, předpověď 34.2 %, vyšlo 30.0 %
+  40–50 %: n=1145, předpověď 44.3 %, vyšlo 40.0 %
+  50–60 %: n=366, předpověď 53.9 %, vyšlo 48.1 %
+  60–70 %: n=73, předpověď 62.4 %, vyšlo 47.9 %
 
 ## Co pomáhá (dnešní model; skutečnost minus předpověď)
 - SOG 2+ | bez přesilovky: n=13933, vyšlo 31.7 %, model čekal 31.3 % → rozdíl +0.3 b.

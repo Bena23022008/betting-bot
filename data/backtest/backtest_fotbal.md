@@ -9,7 +9,8 @@
 - hit rate posl. 10: Brier 0.0898, n=9102, četnost 11 %; 24 tipů ≥70 %: vyšlo 54 % (čekáno 80 %)
 - hit rate sezóna: Brier 0.0903, n=9102, četnost 11 %; 58 tipů ≥70 %: vyšlo 48 % (čekáno 76 %)
 - hit rate posl. 5: Brier 0.0977, n=9102, četnost 11 %; 99 tipů ≥70 %: vyšlo 38 % (čekáno 77 %)
-Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
+Nejlepší: **Poisson sezóna + soupeř**.
+Kalibrace – dnešní model:
   0–10 %: n=4706, předpověď 4.5 %, vyšlo 4.0 %
   10–20 %: n=2090, předpověď 14.6 %, vyšlo 10.5 %
   20–30 %: n=1130, předpověď 24.8 %, vyšlo 18.4 %
@@ -17,6 +18,22 @@ Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
   40–50 %: n=298, předpověď 44.4 %, vyšlo 29.5 %
   50–60 %: n=157, předpověď 54.4 %, vyšlo 42.7 %
   60–70 %: n=111, předpověď 63.8 %, vyšlo 45.0 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=5580, předpověď 2.6 %, vyšlo 4.7 %
+  10–20 %: n=1630, předpověď 14.4 %, vyšlo 13.1 %
+  20–30 %: n=949, předpověď 24.5 %, vyšlo 19.1 %
+  30–40 %: n=479, předpověď 34.9 %, vyšlo 28.8 %
+  40–50 %: n=249, předpověď 44.9 %, vyšlo 33.7 %
+  50–60 %: n=129, předpověď 54.3 %, vyšlo 35.7 %
+  60–70 %: n=63, předpověď 63.9 %, vyšlo 49.2 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=5580, předpověď 2.6 %, vyšlo 4.7 %
+  10–20 %: n=1630, předpověď 14.4 %, vyšlo 13.1 %
+  20–30 %: n=949, předpověď 24.5 %, vyšlo 19.1 %
+  30–40 %: n=479, předpověď 34.9 %, vyšlo 28.8 %
+  40–50 %: n=249, předpověď 44.9 %, vyšlo 33.7 %
+  50–60 %: n=129, předpověď 54.3 %, vyšlo 35.7 %
+  60–70 %: n=63, předpověď 63.9 %, vyšlo 49.2 %
 
 ## 1+ střela na bránu
 - Poisson sezóna + soupeř: Brier 0.1630, n=9102, četnost 27 %; 512 tipů ≥70 %: vyšlo 67 % (čekáno 78 %)
@@ -27,7 +44,8 @@ Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
 - hit rate sezóna: Brier 0.1660, n=9102, četnost 27 %; 597 tipů ≥70 %: vyšlo 65 % (čekáno 78 %)
 - hit rate posl. 10: Brier 0.1663, n=9102, četnost 27 %; 317 tipů ≥70 %: vyšlo 66 % (čekáno 81 %)
 - hit rate posl. 5: Brier 0.1755, n=9102, četnost 27 %; 843 tipů ≥70 %: vyšlo 61 % (čekáno 80 %)
-Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
+Nejlepší: **Poisson sezóna + soupeř**.
+Kalibrace – dnešní model:
   0–10 %: n=2287, předpověď 4.5 %, vyšlo 6.6 %
   10–20 %: n=1643, předpověď 15.0 %, vyšlo 16.9 %
   20–30 %: n=1468, předpověď 25.1 %, vyšlo 22.6 %
@@ -37,6 +55,28 @@ Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
   60–70 %: n=556, předpověď 64.9 %, vyšlo 58.1 %
   70–80 %: n=360, předpověď 74.7 %, vyšlo 65.3 %
   80–90 %: n=148, předpověď 83.8 %, vyšlo 72.3 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=2870, předpověď 2.9 %, vyšlo 8.0 %
+  10–20 %: n=1538, předpověď 14.9 %, vyšlo 18.3 %
+  20–30 %: n=1247, předpověď 24.7 %, vyšlo 24.1 %
+  30–40 %: n=946, předpověď 34.9 %, vyšlo 32.6 %
+  40–50 %: n=783, předpověď 45.0 %, vyšlo 42.1 %
+  50–60 %: n=667, předpověď 54.8 %, vyšlo 52.8 %
+  60–70 %: n=539, předpověď 64.6 %, vyšlo 59.9 %
+  70–80 %: n=347, předpověď 74.6 %, vyšlo 61.4 %
+  80–90 %: n=134, předpověď 83.5 %, vyšlo 75.4 %
+  90–100 %: n=31, předpověď 92.8 %, vyšlo 90.3 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=2870, předpověď 2.9 %, vyšlo 8.0 %
+  10–20 %: n=1538, předpověď 14.9 %, vyšlo 18.3 %
+  20–30 %: n=1247, předpověď 24.7 %, vyšlo 24.1 %
+  30–40 %: n=946, předpověď 34.9 %, vyšlo 32.6 %
+  40–50 %: n=783, předpověď 45.0 %, vyšlo 42.1 %
+  50–60 %: n=667, předpověď 54.8 %, vyšlo 52.8 %
+  60–70 %: n=539, předpověď 64.6 %, vyšlo 59.9 %
+  70–80 %: n=347, předpověď 74.6 %, vyšlo 61.4 %
+  80–90 %: n=134, předpověď 83.5 %, vyšlo 75.4 %
+  90–100 %: n=31, předpověď 92.8 %, vyšlo 90.3 %
 
 ## 2+ střely na bránu
 - Poisson sezóna + soupeř: Brier 0.0650, n=9102, četnost 8 %; 23 tipů ≥70 %: vyšlo 70 % (čekáno 76 %)
@@ -47,13 +87,29 @@ Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
 - hit rate posl. 10: Brier 0.0680, n=9102, četnost 8 %; 7 tipů ≥70 %: vyšlo 86 % (čekáno 77 %)
 - hit rate sezóna: Brier 0.0681, n=9102, četnost 8 %; 19 tipů ≥70 %: vyšlo 58 % (čekáno 76 %)
 - hit rate posl. 5: Brier 0.0758, n=9102, četnost 8 %; 53 tipů ≥70 %: vyšlo 45 % (čekáno 77 %)
-Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
+Nejlepší: **Poisson sezóna + soupeř**.
+Kalibrace – dnešní model:
   0–10 %: n=5976, předpověď 4.8 %, vyšlo 2.7 %
   10–20 %: n=1518, předpověď 14.6 %, vyšlo 10.5 %
   20–30 %: n=793, předpověď 24.8 %, vyšlo 20.6 %
   30–40 %: n=444, předpověď 34.7 %, vyšlo 23.6 %
   40–50 %: n=241, předpověď 44.3 %, vyšlo 32.8 %
   50–60 %: n=82, předpověď 54.5 %, vyšlo 36.6 %
+  60–70 %: n=31, předpověď 64.2 %, vyšlo 41.9 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=6690, předpověď 2.5 %, vyšlo 3.0 %
+  10–20 %: n=1114, předpověď 14.4 %, vyšlo 15.2 %
+  20–30 %: n=643, předpověď 24.7 %, vyšlo 22.9 %
+  30–40 %: n=334, předpověď 34.7 %, vyšlo 26.0 %
+  40–50 %: n=190, předpověď 44.6 %, vyšlo 31.1 %
+  50–60 %: n=79, předpověď 53.9 %, vyšlo 41.8 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=6690, předpověď 2.5 %, vyšlo 3.0 %
+  10–20 %: n=1114, předpověď 14.4 %, vyšlo 15.2 %
+  20–30 %: n=643, předpověď 24.7 %, vyšlo 22.9 %
+  30–40 %: n=334, předpověď 34.7 %, vyšlo 26.0 %
+  40–50 %: n=190, předpověď 44.6 %, vyšlo 31.1 %
+  50–60 %: n=79, předpověď 53.9 %, vyšlo 41.8 %
 
 ## 3+ střely
 - Poisson sezóna + soupeř: Brier 0.1003, n=9102, četnost 15 %; 189 tipů ≥70 %: vyšlo 70 % (čekáno 78 %)
@@ -64,7 +120,8 @@ Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
 - hit rate posl. 10: Brier 0.1046, n=9102, četnost 15 %; 101 tipů ≥70 %: vyšlo 74 % (čekáno 82 %)
 - hit rate sezóna: Brier 0.1049, n=9102, četnost 15 %; 202 tipů ≥70 %: vyšlo 65 % (čekáno 79 %)
 - hit rate posl. 5: Brier 0.1136, n=9102, četnost 15 %; 314 tipů ≥70 %: vyšlo 56 % (čekáno 79 %)
-Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
+Nejlepší: **Poisson sezóna + soupeř**.
+Kalibrace – dnešní model:
   0–10 %: n=4699, předpověď 4.9 %, vyšlo 3.8 %
   10–20 %: n=1616, předpověď 14.6 %, vyšlo 11.8 %
   20–30 %: n=894, předpověď 24.7 %, vyšlo 22.6 %
@@ -74,6 +131,26 @@ Nejlepší: **Poisson sezóna + soupeř**. Kalibrace dnešního modelu:
   60–70 %: n=214, předpověď 64.5 %, vyšlo 56.1 %
   70–80 %: n=98, předpověď 74.6 %, vyšlo 60.2 %
   80–90 %: n=61, předpověď 80.0 %, vyšlo 78.7 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=5552, předpověď 2.7 %, vyšlo 4.2 %
+  10–20 %: n=1139, předpověď 14.6 %, vyšlo 17.0 %
+  20–30 %: n=711, předpověď 24.7 %, vyšlo 25.0 %
+  30–40 %: n=603, předpověď 34.9 %, vyšlo 32.8 %
+  40–50 %: n=406, předpověď 44.5 %, vyšlo 43.1 %
+  50–60 %: n=311, předpověď 54.8 %, vyšlo 47.6 %
+  60–70 %: n=191, předpověď 64.2 %, vyšlo 55.5 %
+  70–80 %: n=125, předpověď 74.5 %, vyšlo 64.0 %
+  80–90 %: n=55, předpověď 84.5 %, vyšlo 80.0 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=5552, předpověď 2.7 %, vyšlo 4.2 %
+  10–20 %: n=1139, předpověď 14.6 %, vyšlo 17.0 %
+  20–30 %: n=711, předpověď 24.7 %, vyšlo 25.0 %
+  30–40 %: n=603, předpověď 34.9 %, vyšlo 32.8 %
+  40–50 %: n=406, předpověď 44.5 %, vyšlo 43.1 %
+  50–60 %: n=311, předpověď 54.8 %, vyšlo 47.6 %
+  60–70 %: n=191, předpověď 64.2 %, vyšlo 55.5 %
+  70–80 %: n=125, předpověď 74.5 %, vyšlo 64.0 %
+  80–90 %: n=55, předpověď 84.5 %, vyšlo 80.0 %
 
 ## Naše pravidla v praxi
 - 1+ střela na bránu | forma 5/5 a model ≥ 70 %: n=212, vyšlo 70.3 % (model čekal 80.5 %)
