@@ -154,12 +154,110 @@ Kalibrace – Poisson sezóna + soupeř:
   70–80 %: n=132, předpověď 74.4 %, vyšlo 63.6 %
   80–90 %: n=59, předpověď 84.5 %, vyšlo 81.4 %
 
+## 1+ střela
+- Poisson sezóna + soupeř: Brier 0.1757, n=9655, četnost 54 %; 3468 tipů ≥70 %: vyšlo 83 % (čekáno 85 %)
+- Poisson 60 % sezóna + 40 % posl. 10, soupeř: Brier 0.1758, n=9655, četnost 54 %; 3467 tipů ≥70 %: vyšlo 83 % (čekáno 85 %)
+- Poisson na 90 min × minuty + soupeř: Brier 0.1758, n=9655, četnost 54 %; 3455 tipů ≥70 %: vyšlo 83 % (čekáno 85 %)
+- Poisson sezóna: Brier 0.1767, n=9655, četnost 54 %; 3519 tipů ≥70 %: vyšlo 82 % (čekáno 85 %)
+- dnešní model: Brier 0.1777, n=9655, četnost 54 %; 3305 tipů ≥70 %: vyšlo 83 % (čekáno 84 %)
+- hit rate sezóna: Brier 0.1801, n=9655, četnost 54 %; 3337 tipů ≥70 %: vyšlo 82 % (čekáno 84 %)
+- hit rate posl. 10: Brier 0.1843, n=9655, četnost 54 %; 2420 tipů ≥70 %: vyšlo 84 % (čekáno 85 %)
+- hit rate posl. 5: Brier 0.1907, n=9655, četnost 54 %; 3662 tipů ≥70 %: vyšlo 78 % (čekáno 83 %)
+Nejlepší: **Poisson sezóna + soupeř**.
+Kalibrace – dnešní model:
+  0–10 %: n=1258, předpověď 4.1 %, vyšlo 2.1 %
+  10–20 %: n=375, předpověď 15.4 %, vyšlo 27.7 %
+  20–30 %: n=598, předpověď 25.8 %, vyšlo 36.6 %
+  30–40 %: n=867, předpověď 35.4 %, vyšlo 41.2 %
+  40–50 %: n=1012, předpověď 45.1 %, vyšlo 49.1 %
+  50–60 %: n=1143, předpověď 55.1 %, vyšlo 54.0 %
+  60–70 %: n=1097, předpověď 65.0 %, vyšlo 62.7 %
+  70–80 %: n=1122, předpověď 75.0 %, vyšlo 74.3 %
+  80–90 %: n=1204, předpověď 84.7 %, vyšlo 82.7 %
+  90–100 %: n=979, předpověď 93.4 %, vyšlo 91.8 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=1360, předpověď 1.7 %, vyšlo 3.6 %
+  10–20 %: n=406, předpověď 15.2 %, vyšlo 32.3 %
+  20–30 %: n=602, předpověď 25.2 %, vyšlo 35.4 %
+  30–40 %: n=834, předpověď 35.2 %, vyšlo 42.1 %
+  40–50 %: n=989, předpověď 45.1 %, vyšlo 47.7 %
+  50–60 %: n=979, předpověď 55.1 %, vyšlo 54.2 %
+  60–70 %: n=1017, předpověď 65.0 %, vyšlo 60.9 %
+  70–80 %: n=1042, předpověď 74.9 %, vyšlo 71.0 %
+  80–90 %: n=1274, předpověď 85.2 %, vyšlo 82.6 %
+  90–100 %: n=1152, předpověď 94.3 %, vyšlo 93.8 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=1360, předpověď 1.7 %, vyšlo 3.6 %
+  10–20 %: n=406, předpověď 15.2 %, vyšlo 32.3 %
+  20–30 %: n=602, předpověď 25.2 %, vyšlo 35.4 %
+  30–40 %: n=834, předpověď 35.2 %, vyšlo 42.1 %
+  40–50 %: n=989, předpověď 45.1 %, vyšlo 47.7 %
+  50–60 %: n=979, předpověď 55.1 %, vyšlo 54.2 %
+  60–70 %: n=1017, předpověď 65.0 %, vyšlo 60.9 %
+  70–80 %: n=1042, předpověď 74.9 %, vyšlo 71.0 %
+  80–90 %: n=1274, předpověď 85.2 %, vyšlo 82.6 %
+  90–100 %: n=1152, předpověď 94.3 %, vyšlo 93.8 %
+
+## 2+ střely
+- Poisson sezóna + soupeř: Brier 0.1548, n=9655, četnost 29 %; 959 tipů ≥70 %: vyšlo 75 % (čekáno 81 %)
+- Poisson 60 % sezóna + 40 % posl. 10, soupeř: Brier 0.1549, n=9655, četnost 29 %; 973 tipů ≥70 %: vyšlo 75 % (čekáno 81 %)
+- Poisson na 90 min × minuty + soupeř: Brier 0.1551, n=9655, četnost 29 %; 1009 tipů ≥70 %: vyšlo 74 % (čekáno 81 %)
+- Poisson sezóna: Brier 0.1552, n=9655, četnost 29 %; 1015 tipů ≥70 %: vyšlo 72 % (čekáno 80 %)
+- dnešní model: Brier 0.1569, n=9655, četnost 29 %; 934 tipů ≥70 %: vyšlo 73 % (čekáno 80 %)
+- hit rate sezóna: Brier 0.1594, n=9655, četnost 29 %; 998 tipů ≥70 %: vyšlo 69 % (čekáno 80 %)
+- hit rate posl. 10: Brier 0.1599, n=9655, četnost 29 %; 625 tipů ≥70 %: vyšlo 73 % (čekáno 82 %)
+- hit rate posl. 5: Brier 0.1689, n=9655, četnost 29 %; 1244 tipů ≥70 %: vyšlo 66 % (čekáno 80 %)
+Nejlepší: **Poisson sezóna + soupeř**.
+Kalibrace – dnešní model:
+  0–10 %: n=2746, předpověď 5.0 %, vyšlo 5.8 %
+  10–20 %: n=1661, předpověď 15.0 %, vyšlo 16.1 %
+  20–30 %: n=1133, předpověď 24.9 %, vyšlo 23.0 %
+  30–40 %: n=970, předpověď 35.1 %, vyšlo 33.3 %
+  40–50 %: n=773, předpověď 44.8 %, vyšlo 41.0 %
+  50–60 %: n=716, předpověď 55.0 %, vyšlo 52.1 %
+  60–70 %: n=722, předpověď 64.9 %, vyšlo 60.7 %
+  70–80 %: n=534, předpověď 74.5 %, vyšlo 69.5 %
+  80–90 %: n=285, předpověď 84.3 %, vyšlo 75.4 %
+  90–100 %: n=115, předpověď 92.8 %, vyšlo 83.5 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=3322, předpověď 3.4 %, vyšlo 7.0 %
+  10–20 %: n=1455, předpověď 14.6 %, vyšlo 17.9 %
+  20–30 %: n=1081, předpověď 24.8 %, vyšlo 25.9 %
+  30–40 %: n=829, předpověď 34.9 %, vyšlo 35.1 %
+  40–50 %: n=707, předpověď 44.9 %, vyšlo 43.7 %
+  50–60 %: n=647, předpověď 54.9 %, vyšlo 51.9 %
+  60–70 %: n=655, předpověď 64.9 %, vyšlo 60.6 %
+  70–80 %: n=476, předpověď 74.9 %, vyšlo 68.5 %
+  80–90 %: n=350, předpověď 84.3 %, vyšlo 78.0 %
+  90–100 %: n=133, předpověď 93.2 %, vyšlo 87.2 %
+Kalibrace – Poisson sezóna + soupeř:
+  0–10 %: n=3322, předpověď 3.4 %, vyšlo 7.0 %
+  10–20 %: n=1455, předpověď 14.6 %, vyšlo 17.9 %
+  20–30 %: n=1081, předpověď 24.8 %, vyšlo 25.9 %
+  30–40 %: n=829, předpověď 34.9 %, vyšlo 35.1 %
+  40–50 %: n=707, předpověď 44.9 %, vyšlo 43.7 %
+  50–60 %: n=647, předpověď 54.9 %, vyšlo 51.9 %
+  60–70 %: n=655, předpověď 64.9 %, vyšlo 60.6 %
+  70–80 %: n=476, předpověď 74.9 %, vyšlo 68.5 %
+  80–90 %: n=350, předpověď 84.3 %, vyšlo 78.0 %
+  90–100 %: n=133, předpověď 93.2 %, vyšlo 87.2 %
+
 ## Naše pravidla v praxi
+- 1+ střela | forma 5/5 a model ≥ 70 %: n=1741, vyšlo 85.9 % (model čekal 89.2 %)
+- 1+ střela | model ≥ 75 % bez filtru formy: n=2745, vyšlo 85.0 % (model čekal 86.3 %)
+- 1+ střela | safe filtr (8+ startů, 4/5, ne 2 selhání) a model ≥ 75 %: n=2690, vyšlo 84.9 % (model čekal 86.5 %)
+- 1+ střela | safe filtr a model 62–70 %: n=381, vyšlo 58.8 % (model čekal 66.5 %)
+- 1+ střela | safe filtr a model 70–75 %: n=370, vyšlo 64.9 % (model čekal 72.5 %)
 - 1+ střela na bránu | forma 5/5 a model ≥ 70 %: n=224, vyšlo 70.5 % (model čekal 80.5 %)
 - 1+ střela na bránu | model ≥ 75 % bez filtru formy: n=336, vyšlo 69.3 % (model čekal 80.4 %)
 - 1+ střela na bránu | safe filtr (8+ startů, 4/5, ne 2 selhání) a model ≥ 75 %: n=329, vyšlo 69.3 % (model čekal 80.5 %)
 - 1+ střela na bránu | safe filtr a model 62–70 %: n=236, vyšlo 58.9 % (model čekal 66.4 %)
 - 1+ střela na bránu | safe filtr a model 70–75 %: n=167, vyšlo 66.5 % (model čekal 72.3 %)
+- 2+ střely | forma 5/5 a model ≥ 70 %: n=372, vyšlo 74.7 % (model čekal 84.9 %)
+- 2+ střely | model ≥ 75 % bez filtru formy: n=640, vyšlo 74.1 % (model čekal 83.2 %)
+- 2+ střely | safe filtr (8+ startů, 4/5, ne 2 selhání) a model ≥ 75 %: n=625, vyšlo 73.9 % (model čekal 83.3 %)
+- 2+ střely | safe filtr a model 62–70 %: n=248, vyšlo 54.4 % (model čekal 66.5 %)
+- 2+ střely | safe filtr a model 70–75 %: n=226, vyšlo 68.6 % (model čekal 72.4 %)
 - 3+ střely | forma 5/5 a model ≥ 70 %: n=71, vyšlo 70.4 % (model čekal 78.4 %)
 - 3+ střely | model ≥ 75 % bez filtru formy: n=114, vyšlo 71.9 % (model čekal 78.7 %)
 - 3+ střely | safe filtr (8+ startů, 4/5, ne 2 selhání) a model ≥ 75 %: n=113, vyšlo 71.7 % (model čekal 78.8 %)
@@ -168,12 +266,24 @@ Kalibrace – Poisson sezóna + soupeř:
 - Gól | safe filtr a model 62–70 %: n=61, vyšlo 42.6 % (model čekal 64.7 %)
 
 ## Co pomáhá (skutečnost minus dnešní model)
+- 1+ střela | bývá střídán (⌀ < 70 min): n=358, vyšlo 72.1 %, model 69.2 % → +2.9 b.
+- 1+ střela | forma posl. 5 nad sezónou o 30 %: n=1683, vyšlo 53.8 %, model 51.2 % → +2.6 b.
+- 1+ střela | forma posl. 5 pod sezónou o 30 %: n=1595, vyšlo 51.2 %, model 44.9 % → +6.3 b.
+- 1+ střela | hraje celé zápasy (⌀ ≥ 85 min): n=5613, vyšlo 44.3 %, model 44.2 % → +0.1 b.
+- 1+ střela | soupeř pouští hodně (f>1,1): n=2528, vyšlo 57.7 %, model 53.9 % → +3.8 b.
+- 1+ střela | soupeř pouští málo (f<0,9): n=2978, vyšlo 50.9 %, model 53.1 % → -2.2 b.
 - 1+ střela na bránu | bývá střídán (⌀ < 70 min): n=358, vyšlo 36.9 %, model 38.6 % → -1.8 b.
 - 1+ střela na bránu | forma posl. 5 nad sezónou o 30 %: n=2152, vyšlo 28.5 %, model 32.3 % → -3.8 b.
 - 1+ střela na bránu | forma posl. 5 pod sezónou o 30 %: n=2249, vyšlo 26.6 %, model 26.3 % → +0.3 b.
 - 1+ střela na bránu | hraje celé zápasy (⌀ ≥ 85 min): n=5613, vyšlo 20.2 %, model 23.1 % → -2.8 b.
 - 1+ střela na bránu | soupeř pouští hodně (f>1,1): n=2565, vyšlo 31.4 %, model 29.6 % → +1.8 b.
 - 1+ střela na bránu | soupeř pouští málo (f<0,9): n=3279, vyšlo 23.9 %, model 28.6 % → -4.7 b.
+- 2+ střely | bývá střídán (⌀ < 70 min): n=358, vyšlo 39.9 %, model 41.5 % → -1.5 b.
+- 2+ střely | forma posl. 5 nad sezónou o 30 %: n=1683, vyšlo 25.0 %, model 25.7 % → -0.7 b.
+- 2+ střely | forma posl. 5 pod sezónou o 30 %: n=1595, vyšlo 23.8 %, model 20.8 % → +3.0 b.
+- 2+ střely | hraje celé zápasy (⌀ ≥ 85 min): n=5613, vyšlo 21.1 %, model 23.7 % → -2.6 b.
+- 2+ střely | soupeř pouští hodně (f>1,1): n=2528, vyšlo 31.0 %, model 31.2 % → -0.1 b.
+- 2+ střely | soupeř pouští málo (f<0,9): n=2978, vyšlo 26.0 %, model 30.7 % → -4.7 b.
 - 2+ střely na bránu | bývá střídán (⌀ < 70 min): n=358, vyšlo 11.5 %, model 14.4 % → -3.0 b.
 - 2+ střely na bránu | forma posl. 5 nad sezónou o 30 %: n=2152, vyšlo 6.9 %, model 11.4 % → -4.5 b.
 - 2+ střely na bránu | forma posl. 5 pod sezónou o 30 %: n=2249, vyšlo 7.4 %, model 9.5 % → -2.1 b.
