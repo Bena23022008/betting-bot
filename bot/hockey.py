@@ -276,7 +276,7 @@ def candidates(h, a, f, players, teams):
                                ("střel na bránu v zápase", sh + sa, 2.5, None)):
         line = math.floor(mu) - back
         pm = _norm_over(mu, math.sqrt(1.6 * mu), line)
-        add("Střely", f"Více než {line:g} {lab}".replace(".", ","), pm, None, None, f"Očekávám {mu:.1f} ({lab}).",
+        add("Střely", f"Více než {line:g} {lab}".replace(".", ","), pm, None, None, f"Očekávám {mu:.1f}".replace(".", ",") + f" ({lab}).",
             settle={"t": "sog", "team": h, "who": who, "line": line})
     # tresty: každý tým 3+ trestů
     add("Tresty", "Každý tým 3+ trestů", _pois_ge(ph, 3) * _pois_ge(pa, 3), None, None,
