@@ -117,3 +117,10 @@ Uživatel chce hokej ve stylu „NHL God“ (nhlgod.cz): ne jistoty, ale **sázk
 - **NHL:** střely mají větší rozptyl než Poisson (bot používá negativně binomické rozdělení), venku a druhý zápas
   za dvě noci ~1,5 b. méně, góly nejlépe podle xG. 4+ střely na bránu jsou skoro vždy přeceněné, nedávej je jako jistotu.
 - **Value:** výhoda přes ~15 % proti Pinnacle většinou znamená chybu (nehraje, změna lajny), ne skutečnou výhodu. Ověř sestavu.
+
+## Priorita od 14. 12. 2026 (uživatel: „chci hlavně fotbal střelce, na ty se zaměřuj“)
+- **Hlavní výstup = fotbaloví střelci:** gól, 1+ střela na bránu, 2+ střely na bránu, 3+ střely (top 10 lig).
+  Většinu času rešerše věnuj jim: potvrzené/předpokládané sestavy, minuty, penalty a standardky, slabá místa soupeře.
+- Dej dvě části: **Jistoty** (kalibrované p ≥ 75 %) a **Střelci s hodnotou** (p 45–70 %, kurz 1,5–2,5, max 5),
+  ať je i v den bez jistot co hrát.
+- NHL jen jako krátký doplněk na konci (max 2–3 value tipy), nebo vůbec, když nic nevychází.
