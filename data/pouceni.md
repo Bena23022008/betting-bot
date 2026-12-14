@@ -6,3 +6,5 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - 2026-12-13 – NHL jistoty na hranici, kterou sázkovka nevypisuje (Jarvis, Aho, Fantilli, Matthews, Gauthier) – tipovat jen hranici, kterou sázkovka opravdu nabízí.
 - 2026-12-13 – NHL góly v zápase z celé (asijské) hranice – jen hranice X,5.
 - 2026-12-13 – zkratky týmů (STL–TBL) – vždy celé názvy týmů.
+- 2026-12-14 – zpětný test: forma 5/5 a „jistoty 75 %“ u fotbalu vycházely jen ~69 % – šance jsou teď kalibrované, forma už není důvod k tipu, jistota jen když kalibrované p ≥ 75 % a hráč hraje celý zápas.
+- 2026-12-14 – NHL Betano často bez hráčských trhů – kurzy bere bot z Pinnacle; 4+ střely na bránu nikdy jako jistota.
