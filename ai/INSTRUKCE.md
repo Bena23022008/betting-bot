@@ -106,3 +106,14 @@ Uživatel chce hokej ve stylu „NHL God“ (nhlgod.cz): ne jistoty, ale **sázk
   → tipuj jen hranici, kterou sázkovka opravdu nabízí; u hvězd ji ověř.
 - 13. 12.: NHL celkové góly z celočíselné (asijské) hranice → jen hranice X,5.
 - Zkratky týmů (STL–TBL) → vždy celé názvy týmů.
+
+## Poznatky ze zpětného testu (14. 12. 2026, data: PitchAPI celá sezóna, MoneyPuck 2 sezóny) – řiď se jimi
+- **Forma posledních 5 zápasů je skoro šum.** „Trefil 5/5“ nebo „4/5“ predikuje hůř než průměr za celou sezónu.
+  Hráč v „horké formě“ (posl. 5 o 30 % nad sezónou) vyšel o 3–8 b. méně, než se čekalo. Nikdy nevybírej tip jen kvůli sérii.
+- **Šance bota jsou už kalibrované** (fotbal i NHL): číslo `p` odpovídá skutečné četnosti. Nepřidávej k němu „pocitem“.
+- **Fotbal jistoty jsou vzácné:** 1+ SnB s nekalibrovaným odhadem 75 % vycházela jen v 61–69 %. Skutečných ≥75 % je pár týdně.
+- **Silná obrana soupeře platí naplno** (fotbal: o 5 b. méně střel na bránu), slabá obrana pomáhá méně.
+- **Minuty a role jsou nejdůležitější:** hráč, který bývá střídán (< 70 min), vychází hůř. Ověř, že hraje celý zápas.
+- **NHL:** střely mají větší rozptyl než Poisson (bot používá negativně binomické rozdělení), venku a druhý zápas
+  za dvě noci ~1,5 b. méně, góly nejlépe podle xG. 4+ střely na bránu jsou skoro vždy přeceněné, nedávej je jako jistotu.
+- **Value:** výhoda přes ~15 % proti Pinnacle většinou znamená chybu (nehraje, změna lajny), ne skutečnou výhodu. Ověř sestavu.
