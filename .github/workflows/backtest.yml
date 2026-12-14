@@ -1,0 +1,27 @@
+name: Zpětný test modelů (fotbal + NHL)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: af-${{ github.run_id }}
+          restore-keys: af-
+      - name: NHL
+        run: python -m bot.backtest_nhl
+      - name: Fotbal
+        if: always()
+        run: python -m bot.backtest_props
+      - name: Uložit (větev data)
+        if: always()
+        run: scripts/save_data.sh backtest site/backtest_*.md
