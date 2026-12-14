@@ -1,7 +1,9 @@
 name: Zpětný test modelů (fotbal + NHL)
 on:
   schedule:
-    - cron: "30 10 * * *"   # 11:30 v Praze: učení na nových zápasech před tipy (12:00 fotbal, 12:10 NHL)
+    - cron: "30 10 * * *"   # 11:30 v Praze: před tipy (12:00 fotbal, 12:10 NHL), včetně nočních NHL zápasů
+    - cron: "30 17 * * *"   # 18:30: po odpoledních fotbalových zápasech
+    - cron: "30 22 * * *"   # 23:30: po večerních fotbalových zápasech
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,6 +21,11 @@ jobs:
           path: cache
           key: af-${{ github.run_id }}
           restore-keys: af-
+      - name: Nové odehrané fotbalové zápasy (PitchAPI)
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          PITCH_MAX_REQ: "500"
+        run: python -c "import os; from bot import pitch; pitch.sync(os.environ['PITCHAPI_KEY'])"
       - name: NHL
         run: python -m bot.backtest_nhl
       - name: Fotbal
