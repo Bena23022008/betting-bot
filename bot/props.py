@@ -41,6 +41,23 @@ CALIB = {
 }
 
 
+def _load_calib():
+    """nejnovější kalibrace z nočního zpětného testu (cache/calib_fotbal.json z větve data); jinak tabulka výše"""
+    import json, os
+    path = os.path.join(os.environ.get("BOT_CACHE_DIR", "cache"), "calib_fotbal.json")
+    try:
+        new = json.load(open(path, encoding="utf-8"))
+        for k, v in new.items():
+            if len(v) >= 4:
+                CALIB[k] = [tuple(x) for x in v]
+        print(f"  kalibrace fotbal: noční zpětný test ({', '.join(new)})")
+    except (OSError, ValueError):
+        pass
+
+
+_load_calib()
+
+
 def calib(p, table):
     if p <= table[0][0]:
         return table[0][1]

@@ -9,7 +9,7 @@ import os
 from collections import defaultdict
 
 from . import pitch
-from .backtest_nhl import Acc
+from .backtest_nhl import Acc, fit
 
 MARKETS = [("Gól", "goals", 1, "sot"), ("1+ střela na bránu", "sot", 1, "sot"),
            ("2+ střely na bránu", "sot", 2, "sot"), ("3+ střely", "shots", 3, "shots")]
@@ -124,8 +124,17 @@ def report(acc, rules, feat):
     return "\n".join(out) + "\n"
 
 
+NAMES = {"1+ střela na bránu": "1+ střela na branku", "2+ střely na bránu": "2+ střely na branku"}
+
+
 def main():
-    txt = report(*run())
+    import json
+    acc, rules, feat = run()
+    txt = report(acc, rules, feat)
+    cal = {NAMES.get(mk, mk): fit(acc.d[(mk, "Poisson sezóna + soupeř")]["bins"]) for mk, *_ in MARKETS
+           if (mk, "Poisson sezóna + soupeř") in acc.d}
+    os.makedirs("site", exist_ok=True)
+    json.dump(cal, open("site/calib_fotbal.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     os.makedirs("site", exist_ok=True)
     open("site/backtest_fotbal.md", "w", encoding="utf-8").write(txt)
     print(txt)

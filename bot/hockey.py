@@ -68,7 +68,7 @@ def load_games():
     teams {team: [(date, gid, gf, ga, sf, sa, pen, pen_opp)]} (seřazeno podle data)"""
     os.makedirs(CACHE_DIR, exist_ok=True)
     path = os.path.join(CACHE_DIR, f"moneypuck_skaters_{SEASON}.zip")
-    if not os.path.exists(path) or time.time() - os.path.getmtime(path) > 6 * 3600:
+    if not os.path.exists(path) or time.time() - os.path.getmtime(path) > 20 * 3600:
         req = urllib.request.Request(MP_URL, headers={"User-Agent": "betting-bot (personal, non-commercial; data MoneyPuck.com)"})
         with urllib.request.urlopen(req, timeout=180) as r, open(path, "wb") as f:
             f.write(r.read())
@@ -143,6 +143,19 @@ CAL_POINTS = [(0.067, 0.217), (0.16, 0.224), (0.253, 0.282), (0.349, 0.344), (0.
               (0.645, 0.62), (0.734, 0.685), (0.825, 0.786)]
 CAL_SOG3 = [(0.064, 0.085), (0.148, 0.152), (0.247, 0.248), (0.349, 0.342), (0.445, 0.438), (0.544, 0.519),
             (0.642, 0.633), (0.737, 0.693)]
+
+
+CAL = {"Bod": CAL_POINTS, "SOG 3+": CAL_SOG3}
+try:   # nejnovější kalibrace z nočního zpětného testu (cache/calib_nhl.json z větve data)
+    for _k, _v in json.load(open(os.path.join(CACHE_DIR, "calib_nhl.json"), encoding="utf-8")).items():
+        if len(_v) >= 4:
+            CAL[_k] = [tuple(x) for x in _v]
+except (OSError, ValueError):
+    pass
+
+
+def _cal(p, key):
+    return calib(p, CAL[key]) if key in CAL else p
 
 
 def _norm_over(mu, sd, line):
@@ -309,11 +322,11 @@ def candidates(h, a, f, players, teams):
             lam_s = _avg([x[6] for x in gs]) * (1 + (f_s - 1) * 0.5) * (1.015 if home else 0.985) * (0.97 if b2b else 1.0)
             o = _pp(P, nm, "playertotals-goals", 0.5, "over") or _pp(P, nm, "players-anytimegoalscorer", 0.0, "yes")
             if o:
-                add("Gól", f"{nm} dá gól", 1 - math.exp(-lam_g), o, _novig(o, None),
+                add("Gól", f"{nm} dá gól", _cal(1 - math.exp(-lam_g), "Gól"), o, _novig(o, None),
                     f"{sum(x[3] for x in gs)} gólů v {len(gs)} zápasech,", f"góly posl. 5: {l5(3)}",
                     settle={"t": "p", "pid": pid, "team": team, "i": 3, "line": 0.5, "side": "over"})
             o, o2 = _pp(P, nm, "playertotals-points", 0.5, "over"), _pp(P, nm, "playertotals-points", 0.5, "under")
-            pp = calib(1 - math.exp(-lam_p), CAL_POINTS)
+            pp = _cal(1 - math.exp(-lam_p), "Bod")
             if o:
                 add("Bod", f"{nm} získá kanadský bod", pp, o, _novig(o, o2),
                     f"{sum(x[5] for x in gs)} bodů v {len(gs)} zápasech,", f"body posl. 5: {l5(5)}",
@@ -327,7 +340,7 @@ def candidates(h, a, f, players, teams):
                 o, o2 = _pp(P, nm, "playertotals-shotsongoal", hc, "over"), _pp(P, nm, "playertotals-shotsongoal", hc, "under")
                 if o:
                     add("Střely hráče", f"{nm} více než {hc:g} střel na bránu".replace(".", ","),
-                        (lambda k_: calib(_nb_ge(lam_s, k_), CAL_SOG3) if k_ == 3 else _nb_ge(lam_s, k_))(int(hc + 0.5)),
+                        _cal(_nb_ge(lam_s, int(hc + 0.5)), f"SOG {int(hc + 0.5)}+"),
                         o, _novig(o, o2),
                         f"průměr {_avg([x[6] for x in gs]):.1f} střel na bránu,".replace(".", ","), f"posl. 5: {l5(6)}",
                         settle={"t": "p", "pid": pid, "team": team, "i": 6, "line": hc, "side": "over"})

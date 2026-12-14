@@ -23,7 +23,7 @@ SEASONS = [int(s) for s in os.environ.get("NHL_BT_SEASONS", "2025,2026").split("
 def load(season):
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, f"moneypuck_skaters_{season}.zip")
-    if not os.path.exists(path) or (season >= 2026 and time.time() - os.path.getmtime(path) > 6 * 3600):
+    if not os.path.exists(path) or (season >= 2026 and time.time() - os.path.getmtime(path) > 20 * 3600):
         url = f"https://peter-tanner.com/moneypuck/downloads/seasonPlayersSummary/skaters/{season}.zip"
         req = urllib.request.Request(url, headers={"User-Agent": "betting-bot (personal, non-commercial; data MoneyPuck.com)"})
         with urllib.request.urlopen(req, timeout=180) as r, open(path, "wb") as f:
@@ -106,6 +106,21 @@ class Acc:
             a["hi_n"] += 1; a["hi_h"] += h; a["hi_p"] += p
         b = a["bins"][min(9, int(p * 10))]
         b[0] += 1; b[1] += h; b[2] += p
+
+
+def fit(bins, min_n=30):
+    """kalibrační tabulka [(⌀ předpověď, skutečnost)] z pásem, monotónní (slití sousedních porušení)."""
+    pts = [[sp / n, h / n, n] for k, (n, h, sp) in sorted(bins.items()) if n >= min_n]
+    i = 0
+    while i < len(pts) - 1:
+        if pts[i + 1][1] < pts[i][1]:
+            a, b = pts[i], pts[i + 1]
+            n = a[2] + b[2]
+            pts[i:i + 2] = [[(a[0] * a[2] + b[0] * b[2]) / n, (a[1] * a[2] + b[1] * b[2]) / n, n]]
+            i = max(0, i - 1)
+        else:
+            i += 1
+    return [[round(x, 4), round(y, 4)] for x, y, _ in pts]
 
 
 def run():
@@ -216,6 +231,12 @@ def main():
     txt = report(recs, feat)
     os.makedirs("site", exist_ok=True)
     open("site/backtest_nhl.md", "w", encoding="utf-8").write(txt)
+    import json
+    nb = "NOVÝ: sezóna, ½ soupeř, doma/venku, b2b [NB]"
+    cal = {"Bod": fit(recs.d[("Bod", "jen sezóna")]["bins"]), "Gól": fit(recs.d[("Gól", "xG sezóna")]["bins"])}
+    for k in (2, 3, 4):
+        cal[f"SOG {k}+"] = fit(recs.d[(f"SOG {k}+", nb)]["bins"])
+    json.dump(cal, open("site/calib_nhl.json", "w"), indent=1)
     print(txt)
 
 

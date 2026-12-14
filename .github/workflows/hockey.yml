@@ -36,6 +36,13 @@ jobs:
           path: cache
           key: af-${{ github.run_id }}
           restore-keys: af-
+      - name: Nejnovější kalibrace z nočního učení (větev data)
+        run: |
+          mkdir -p cache
+          if git fetch -q --depth 1 origin data; then
+            for f in calib_fotbal.json calib_nhl.json; do git show "FETCH_HEAD:data/backtest/$f" > "cache/$f" 2>/dev/null || rm -f "cache/$f"; done
+          fi
+          ls cache/calib_* 2>/dev/null || true
       - name: Historie tipů z větve data (pro vyhodnocení a poučení)
         run: |
           mkdir -p hist
