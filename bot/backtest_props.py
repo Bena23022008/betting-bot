@@ -12,7 +12,8 @@ from . import pitch
 from .backtest_nhl import Acc, fit
 
 MARKETS = [("Gól", "goals", 1, "sot"), ("1+ střela na bránu", "sot", 1, "sot"),
-           ("2+ střely na bránu", "sot", 2, "sot"), ("3+ střely", "shots", 3, "shots")]
+           ("2+ střely na bránu", "sot", 2, "sot"), ("3+ střely", "shots", 3, "shots"),
+           ("1+ střela", "shots", 1, "shots"), ("2+ střely", "shots", 2, "shots")]
 
 
 def pois_ge(lam, k):
@@ -55,7 +56,7 @@ def run():
                     last2_fail = not last5[-1] and not last5[-2]
                     lam = avg(vals)
                     p_pois_f = pois_ge(lam * math.sqrt(fac[fk]), k)
-                    cur = min({"Gól": 0.65, "1+ střela na bránu": 0.85, "2+ střely na bránu": 0.75, "3+ střely": 0.80}[mk],
+                    cur = min({"Gól": 0.65, "1+ střela na bránu": 0.85, "2+ střely na bránu": 0.75, "3+ střely": 0.80}.get(mk, 0.95),
                               0.45 * (ok + 0.5) / (n + 1) + 0.25 * (ok5 + 0.5) / 6 + 0.30 * p_pois_f)
                     per90 = sum(vals) / max(1, sum(x["min"] for x in prev)) * 90
                     lam10 = avg(vals[-10:])
