@@ -449,6 +449,9 @@ def main():
     for c in sorted(cands, key=lambda c: -((c["p"] * c["odds"] - 1) if c["odds"] else -1))[:30]:
         e = f"edge {c['p'] * c['odds'] - 1:+.2f}" if c["odds"] else f"fair {c['fair']:.2f}"
         print(f"  {c['kind']:12} {c['tip'][:50]:50} p={c['p']:.2f} (model {c['p_model']:.2f}) odds={c['odds']} {e}")
+    print("== Bez bodu podle šance:")
+    for c in sorted((c for c in cands if c["kind"] == "Bez bodu"), key=lambda c: -c["p"]):
+        print(f"  NB p={c['p']:.2f} (model {c['p_model']:.2f}) odds={c['odds']} | {c['tip']} | {c.get('match')} {c.get('time')} | {c['why']} {c['form']}")
     picks = select(cands, adj)
     md = markdown(games, picks)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
