@@ -19,3 +19,8 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Benfica–Braga 3:2 → „pod 4,5 gólu" (13/13) prohrálo. Benfica měla 27 střel; u týmu s obrovským objemem střel nebrat góly pod jako jistotu.
 - Hráči na lavičce zničili tipy: Vydra (střídal v 47.), Camara (náhradník), Oh (náhradník, ale trefil). Hráčské tipy jen u potvrzené sestavy (hodinu před výkopem).
 - Vyšlo: Krstović 6 střel, Brunes 6, Prestianni 6, Pavlidis 2 na bránu, Kökçü 2, Pulkrab/Švanda/Koopmeiners/Bentancur/Solanke fauly. Hráčské střely objemových útočníků = nejspolehlivější trh.
+
+## 2026-12-14 – Gaziantep FK – Beşiktaş (vyhodnoceno 15. 12. z PitchAPI, 1:3)
+- Vyšlo 6/10 (rohy nedohledány): Kökçü 1+ i 2+ střely a 1+ na bránu, Oh 1+ i 2+ (střídal, ale 2/2), karty pod 5,5. Nevyšlo: Kökçü 3+ (2), Camara 1+ a 2+ (náhradník, 0), Sorescu 1+ (84 min, 0).
+- Outsider proti výrazně silnějšímu soupeři měl jen 9 střel → tipy na střely hráčů outsidera (Camara, Sorescu) nedávat jako jistotu, i když sezóna ukazuje 90 %; brát střelce favorita.
+- 15. 12. hrají jen poháry, top 10 lig nic → ve 13:00 bez ligových střelců, nevymýšlet náhradu.
