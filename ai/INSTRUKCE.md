@@ -133,3 +133,8 @@ Před každým tipem na střely / střely na bránu projdi 5 bodů:
 4. **Sestava a minuty** – jen hráč v potvrzené sestavě; hráč, který v základu často střídá před 75. minutou, je vyřazen (props.py MIN_FULL_RATE). Pokud sázkovka nabízí „pojistku při střídání“, uveď to.
 5. **Penalty** – exekutor penalt má navíc cestu ke střele na bránu; zmiň to v důvodu.
 Nikdy nesázej trh, kde kurz u sázkovky je pod férovou cenou podle našich dat (p × kurz < 1).
+Doplněk (druhé video, 15. 12.):
+- Jednostranný zápas ≠ jistota vysokých střel: když favorit rychle vede o 2 góly, zpomalí. U velkých favoritů nesázej vysoké týmové „over“ střel (počítej jen ~60 % šanci).
+- Zápas, který nejde přečíst (nejasné, jestli bude otevřený), vynech.
+- Otevřený zápas → spíš „více střel na bránu“ než „více střel“; zavřený zápas → spíš „méně střel“ než „méně střel na bránu“.
+- Rozsah čísel ber z posledních zápasů obou týmů, ale vždy s ohledem na sílu tehdejších soupeřů.
