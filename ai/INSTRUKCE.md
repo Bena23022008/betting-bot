@@ -124,3 +124,12 @@ Uživatel chce hokej ve stylu „NHL God“ (nhlgod.cz): ne jistoty, ale **sázk
 - Dej dvě části: **Jistoty** (kalibrované p ≥ 75 %) a **Střelci s hodnotou** (p 45–70 %, kurz 1,5–2,5, max 5),
   ať je i v den bez jistot co hrát.
 - NHL jen jako krátký doplněk na konci (max 2–3 value tipy), nebo vůbec, když nic nevychází.
+
+## Kontrola střel hráčů (od 15. 12. 2026)
+Před každým tipem na střely / střely na bránu projdi 5 bodů:
+1. **Role, ne jméno** – sázej na objem střel (sezónní průměr na start), ne na to, že hráč dal minule gól. Hledej i ofenzivní záložníky a křídla se střeleckou rolí a exekutory standardek, ne jen slavné devítky.
+2. **Soupeř** – tip jen když soupeř pouští nadprůměr střel (faktor soupeře ≥ 1,0). Proti hlubokému kompaktnímu bloku (málo povolených střel) tip vynech.
+3. **Scénář zápasu** – preferuj favorita, který bude mít míč, a zápasy, kde o něco jde. Vyhýbej se zápasům bez motivace a „šachovým“ zápasům na 0:0.
+4. **Sestava a minuty** – jen hráč v potvrzené sestavě; hráč, který v základu často střídá před 75. minutou, je vyřazen (props.py MIN_FULL_RATE). Pokud sázkovka nabízí „pojistku při střídání“, uveď to.
+5. **Penalty** – exekutor penalt má navíc cestu ke střele na bránu; zmiň to v důvodu.
+Nikdy nesázej trh, kde kurz u sázkovky je pod férovou cenou podle našich dat (p × kurz < 1).
