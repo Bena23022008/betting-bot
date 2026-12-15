@@ -1,0 +1,40 @@
+name: Vyhodnocení dne (skutečné statistiky)
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Den (YYYY-MM-DD)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tips
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache odehraných zápasů
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: af-${{ github.run_id }}
+          restore-keys: af-
+      - name: Stáhnout nově odehrané zápasy
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          PITCH_MAX_REQ: "300"
+        run: python -c "import os; from bot import pitch; pitch.sync(os.environ['PITCHAPI_KEY'])"
+      - name: Statistiky dne
+        env:
+          BOT_EVAL_DAY: ${{ inputs.day }}
+        run: python -m bot.eval_day
