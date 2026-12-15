@@ -164,6 +164,9 @@ def _opp_factor(db, opp_key, avg):
     return ({"shots": min(1.3, max(0.75, sh / avg[0])), "sot": min(1.35, max(0.7, so / avg[1]))}, sh, so)
 
 
+MIN_FULL_RATE = 0.6  # podíl startů, kdy hráč odehrál 75+ minut
+
+
 def _starters(team, lineup_ids, gk=()):
     """Hráči do rozboru: ze sestavy (předpokládané/potvrzené), jinak kdo startoval aspoň 3 z posledních 5. Bez brankářů."""
     pl = team.get("players", {})
@@ -211,6 +214,11 @@ def analyse(m, db, up, avg, prices=None):
                 continue  # nejspíš brankář
             rows[side].append(row)
             if n < MIN_STARTS or row["shots"] == 0 and row["fouls"] is None:
+                continue
+            # Riziko střídání (video „shots on target pro“, 15. 12.): hráč, který v základu často nedohraje
+            # aspoň 75 minut, je pro hráčské trhy křehký -> vyřadit.
+            full_rate = sum(1 for g in starts if g["min"] >= 75) / n
+            if full_rate < MIN_FULL_RATE:
                 continue
             for name, fn, k, fk, cap in MARKETS:
                 vals = [fn(g) for g in starts]
