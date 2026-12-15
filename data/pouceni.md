@@ -11,3 +11,11 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - 2026-12-14 – 13. 12. odešel do výběru jen NBA (vyber.md přepsán), výsledky se nedaly dohledat – vyber.md dne nepřepisovat jiným sportem, NBA ukládat do nba.md.
 - 2026-12-14 – bot měl McBurnieho (Hull City) „v předpokládané sestavě“, ale je vyloučený; ráno stejně Trossard – příznak lineup v datech neřeší karty, distanc ověřit u KAŽDÉHO hráče z preview zápasu.
 - 2026-12-14 – Pavlidis 1+ SnB vyšel 76 %, ale Braga pouští jen 2,9 SnB na zápas – proti nadprůměrně silné obraně není jistota, ani když p ≥ 75 %.
+
+## 2026-12-14 (vyhodnoceno 15. 12. z PitchAPI)
+- Squawka (automatický preview) tvrdil, že McBurnie je vyloučený – hrál a dal gól. Absence ověřovat ve 2 nezávislých zdrojích (klubový web / místní média), ne v automatických preview.
+- Hull–Tottenham: Tottenham 79 % držení míče → 17 rohů. „Pod X rohů" nesázet, když jeden tým výrazně dominuje držení / centruje (26 centrů).
+- Poločas „pod 1,5" prohrál (2:0 v poločase, vlastní gól). Poločasové unders jen s velkou rezervou.
+- Benfica–Braga 3:2 → „pod 4,5 gólu" (13/13) prohrálo. Benfica měla 27 střel; u týmu s obrovským objemem střel nebrat góly pod jako jistotu.
+- Hráči na lavičce zničili tipy: Vydra (střídal v 47.), Camara (náhradník), Oh (náhradník, ale trefil). Hráčské tipy jen u potvrzené sestavy (hodinu před výkopem).
+- Vyšlo: Krstović 6 střel, Brunes 6, Prestianni 6, Pavlidis 2 na bránu, Kökçü 2, Pulkrab/Švanda/Koopmeiners/Bentancur/Solanke fauly. Hráčské střely objemových útočníků = nejspolehlivější trh.
