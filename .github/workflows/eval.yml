@@ -5,7 +5,10 @@ on:
     inputs:
       day:
         description: "Den (YYYY-MM-DD)"
-        required: true
+        default: ""
+      players:
+        description: "Hráči oddělení čárkou (sezónní čísla)"
+        default: ""
 
 permissions:
   contents: read
@@ -35,6 +38,12 @@ jobs:
           PITCH_MAX_REQ: "300"
         run: python -c "import os; from bot import pitch; pitch.sync(os.environ['PITCHAPI_KEY'])"
       - name: Statistiky dne
+        if: ${{ inputs.day != '' }}
         env:
           BOT_EVAL_DAY: ${{ inputs.day }}
         run: python -m bot.eval_day
+      - name: Hráči
+        if: ${{ inputs.players != '' }}
+        env:
+          BOT_PLAYERS: ${{ inputs.players }}
+        run: python -m bot.player_lookup
