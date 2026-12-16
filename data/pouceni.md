@@ -24,3 +24,7 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Vyšlo 6/10 (rohy nedohledány): Kökçü 1+ i 2+ střely a 1+ na bránu, Oh 1+ i 2+ (střídal, ale 2/2), karty pod 5,5. Nevyšlo: Kökçü 3+ (2), Camara 1+ a 2+ (náhradník, 0), Sorescu 1+ (84 min, 0).
 - Outsider proti výrazně silnějšímu soupeři měl jen 9 střel → tipy na střely hráčů outsidera (Camara, Sorescu) nedávat jako jistotu, i když sezóna ukazuje 90 %; brát střelce favorita.
 - 15. 12. hrají jen poháry, top 10 lig nic → ve 13:00 bez ligových střelců, nevymýšlet náhradu.
+
+## 2026-12-15 (vyhodnoceno 16. 12., NHL „bez bodu“, 4/5)
+- 2026-12-15 – Faulk (Detroit Red Wings, 2. přesilovka) dal gól při domácí výhře 3:0 nad Kings – „bez bodu“ u obránce domácího favorita, který má přesilovkovou roli, je riskantní; preferovat obránce týmu s nízkým očekávaným počtem gólů. Parayko, Hedman, Doughty, Benn vyšli.
+- 2026-12-16 – v top 10 ligách se nehraje (jen poháry) – fotbalové střelce nevymýšlet; NHL tip na týmové střely bez kurzu u týmu hrajícího venku druhý zápas za dvě noci vynechat.
