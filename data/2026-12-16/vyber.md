@@ -1,15 +1,22 @@
-Včera: 4/5 vyšlo (NHL „bez bodu“: Parayko ✅, Hedman ✅, Doughty ✅, Benn ✅, Faulk ❌ – dal gól na 3:0 proti Kings).
-Poučení: „bez bodu“ u obránce domácího favorita s přesilovkou je slabší – brát spíš obránce týmu, který čeká málo gólů.
+**🧩 BET BUILDER · Neapol – Fiorentina · 21:00**
 
-# Střelci na 16. 12. 2026
+**Bezpečnější · ~1,77**
+McTominay · 3+ střely · 1,20
+Højlund · 2+ střely · 1,22
+Mastantuono · 2+ střely · 1,21
 
-## ⚽ Střelci – jistoty
-Dnes žádné. V top 10 ligách se dnes nehraje (jen pohárové zápasy, např. anglický Carabao Cup – čtvrtfinále). Náhradu nevymýšlím. Ligy pokračují o víkendu 19.–21. 12.
+**Odvážnější · ~2,7**
+McTominay · 3+ střely · 1,20
+Mastantuono · 3+ střely · 1,65
+Højlund · 2+ střely · 1,22
+McTominay · 1+ střela na bránu · 1,22
 
-## ⚽ Střelci s hodnotou
-Dnes žádné (stejný důvod).
+**🚀 TIKET · kurz ~11**
+Mateta · 2+ střely na bránu · 1,80 · Crystal Palace – Sunderland 20:30
+Isak · 3+ střely · 1,70 · Liverpool – Bournemouth 21:00
+Wirtz · 1+ střela na bránu · 1,44 · Liverpool – Bournemouth 21:00
+McTominay · 4+ střely · 1,53 · Neapol – Fiorentina 21:00
+Mastantuono · 3+ střely · 1,65 · Neapol – Fiorentina 21:00
 
-## 🏒 NHL krátce
-Dnes v NHL žádná value. V noci je jen Philadelphia Flyers – New York Rangers (17. 12. 01:30). Bot navrhl „více než 22,5 střel na bránu New York Rangers“ (šance ~64 %, model 24,8), ale bez kurzu u sázkovek a Rangers hrají druhý zápas za dvě noci venku (včera vyhráli 3:2 v New Jersey) – vynechávám. Ostatní trhy (vítěz, počet gólů) jsou podle Pinnacle bez výhody.
-
-Statistiky NHL: MoneyPuck.com. Žádná záruka.
+Sezóna: McTominay 3,8 střely/zápas (3+ 12/16), Mastantuono 3,6 (2+ 13/15), Højlund 2+ 15/19, Mateta 1,8 na bránu (7/8), Isak 3+ 9/16, Wirtz 1+ na bránu 12/19.
+⚠️ Pohár – vsadit až po sestavách (~20:00). Tiket za 11 je loterie (~6–8 %). Žádná záruka.
