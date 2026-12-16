@@ -1,14 +1,24 @@
-**🧩 NOVÝ BET BUILDER · Neapol – Fiorentina · 21:00** (střely + rohy + karty)
+# 🎯 Velký tiket 16. 12. · kurz ~21
 
-**A · Nejlepší poměr · kurz ~2,0**
-Více než 1,5 karty · 1,24 (Neapol 10/15 zápasů 3+ karty, Fiorentina 13/15)
-Fiorentina 3+ rohy · 1,36 (Fiorentina 10/15 zápasů 4+ rohů, Neapol pouští 5,1/zápas)
-Mastantuono · 2+ střely · 1,21 (13/15, ⌀ 3,6 střely)
+Každý zápas jako Bet Builder, pak spojit do jednoho tiketu.
 
-**B · Odvážnější · kurz ~3,4**
-Více než 8,5 rohu · 1,60 (Neapol 13/15, ⌀ 11,2 rohu v zápase)
-Více než 8,5 střely na bránu v zápase · 1,47 (Neapol ⌀ 6,1 + Fiorentina ⌀ 5,4)
-McTominay · 3+ střely · 1,20 (12/16, ⌀ 3,8)
-Mastantuono · 2+ střely · 1,21
+**Crystal Palace – Sunderland 20:30** (~2,47)
+- Mateta · 1+ střela na bránu · 1,16 (7/8)
+- Pino · 1+ střela na bránu · 1,45 (12/17)
+- Zápas · více než 2,5 karty · 1,47 (Palace doma 7/7, Sunderland venku 6/8)
 
-Čísla: Serie A 2026/27 (football-data.co.uk, PitchAPI), kurzy Betano. Vsadit až po sestavách (~20:00). Žádná záruka.
+**Liverpool – Bournemouth 21:00** (~2,13)
+- Isak · 2+ střely · 1,18 (14/16)
+- Oba týmy dostanou kartu · 1,34 (Bournemouth 15/15, Liverpool 13/15)
+- Liverpool · 5+ rohů · 1,35 (doma 6/8)
+
+**Neapol – Fiorentina 21:00** (~3,98)
+- McTominay · 3+ střely · 1,20 (12/16)
+- Højlund · 2+ střely · 1,22 (15/19)
+- Mastantuono · 2+ střely · 1,21 (13/15)
+- Zápas · více než 2,5 karty · 1,65 (Fiorentina 13/15)
+- Fiorentina · 3+ rohy · 1,36 (venku 7/8)
+
+**Celkem ~21**
+
+⚠️ Všechny 3 zápasy jsou pohárové (rotace). Sázet až po potvrzených sestavách, malý vklad. Žádná záruka.
