@@ -9,6 +9,9 @@ on:
       players:
         description: "Hráči oddělení čárkou (sezónní čísla)"
         default: ""
+      teams:
+        description: "Týmy kod:jméno oddělené čárkou (rohy, karty, fauly z football-data.co.uk)"
+        default: ""
 
 permissions:
   contents: read
@@ -47,3 +50,8 @@ jobs:
         env:
           BOT_PLAYERS: ${{ inputs.players }}
         run: python -m bot.player_lookup
+      - name: Týmová čísla
+        if: ${{ inputs.teams != '' }}
+        env:
+          BOT_TEAMS: ${{ inputs.teams }}
+        run: python -m bot.team_lookup
