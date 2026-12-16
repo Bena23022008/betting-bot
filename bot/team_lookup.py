@@ -42,6 +42,11 @@ def main():
         print(f"  rohy: vlastní {avg(c_for):.1f}, soupeř {avg(c_ag):.1f}, celkem {avg(c_tot):.1f} | celkem >7.5 {_rate(c_tot,7.5)} >8.5 {_rate(c_tot,8.5)} >9.5 {_rate(c_tot,9.5)} >10.5 {_rate(c_tot,10.5)} | vlastní >3.5 {_rate(c_for,3.5)} >4.5 {_rate(c_for,4.5)} >5.5 {_rate(c_for,5.5)} | posl.5 celkem {last(c_tot)}")
         print(f"  žluté: vlastní {avg(y_for):.1f}, celkem {avg(y_tot):.1f} | celkem >2.5 {_rate(y_tot,2.5)} >3.5 {_rate(y_tot,3.5)} >4.5 {_rate(y_tot,4.5)} | vlastní >0.5 {_rate(y_for,0.5)} >1.5 {_rate(y_for,1.5)} | posl.5 celkem {last(y_tot)}")
         print(f"  fauly: vlastní {avg(f_for):.1f}, celkem {avg(f_tot):.1f} | celkem >20.5 {_rate(f_tot,20.5)} >22.5 {_rate(f_tot,22.5)} >24.5 {_rate(f_tot,24.5)} | posl.5 celkem {last(f_tot)}")
+        for lab, sub in (("doma", [m for m in rows if m["home_id"] == tid]), ("venku", [m for m in rows if m["away_id"] == tid])):
+            cf = [side(m, "corners") for m in sub]; ca = [side(m, "corners", False) for m in sub]; ct = [tot(m, "corners") for m in sub]
+            yt = [tot(m, "yellow") for m in sub]
+            print(f"  {lab} ({len(sub)}): rohy vlastní {avg(cf):.1f} >2.5 {_rate(cf,2.5)} >3.5 {_rate(cf,3.5)} >4.5 {_rate(cf,4.5)} | soupeř {avg(ca):.1f} | celkem {avg(ct):.1f} >8.5 {_rate(ct,8.5)} | žluté celkem >1.5 {_rate(yt,1.5)} >2.5 {_rate(yt,2.5)}")
+            print(f"    vlastní rohy po zápasech: {'-'.join(str(int(x)) for x in cf if x is not None)} | celkem: {'-'.join(str(int(x)) for x in ct if x is not None)}")
         print(f"  střely na bránu: vlastní {avg(s_for):.1f}, soupeř {avg(s_ag):.1f} | vlastní >3.5 {_rate(s_for,3.5)} >4.5 {_rate(s_for,4.5)} >5.5 {_rate(s_for,5.5)}")
 
 
