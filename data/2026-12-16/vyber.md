@@ -1,22 +1,14 @@
-**🧩 BET BUILDER · Neapol – Fiorentina · 21:00**
+**🧩 NOVÝ BET BUILDER · Neapol – Fiorentina · 21:00** (střely + rohy + karty)
 
-**Bezpečnější · ~1,77**
-McTominay · 3+ střely · 1,20
-Højlund · 2+ střely · 1,22
+**A · Nejlepší poměr · kurz ~2,0**
+Více než 1,5 karty · 1,24 (Neapol 10/15 zápasů 3+ karty, Fiorentina 13/15)
+Fiorentina 3+ rohy · 1,36 (Fiorentina 10/15 zápasů 4+ rohů, Neapol pouští 5,1/zápas)
+Mastantuono · 2+ střely · 1,21 (13/15, ⌀ 3,6 střely)
+
+**B · Odvážnější · kurz ~3,4**
+Více než 8,5 rohu · 1,60 (Neapol 13/15, ⌀ 11,2 rohu v zápase)
+Více než 8,5 střely na bránu v zápase · 1,47 (Neapol ⌀ 6,1 + Fiorentina ⌀ 5,4)
+McTominay · 3+ střely · 1,20 (12/16, ⌀ 3,8)
 Mastantuono · 2+ střely · 1,21
 
-**Odvážnější · ~2,7**
-McTominay · 3+ střely · 1,20
-Mastantuono · 3+ střely · 1,65
-Højlund · 2+ střely · 1,22
-McTominay · 1+ střela na bránu · 1,22
-
-**🚀 TIKET · kurz ~11**
-Mateta · 2+ střely na bránu · 1,80 · Crystal Palace – Sunderland 20:30
-Isak · 3+ střely · 1,70 · Liverpool – Bournemouth 21:00
-Wirtz · 1+ střela na bránu · 1,44 · Liverpool – Bournemouth 21:00
-McTominay · 4+ střely · 1,53 · Neapol – Fiorentina 21:00
-Mastantuono · 3+ střely · 1,65 · Neapol – Fiorentina 21:00
-
-Sezóna: McTominay 3,8 střely/zápas (3+ 12/16), Mastantuono 3,6 (2+ 13/15), Højlund 2+ 15/19, Mateta 1,8 na bránu (7/8), Isak 3+ 9/16, Wirtz 1+ na bránu 12/19.
-⚠️ Pohár – vsadit až po sestavách (~20:00). Tiket za 11 je loterie (~6–8 %). Žádná záruka.
+Čísla: Serie A 2026/27 (football-data.co.uk, PitchAPI), kurzy Betano. Vsadit až po sestavách (~20:00). Žádná záruka.
