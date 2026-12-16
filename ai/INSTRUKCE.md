@@ -138,3 +138,13 @@ Doplněk (druhé video, 15. 12.):
 - Zápas, který nejde přečíst (nejasné, jestli bude otevřený), vynech.
 - Otevřený zápas → spíš „více střel na bránu“ než „více střel“; zavřený zápas → spíš „méně střel“ než „méně střel na bránu“.
 - Rozsah čísel ber z posledních zápasů obou týmů, ale vždy s ohledem na sílu tehdejších soupeřů.
+
+## Strategie a pravidla (od 16. 12. 2026)
+Podle vyhodnocení tipů 13.–15. 12. (uživatel: „co průměrně vychází nejlíp, na tom budovat strategii“):
+1. **Sázet hlavně:** 1+ střela na bránu hlavního střelce (8/9), 3+ střely objemového střelce (~4/5), 1+ střela (7/9, chyby jen u hráčů na lavičce), NHL „hráč NEzíská bod“ u obránců / 3. lajny (4/5).
+2. **Nesázet:** fauly (6/11 = loterie), týmové „méně než“ (rohy, poločas, góly u týmů s velkým objemem střel), 2+ střely u křídel a rotujících hráčů, pohárové výhry favoritů v 90 minutách.
+3. **Pravidlo 5 tiketů:** 5 tiketů se stejným vkladem, každý kurz ≥ 1,70 (3 z 5 = nula), cíl ~1,85. Varianta „jistoty“ (~1,3–1,5) potřebuje 4 z 5 – vždy to uživateli napsat.
+4. **Férová šance bez marže:** kde má Pinnacle (nebo jiná ostrá sázkovka) stejný trh, spočítat férovou šanci bez marže a sázet jen tam, kde je kurz u nás vyšší než férový.
+5. **CLV (kurz při výkopu):** u každého odeslaného tipu zapsat kurz při tipu i kurz těsně před výkopem. Když kurz před výkopem klesl, tip byl dobrý i při prohře; dlouhodobě záporné CLV = typ sázky přehodnotit.
+6. **Korelace v Bet Builderu:** nohy ze stejného zápasu spolu souvisí (stejný hráč střely + na bránu, výhra favorita + góly). Kurz Bet Builderu je nižší než součin – psát „asi“, nepočítat šanci jako součin nezávislých nohou a nedávat jednoho hráče do více tiketů, pokud to jde.
+7. **Sestavy:** hráčské tipy jen po potvrzené sestavě (2 zdroje), v poháru počítat s rotací.
