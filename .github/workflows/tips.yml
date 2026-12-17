@@ -67,6 +67,7 @@ jobs:
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
           PITCH_MAX_REQ: ${{ inputs.pitch_max || '1500' }}
           BOT_DAY: ${{ inputs.day || 'today' }}
+          ODDS_DUMP: ${{ inputs.test && '1' || '' }}
           PLAYER_ONLY: ${{ inputs.team && '0' || '1' }}
         run: python -m bot.main
       - name: Náhled pro kontrolu (jen test)
