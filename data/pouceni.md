@@ -28,3 +28,7 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 ## 2026-12-15 (vyhodnoceno 16. 12., NHL „bez bodu“, 4/5)
 - 2026-12-15 – Faulk (Detroit Red Wings, 2. přesilovka) dal gól při domácí výhře 3:0 nad Kings – „bez bodu“ u obránce domácího favorita, který má přesilovkovou roli, je riskantní; preferovat obránce týmu s nízkým očekávaným počtem gólů. Parayko, Hedman, Doughty, Benn vyšli.
 - 2026-12-16 – v top 10 ligách se nehraje (jen poháry) – fotbalové střelce nevymýšlet; NHL tip na týmové střely bez kurzu u týmu hrajícího venku druhý zápas za dvě noci vynechat.
+
+## 2026-12-16 (vyhodnoceno 17. 12. z reportů zápasů; PitchAPI zatím bez dat)
+- 2026-12-16 – Velký tiket (3 pohárové zápasy, 11 noh) nevyšel: Mateta (Crystal Palace, 9 změn v sestavě) i Isak (Liverpool, 7 hráčů odpočívalo) v Ligovém poháru nenastoupili v základu; McTominay vyloučen (Napoli – Fiorentina 1:1, pen. 4:5) – v domácím poháru hráčské nohy nikdy bez potvrzené sestavy a velký tiket z 11 noh nedávat; v pohárovém dni raději nic.
+- 2026-12-17 – v top 10 ligách se nehraje (jen Konferenční liga) – fotbalové střelce ve 13:00 nevymýšlet.
