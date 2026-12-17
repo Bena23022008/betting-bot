@@ -231,6 +231,14 @@ def fetch(key, matches, day):
                     print(f"      hráčské kurzy: {len(pprices)} ({', '.join(f'{a} {b}' for a, b in cnt.most_common())})")
                 kinds = sorted({f"{k[0]}/{k[1]}" for k in prices if (k[0] or "").startswith("totals")})
                 print(f"      {bname}: {len(prices)} kurzů, trhy: {', '.join(kinds)[:300]}")
+    if os.environ.get("ODDS_DUMP"):
+        for idx, r in sorted(result.items()):
+            m = matches[idx]
+            print(f"ODDSDUMP ## {m['home']} – {m['away']} ({r['book']})")
+            for (mt, per, hc, oc), pr in sorted(r["prices"].items(), key=lambda kv: tuple(map(str, kv[0]))):
+                print(f"ODDSDUMP {mt}|{per}|{hc}|{oc}|{pr}")
+            for (name, mk), pr in sorted(r["players"].items(), key=lambda kv: kv[1]):
+                print(f"ODDSDUMP P|{mk}|{name}|{pr}")
     print(f"  OddsPapi: kurzy pro {len(result)} z {len(matches)} zápasů, dotazů tento měsíc {api.quota['used']}/{MONTHLY_LIMIT}")
     return result
 
