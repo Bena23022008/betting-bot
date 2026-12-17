@@ -204,7 +204,7 @@ def fetch(key, matches, day):
             fx = _find_fixture(fixtures, m, tid, parts)
             if not fx:
                 continue
-            prices, pprices = {}, {}
+            prices, pprices, slips = {}, {}, {}
             bo = (fx.get("bookmakerOdds") or {}).get(slug) or next(iter((fx.get("bookmakerOdds") or {}).values()), {})
             for mid, mk in (bo.get("markets") or {}).items():
                 for oid, oc in (mk.get("outcomes") or {}).items():
@@ -219,12 +219,19 @@ def fetch(key, matches, day):
                                 print(f"      [hráčský kurz] {meta[1]} {plid}: {json.dumps(pl, ensure_ascii=False)[:300]}")
                             if name:
                                 pprices[(name, meta[1])] = float(pl["price"])
+                                if pl.get("betslip"):
+                                    slips[f"{name}|{meta[1]}"] = pl["betslip"]
                         continue
                     pl = (oc.get("players") or {}).get("0")
                     if pl and meta and pl.get("active", True) and pl.get("price"):
                         prices[meta] = float(pl["price"])
+                        if pl.get("betslip"):
+                            slips["|".join(map(str, meta))] = pl["betslip"]
             if prices or pprices:
-                result[idx] = {"book": bname.replace(" CZ", ""), "prices": prices, "players": pprices}
+                # odkaz na zápas u sázkovky (fixturePath) a případné odkazy na tiket (betslip) pro jednotlivé sázky
+                result[idx] = {"book": bname.replace(" CZ", ""), "prices": prices, "players": pprices,
+                               "url": bo.get("fixturePath") or "", "slips": slips}
+                print(f"      odkaz {bname}: {bo.get('fixturePath') or '–'}, odkazů na tiket: {len(slips)}")
                 if pprices:
                     from collections import Counter
                     cnt = Counter(k[1] for k in pprices)

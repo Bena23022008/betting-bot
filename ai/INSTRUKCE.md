@@ -212,3 +212,8 @@ Model = průměr „co tým získá“ + „co soupeř povolí“ (celá sezóna
 - **Výrazný favorit** = málo karet: 4+ žluté jen 45 %, favorit 2+ žluté 44 % → nesázet „více“; „pod 5,5 žluté“ 84 %.
 - Rozhodčí podle jeho průměru (jen Premier League v datech) zpřesnění nepřinesl → bonus, ne důvod tipu. Derby a zápasy o záchranu/titul brát podle zpráv.
 **Pořadí síly noh pro tiket (rohy/karty):** favorit 5+ rohů (kurz ≤ 1,5 favorit) > outsider pod 4,5 rohu > 3+ žluté ve vyrovnaném zápase > 4+ žluté ve vyrovnaném zápase. Vždy jen když p × nejlepší kurz > 1,05 – sázkovky favoritovy rohy taky znají, takže kurzy na ně bývají nízké.
+
+## Odkazy místo dlouhého textu (od 18. 12. 2026, uživatel: „posílej jen linky na vytvořené tikety“)
+- V tips.json má každý zápas `bookmaker` = {book, url, slips}. `url` = odkaz na zápas u sázkovky, `slips` = odkazy/kódy na tiket pro jednotlivé sázky (když je sázkovka dává).
+- Tiket posílej co nejkratší: „🎟️ Tiket 1 – kurz X“ a pod tím jen nohy jako odkazy: `[Hráč 1+ SnB @1,55](odkaz)`. Když existuje odkaz na tiket (`slips`), použij ho; jinak odkaz na zápas (`url`). Žádné dlouhé důvody, max 1 krátká věta na tiket.
+- Odkaz, který otevře celý hotový tiket najednou, umí jen sázkovka sama (sdílení tiketu ve svém účtu) – nevymýšlej ho. Když odkaz chybí, napiš jen sázkovku a zápas.
