@@ -179,3 +179,22 @@ Při stavbě tiketů vždy přečti posledních ~3 dny zpráv. Tým v krizi / se
 - **16:12 Tikety dne:** 2–3 tikety s kurzem ~4–5 ze zápasů od 17:00 (sekce „Tikety s kurzem 4–5“), krátce.
 - **19:12 Kontrola sestav:** u tiketů z 16:12 zkontrolovat oficiální sestavy (2 zdroje). Když hráč nehraje v základu, napsat náhradní nohu. Když je vše OK, jedna věta.
 - GitHub (backtest.yml) dál přepočítává kalibraci 3× denně.
+
+## Jak vyhodnocovat zápas (učení 17. 12. 2026 – zpětný test ~9 800 startů + ověřené postupy)
+**Co říkají naše data (data/backtest/backtest_fotbal.md):**
+- Střelci **outsidera** (tým vystřelí výrazně míň než soupeř): všechny trhy na střely vycházejí o 2–5 b. hůř, než model čeká → nebrat.
+- Střelci **výrazného favorita**: 1+ střela vychází o ~3 b. líp → nejlepší typ nohy na tiket.
+- **Silná obrana soupeře** (povoluje málo střel): −4 až −5 b. u všech trhů → nebrat ani s vysokým p.
+- **Gól hráče** model nadhodnocuje o 3–4 b. ve všech situacích → gól jen u penaltového exekutora favorita a s kurzem, kde je velká rezerva.
+- **2+ střely na bránu** nadhodnocené o ~4 b. → raději 1+ SnB nebo 2+/3+ střely celkem.
+- **1+ faul:** syrový Poisson přestřeluje (řekne 75–85 %, reálně 69–77 %). Brát jen když Poisson ≥ 80 % a odečíst ~7 b. **2+ fauly nesázet** (model 60–75 % → reálně 46 %).
+- **Žlutá karta hráče:** z historie hráče se předpovědět nedá (model 30–50 % → reálně ~20 %). Jen výjimečně: přísný rozhodčí + derby/vyhrocený zápas + hráč v souboji s rychlým křídlem, a kurz ≥ 4.
+**Kontrolní seznam před každou nohou (z ověřených postupů, statshub/OLBG/NBC Sports):**
+1. Role a minuty: hraje celý zápas v základu, kope standardky/penalty, střílí i z dálky (objem střel).
+2. Soupeř: kolik střel/rohů povoluje doma/venku, jestli hraje hluboký blok.
+3. Scénář: kdo bude mít míč a územní převahu (→ střely a rohy favorita); derby a pohárová finále bývají zavřenější (méně střel, víc karet).
+4. Rozhodčí (karty, fauly): jeho průměr karet na zápas, ve 2. poločase padá víc karet; derby, zápasy o záchranu/titul, velký rozdíl sil → víc faulů outsidera.
+5. Rohy: rohy získané týmu vs. povolené soupeře doma/venku, křídla a krajní obránci, kteří centrují; tým s převahou míče proti bloku = víc rohů.
+6. Únava a program: 3. zápas za 7 dní, cestování po evropských pohárech → rotace a méně střel.
+7. Zprávy: trenér, nálada, zranění (sekce „Zprávy o hráčích a týmech“), vše ve 2 zdrojích.
+8. Kurz: porovnat Betano / Tipsport / Fortuna, noha jen když kalibrované p × nejlepší kurz > 1,05.
