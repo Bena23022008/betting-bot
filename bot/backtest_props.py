@@ -13,7 +13,8 @@ from .backtest_nhl import Acc, fit
 
 MARKETS = [("Gól", "goals", 1, "sot"), ("1+ střela na bránu", "sot", 1, "sot"),
            ("2+ střely na bránu", "sot", 2, "sot"), ("3+ střely", "shots", 3, "shots"),
-           ("1+ střela", "shots", 1, "shots"), ("2+ střely", "shots", 2, "shots")]
+           ("1+ střela", "shots", 1, "shots"), ("2+ střely", "shots", 2, "shots"),
+           ("1+ faul", "fouls", 1, None), ("2+ fauly", "fouls", 2, None), ("Žlutá karta", "yc", 1, None)]
 
 
 def pois_ge(lam, k):
@@ -31,6 +32,13 @@ def run():
     feat = defaultdict(lambda: [0, 0, 0.0])
     conc_all = [c for t in db.values() for c in t.get("conc", [])]
     lg = (avg([c[1] for c in conc_all]) or 12.0, avg([c[2] for c in conc_all]) or 4.2)
+    # síla týmu: kolik střel povoluje soupeř obecně / kolik povoluje náš tým (> 1 = náš tým je silnější)
+    def shots_ratio(team_k, opp_k, date):
+        t_conc = [c[1] for c in (db.get(team_k) or {}).get("conc", []) if c[0] < date][:10]
+        o_conc = [c[1] for c in (db.get(opp_k) or {}).get("conc", []) if c[0] < date][:10]
+        if len(t_conc) < 4 or len(o_conc) < 4:
+            return None
+        return avg(o_conc) / max(1.0, avg(t_conc))
     print(f"týmů {len(db)}, liga ⌀ {lg[0]:.1f} střel / {lg[1]:.1f} na bránu povolených")
     n_obs = 0
     for tkey, t in db.items():
@@ -44,6 +52,7 @@ def run():
                 n_obs += 1
                 opp = db.get(g.get("opp")) or {}
                 oc = [c for c in opp.get("conc", []) if c[0] < date][:15]
+                ratio = shots_ratio(tkey, g.get("opp"), date)
                 fac = ({"shots": min(1.3, max(0.75, avg([c[1] for c in oc]) / lg[0])),
                         "sot": min(1.35, max(0.7, avg([c[2] for c in oc]) / lg[1]))} if len(oc) >= 4 else {"shots": 1.0, "sot": 1.0})
                 mins = avg([x["min"] for x in prev[-5:]])
@@ -55,6 +64,17 @@ def run():
                     ok5 = sum(last5)
                     last2_fail = not last5[-1] and not last5[-2]
                     lam = avg(vals)
+                    if fk is None:  # fauly / karty: jen Poisson a hit rate
+                        for m, p in {"Poisson sezóna": pois_ge(lam, k), "hit rate sezóna": (ok + 0.5) / (n + 1),
+                                     "hit rate posl. 10": (sum(1 for v in vals[-10:] if v >= k) + 0.5) / 11}.items():
+                            acc.append((mk, m, min(0.99, max(0.01, p)), hit))
+                        pf = pois_ge(lam, k)
+                        for name, cond in (("Poisson ≥ 75 %", pf >= 0.75), ("Poisson 60–75 %", 0.60 <= pf < 0.75),
+                                           ("hit rate sezóna ≥ 80 % a 8+ startů", ok / n >= 0.80)):
+                            if cond:
+                                r = rules[(mk, name)]
+                                r[0] += 1; r[1] += hit; r[2] += pf
+                        continue
                     p_pois_f = pois_ge(lam * math.sqrt(fac[fk]), k)
                     cur = min({"Gól": 0.65, "1+ střela na bránu": 0.85, "2+ střely na bránu": 0.75, "3+ střely": 0.80}.get(mk, 0.95),
                               0.45 * (ok + 0.5) / (n + 1) + 0.25 * (ok5 + 0.5) / 6 + 0.30 * p_pois_f)
@@ -85,7 +105,10 @@ def run():
                     for name, cond in (("soupeř pouští hodně (f>1,1)", fac[fk] > 1.1), ("soupeř pouští málo (f<0,9)", fac[fk] < 0.9),
                                        ("hraje celé zápasy (⌀ ≥ 85 min)", mins >= 85), ("bývá střídán (⌀ < 70 min)", mins < 70),
                                        ("forma posl. 5 nad sezónou o 30 %", avg(vals[-5:]) > 1.3 * lam),
-                                       ("forma posl. 5 pod sezónou o 30 %", avg(vals[-5:]) < 0.7 * lam)):
+                                       ("forma posl. 5 pod sezónou o 30 %", avg(vals[-5:]) < 0.7 * lam),
+                                       ("tým je výrazný favorit (poměr střel > 1,4)", ratio is not None and ratio > 1.4),
+                                       ("tým je outsider (poměr střel < 0,7)", ratio is not None and ratio < 0.7),
+                                       ("vyrovnaný zápas (0,85–1,15)", ratio is not None and 0.85 <= ratio <= 1.15)):
                         if cond:
                             f_ = feat[(mk, name)]
                             f_[0] += 1; f_[1] += hit; f_[2] += cur
