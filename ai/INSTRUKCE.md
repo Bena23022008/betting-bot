@@ -198,3 +198,17 @@ Při stavbě tiketů vždy přečti posledních ~3 dny zpráv. Tým v krizi / se
 6. Únava a program: 3. zápas za 7 dní, cestování po evropských pohárech → rotace a méně střel.
 7. Zprávy: trenér, nálada, zranění (sekce „Zprávy o hráčích a týmech“), vše ve 2 zdrojích.
 8. Kurz: porovnat Betano / Tipsport / Fortuna, noha jen když kalibrované p × nejlepší kurz > 1,05.
+
+## Rohy a karty – co říká zpětný test (17. 12. 2026, data/backtest/backtest_tymy.md, 3 207 zápasů, 9 lig, 2 sezóny)
+Model = průměr „co tým získá“ + „co soupeř povolí“ (celá sezóna). Klíčové je **rozdělení sil podle kurzu na výsledek**:
+**Rohy**
+- **Výrazný favorit (kurz ≤ ~1,5):** jeho rohy model hodně podceňuje → favorit 5+ rohů vyšlo 76 % (model 60 %), 6+ rohů 64 % (model 46 %), 4+ rohy 87 %. Nejlepší rohová noha na tiket.
+- Ve stejných zápasech **outsider získá málo rohů:** outsider 3+ rohy jen 59 % (model 73 %) → nesázet; „outsider pod 4,5 rohu“ 75 %.
+- Celkem rohů nad 8,5 / 9,5 v zápasech s výrazným favoritem o ~7–8 b. líp než model.
+- **Rohy celkem „pod“** nevychází (model přestřeluje o 4–8 b.) → nesázet, výjimka jen vyrovnaný zápas a „pod 11,5“.
+- Vyrovnaný zápas (favorit < 45 %): model sedí, žádná výhoda.
+**Žluté karty**
+- **Vyrovnaný zápas** = víc karet: 3+ žluté 79 % (model 71 %), 4+ žluté 62 % (model 54 %), každý tým 2+ žluté ~65 %. Nejlepší karetní noha.
+- **Výrazný favorit** = málo karet: 4+ žluté jen 45 %, favorit 2+ žluté 44 % → nesázet „více“; „pod 5,5 žluté“ 84 %.
+- Rozhodčí podle jeho průměru (jen Premier League v datech) zpřesnění nepřinesl → bonus, ne důvod tipu. Derby a zápasy o záchranu/titul brát podle zpráv.
+**Pořadí síly noh pro tiket (rohy/karty):** favorit 5+ rohů (kurz ≤ 1,5 favorit) > outsider pod 4,5 rohu > 3+ žluté ve vyrovnaném zápase > 4+ žluté ve vyrovnaném zápase. Vždy jen když p × nejlepší kurz > 1,05 – sázkovky favoritovy rohy taky znají, takže kurzy na ně bývají nízké.
