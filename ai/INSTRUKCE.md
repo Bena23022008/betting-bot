@@ -155,7 +155,9 @@ Uživatel 17. 12.: „sóla jsou za 100 Kč k ničemu, chci tikety s kurzem 3 a�
 1. **Výstup = 2–3 tikety denně**, každý celkový kurz **3,5–6 (cíl 4–5)**, stejný vklad. Sóla a „jistoty“ za 1,2–1,3 už neposílat.
 2. **Složení:** 3–4 nohy po ~1,45–1,75, **každá noha z jiného zápasu** (nezávislé, kurz = součin). Bet Builder z jednoho zápasu jen jako 1 noha.
    Jeden hráč nejvýš v jednom tiketu.
-3. **Nohy:** hlavně střely hráčů (1+ SnB hlavního střelce, 2+ SnB, 3+ střely objemového střelce), gól jen u top střelce favorita.
+3. **Nohy (uživatel 17. 12.):** hlavně **střely na bránu a střely hráčů**, k tomu **rohy, karty, fauly a góly hráčů**.
+   Ostatní trhy jen výjimečně, když vyjdou výrazně nejlíp. Vždy zhodnoť všechny tyto trhy a vyber nohy s nejlepší hodnotou podle kurzu.
+   Fauly a týmová „méně než“ (rohy/karty) jen s velkou rezervou (hráč faul v ≥ 80 % startů, „více než“ přednostně), protože dřív vycházely hůř.
    Každá noha musí mít hodnotu: kalibrovaná šance × nejlepší kurz > 1,05. Šanci tiketu napsat poctivě (součin, typicky 20–25 %, tj. vyjde asi 1 z 4–5).
 4. **Tři sázkovky:** uživatel má **Betano, Tipsport, Fortuna**. U každé nohy uvést, kde je kurz nejvyšší, a tiket postavit u sázkovky, kde vyjde nejlíp.
 5. **Načasování:** uživatel sází večer a kolem 16–17 h, přes den ne. Tikety skládat hlavně ze zápasů s výkopem **od 17:00**.
