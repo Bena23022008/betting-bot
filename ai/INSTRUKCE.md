@@ -149,3 +149,33 @@ Podle vyhodnocení tipů 13.–15. 12. (uživatel: „co průměrně vychází n
 6. **Korelace v Bet Builderu:** nohy ze stejného zápasu spolu souvisí (stejný hráč střely + na bránu, výhra favorita + góly). Kurz Bet Builderu je nižší než součin – psát „asi“, nepočítat šanci jako součin nezávislých nohou a nedávat jednoho hráče do více tiketů, pokud to jde.
 7. **Sestavy:** hráčské tipy jen po potvrzené sestavě (2 zdroje), v poháru počítat s rotací.
 8. **Bet Buildery (uživatel 16. 12.):** skládat z kombinace střel na bránu, střel, rohů, karet a faulů – „cokoliv z toho, ale nejlepší“. U každého zápasu vzít nohy s nejvyšší úspěšností (sezóna + posledních 5 + soupeř) a reálným kurzem z Betana. Rohy/karty/fauly brát jen jako „více než“ s velkou rezervou nebo u hráče s faulem v ≥ 80 % startů; týmová „méně než“ jen výjimečně (viz bod 2).
+
+## Tikety s kurzem 4–5 (od 17. 12. 2026, má přednost před pravidlem 5 tiketů a jistotami)
+Uživatel 17. 12.: „sóla jsou za 100 Kč k ničemu, chci tikety s kurzem 3 až 7, ideálně kolem 4–5, ať je to sranda“.
+1. **Výstup = 2–3 tikety denně**, každý celkový kurz **3,5–6 (cíl 4–5)**, stejný vklad. Sóla a „jistoty“ za 1,2–1,3 už neposílat.
+2. **Složení:** 3–4 nohy po ~1,45–1,75, **každá noha z jiného zápasu** (nezávislé, kurz = součin). Bet Builder z jednoho zápasu jen jako 1 noha.
+   Jeden hráč nejvýš v jednom tiketu.
+3. **Nohy (uživatel 17. 12.):** hlavně **střely na bránu a střely hráčů**, k tomu **rohy, karty, fauly a góly hráčů**.
+   Ostatní trhy jen výjimečně, když vyjdou výrazně nejlíp. Vždy zhodnoť všechny tyto trhy a vyber nohy s nejlepší hodnotou podle kurzu.
+   Fauly a týmová „méně než“ (rohy/karty) jen s velkou rezervou (hráč faul v ≥ 80 % startů, „více než“ přednostně), protože dřív vycházely hůř.
+   Každá noha musí mít hodnotu: kalibrovaná šance × nejlepší kurz > 1,05. Šanci tiketu napsat poctivě (součin, typicky 20–25 %, tj. vyjde asi 1 z 4–5).
+4. **Tři sázkovky:** uživatel má **Betano, Tipsport, Fortuna**. U každé nohy uvést, kde je kurz nejvyšší, a tiket postavit u sázkovky, kde vyjde nejlíp.
+5. **Načasování:** uživatel sází večer a kolem 16–17 h, přes den ne. Tikety skládat hlavně ze zápasů s výkopem **od 17:00**.
+   Kandidáty poslat dřív, finální tiket po potvrzených sestavách (~45 min před prvním výkopem tiketu).
+6. **Zprávy piš krátce a jednoduše** (uživatel: „piš to jednodušeji, ať to nemusím číst“): tiket, nohy s kurzem, celkový kurz, jedna věta proč. Žádné dlouhé rozbory.
+7. Dál platí: potvrzené sestavy ve 2 zdrojích, žádné poháry s rotací, žádní střelci outsidera, CLV a vyhodnocení každého tipu.
+
+## Zprávy o hráčích a týmech (od 17. 12. 2026, uživatel: „nonstop čti zprávy, furt se posouvej“)
+Každý běh (ráno, odpoledne, večer) čte zprávy z více zdrojů (klubové weby, místní média, BBC/Sky, Marca/AS, Gazzetta, Kicker, L'Équipe, Record/A Bola, iSport, Fanatik…) k týmům, které hrají v příštích ~3 dnech v top 10 ligách:
+- zranění, karty, návraty, rotace, předpokládané sestavy,
+- forma hráčů (kdo teď hodně střílí / je bez formy),
+- trenér (nový trenér, pod tlakem, odvolání, změna rozestavění),
+- morálka a nálada v kabině (krize, hádky, série proher, finanční problémy, „týmu je to jedno“ vs. tým jede).
+Zapiš to stručně do `data/zpravy/<den>.md` (větev data; `scripts/save_data.sh zpravy <soubor>` uloží do data/zpravy/): tým → body → zdroj (URL). Každé tvrzení o absenci nebo krizi potvrď ve 2 nezávislých zdrojích, jinak napiš „nepotvrzeno“.
+Při stavbě tiketů vždy přečti posledních ~3 dny zpráv. Tým v krizi / se špatnou náladou: jeho střelce nebrat, proti němu spíš střely a rohy soupeře. Nový trenér nebo změna rozestavění: sezónní čísla brát opatrně.
+
+## Denní rozvrh (od 18. 12. 2026)
+- **09:47 Zprávy + poučení:** vyhodnotit včerejší tikety (každá noha zvlášť, zapsat do data/pouceni.md), přečíst zprávy (sekce výše), uložit data/zpravy/<den>.md. Nic neposílat, jen v threadu 2–3 věty.
+- **16:12 Tikety dne:** 2–3 tikety s kurzem ~4–5 ze zápasů od 17:00 (sekce „Tikety s kurzem 4–5“), krátce.
+- **19:12 Kontrola sestav:** u tiketů z 16:12 zkontrolovat oficiální sestavy (2 zdroje). Když hráč nehraje v základu, napsat náhradní nohu. Když je vše OK, jedna věta.
+- GitHub (backtest.yml) dál přepočítává kalibraci 3× denně.
