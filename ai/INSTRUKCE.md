@@ -164,3 +164,18 @@ Uživatel 17. 12.: „sóla jsou za 100 Kč k ničemu, chci tikety s kurzem 3 a�
    Kandidáty poslat dřív, finální tiket po potvrzených sestavách (~45 min před prvním výkopem tiketu).
 6. **Zprávy piš krátce a jednoduše** (uživatel: „piš to jednodušeji, ať to nemusím číst“): tiket, nohy s kurzem, celkový kurz, jedna věta proč. Žádné dlouhé rozbory.
 7. Dál platí: potvrzené sestavy ve 2 zdrojích, žádné poháry s rotací, žádní střelci outsidera, CLV a vyhodnocení každého tipu.
+
+## Zprávy o hráčích a týmech (od 17. 12. 2026, uživatel: „nonstop čti zprávy, furt se posouvej“)
+Každý běh (ráno, odpoledne, večer) čte zprávy z více zdrojů (klubové weby, místní média, BBC/Sky, Marca/AS, Gazzetta, Kicker, L'Équipe, Record/A Bola, iSport, Fanatik…) k týmům, které hrají v příštích ~3 dnech v top 10 ligách:
+- zranění, karty, návraty, rotace, předpokládané sestavy,
+- forma hráčů (kdo teď hodně střílí / je bez formy),
+- trenér (nový trenér, pod tlakem, odvolání, změna rozestavění),
+- morálka a nálada v kabině (krize, hádky, série proher, finanční problémy, „týmu je to jedno“ vs. tým jede).
+Zapiš to stručně do `data/zpravy/<den>.md` (větev data; `scripts/save_data.sh zpravy <soubor>` uloží do data/zpravy/): tým → body → zdroj (URL). Každé tvrzení o absenci nebo krizi potvrď ve 2 nezávislých zdrojích, jinak napiš „nepotvrzeno“.
+Při stavbě tiketů vždy přečti posledních ~3 dny zpráv. Tým v krizi / se špatnou náladou: jeho střelce nebrat, proti němu spíš střely a rohy soupeře. Nový trenér nebo změna rozestavění: sezónní čísla brát opatrně.
+
+## Denní rozvrh (od 18. 12. 2026)
+- **09:47 Zprávy + poučení:** vyhodnotit včerejší tikety (každá noha zvlášť, zapsat do data/pouceni.md), přečíst zprávy (sekce výše), uložit data/zpravy/<den>.md. Nic neposílat, jen v threadu 2–3 věty.
+- **16:12 Tikety dne:** 2–3 tikety s kurzem ~4–5 ze zápasů od 17:00 (sekce „Tikety s kurzem 4–5“), krátce.
+- **19:12 Kontrola sestav:** u tiketů z 16:12 zkontrolovat oficiální sestavy (2 zdroje). Když hráč nehraje v základu, napsat náhradní nohu. Když je vše OK, jedna věta.
+- GitHub (backtest.yml) dál přepočítává kalibraci 3× denně.
