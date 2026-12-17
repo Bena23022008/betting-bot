@@ -415,6 +415,7 @@ def main():
             "table": table_rows,
             "players": players_rows,
             "reasons": reasons,
+            "bookmaker": {k: (odds_by_idx.get(i) or {}).get(k) for k in ("book", "url", "slips")},
             "analysis": analysis,
             "h2h": h2h_rows,
             "tips": tips,

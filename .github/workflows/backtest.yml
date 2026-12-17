@@ -31,6 +31,9 @@ jobs:
       - name: Fotbal
         if: always()
         run: python -m bot.backtest_props
+      - name: Rohy a karty (týmy)
+        if: always()
+        run: python -m bot.backtest_teams
       - name: Uložit (větev data)
         if: always()
         run: scripts/save_data.sh backtest site/backtest_*.md site/calib_*.json
