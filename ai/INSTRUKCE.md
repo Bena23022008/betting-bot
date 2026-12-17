@@ -149,3 +149,16 @@ Podle vyhodnocení tipů 13.–15. 12. (uživatel: „co průměrně vychází n
 6. **Korelace v Bet Builderu:** nohy ze stejného zápasu spolu souvisí (stejný hráč střely + na bránu, výhra favorita + góly). Kurz Bet Builderu je nižší než součin – psát „asi“, nepočítat šanci jako součin nezávislých nohou a nedávat jednoho hráče do více tiketů, pokud to jde.
 7. **Sestavy:** hráčské tipy jen po potvrzené sestavě (2 zdroje), v poháru počítat s rotací.
 8. **Bet Buildery (uživatel 16. 12.):** skládat z kombinace střel na bránu, střel, rohů, karet a faulů – „cokoliv z toho, ale nejlepší“. U každého zápasu vzít nohy s nejvyšší úspěšností (sezóna + posledních 5 + soupeř) a reálným kurzem z Betana. Rohy/karty/fauly brát jen jako „více než“ s velkou rezervou nebo u hráče s faulem v ≥ 80 % startů; týmová „méně než“ jen výjimečně (viz bod 2).
+
+## Tikety s kurzem 4–5 (od 17. 12. 2026, má přednost před pravidlem 5 tiketů a jistotami)
+Uživatel 17. 12.: „sóla jsou za 100 Kč k ničemu, chci tikety s kurzem 3 až 7, ideálně kolem 4–5, ať je to sranda“.
+1. **Výstup = 2–3 tikety denně**, každý celkový kurz **3,5–6 (cíl 4–5)**, stejný vklad. Sóla a „jistoty“ za 1,2–1,3 už neposílat.
+2. **Složení:** 3–4 nohy po ~1,45–1,75, **každá noha z jiného zápasu** (nezávislé, kurz = součin). Bet Builder z jednoho zápasu jen jako 1 noha.
+   Jeden hráč nejvýš v jednom tiketu.
+3. **Nohy:** hlavně střely hráčů (1+ SnB hlavního střelce, 2+ SnB, 3+ střely objemového střelce), gól jen u top střelce favorita.
+   Každá noha musí mít hodnotu: kalibrovaná šance × nejlepší kurz > 1,05. Šanci tiketu napsat poctivě (součin, typicky 20–25 %, tj. vyjde asi 1 z 4–5).
+4. **Tři sázkovky:** uživatel má **Betano, Tipsport, Fortuna**. U každé nohy uvést, kde je kurz nejvyšší, a tiket postavit u sázkovky, kde vyjde nejlíp.
+5. **Načasování:** uživatel sází večer a kolem 16–17 h, přes den ne. Tikety skládat hlavně ze zápasů s výkopem **od 17:00**.
+   Kandidáty poslat dřív, finální tiket po potvrzených sestavách (~45 min před prvním výkopem tiketu).
+6. **Zprávy piš krátce a jednoduše** (uživatel: „piš to jednodušeji, ať to nemusím číst“): tiket, nohy s kurzem, celkový kurz, jedna věta proč. Žádné dlouhé rozbory.
+7. Dál platí: potvrzené sestavy ve 2 zdrojích, žádné poháry s rotací, žádní střelci outsidera, CLV a vyhodnocení každého tipu.
