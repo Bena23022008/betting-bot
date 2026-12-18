@@ -41,3 +41,4 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 ## 18. 12. 2026
 - Bayern více než 1,5 karty prohrálo (0 karet) a shodilo tikety 15 a 4,5. Dominující favorit doma = málo karet → nesázet „favorit více karet“.
 - Střelci 1+ SnB (Ghedjemis, Díaz, Füllkrug, Esposito) 4/4. Karty méně než 4,5 u favorita 2/2. Rohy 4/4.
+- Uživatel 18. 12.: karty „méně než“ výborné (vše vyšlo), na karty „více než“ pozor – většinou riskantní. Preferuj karty méně; karty více jen výjimečně (nízká linie, oba týmy ≥90 %).
