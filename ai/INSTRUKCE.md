@@ -224,3 +224,14 @@ Model = průměr „co tým získá“ + „co soupeř povolí“ (celá sezóna
 - **Fauly:** výrazný favorit = méně faulů (favorit pod 12,5 faulu 70 %, fauly celkem pod 24,5 67 %); vyrovnaný zápas = víc faulů (celkem 22+ 73 %).
 - **Ligy:** Bundesliga má málo faulů (celkem 22+ jen 42 %, pod 24,5 80 %), Süper Lig hodně (22+ 85 %, 24+ 73 %). Ve všech ligách platí efekt favorita výše.
 - Vyrovnaný zápas (favorit < 45 %): týmové střely a rohy model trefuje, výhoda není – tam hledat spíš karty a fauly „více“.
+
+## Simulace tiketů (noční zpětný test 18. 12. 2026, 2 sezóny, každý den nejlepší nohy z různých zápasů)
+Skutečná úspěšnost tiketů složených podle našich pravidel (data/backtest/backtest_tymy.md, sekce „Simulace tiketů“):
+- Favorit dominuje (rohy/střely/na bránu favorita s kurzem ≤ 1,5), 4 nohy po ~1,45–1,8: vyšlo 27 % (férový kurz ~3,7); 3 nohy: 35 % (~2,9).
+- Karty/fauly „více“ ve vyrovnaných zápasech, 4 nohy: vyšlo 45 % (~2,2); 3 nohy 60 %.
+- Mix obou, 4 nohy po ~1,45–1,8: vyšlo 32 % (férový kurz ~3,2).
+**Doporučení pro tiket s kurzem 4–5:**
+1. **4 nohy po ~1,45–1,65** z různých zápasů je nejlepší cesta (3 nohy na kurz 4–5 potřebují nohy po ~1,7, což jsou slabší sázky).
+2. **Míchat dva typy:** 2 nohy „favorit dominuje“ (jeho rohy, střely na bránu, střely hráčů favorita) + 1–2 nohy „karty/fauly ve vyrovnaném zápase“. Typy na sobě nezávisí, tiket je stabilnější.
+3. Tiket má hodnotu, jen když nabízený celkový kurz je **vyšší než férový** (u 4 noh ~3,2–3,7). Když sázkovka nabízí na stejné nohy jen ~3, nesázet – vypisuje vyšší hranici (např. favorit nad 6,5 rohu místo 4,5). Vždy porovnej hranici sázkovky s tou z testu.
+4. Simulace používá pevné hranice (např. favorit 5+ rohů), reálná hranice u sázkovky bývá jiná → šanci počítej pro hranici, kterou sázkovka opravdu nabízí.
