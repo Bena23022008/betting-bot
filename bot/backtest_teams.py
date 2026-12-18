@@ -111,6 +111,7 @@ def run(games):
     hist = defaultdict(lambda: {"home": [], "away": []})  # (sezóna:liga, tým) -> zápasy {"f<k>": získáno, "a<k>": povoleno}
     lg = defaultdict(lambda: defaultdict(list))  # liga -> stat -> hodnoty na tým
     refs = defaultdict(list)
+    legs = []  # (den, zápas, trh, p modelu, výsledek, síla favorita) pro simulaci tiketů
     n_obs = 0
 
     def m_avg(rows, key):
@@ -162,6 +163,7 @@ def run(games):
                     pn = prob(lambda mu, kk: nb_cdf(mu, r, kk), lam, k, side)
                     acc.add(mk, f"{mname} · NB(r={r})", pn, hit)
                     if mname.startswith("A"):
+                        legs.append((g["dt"].date().isoformat(), f"{g['key']}:{g['h']}", mk, pn, hit, pf))
                         for sname, cond in situ:
                             if cond:
                                 s_ = seg[(mk, sname)]
@@ -180,7 +182,51 @@ def run(games):
         if g["ref"] and g["v"]["y"][0] is not None:
             refs[g["ref"]].append(g["v"]["y"][0] + g["v"]["y"][1])
     print(f"pozorování: {n_obs}")
-    return acc, seg, n_obs
+    return acc, seg, n_obs, legs
+
+
+SIM_SETS = {
+    "favorit dominuje (rohy/střely/na bránu favorita, kurz favorita ≤ 1,5)":
+        lambda mk, pf: pf >= 0.65 and mk.startswith("Favorit") and ("rohy" in mk or "rohů" in mk or "střel" in mk or "bránu" in mk),
+    "karty/fauly ve vyrovnaném zápase": lambda mk, pf: 0 < pf < 0.45 and ("Žluté celkem 3+" in mk or "Žluté celkem 4+" in mk
+                                                                         or "Fauly celkem 22+" in mk),
+    "mix obou": lambda mk, pf: (pf >= 0.65 and mk.startswith("Favorit") and ("rohů" in mk or "bránu" in mk or "střel" in mk))
+                               or (0 < pf < 0.45 and ("Žluté celkem 3+" in mk or "Žluté celkem 4+" in mk)),
+}
+
+
+def simulate(legs, seg_rate):
+    """Každý den: z kandidátů vybere n nejlepších noh z různých zápasů. seg_rate = skutečná úspěšnost typu nohy
+    (z celého testu) jako realistická šance; vrací úspěšnost tiketů a férový kurz."""
+    by_day = defaultdict(list)
+    for d, gid, mk, pn, hit, pf in legs:
+        by_day[d].append((gid, mk, pn, hit, pf))
+    out = []
+    for sname, cond in SIM_SETS.items():
+        for n in (2, 3, 4):
+            for lo, hi, lab in ((0.55, 0.70, "nohy ~1,45–1,8"), (0.70, 0.90, "nohy ~1,1–1,45")):
+                tick, wins, pexp = 0, 0, 0.0
+                for d, cands in by_day.items():
+                    pool = sorted((c for c in cands if cond(c[1], c[4]) and lo <= seg_rate.get((c[1], c[4] >= 0.65), c[2]) < hi),
+                                  key=lambda c: -c[2])
+                    used, pick = set(), []
+                    for c in pool:
+                        if c[0] not in used:
+                            used.add(c[0]); pick.append(c)
+                        if len(pick) == n:
+                            break
+                    if len(pick) < n:
+                        continue
+                    tick += 1
+                    wins += all(c[3] for c in pick)
+                    pe = 1.0
+                    for c in pick:
+                        pe *= seg_rate.get((c[1], c[4] >= 0.65), c[2])
+                    pexp += pe
+                if tick >= 20:
+                    out.append(f"- {sname} | {n} nohy, {lab}: tiketů {tick}, vyšlo {wins / tick * 100:.0f} % "
+                               f"(čekáno {pexp / tick * 100:.0f} %) → férový kurz tiketu ~{tick / max(1, wins):.1f}")
+    return out
 
 
 def report(acc, seg, n_obs):
@@ -208,8 +254,16 @@ def report(acc, seg, n_obs):
 
 def main():
     games = load()
-    acc, seg, n = run(games)
+    acc, seg, n, legs = run(games)
     txt = report(acc, seg, n)
+    # realistická šance typu nohy = skutečná úspěšnost trhu v situaci (favorit ≥ 65 % ano/ne)
+    tot = defaultdict(lambda: [0, 0])
+    for d, gid, mk, pn, hit, pf in legs:
+        t = tot[(mk, pf >= 0.65)]
+        t[0] += 1; t[1] += hit
+    rate = {k: h / n_ for k, (n_, h) in tot.items() if n_ >= 50}
+    txt += "\n## Simulace tiketů (nohy z různých zápasů téhož dne, šance = skutečná úspěšnost typu nohy)\n"
+    txt += "\n".join(simulate(legs, rate)) + "\n"
     os.makedirs("site", exist_ok=True)
     open("site/backtest_tymy.md", "w", encoding="utf-8").write(txt)
     print(txt)
