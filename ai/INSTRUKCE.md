@@ -243,3 +243,8 @@ Skutečná úspěšnost tiketů složených podle našich pravidel (data/backtes
 - Nohy s 80–85 % mají kurzy ~1,15–1,35, takže tiket na ~4–5 potřebuje víc noh (5–7, každá z jiného zápasu). Šanci tiketu napiš poctivě.
 - **„Méně než“ je stejně v pořádku jako „více než“** (uživatel 18. 12.). Rozhoduje jen statistika ≥ 80–85 %. Ze zpětného testu drží: jasný favorit → žluté celkem pod 5,5 (84 %); Bundesliga fauly celkem pod 24,5 (80 %); outsider pod 4,5 rohu (75 %, jen s rezervou nebo vyšší hranicí). Rohy celkem „pod“ model přeceňuje → jen když konkrétní data obou týmů dávají ≥ 85 % (např. Fiorentina venku pod 10,5 v 8/8).
 - U každé nohy uveď hlavní číslo (např. „12/16 startů, doma 7/8“), ne výhodu v procentech.
+
+## Poučení před každým tiketem (od 18. 12. 2026, uživatel: „vždycky se poučuj a podle toho stav dál“)
+- Před stavbou tiketu přečti `data/pouceni.md` a `data/bilance.md` (větev data).
+- Každou nohu porovnej s poučeními. Když noha jde proti poučení, vyhoď ji nebo vysvětli, proč tentokrát neplatí.
+- 18. 12.: „Favorit více než X karet“ prohrálo (Bayern 0 karet). Karty „více“ dávej jen do vyrovnaných zápasů. U dominujícího favorita dávej spíš „méně karet“ nebo jeho rohy. Střelci 1+ na bránu hlavních útočníků v základu (4/4) zůstávají základ.
