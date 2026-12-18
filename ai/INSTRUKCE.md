@@ -241,4 +241,5 @@ Skutečná úspěšnost tiketů složených podle našich pravidel (data/backtes
 - Noha na tiket jen když statistika drží: hráč ≥ 80–85 % startů (např. 13/16, 14/17; uživatel 18. 12.: „spíš to dej na 80–85 %“) a stejný směr doma/venku i u soupeře; týmová noha ≥ 80–85 % v relevantním rozdělení (doma/venku, favorit/vyrovnaný).
 - Kurz slouží jen k tomu, aby tiket vyšel na ~4–5 a aby se vybrala nejlepší sázkovka. Pravidlo „p × kurz > 1,05“ už není podmínka, jen poznámka.
 - Nohy s 80–85 % mají kurzy ~1,15–1,35, takže tiket na ~4–5 potřebuje víc noh (5–7, každá z jiného zápasu). Šanci tiketu napiš poctivě.
+- **„Méně než“ je stejně v pořádku jako „více než“** (uživatel 18. 12.). Rozhoduje jen statistika ≥ 80–85 %. Ze zpětného testu drží: jasný favorit → žluté celkem pod 5,5 (84 %); Bundesliga fauly celkem pod 24,5 (80 %); outsider pod 4,5 rohu (75 %, jen s rezervou nebo vyšší hranicí). Rohy celkem „pod“ model přeceňuje → jen když konkrétní data obou týmů dávají ≥ 85 % (např. Fiorentina venku pod 10,5 v 8/8).
 - U každé nohy uveď hlavní číslo (např. „12/16 startů, doma 7/8“), ne výhodu v procentech.
