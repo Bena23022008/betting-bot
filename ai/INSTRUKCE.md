@@ -217,3 +217,10 @@ Model = průměr „co tým získá“ + „co soupeř povolí“ (celá sezóna
 - V tips.json má každý zápas `bookmaker` = {book, url, slips}. `url` = odkaz na zápas u sázkovky, `slips` = odkazy/kódy na tiket pro jednotlivé sázky (když je sázkovka dává).
 - Tiket posílej co nejkratší: „🎟️ Tiket 1 – kurz X“ a pod tím jen nohy jako odkazy: `[Hráč 1+ SnB @1,55](odkaz)`. Když existuje odkaz na tiket (`slips`), použij ho; jinak odkaz na zápas (`url`). Žádné dlouhé důvody, max 1 krátká věta na tiket.
 - Odkaz, který otevře celý hotový tiket najednou, umí jen sázkovka sama (sdílení tiketu ve svém účtu) – nevymýšlej ho. Když odkaz chybí, napiš jen sázkovku a zápas.
+
+## Týmové fauly, střely a střely na bránu (noční zpětný test 18. 12. 2026, data/backtest/backtest_tymy.md)
+- **Hlavní poznatek:** průměrový model (útok + obrana) ve všech 9 ligách **podceňuje dominanci výrazného favorita** (kurz ≤ ~1,5): favorit 14+ střel 80 % (model 58 %), favorit 5+ na bránu 78 % (model 58 %), 6+ na bránu 65 %, střely celkem 22+ 84 %, na bránu celkem 8+ 77 %, outsider pod 10,5 střely 65 %, outsider pod 3,5 na bránu 64 %.
+  → U zápasů s výrazným favoritem ber u jeho týmových statistik šanci **o ~15–20 b. vyšší** než průměry. Sázkovky to ale vědí taky – noha jen když kurz pořád dává hodnotu.
+- **Fauly:** výrazný favorit = méně faulů (favorit pod 12,5 faulu 70 %, fauly celkem pod 24,5 67 %); vyrovnaný zápas = víc faulů (celkem 22+ 73 %).
+- **Ligy:** Bundesliga má málo faulů (celkem 22+ jen 42 %, pod 24,5 80 %), Süper Lig hodně (22+ 85 %, 24+ 73 %). Ve všech ligách platí efekt favorita výše.
+- Vyrovnaný zápas (favorit < 45 %): týmové střely a rohy model trefuje, výhoda není – tam hledat spíš karty a fauly „více“.
