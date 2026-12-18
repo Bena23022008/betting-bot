@@ -37,3 +37,7 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - NHL 1/2: ✅ Boston – St. Louis více než 6,5 gólu (3:5, 8 gólů). ❌ Seattle vyhraje vč. prodloužení – Columbus vyhrál 4:3 v prodloužení (Knies). Outsider ML s výhodou 13 % je hod mincí; NHL je teď vypnuté, při návratu brát ML jen s potvrzeným brankářem.
 - Bet buildery Konferenční liga (mimo výběr): týmové nohy vyšly (Monaco 6:0 → 3+ góly ✅, Atalanta 4:0 ✅, Freiburg 3:0 ✅). Krstović nehrál v základu (Scamacca 2 góly) – varování „jen když hraje od začátku“ bylo správně. Ajax: útočník Tolu vyloučen v 5. min → hráčské nohy Ajaxu ztracené. Getafe vyhrálo 2:1 v Amsterdamu.
 - Nové pravidlo: v pohárech s rotací stavět nohy hlavně z týmových trhů favorita (góly/rohy), hráčské nohy až po sestavě. Ligue 1 má pauzu do 2. 1. – francouzské nohy nedávat.
+
+## 18. 12. 2026
+- Bayern více než 1,5 karty prohrálo (0 karet) a shodilo tikety 15 a 4,5. Dominující favorit doma = málo karet → nesázet „favorit více karet“.
+- Střelci 1+ SnB (Ghedjemis, Díaz, Füllkrug, Esposito) 4/4. Karty méně než 4,5 u favorita 2/2. Rohy 4/4.
