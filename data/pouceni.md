@@ -32,3 +32,8 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 ## 2026-12-16 (vyhodnoceno 17. 12. z reportů zápasů; PitchAPI zatím bez dat)
 - 2026-12-16 – Velký tiket (3 pohárové zápasy, 11 noh) nevyšel: Mateta (Crystal Palace, 9 změn v sestavě) i Isak (Liverpool, 7 hráčů odpočívalo) v Ligovém poháru nenastoupili v základu; McTominay vyloučen (Napoli – Fiorentina 1:1, pen. 4:5) – v domácím poháru hráčské nohy nikdy bez potvrzené sestavy a velký tiket z 11 noh nedávat; v pohárovém dni raději nic.
 - 2026-12-17 – v top 10 ligách se nehraje (jen Konferenční liga) – fotbalové střelce ve 13:00 nevymýšlet.
+
+## 2026-12-17 (vyhodnoceno 18. 12.)
+- NHL 1/2: ✅ Boston – St. Louis více než 6,5 gólu (3:5, 8 gólů). ❌ Seattle vyhraje vč. prodloužení – Columbus vyhrál 4:3 v prodloužení (Knies). Outsider ML s výhodou 13 % je hod mincí; NHL je teď vypnuté, při návratu brát ML jen s potvrzeným brankářem.
+- Bet buildery Konferenční liga (mimo výběr): týmové nohy vyšly (Monaco 6:0 → 3+ góly ✅, Atalanta 4:0 ✅, Freiburg 3:0 ✅). Krstović nehrál v základu (Scamacca 2 góly) – varování „jen když hraje od začátku“ bylo správně. Ajax: útočník Tolu vyloučen v 5. min → hráčské nohy Ajaxu ztracené. Getafe vyhrálo 2:1 v Amsterdamu.
+- Nové pravidlo: v pohárech s rotací stavět nohy hlavně z týmových trhů favorita (góly/rohy), hráčské nohy až po sestavě. Ligue 1 má pauzu do 2. 1. – francouzské nohy nedávat.
