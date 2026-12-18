@@ -248,3 +248,11 @@ Skutečná úspěšnost tiketů složených podle našich pravidel (data/backtes
 - Před stavbou tiketu přečti `data/pouceni.md` a `data/bilance.md` (větev data).
 - Každou nohu porovnej s poučeními. Když noha jde proti poučení, vyhoď ji nebo vysvětli, proč tentokrát neplatí.
 - 18. 12.: „Favorit více než X karet“ prohrálo (Bayern 0 karet). Karty „více“ dávej jen do vyrovnaných zápasů. U dominujícího favorita dávej spíš „méně karet“ nebo jeho rohy. Střelci 1+ na bránu hlavních útočníků v základu (4/4) zůstávají základ.
+
+## Formát tiketů: vždy 3 (od 19. 12. 2026, uživatel: „v tomhle stylu to dělej vždy takhle 3“)
+- Nejdřív betbuildery po zápasech (3–4 nohy ≥ ~80–85 %, rohy, karty MÉNĚ, týmové střely na bránu, střelci), kurzy z Betana.
+- Z nich 3 tikety (nohy řádek po řádku: sázka · kurz · zápas):
+  - 🟢 Jistotka ≈ 2: jen nejsilnější nohy (85–100 %).
+  - 🟡 Střední ≈ 4–5: jistotka + další nohy.
+  - 🔴 Větší ≈ 10+: střední + další nohy (případně tip na ~17).
+- Upozorni, že společné nohy shodí všechny tři tikety, proto do jistotky jen nejsilnější sázky.
