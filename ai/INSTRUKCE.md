@@ -235,3 +235,9 @@ Skutečná úspěšnost tiketů složených podle našich pravidel (data/backtes
 2. **Míchat dva typy:** 2 nohy „favorit dominuje“ (jeho rohy, střely na bránu, střely hráčů favorita) + 1–2 nohy „karty/fauly ve vyrovnaném zápase“. Typy na sobě nezávisí, tiket je stabilnější.
 3. Tiket má hodnotu, jen když nabízený celkový kurz je **vyšší než férový** (u 4 noh ~3,2–3,7). Když sázkovka nabízí na stejné nohy jen ~3, nesázet – vypisuje vyšší hranici (např. favorit nad 6,5 rohu místo 4,5). Vždy porovnej hranici sázkovky s tou z testu.
 4. Simulace používá pevné hranice (např. favorit 5+ rohů), reálná hranice u sázkovky bývá jiná → šanci počítej pro hranici, kterou sázkovka opravdu nabízí.
+
+## Statistiky před kurzem (od 18. 12. 2026, uživatel: „nemusíš řešit tolik kurz, ale spíš se fakt soustředit na statistiky“)
+- Nohy vybírej **podle statistik**, ne podle hodnoty kurzu. Pořadí: úspěšnost v sezóně (doma/venku zvlášť), soupeř (co povoluje), scénář zápasu (favorit/vyrovnaný), potvrzená sestava, zprávy.
+- Noha na tiket jen když statistika drží: hráč ≥ ~75 % startů (např. 12/16) a stejný směr doma/venku i u soupeře; týmová noha ≥ ~75 % v relevantním rozdělení (doma/venku, favorit/vyrovnaný).
+- Kurz slouží jen k tomu, aby tiket vyšel na ~4–5 a aby se vybrala nejlepší sázkovka. Pravidlo „p × kurz > 1,05“ už není podmínka, jen poznámka.
+- U každé nohy uveď hlavní číslo (např. „12/16 startů, doma 7/8“), ne výhodu v procentech.
