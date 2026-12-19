@@ -85,6 +85,14 @@ class Pages(unittest.TestCase):
         self.assertIn("18:00", h)
         self.assertIn("setInterval(chk,10000)", h)  # obnova každých 10 s
         self.assertNotIn('http-equiv="refresh"', h)
+        self.assertIn("id=age", h)
+        if shutil.which("node"):
+            for js in re.findall(r"<script>(.*?)</script>", h, re.S):
+                with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+                    f.write(js)
+                r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+                os.unlink(f.name)
+                self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_booking_link(self):
         p = os.path.join(self.tmp, "data", "2026-12-19", "tikety.json")
@@ -142,10 +150,13 @@ class Picks(unittest.TestCase):
 
     def test_ticket_odds_are_product(self):
         for t in M.picks(self.results)["tickets"]:
-            prod = 1.0
-            for l in t["legs"]:
-                prod *= l["price"]
-            self.assertAlmostEqual(t["odds"], prod, places=6)
+            self.assertAlmostEqual(t["odds"], M.betano_price(t["legs"]), places=6)
+
+    def test_builder_cut(self):
+        a = {"match": "A", "price": 1.5}
+        b = {"match": "B", "price": 1.5}
+        self.assertAlmostEqual(M.betano_price([a, b]), 2.25)
+        self.assertAlmostEqual(M.betano_price([a, dict(a)]), 2.25 * M.BB_CUT_PER_LEG)
 
     def test_render_tables(self):
         payload = {"picks": M.picks(self.results), "matches": [], "competitions": [], "top": [], "builders": [],
@@ -155,6 +166,14 @@ class Picks(unittest.TestCase):
         except KeyError as e:  # payload stránky se může rozšířit – test hlídá jen tabulky tiketů
             self.skipTest(f"chybí pole {e}")
         self.assertEqual(h.count("<th>Sázka</th>"), 4)  # builder + 3 tikety
+        self.assertIn("data-ko=", h)
+        for js in re.findall(r"<script>(.*?)</script>", h, re.S):
+            if shutil.which("node"):
+                with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+                    f.write(js)
+                r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+                os.unlink(f.name)
+                self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotRegex(h.split("Bet builder dne")[1].split("Bet buildery")[0], r"\d\d\.\d\d\. \d\d:\d\d")
 
 
@@ -171,6 +190,12 @@ class Validator(unittest.TestCase):
         self.assertIn("nesedí", txt)      # 1 střela není 2+
         self.assertIn("odporují", txt)    # více i méně na totéž
         self.assertIn("L9", txt)          # chybějící noha
+
+    def test_odds_typo_warning(self):
+        d = day({"L1": leg(odds=1.5), "L2": leg(odds=1.5, player="X")})
+        d["tickets"][0]["odds"] = 22.5
+        _, w = kontrola.check(d)
+        self.assertTrue(any("překlep" in x for x in w))
 
     def test_real_files(self):
         for f in sorted(os.listdir("tests/data")) if os.path.isdir("tests/data") else []:

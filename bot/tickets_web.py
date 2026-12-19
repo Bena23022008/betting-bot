@@ -151,7 +151,8 @@ li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
 </style></head><body>{nav_html("tikety")}<main>
-<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p><p id=livestatus class=live></p></div>
+<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} <span id=age data-t='{now.isoformat()}'></span> · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p><p id=livestatus class=live></p></div>
+<script>(function(){{var a=document.getElementById('age');function u(){{var m=Math.round((Date.now()-Date.parse(a.dataset.t))/60000);a.textContent=m<1?'(právě teď)':'(před '+m+' min)';a.style.color=m>20?'#ff8a8f':''}}u();setInterval(u,30000)}})();</script>
 {''.join(body)}
 <p class=muted>✅ vyšlo · ❌ nevyšlo · ⏳ čeká (žlutě průběžný stav) · 🔁 výměna podle oficiální sestavy · 🚫 vyřazeno. Rohy se doplňují večer.</p>
 </main>{live}</body></html>"""

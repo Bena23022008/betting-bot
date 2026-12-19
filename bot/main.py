@@ -201,7 +201,19 @@ def _fmt(x):
 TICKET_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Středně jistý tiket", 4.5), ("🔴 Riskantní tiket", 10.0))
 TICKET_MATCHES = 4      # kolik zápasů tvoří základ (jako 18. 12.: Frosinone, Bayern, Lecce, Antwerp)
 TICKET_FROM_HOUR = 17
-LEG_MIN_P, LEG_MIN_P_RISK = 0.75, 0.65   # uživatel sází večer → přednostně zápasy od 17:00
+LEG_MIN_P, LEG_MIN_P_RISK = 0.75, 0.65
+# Betano u bet builderu (víc noh z jednoho zápasu) kurz krátí. 19. 12. skutečné kurzy vs. součin:
+# 2 nohy 0,98–0,99, 3 nohy 0,97 (bez Nico Paze, jehož kurz spadl). → ~2 % za každou další nohu v zápase.
+BB_CUT_PER_LEG = 0.98
+
+
+def betano_price(legs):
+    """Odhad kurzu tiketu po krácení bet builderu: součin kurzů × 0,98^(další nohy ve stejném zápase)."""
+    price, per = 1.0, {}
+    for x in legs:
+        price *= x["price"]
+        per[x["match"]] = per.get(x["match"], 0) + 1
+    return price * BB_CUT_PER_LEG ** sum(n - 1 for n in per.values())   # uživatel sází večer → přednostně zápasy od 17:00
 
 
 def _kind(t):
@@ -257,13 +269,12 @@ def nested_tickets(results, leg):
 
     out, n = [], 0
     for name, target in TICKET_TARGETS:
-        price = 1.0
-        for x in seq[:n]:
-            price *= x["price"]
+        price = betano_price(seq[:n]) if n else 1.0
         while n < len(seq) and price < target * 0.95 and n < 14:
-            if price >= target * 0.85 and price * seq[n]["price"] > target * 1.3:
+            nxt = betano_price(seq[:n + 1])
+            if price >= target * 0.85 and nxt > target * 1.3:
                 break  # další noha by kurz přestřelila daleko za cíl – radši o kousek méně
-            price *= seq[n]["price"]
+            price = nxt
             n += 1
         if n < 2 or price < target * 0.8 or (out and n <= len(out[-1]["legs"])):
             continue
@@ -281,7 +292,8 @@ def picks(results):
     Jen safe tipy, které prošly kontrolou sezóny, formy i AI; tikety jen se skutečným kurzem sázkovky."""
     def leg(r, t):
         return {"match": r["match"], "kickoff": r["kickoff"], "tip": t["tip"], "odds": t["odds_txt"],
-                "real": t["real"], "hits": t["hits"], "form": t.get("form"), "p": t["strength"], "price": t["price"]}
+                "real": t["real"], "hits": t["hits"], "form": t.get("form"), "p": t["strength"], "price": t["price"],
+                "why": t.get("why") or ""}
 
     best = None
     for r in results:
