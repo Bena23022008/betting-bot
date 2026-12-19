@@ -116,30 +116,40 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           WEEKLY_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
         run: python -m bot.weekly /tmp/datawt "${{ steps.m.outputs.day }}"
+      - name: Stránka Dnešní tikety
+        if: steps.m.outputs.go == 'yes'
+        run: |
+          mkdir -p site
+          python -m bot.tickets_web /tmp/datawt site "$(TZ=Europe/Prague date +%F)"
+          cp site/tikety.html /tmp/datawt/data/tikety.html
       - name: Uložit do větve data
+        id: save
         if: steps.m.outputs.go == 'yes'
         run: |
           cd /tmp/datawt
           git config user.name "betting-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "tikety ${{ steps.m.outputs.mode }} ${{ steps.m.outputs.day }}" || { echo "nic nového"; exit 0; }
+          if git diff --cached --quiet -- . ':!data/tikety.html'; then echo "nic nového"; exit 0; fi
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
+          git commit -q -m "tikety ${{ steps.m.outputs.mode }} ${{ steps.m.outputs.day }}"
           for i in 1 2 3 4; do git push -q origin HEAD:data && exit 0; sleep $((i * 3)); git pull -q --rebase origin data || true; done
           exit 1
-      - name: Web s bilancí (poslední tipy z větve data)
-        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+      - name: Web (poslední tipy, bilance, tikety)
+        if: steps.m.outputs.go == 'yes' && (steps.save.outputs.changed == 'yes' || steps.m.outputs.mode == 'vyhodnoceni' || github.event_name == 'workflow_dispatch')
         run: |
           d=$(ls -d /tmp/datawt/data/20*/ | sort | tail -1)
           for f in final.json tips.json; do if [ -f "$d$f" ]; then cp "$d$f" site/tips.json; break; fi; done
           if [ -f site/tips.json ]; then python -c "import json; from bot import render; open('site/index.html','w',encoding='utf-8').write(render.render_html(json.load(open('site/tips.json'))))" || true; fi
+          [ -f /tmp/datawt/data/bilance.html ] && cp /tmp/datawt/data/bilance.html site/bilance.html
           ls site
       - uses: actions/configure-pages@v5
-        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+        if: steps.m.outputs.go == 'yes' && (steps.save.outputs.changed == 'yes' || steps.m.outputs.mode == 'vyhodnoceni' || github.event_name == 'workflow_dispatch')
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
-        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+        if: steps.m.outputs.go == 'yes' && (steps.save.outputs.changed == 'yes' || steps.m.outputs.mode == 'vyhodnoceni' || github.event_name == 'workflow_dispatch')
         with:
           path: site
       - uses: actions/deploy-pages@v4
-        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+        if: steps.m.outputs.go == 'yes' && (steps.save.outputs.changed == 'yes' || steps.m.outputs.mode == 'vyhodnoceni' || github.event_name == 'workflow_dispatch')
         continue-on-error: true
