@@ -281,7 +281,7 @@ Ranní úloha (9:47) po obecných zprávách projde `data/<dnes>/tikety.json` (v
 - Rozhodčí (bod 2): zpětný test (PR #4) ukázal, že průměr karet rozhodčího k přesnosti nic nepřidal → nepoužívat jako důvod nohy, jen jako poznámku.
 
 ## Živě, kurzy, týden (od 19. 12. 2026, body 1, 5, 6, 8, 10)
-- `tikety.yml` každých 15 min během zápasů posílá do Discordu ✅/❌ nohy a 💸 tip na cash-out (poslední noha po 70. min).
+- `tikety.yml` každých 5 min během zápasů posílá do Discordu ✅/❌ nohy a 💸 tip na cash-out (poslední noha po 70. min).
 - Hlídání kurzů v 17:20 navíc srovná Betano s Fortunou (jen polská Fortuna z OddsPapi; Tipsport není) a napíše 💡, když je jinde kurz o 4 %+ lepší.
 - Neděle 21:40: týdenní report + rozpočet (`data/rozpocet.json`, upozornění při prohře 30 % / 50 % měsíčního rozpočtu).
 

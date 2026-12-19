@@ -89,7 +89,7 @@ def render(root, day):
     if d2:
         body.append(_day_html(d2, f"Návrh na zítřek {nxt[8:10]}. {nxt[5:7]}."))
     return f"""<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="300"><title>Dnešní tikety</title><style>
+<meta http-equiv="refresh" content="120"><title>Dnešní tikety</title><style>
 body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#06090d;color:#e8edf3}}
 main{{max-width:900px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}} .muted,small{{color:#7d8a99}}
 .hero{{text-align:center;margin:30px 0 20px}} .hero h1{{font-size:50px;letter-spacing:2px;margin:0;font-weight:900;text-transform:uppercase}} .hero p{{margin:8px 0 0}}
@@ -101,7 +101,7 @@ li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
 </style></head><body><main>
 <nav><a href="./">⚽ Tipy</a><a href="tikety.html">🎫 Dnešní tikety</a><a href="bilance.html">📒 Bilance</a></nav>
-<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} · stránka se sama obnovuje · během zápasů se stav nohou mění každých 15 minut. Žádná záruka.</p></div>
+<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p></div>
 {''.join(body)}
 <p class=muted>✅ vyšlo · ❌ nevyšlo · ⏳ čeká (žlutě průběžný stav) · 🔁 výměna podle oficiální sestavy · 🚫 vyřazeno. Rohy se doplňují večer.</p>
 </main></body></html>"""
