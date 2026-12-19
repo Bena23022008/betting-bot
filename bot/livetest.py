@@ -37,7 +37,55 @@ def headers(method, url, extra):
             print(f"   {k}: {v}")
 
 
+def listing():
+    api = pitch.Pitch(KEY)
+    rows = []
+    for lg in pitch._cached_leagues(api):
+        try:
+            j = api.get(f"leagues/{lg['id']}/matches", status="upcoming")
+        except RuntimeError as e:
+            continue
+        for m in pitch._items(j):
+            t = str(pitch._g(m, "time_utc", "date", "kickoff", "start_time") or "")
+            if t[:10] in (os.environ.get("LIST_DAY", ""), ):
+                info = pitch._match_info(m)
+                rows.append((t, lg.get("name"), " – ".join(str(x) for x in info["teams"].values()), info["id"]))
+    for r in sorted(rows):
+        print(*r, sep=" | ")
+
+
+def capture():
+    """Počká do LIVE_AT (UTC ISO), pak N× stáhne /live a uloží do out/live_*.json (artefakt)."""
+    import time
+    from datetime import datetime, timezone
+    at = datetime.fromisoformat(os.environ["LIVE_AT"])
+    wait = (at - datetime.now(timezone.utc)).total_seconds()
+    print(f"Čekám {wait / 60:.0f} min")
+    if wait > 0:
+        time.sleep(wait)
+    api = pitch.Pitch(KEY)
+    os.makedirs("out", exist_ok=True)
+    mids = os.environ["LIVE_ID"].split(",")
+    for i in range(int(os.environ.get("LIVE_N", "8"))):
+        for mid in mids:
+            try:
+                j = api.get(f"matches/{mid}/live")
+            except RuntimeError as e:
+                print(i, mid, e)
+                continue
+            json.dump(j, open(f"out/live_{mid}_{i}.json", "w"), ensure_ascii=False, indent=1)
+            d = j.get("data") or {}
+            print(i, mid, d.get("status"), d.get("clock"), d.get("score_home"), d.get("score_away"), "stats", len(d.get("stats") or []), "events", len(d.get("events") or []), "age", d.get("age_seconds"))
+            if i == 0:
+                shape(j, maxd=6)
+        time.sleep(int(os.environ.get("LIVE_EVERY", "120")))
+
+
 def main():
+    if os.environ.get("LIST_DAY"):
+        return listing()
+    if os.environ.get("LIVE_AT"):
+        return capture()
     mid = os.environ.get("LIVE_ID")
     if not mid:
         for f in sorted(glob.glob("cache/pitchv5_m_*.json")):
