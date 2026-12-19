@@ -86,6 +86,16 @@ class Pages(unittest.TestCase):
         self.assertIn("setInterval(chk,10000)", h)  # obnova každých 10 s
         self.assertNotIn('http-equiv="refresh"', h)
 
+    def test_booking_link(self):
+        p = os.path.join(self.tmp, "data", "2026-12-19", "tikety.json")
+        d = tickets.load(p)
+        d["tickets"][0]["booking"] = "https://www.betano.cz/bookingcode/ABC123/"
+        d["tickets"][0]["odds"] = 1.91
+        tickets.save(p, d)
+        h = tickets_web.render(self.tmp, "2026-12-19")
+        self.assertIn("bookingcode/ABC123", h)
+        self.assertIn("kurz ≈ 1,91", h)
+
     def test_nav_on_every_page(self):
         self.assertIn("tikety.html", nav.nav_html("tipy"))
         self.assertIn("bilance.html", nav.nav_html("tipy"))

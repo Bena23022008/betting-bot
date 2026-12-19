@@ -94,10 +94,13 @@ def _day_html(d, title):
         r = ticket_return(t, legs)
         win = f" · vybráno {r:.0f} Kč" if t.get("cashout") is not None else (f" · výhra {r:.0f} Kč" if res == "win" else "")
         emoji = {"Jistotka": "🟢", "Střední": "🟡", "Větší": "🔴"}.get(t.get("name"), "🎫")
+        bk = t.get("booking") or ""
+        link = (f" · <a href='{e(bk)}' target=_blank rel=noopener>otevřít v Betanu</a>"
+                if bk.startswith("https://www.betano.cz/bookingcode/") else "")
         rows = "".join(_leg_html(l, legs[l]) for l in t.get("legs") or [] if l in legs)
         rows += "".join(_leg_html(l, legs[l]) for l in t.get("removed_legs") or [] if l in legs)
         done = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("result") in ("win", "void"))
-        out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz ≈ {o} · {stake} Kč{placed}{win} {badge}"
+        out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz ≈ {str(o).replace(".", ",")} · {stake} Kč{placed}{win}{link} {badge}"
                    f"<small class='muted donecnt'> · {done}/{len(t.get('legs') or [])} noh hotovo</small></header><div class=cashhint></div><ul>{rows}</ul></section>")
     return "".join(out)
 
