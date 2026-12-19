@@ -98,16 +98,20 @@ def settle_day(root, day):
     missing = []
     for lid, leg in (data.get("legs") or {}).items():
         val = _manual(extra, leg, lid)
-        if val is None and leg.get("result") in ("win", "loss", "void"):
+        live_res = leg.get("result_src") == "živě"
+        if val is None and leg.get("result") in ("win", "loss", "void") and not live_res:
             continue
         if val is None:
             m = _find(matches, leg)
             val = _value(m, leg) if m else None
+        if val is None and live_res:
+            continue  # výsledek z živých dat zůstává, dokud nejsou oficiální statistiky
         if val is None:
             missing.append(f"{leg.get('match')}: {label(leg)}" + (" (rohy obou týmů)" if "corners" in (leg.get("market") or "") else ""))
             continue
         leg["actual"] = val if val != "void" else None
         leg["result"] = decide(leg, val)
+        leg.pop("result_src", None)
     save(path, data)
     uniq = sorted(set(missing))
     with open(os.path.join(root, "data", day, "chybi.txt"), "w", encoding="utf-8") as f:

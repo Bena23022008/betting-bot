@@ -55,6 +55,10 @@ class LiveRun(unittest.TestCase):
         extra = tickets.load(os.path.join(self.tmp, "data", "2026-12-19", "doplneni.json"))
         self.assertEqual(extra["rohy"]["Brentford – Newcastle"], [0, 4])
         self.assertEqual(tickets.load(self.path)["legs"]["L1"]["live_min"], "konec")
+        legs = tickets.load(self.path)["legs"]
+        self.assertTrue(all(l.get("result") in ("win", "loss") for l in legs.values()))  # po konci hned vyhodnoceno
+        self.assertEqual(legs["L2"]["result"], "win")
+        self.assertEqual(legs["L2"].get("result_src"), "živě")
 
 
 if __name__ == "__main__":

@@ -121,6 +121,12 @@ def run(root, day, send=True):
             leg["live_min"] = "konec" if finished else minute_of[key]
             over = (leg.get("side") or "over") == "over"
             done = val > float(leg.get("line") or 0.5)
+            final = finished and (last.get(key) or {}).get("minute", 0) >= 88
+            if not leg.get("result") and (done or final):
+                # „více než“ přes hranici = vyšlo napořád, „méně než“ přes hranici = prohra; jinak až po konci zápasu
+                leg["result"] = "win" if done == over else "loss"
+                leg["actual"] = val
+                leg["result_src"] = "živě"
             tag = f"{lid}:{'win' if over else 'loss'}"
             if done and tag not in state["sent"]:
                 state["sent"].append(tag)
