@@ -57,6 +57,7 @@ jobs:
           mkdir -p cache
           if git fetch -q --depth 1 origin data; then
             for f in calib_fotbal.json calib_nhl.json; do git show "FETCH_HEAD:data/backtest/$f" > "cache/$f" 2>/dev/null || rm -f "cache/$f"; done
+            git show "FETCH_HEAD:data/calib_legs.json" > cache/calib_legs.json 2>/dev/null || rm -f cache/calib_legs.json
           fi
           ls cache/calib_* 2>/dev/null || true
       - name: Statistiky, kurzy a tipy
@@ -80,6 +81,9 @@ jobs:
       - uses: actions/configure-pages@v5
         if: ${{ !inputs.test }}
         continue-on-error: true
+      - name: Přidat bilanci tiketů na web
+        if: ${{ !inputs.test }}
+        run: git fetch -q --depth 1 origin data && git show FETCH_HEAD:data/bilance.html > site/bilance.html || rm -f site/bilance.html
       - uses: actions/upload-pages-artifact@v3
         if: ${{ !inputs.test }}
         with:

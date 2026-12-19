@@ -1,0 +1,145 @@
+name: Tikety – sestavy, kurzy, bilance
+
+on:
+  schedule:
+    - cron: "*/30 13-21 * * *"   # kontrola oficiálních sestav (14:00–22:30 Praha, každých 30 min)
+    - cron: "7,22,37,52 14-22 * * *"  # živé sledování tiketů (každých 15 min během zápasů)
+    - cron: "20 16 * * *"        # hlídání kurzů 17:20 Praha (OddsPapi, ~4 dotazy)
+    - cron: "15 21 * * *"        # vyhodnocení + bilance 22:15 Praha (před večerní kontrolou ve vlákně)
+    - cron: "50 22 * * *"        # znovu 23:50 Praha (pozdní zápasy)
+    - cron: "10 6 * * *"         # ráno 7:10 Praha (dohnat včerejšek)
+    - cron: "40 20 * * 0"        # neděle 21:40 Praha: týdenní report + rozpočet do Discordu
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Co spustit"
+        type: choice
+        options: [vyhodnoceni, sestavy, kurzy, tyden, live]
+        default: vyhodnoceni
+      day:
+        description: "Den (YYYY-MM-DD), prázdné = dnešek (ráno včerejšek)"
+        default: ""
+      send:
+        description: "Posílat změny do Discordu"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tikety
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Režim a den
+        id: m
+        run: |
+          mode="${{ inputs.mode }}"
+          if [ -z "$mode" ]; then
+            case "${{ github.event.schedule }}" in
+              "20 16 * * *") mode=kurzy ;;
+              "40 20 * * 0") mode=tyden ;;
+              "7,22,37,52 14-22 * * *") mode=live ;;
+              "15 21 * * *"|"50 22 * * *"|"10 6 * * *") mode=vyhodnoceni ;;
+              *) mode=sestavy ;;
+            esac
+          fi
+          day="${{ inputs.day }}"
+          if [ -z "$day" ]; then
+            if [ "${{ github.event.schedule }}" = "10 6 * * *" ]; then day=$(TZ=Europe/Prague date -d yesterday +%F); else day=$(TZ=Europe/Prague date +%F); fi
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"; echo "day=$day" >> "$GITHUB_OUTPUT"
+          git fetch -q --depth 1 origin data
+          if git cat-file -e "FETCH_HEAD:data/$day/tikety.json" 2>/dev/null || [ "$mode" = vyhodnoceni ] || [ "$mode" = tyden ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; echo "Žádné tikety na $day"; fi
+          echo "režim $mode, den $day"
+      - name: Větev data
+        if: steps.m.outputs.go == 'yes'
+        run: git worktree add -q -B data /tmp/datawt FETCH_HEAD
+      - name: Cache odehraných zápasů
+        if: steps.m.outputs.go == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: af-${{ github.run_id }}
+          restore-keys: af-
+      - name: Kontrola sestav
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'sestavy'
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          PITCH_MAX_REQ: "200"
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          LINEUP_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
+        run: python -m bot.lineupcheck /tmp/datawt "${{ steps.m.outputs.day }}"
+      - name: Živé sledování
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'live'
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          PITCH_MAX_REQ: "120"
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          LIVE_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
+        run: python -m bot.live /tmp/datawt "${{ steps.m.outputs.day }}"
+      - name: Hlídání kurzů
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'kurzy'
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ODDS_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
+        run: python -m bot.oddswatch /tmp/datawt "${{ steps.m.outputs.day }}"
+      - name: Stáhnout odehrané zápasy a vyhodnotit
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          PITCH_MAX_REQ: "300"
+        run: |
+          python -c "import os; from bot import pitch; pitch.sync(os.environ['PITCHAPI_KEY'])" || echo "sync selhal, vyhodnocuji z cache"
+          for f in /tmp/datawt/data/*/tikety.json; do
+            d=$(basename "$(dirname "$f")")
+            python -m bot.settle /tmp/datawt "$d"
+          done
+          mkdir -p site
+          python -m bot.bilance_web /tmp/datawt site
+          cp site/bilance.html /tmp/datawt/data/bilance.html
+      - name: Týdenní report
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'tyden'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          WEEKLY_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
+        run: python -m bot.weekly /tmp/datawt "${{ steps.m.outputs.day }}"
+      - name: Uložit do větve data
+        if: steps.m.outputs.go == 'yes'
+        run: |
+          cd /tmp/datawt
+          git config user.name "betting-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "tikety ${{ steps.m.outputs.mode }} ${{ steps.m.outputs.day }}" || { echo "nic nového"; exit 0; }
+          for i in 1 2 3 4; do git push -q origin HEAD:data && exit 0; sleep $((i * 3)); git pull -q --rebase origin data || true; done
+          exit 1
+      - name: Web s bilancí (poslední tipy z větve data)
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+        run: |
+          d=$(ls -d /tmp/datawt/data/20*/ | sort | tail -1)
+          for f in final.json tips.json; do if [ -f "$d$f" ]; then cp "$d$f" site/tips.json; break; fi; done
+          if [ -f site/tips.json ]; then python -c "import json; from bot import render; open('site/index.html','w',encoding='utf-8').write(render.render_html(json.load(open('site/tips.json'))))" || true; fi
+          ls site
+      - uses: actions/configure-pages@v5
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'vyhodnoceni'
+        continue-on-error: true

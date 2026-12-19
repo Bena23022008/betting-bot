@@ -76,6 +76,9 @@ jobs:
       - uses: actions/configure-pages@v5
         if: steps.data.outputs.sent == 'no' || inputs.force
         continue-on-error: true
+      - name: Přidat bilanci tiketů na web
+        if: ${{ steps.data.outputs.sent == 'no' || inputs.force }}
+        run: git fetch -q --depth 1 origin data && git show FETCH_HEAD:data/bilance.html > site/bilance.html || rm -f site/bilance.html
       - uses: actions/upload-pages-artifact@v3
         if: steps.data.outputs.sent == 'no' || inputs.force
         with:

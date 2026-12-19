@@ -167,7 +167,7 @@ def _market_index(markets):
 _DEBUG = {"left": 4}
 
 
-def fetch(key, matches, day):
+def fetch(key, matches, day, all_books=False):
     """matches: zápasy cílového dne (league / fduk_div, home, away, date).
     Vrací {index zápasu: {"book": název, "prices": {(typ, perioda, čára, výsledek): kurz}}} a zprávu do logu."""
     api = Odds(key)
@@ -187,7 +187,7 @@ def fetch(key, matches, day):
     tids = sorted(set(tmap.values()))
     result = {}
     for slug, bname in books:
-        if len(result) == len(matches):
+        if len(result) == len(matches) and not all_books:
             break  # všechny zápasy už mají kurzy, další sázkovka by jen pálila dotazy
         fixtures = []
         for i in range(0, len(tids), 5):
@@ -198,7 +198,7 @@ def fetch(key, matches, day):
                 continue
             fixtures += data if isinstance(data, list) else data.get("data", [])
         for idx, m in enumerate(matches):
-            if idx in result:
+            if idx in result and not all_books:
                 continue
             tid = tmap.get(m.get("_lid"))
             fx = _find_fixture(fixtures, m, tid, parts)
@@ -227,6 +227,10 @@ def fetch(key, matches, day):
                         prices[meta] = float(pl["price"])
                         if pl.get("betslip"):
                             slips["|".join(map(str, meta))] = pl["betslip"]
+            if (prices or pprices) and idx in result:
+                result[idx].setdefault("other_books", {})[bname.replace(" CZ", "")] = prices
+                print(f"      srovnání: {bname} {len(prices)} kurzů")
+                continue
             if prices or pprices:
                 # odkaz na zápas u sázkovky (fixturePath) a případné odkazy na tiket (betslip) pro jednotlivé sázky
                 result[idx] = {"book": bname.replace(" CZ", ""), "prices": prices, "players": pprices,
