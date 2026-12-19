@@ -86,8 +86,10 @@ def render_html(payload):
 
     def _pick_table(title, legs, odds_txt, prob):
         rows = "".join(
-            f"<tr><td>{i}</td><td><b>{escape(x['tip'])}</b></td><td>{escape(x['match'])}</td>"
-            f"<td>{_hm(x['kickoff'])}</td><td>{escape(x.get('form') or '–')}</td><td>{escape(str(x['hits']))}</td>"
+            f"<tr data-ko='{escape(x['kickoff'])}'><td>{i}</td><td><b title='{escape(x.get('why') or '')}'>{escape(x['tip'])}</b>"
+            + (f"<br><small>{escape(x['why'])}</small>" if x.get("why") else "") +
+            f"</td><td>{escape(x['match'])}</td>"
+            f"<td class='ko'>{_hm(x['kickoff'])}</td><td>{escape(x.get('form') or '–')}</td><td>{escape(str(x['hits']))}</td>"
             f"<td>{escape(str(x['odds']))}{'' if x['real'] else ' <small>odh.</small>'}</td></tr>"
             for i, x in enumerate(legs, 1))
         return (f"<h2>{title} <span class='pickodds'>· kurz ~{escape(odds_txt)} · šance ~{prob:.0%}</span></h2>"
@@ -103,7 +105,7 @@ def render_html(payload):
     if picks_html:
         picks_html = (picks_html +
                       "<p class='muted' style='font-size:13px'>Forma = poslední zápasy (5 u hráčů, 10 u týmů), Vyšlo = celá sezóna. Každý další tiket obsahuje celý předchozí. "
-                      "Šance je odhad ze statistik. „odh.“ = odhad kurzu, ne Betano. U karet Betano počítá i červené. Žádná záruka.</p>")
+                      "Šance je odhad ze statistik. Kurz tiketu počítá s tím, že Betano bet builder (víc sázek z jednoho zápasu) o ~2 % za nohu krátí. ⏱ = zápas už začal. „odh.“ = odhad kurzu, ne Betano. U karet Betano počítá i červené. Žádná záruka.</p>")
 
     cards = []
     for m in payload["matches"]:
@@ -198,6 +200,7 @@ th{{color:#7d8a99;font-weight:600;font-size:12px;text-transform:uppercase;letter
 .bb{{color:#ffd479}} .warn{{background:#2a2212;border-radius:12px;padding:10px 14px;color:#ffd479}}
 @media(max-width:900px){{.halves{{grid-template-columns:1fr}} .hero h1{{font-size:34px}}}}
 </style></head><body>{nav_html("tipy")}<main>
+<script>addEventListener('DOMContentLoaded',function(){{var n=Date.now();document.querySelectorAll('tr[data-ko]').forEach(function(r){{var k=Date.parse(r.dataset.ko);if(k&&k<n){{r.style.opacity=.55;var c=r.querySelector('.ko');if(c)c.textContent='⏱ '+c.textContent}}}})}});</script>
 <div class="hero"><h1>Tipy a rozbory</h1>
 <p class="muted">Tipy na {escape(payload.get("day_label", ""))} · aktualizováno {gen:%d.%m.%Y %H:%M} · {escape(", ".join(payload["competitions"]))}</p></div>
 {warn}

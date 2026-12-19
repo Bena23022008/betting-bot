@@ -83,6 +83,14 @@ def check(d):
             if key in seen and l.get("side") != legs[seen[key]].get("side"):
                 errs.append(f"Tiket {name}: {seen[key]} a {i} si odporují (více i méně na totéž).")
             seen.setdefault(key, i)
+        if t.get("odds") and ids and not miss:
+            prod = 1.0
+            for i in ids:
+                if (legs[i] or {}).get("result") != "void":
+                    prod *= float(legs[i].get("odds") or 1)
+            r = float(t["odds"]) / prod
+            if r < 0.75 or r > 1.1:
+                warns.append(f"Tiket {name}: zadaný kurz {t['odds']} je {r:.0%} součinu noh ({prod:.2f}) – překlep, nebo se kurzy hodně pohnuly?")
         if t.get("stake") is not None and float(t["stake"]) <= 0:
             errs.append(f"Tiket {name}: vklad musí být kladný.")
     return errs, warns
