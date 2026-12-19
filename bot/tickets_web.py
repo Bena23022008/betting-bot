@@ -134,7 +134,7 @@ def _day_html(d, title):
 
 
 def _live_table(d):
-    """Tabulka „Právě se hraje“: každá sázka jen jednou, jen zápasy, které teď běží."""
+    """Tabulka „Právě se hraje“: každá sázka jen jednou, jen běžící zápasy, seskupené po zápasech."""
     e = html.escape
     lm = d.get("live_matches") or {}
     legs = d.get("legs") or {}
@@ -143,23 +143,30 @@ def _live_table(d):
         emoji = {"Jistotka": "🟢", "Střední": "🟡", "Větší": "🔴"}.get(t.get("name"), "🎫")
         for l in t.get("legs") or []:
             on.setdefault(l, []).append(emoji)
-    rows = []
+    groups = {}
     for lid, leg in legs.items():
         m = lm.get(leg.get("match"))
         if not m or m.get("minute") == "konec" or leg.get("removed") or lid not in on:
             continue
+        groups.setdefault(leg.get("match"), []).append((lid, leg))
+    if not groups:
+        return ""
+    rows = []
+    for match in sorted(groups, key=lambda k: (str(groups[k][0][1].get("kickoff")), k)):
+        m = lm[match]
         stav = f"{m.get('minute')} {m.get('score')}"
         if m.get("corners"):
             stav += f" · rohy {m['corners'][0]}:{m['corners'][1]}"
         if m.get("cards"):
             stav += f" · karty {m['cards'][0]}:{m['cards'][1]}"
-        icon = ICON.get(leg.get("result"), "⏳")
-        rows.append(f"<tr data-lid='{e(lid)}'><td>{icon}</td><td><b>{e(label(leg))}</b></td><td class=muted>{e(leg.get('match') or '')}</td>"
-                    f"<td>🔴 {e(stav)}</td><td class=now><div class=prog>{_bar(leg)}</div></td><td style='white-space:nowrap'>{''.join(on[lid])}</td></tr>")
-    if not rows:
-        return ""
-    return ("<h2>🔴 Právě se hraje</h2><section class=t style='overflow-x:auto'><table class=livetab><thead><tr><th></th><th>Sázka</th><th>Zápas</th>"
-            "<th>Stav</th><th>Teď</th><th>Tikety</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></section>")
+        rows.append(f"<tr class=mrow><td colspan=4><b>{e(match)}</b> <span class=mstate>🔴 {e(stav)}</span></td></tr>")
+        for lid, leg in groups[match]:
+            bar = _bar(leg)
+            icon = ICON.get(leg.get("result"), "✅" if "splněno" in bar else "⏳")
+            rows.append(f"<tr data-lid='{e(lid)}'><td>{icon}</td><td><b>{e(label(leg))}</b></td>"
+                        f"<td class=now><div class=prog>{bar}</div></td><td style='white-space:nowrap'>{''.join(on[lid])}</td></tr>")
+    return ("<h2>🔴 Právě se hraje</h2><section class=t style='overflow-x:auto'><table class=livetab><thead><tr><th></th><th>Sázka</th>"
+            "<th>Teď</th><th>Tikety</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></section>")
 
 
 def render(root, day):
@@ -205,7 +212,7 @@ li.win b{{color:#7ee2a8}} small.state{{color:#9fb0c3;margin-left:6px}} small.sta
 .prog{{display:flex;align-items:center;gap:10px;margin-top:6px}} .bar{{position:relative;flex:1;max-width:340px;height:8px;background:#1a2430;border-radius:99px;overflow:hidden}}
 .bar i{{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3b9bff;transition:width .6s}} .bar s{{position:absolute;top:0;bottom:0;width:2px;background:#06090d}}
 .bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}} .donetag{{color:#22c55e}}
-.livetab{{width:100%;border-collapse:collapse}} .livetab th,.livetab td{{text-align:left;padding:7px 8px;border-bottom:1px solid #1a2430;vertical-align:middle}} .livetab th{{color:#8aa0b4;font-weight:600;font-size:13px}} .livetab .now{{min-width:160px}} .livetab .prog{{margin:0}}
+.livetab{{width:100%;border-collapse:collapse}} .livetab th,.livetab td{{text-align:left;padding:7px 8px;border-bottom:1px solid #1a2430;vertical-align:middle}} .livetab th{{color:#8aa0b4;font-weight:600;font-size:13px}} .livetab .now{{min-width:160px}} .livetab .prog{{margin:0}} .livetab .mrow td{{background:#111a24;padding-top:10px;border-bottom:1px solid #22303f}} .mstate{{color:#ff8a95;font-weight:700;margin-left:8px}}
 .cashhint:empty{{display:none}} .cashhint{{background:#2a2212;color:#ffd479;border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
