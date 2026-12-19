@@ -12,6 +12,9 @@ on:
       tikety:
         description: "Test tiketů: vyhodnoceni / sestavy / kurzy (bez Discordu, bez ukládání)"
         default: ""
+      live:
+        description: "Test živých dat PitchAPI: id zápasu nebo 'auto'"
+        default: ""
       teams:
         description: "Týmy kod:jméno oddělené čárkou (rohy, karty, fauly z football-data.co.uk)"
         default: ""
@@ -76,3 +79,9 @@ jobs:
             live) LIVE_SEND=0 LIVE_NOW="${DAY}T20:30:00+00:00" python -m bot.live /tmp/datawt "$DAY" ;;
             tyden) python -m bot.weekly /tmp/datawt "$DAY" ;;
           esac
+      - name: Test živých dat
+        if: ${{ inputs.live != '' }}
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          LIVE_ID: ${{ inputs.live != 'auto' && inputs.live || '' }}
+        run: python -m bot.livetest
