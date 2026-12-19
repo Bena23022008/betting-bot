@@ -4,11 +4,13 @@ Píše Claude každý večer po zápasech (od 18. 12. 2026). Vklad ~100 Kč na t
 
 ## 18. 12. 2026 (pátek)
 
-| Tiket | Kurz | Vsazeno | Výsledek |
-|---|---|---|---|
-| Velký tiket | ~15 | ano | ❌ (1 noha z 12) |
-| Střední | ~4,5 | ? | ❌ (1 noha z 8) |
-| Bezpečný | ~2,4 | ? | ✅ |
+| Tiket | Kurz | Vsazeno | Výsledek | Vráceno |
+|---|---|---|---|---|
+| Velký tiket (se střelci) | ~15 | 200 Kč | 💰 vybráno předčasně (pak by padl na Bayern kartách) | 230 Kč (+30) |
+| Střední | ~4,5 | 100 Kč | ❌ (1 noha z 8) | 0 (−100) |
+| Bezpečný | ~2,4 | 200 Kč | ✅ | 480 Kč (+280) |
+
+Den celkem: vsazeno 500 Kč, vráceno 710 Kč, **zisk +210 Kč** (údaje od uživatele).
 
 Nohy:
 - ✅ Frosinone více než 4,5 rohu (5)

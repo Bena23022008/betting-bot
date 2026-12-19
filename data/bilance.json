@@ -1,0 +1,96 @@
+{
+ "avg_odds": 7.56,
+ "n_tickets": 3,
+ "wins": 2,
+ "stake": 500.0,
+ "return": 710.0,
+ "profit": 210.0,
+ "roi": 0.42,
+ "curve": [
+  [
+   "2026-12-18",
+   210.0
+  ]
+ ],
+ "by_league": {
+  "Serie A": {
+   "n": 5,
+   "hits": 5
+  },
+  "Bundesliga": {
+   "n": 5,
+   "hits": 4
+  },
+  "Pro League": {
+   "n": 2,
+   "hits": 2
+  }
+ },
+ "by_ticket": {
+  "Jistotka": {
+   "n": 1,
+   "wins": 1,
+   "profit": 280.0
+  },
+  "Střední": {
+   "n": 1,
+   "wins": 0,
+   "profit": -100.0
+  },
+  "Větší": {
+   "n": 1,
+   "wins": 1,
+   "profit": 30.0
+  }
+ },
+ "tickets": [
+  {
+   "day": "2026-12-18",
+   "name": "Jistotka",
+   "odds": 2.41,
+   "result": "win",
+   "stake": 200.0,
+   "placed": true
+  },
+  {
+   "day": "2026-12-18",
+   "name": "Střední",
+   "odds": 4.5,
+   "result": "loss",
+   "stake": 100.0,
+   "placed": true
+  },
+  {
+   "day": "2026-12-18",
+   "name": "Větší",
+   "odds": 15.77,
+   "result": "cashout",
+   "stake": 200.0,
+   "placed": true
+  },
+  {
+   "day": "2026-12-19",
+   "name": "Jistotka",
+   "odds": 2.11,
+   "result": null,
+   "stake": 300.0,
+   "placed": true
+  },
+  {
+   "day": "2026-12-19",
+   "name": "Střední",
+   "odds": 4.78,
+   "result": null,
+   "stake": 200.0,
+   "placed": true
+  },
+  {
+   "day": "2026-12-19",
+   "name": "Větší",
+   "odds": 11.6,
+   "result": null,
+   "stake": 200.0,
+   "placed": true
+  }
+ ]
+}
