@@ -1,0 +1,75 @@
+"""Spolehlivé „hodiny“ pro tikety: GitHub plánované běhy (cron) někdy hodiny nechodí (19. 12. vůbec).
+Tenhle skript běží v jednom jobu až ~5,8 h a sám ve správnou chvíli spouští tikety.yml (workflow_dispatch):
+ - živě každých 5 min, ale jen když běží (nebo za chvíli začne) zápas z dnešních tiketů,
+ - sestavy každých 30 min 14:00–22:30 Praha,
+ - kurzy 17:20, vyhodnocení 22:15 a 23:50 Praha.
+Použití (v Actions): GH_TOKEN, GITHUB_REPOSITORY, CLOCK_HOURS → python -m bot.clock
+"""
+import json
+import os
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+REPO = os.environ.get("GITHUB_REPOSITORY", "Bena23022008/betting-bot")
+TOKEN = os.environ.get("GH_TOKEN", "")
+API = "https://api.github.com"
+
+
+def _req(method, path, body=None, raw=False):
+    req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body else None,
+                                 headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github.raw+json" if raw else "application/vnd.github+json",
+                                          "User-Agent": "betting-bot-clock"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read()
+    return data
+
+
+def dispatch(mode, day):
+    try:
+        _req("POST", f"/repos/{REPO}/actions/workflows/tikety.yml/dispatches", {"ref": "main", "inputs": {"mode": mode, "day": day}})
+        print(f"{datetime.now(timezone.utc):%H:%M} → tikety.yml {mode} {day}", flush=True)
+    except Exception as e:  # noqa: BLE001 – hodiny nesmí spadnout
+        print(f"  ! dispatch {mode}: {e}", flush=True)
+
+
+def kickoffs(day):
+    try:
+        d = json.loads(_req("GET", f"/repos/{REPO}/contents/data/{day}/tikety.json?ref=data", raw=True))
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for leg in (d.get("legs") or {}).values():
+        try:
+            out.append(datetime.fromisoformat(str(leg.get("kickoff")).replace("Z", "+00:00")))
+        except ValueError:
+            pass
+    return sorted(set(out))
+
+
+def main():
+    hours = float(os.environ.get("CLOCK_HOURS", "5.8"))
+    end = datetime.now(timezone.utc) + timedelta(hours=hours)
+    ko_cache, ko_at = [], None
+    while datetime.now(timezone.utc) < end:
+        now = datetime.now(timezone.utc)
+        prague = now + timedelta(hours=1)  # zimní čas
+        day = prague.date().isoformat()
+        if ko_at is None or (now - ko_at).total_seconds() > 1800:
+            ko_cache, ko_at = kickoffs(day), now
+            print(f"{now:%H:%M} výkopy dnes: {[k.strftime('%H:%M') for k in ko_cache]}", flush=True)
+        hm = (prague.hour, prague.minute)
+        if prague.minute % 30 == 0 and 14 <= prague.hour <= 22:
+            dispatch("sestavy", day)
+        elif hm == (17, 20):
+            dispatch("kurzy", day)
+        elif hm in ((22, 15), (23, 50)):
+            dispatch("vyhodnoceni", day)
+        elif prague.minute % 5 == 2 and any(k - timedelta(minutes=5) <= now <= k + timedelta(minutes=130) for k in ko_cache):
+            dispatch("live", day)
+        # počkat na další celou minutu
+        time.sleep(max(1, 60 - datetime.now(timezone.utc).second))
+
+
+if __name__ == "__main__":
+    main()

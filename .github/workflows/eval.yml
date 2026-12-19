@@ -15,21 +15,25 @@ on:
       live:
         description: "Test živých dat PitchAPI: id zápasu nebo 'auto' nebo 'list:YYYY-MM-DD' nebo 'cap:ISO-UTC|id1,id2'"
         default: ""
+      hodiny:
+        description: "Spustit hodiny pro tikety (počet hodin, max 5.8) – náhrada za nespolehlivý cron"
+        default: ""
       teams:
         description: "Týmy kod:jméno oddělené čárkou (rohy, karty, fauly z football-data.co.uk)"
         default: ""
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
-  group: tips
+  group: ${{ inputs.hodiny != '' && 'hodiny' || (inputs.live != '' && 'livecap' || 'tips') }}
   cancel-in-progress: false
 
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ startsWith(inputs.live, 'cap:') && 350 || 20 }}
+    timeout-minutes: ${{ (startsWith(inputs.live, 'cap:') || inputs.hodiny != '') && 355 || 20 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,6 +46,7 @@ jobs:
           key: af-${{ github.run_id }}
           restore-keys: af-
       - name: Stáhnout nově odehrané zápasy
+        if: ${{ inputs.hodiny == '' && inputs.live == '' }}
         env:
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
           PITCH_MAX_REQ: "300"
@@ -92,8 +97,14 @@ jobs:
             *) LIVE_ID="$LIVE_ARG" python -m bot.livetest ;;
           esac
       - name: Uložit živá data
-        if: ${{ startsWith(inputs.live, 'cap:') }}
+        if: ${{ always() && startsWith(inputs.live, 'cap:') }}
         uses: actions/upload-artifact@v4
         with:
           name: live-capture
           path: out/
+      - name: Hodiny pro tikety
+        if: ${{ inputs.hodiny != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOCK_HOURS: ${{ inputs.hodiny }}
+        run: python -m bot.clock
