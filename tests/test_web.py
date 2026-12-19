@@ -272,4 +272,5 @@ class LiveTable(unittest.TestCase):
         self.assertIn("rohy 4:1 · karty 1:0", h)
         self.assertIn("🟢🔴", h)
         self.assertIn("✅ splněno", h)                          # L1 už 4 ze 3,5
+        self.assertEqual(h.count("class=mrow"), 1)              # zápas A – B jen jednou nahoře
         self.assertEqual(tickets_web._live_table({"legs": {}, "tickets": []}), "")
