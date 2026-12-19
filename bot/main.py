@@ -199,7 +199,7 @@ def _fmt(x):
 
 
 def picks(results):
-    """Doporučení dne: nejlepší bet builder (jeden zápas) a 2 tikety přes víc zápasů.
+    """Doporučení dne: nejlepší bet builder (jeden zápas) a 3 tikety přes víc zápasů.
     Jen safe tipy, které prošly kontrolou sezóny, formy i AI; tikety jen se skutečným kurzem sázkovky."""
     def leg(r, t):
         return {"match": r["match"], "kickoff": r["kickoff"], "tip": t["tip"], "odds": t["odds_txt"],
@@ -228,7 +228,8 @@ def picks(results):
             pool.append(leg(r, t))
     pool.sort(key=lambda x: (not x["real"], -x["p"], x["kickoff"]))
     tickets = []
-    for name, part in (("Jistější tiket", pool[:3]), ("Odvážnější tiket", pool[3:6])):
+    for name, part in (("🟢 Jistý tiket", pool[:3]), ("🟡 Středně jistý tiket", pool[3:6]),
+                       ("🔴 Riskantní tiket", pool[6:10])):
         if len(part) < 2:
             continue
         prob, price = 1.0, 1.0
