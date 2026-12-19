@@ -9,7 +9,7 @@ Použití:  python -m bot.kontrola data/2026-12-19/tikety.json
 Vypíše seznam problémů; skončí kódem 1, jen když je chyba vážná (stránka by byla rozbitá).
 """
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 from .tickets import load
 
@@ -93,6 +93,16 @@ def check(d):
                 warns.append(f"Tiket {name}: zadaný kurz {t['odds']} je {r:.0%} součinu noh ({prod:.2f}) – překlep, nebo se kurzy hodně pohnuly?")
         if t.get("stake") is not None and float(t["stake"]) <= 0:
             errs.append(f"Tiket {name}: vklad musí být kladný.")
+    now = datetime.now(timezone.utc)
+    for key, m in (d.get("live_matches") or {}).items():
+        if m.get("minute") == "konec" or not m.get("at"):
+            continue
+        try:
+            age = (now - datetime.fromisoformat(m["at"])).total_seconds() / 60
+        except ValueError:
+            continue
+        if 20 < age < 180:
+            warns.append(f"{key}: živý stav je {age:.0f} min starý – běží živé sledování?")
     return errs, warns
 
 

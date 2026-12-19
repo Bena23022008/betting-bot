@@ -236,3 +236,17 @@ class JavaScript(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StaleLive(unittest.TestCase):
+    def test_old_live_state_warns(self):
+        from datetime import datetime, timedelta, timezone
+        from bot import kontrola
+        old = (datetime.now(timezone.utc) - timedelta(minutes=40)).isoformat(timespec="seconds")
+        fresh = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        d = {"legs": {}, "tickets": [], "live_matches": {"A – B": {"minute": "60'", "at": old},
+                                                           "C – D": {"minute": "10'", "at": fresh},
+                                                           "E – F": {"minute": "konec", "at": old}}}
+        _, w = kontrola.check(d)
+        self.assertEqual([x for x in w if "starý" in x], [w for w in w if w.startswith("A – B")])
+        self.assertEqual(len([x for x in w if "starý" in x]), 1)
