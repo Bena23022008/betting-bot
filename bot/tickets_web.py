@@ -11,7 +11,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
-from .tickets import label, load, ticket_odds, ticket_result
+from .tickets import label, load, ticket_odds, ticket_result, ticket_return
 
 ICON = {"win": "✅", "loss": "❌", "void": "↩️"}
 
@@ -57,11 +57,12 @@ def _day_html(d, title):
     out = [f"<h2>{e(title)}</h2>"]
     for t in d.get("tickets") or []:
         res = ticket_result(t, legs)
-        badge = {"win": "<span class='badge win'>VYŠLO</span>", "loss": "<span class='badge loss'>NEVYŠLO</span>"}.get(res, "<span class='badge open'>ČEKÁ</span>")
+        badge = "<span class='badge win'>VYBRÁNO</span>" if t.get("cashout") is not None else {"win": "<span class='badge win'>VYŠLO</span>", "loss": "<span class='badge loss'>NEVYŠLO</span>"}.get(res, "<span class='badge open'>ČEKÁ</span>")
         stake = t.get("stake") or 100
         o = ticket_odds(t, legs)
         placed = " · vsazeno" if t.get("placed") else ""
-        win = f" · výhra {stake * o:.0f} Kč" if res == "win" else ""
+        r = ticket_return(t, legs)
+        win = f" · vybráno {r:.0f} Kč" if t.get("cashout") is not None else (f" · výhra {r:.0f} Kč" if res == "win" else "")
         emoji = {"Jistotka": "🟢", "Střední": "🟡", "Větší": "🔴"}.get(t.get("name"), "🎫")
         rows = "".join(_leg_html(l, legs[l]) for l in t.get("legs") or [] if l in legs)
         rows += "".join(_leg_html(l, legs[l]) for l in t.get("removed_legs") or [] if l in legs)

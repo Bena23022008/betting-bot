@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 from .bilance_web import collect
 from .notify import post_text
-from .tickets import category, load, ticket_odds, ticket_result
+from .tickets import category, load, ticket_odds, ticket_result, ticket_return
 
 DEFAULT_BUDGET = 3000
 
@@ -21,12 +21,11 @@ def money(days):
     stake = ret = 0.0
     for d in days:
         for t in d.get("tickets") or []:
-            res = ticket_result(t, d["legs"])
-            if res is None or t.get("placed") is False:
+            r = ticket_return(t, d["legs"])
+            if r is None or t.get("placed") is False:
                 continue
-            s = float(t.get("stake") or 100)
-            stake += s
-            ret += s * ticket_odds(t, d["legs"]) if res == "win" else 0
+            stake += float(t.get("stake") or 100)
+            ret += r
     return stake, ret - stake
 
 

@@ -12,7 +12,7 @@ import os
 import sys
 from collections import defaultdict
 
-from .tickets import category, label, load, ticket_odds, ticket_result
+from .tickets import category, label, load, ticket_odds, ticket_result, ticket_return
 
 K = 10            # síla „předchozí víry“: s málo nohama se šance mění jen málo
 MIN_FLAG = 8      # od kolika noh se kategorie může označit „vyhýbat se“
@@ -67,27 +67,28 @@ def summary(days):
                 x[1] += leg["result"] == "win"
         day_profit, settled = 0.0, False
         for t in d.get("tickets") or []:
-            res = ticket_result(t, legs)
+            res = "cashout" if t.get("cashout") is not None else ticket_result(t, legs)
             o = ticket_odds(t, legs)
             stake = float(t.get("stake") or 100)
+            r = ticket_return(t, legs)
             tickets.append({"day": d["day"], "name": t.get("name"), "odds": o, "result": res, "stake": stake,
                             "placed": t.get("placed")})
             if res is None or t.get("placed") is False:
                 continue
             settled = True
-            ret = stake * o if res == "win" else 0.0
+            ret = r
             total_stake += stake
             total_ret += ret
             day_profit += ret - stake
             y = by_name[t.get("name") or "?"]
             y[0] += 1
-            y[1] += res == "win"
+            y[1] += ret > stake
             y[2] += ret - stake
         if settled:
             curve.append((d["day"], round((curve[-1][1] if curve else 0) + day_profit, 2)))
-    placed = [t for t in tickets if t["result"] in ("win", "loss") and t.get("placed") is not False]
+    placed = [t for t in tickets if t["result"] in ("win", "loss", "cashout") and t.get("placed") is not False]
     avg_odds = round(sum(t["odds"] for t in placed) / len(placed), 2) if placed else None
-    return {"avg_odds": avg_odds, "n_tickets": len(placed), "wins": sum(t["result"] == "win" for t in placed),
+    return {"avg_odds": avg_odds, "n_tickets": len(placed), "wins": sum(t["result"] in ("win", "cashout") for t in placed),
             "stake": round(total_stake, 2), "return": round(total_ret, 2), "profit": round(total_ret - total_stake, 2),
             "roi": round((total_ret - total_stake) / total_stake, 3) if total_stake else None,
             "curve": curve, "by_league": {k: {"n": v[0], "hits": v[1]} for k, v in by_league.items()},
@@ -150,14 +151,16 @@ def render(days, summ, cal, budget_txt=""):
         items = []
         for t in d.get("tickets") or []:
             res = ticket_result(t, legs)
-            mark = {"win": "✅", "loss": "❌"}.get(res, "⏳")
+            mark = "💰" if t.get("cashout") is not None else {"win": "✅", "loss": "❌"}.get(res, "⏳")
             lines = "".join(
                 f"<li>{ {'win': '✅', 'loss': '❌', 'void': '↩️'}.get((legs.get(l) or {}).get('result'), '⏳') } "
                 f"{e(label(legs.get(l) or {}))} · {e(str((legs.get(l) or {}).get('odds') or ''))} · <span class=muted>{e((legs.get(l) or {}).get('match') or '')}</span>"
                 + (f" <small>(skutečnost {legs[l]['actual']})</small>" if (legs.get(l) or {}).get("actual") is not None else "") + "</li>"
                 for l in t.get("legs") or [])
             items.append(f"<details><summary>{mark} <b>{e(t.get('name') or t.get('id'))}</b> · kurz {ticket_odds(t, legs)}"
-                         + (" · nevsazeno" if t.get("placed") is False else "") + f"</summary><ul>{lines}</ul></details>")
+                         + (" · nevsazeno" if t.get("placed") is False else "")
+                         + (f" · vybráno {t['cashout']:.0f} Kč" if t.get("cashout") is not None else "")
+                         + (f" · vyplaceno {t['payout']:.0f} Kč" if t.get("payout") is not None else "") + f"</summary><ul>{lines}</ul></details>")
         days_html.append(f"<h3>{d['day'][8:10]}. {d['day'][5:7]}. {d['day'][:4]}</h3>" + "".join(items))
     roi = f"{100 * summ['roi']:+.2f} %".replace(".", ",") if summ["roi"] is not None else "–"
     avg = f"{summ['avg_odds']:.2f}".replace(".", ",") if summ.get("avg_odds") else "–"
@@ -212,7 +215,7 @@ details{{background:#0e141b;border:1px solid #1a2430;border-radius:10px;margin:6
 <table><tr><th>Typ</th><th>Vyšlo</th><th>Úspěšnost</th><th>Čekali jsme</th><th>Oprava</th><th></th></tr>{rows_cat}</table>
 <h2>Podle ligy</h2><table><tr><th>Liga</th><th>Vyšlo</th><th>Úspěšnost</th></tr>{rows_lg}</table>
 <h2>Tikety po dnech</h2>{''.join(days_html)}
-<p class=muted>Zisk počítá vklad {int(summ['tickets'][0]['stake']) if summ['tickets'] else 100} Kč na tiket a součin kurzů (Betano u builderu kurz trochu snižuje). Žádná záruka.</p>
+<p class=muted>Zisk počítá skutečné vklady a skutečně vyplacené/vybrané částky (💰 = předčasně vybráno). Kde výplatu neznáme, počítá se součin kurzů. Žádná záruka.</p>
 </section></main></body></html>"""
 
 
