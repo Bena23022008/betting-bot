@@ -268,6 +268,10 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
 
 ## Soubor tikety.json – povinně ke každým tiketům (od 19. 12. 2026)
 Kdykoliv pošleš tikety (16:12 úloha i vlákno s uživatelem), ulož je i strojově do `data/<den>/tikety.json` (větev data).
+**Tikety se posílají na web** (uživatel 19. 12.: „chci abys ty tikety posílal na tu web stránku“): hned po uložení
+`tikety.json` spusť `tikety.yml` ručně (`gh api -X POST repos/Bena23022008/betting-bot/actions/workflows/tikety.yml/dispatches -f ref=main -f 'inputs[mode]=sestavy' -f 'inputs[day]=<den>'`),
+počkej na doběhnutí (~1–2 min) a do chatu pošli hlavně odkaz https://bena23022008.github.io/betting-bot/tikety.html
++ krátký výpis (sázka · kurz · zápas). Návrh na zítřek se na stránce ukáže taky (sekce „Návrh na zítřek“). Discord je vypnutý.
 Formát a trhy popisuje `bot/tickets.py`. Na tom stojí čtyři automatiky (workflow `tikety.yml`):
 1. **Kontrola sestav** (každých 30 min 14:00–22:30): po oficiální sestavě nahradí hráče, který nehraje, prvním hráčem z `alt`, který hraje; jinak nohu vyřadí. Opravu pošle do Discordu. → **Ke každé hráčské noze dej 1–2 náhrady do `alt`** (stejný zápas, ≥ 80 %, s kurzem).
 2. **Hlídání kurzů** (17:20): u rohů/karet/gólů celkem porovná kurz s Betanem; kurz výrazně nahoru = varování do Discordu (trh tipu přestal věřit).
