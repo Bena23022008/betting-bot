@@ -80,7 +80,9 @@ jobs:
           PITCH_MAX_REQ: "200"
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           LINEUP_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
-        run: python -m bot.lineupcheck /tmp/datawt "${{ steps.m.outputs.day }}"
+        run: |
+          python -m bot.matchids /tmp/datawt "${{ steps.m.outputs.day }}" || echo "id zápasů se nepodařilo doplnit"
+          python -m bot.lineupcheck /tmp/datawt "${{ steps.m.outputs.day }}"
       - name: Živé sledování
         if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'live'
         env:
@@ -118,6 +120,8 @@ jobs:
         run: python -m bot.weekly /tmp/datawt "${{ steps.m.outputs.day }}"
       - name: Stránka Dnešní tikety
         if: steps.m.outputs.go == 'yes'
+        env:
+          LIVE_PROXY_URL: ${{ vars.LIVE_PROXY_URL }}
         run: |
           mkdir -p site
           python -m bot.tickets_web /tmp/datawt site "$(TZ=Europe/Prague date +%F)"

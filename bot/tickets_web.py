@@ -6,12 +6,14 @@ Stránka se sama obnovuje každých 5 minut; data obnovuje workflow tikety.yml (
 
 Použití: python -m bot.tickets_web <složka s data/> <výstupní složka webu> [den]
 """
-from .nav import nav_html
 import html
+import json
 import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
+from .live_js import JS as LIVE_JS
+from .nav import nav_html
 from .tickets import label, load, ticket_odds, ticket_result, ticket_return
 
 ICON = {"win": "✅", "loss": "❌", "void": "↩️"}
@@ -23,6 +25,29 @@ def _ko(leg):
         return (k + timedelta(hours=1)).strftime("%H:%M")  # Praha (zima)
     except ValueError:
         return ""
+
+
+def _bar(leg):
+    """Čárka postupu jako u Betana: kolik už padlo vůči hranici (např. rohy 3 z 4,5)."""
+    val = leg.get("actual") if leg.get("actual") is not None else leg.get("live")
+    try:
+        line = float(leg.get("line") or 0.5)
+    except (TypeError, ValueError):
+        return ""
+    over = (leg.get("side") or "over") == "over"
+    target = int(line) + 1  # kolik je potřeba (over) / kolik už je moc (under)
+    v = float(val) if isinstance(val, (int, float)) else 0.0
+    pct = max(0, min(100, 100 * v / target))
+    # více než: zelená roste k cíli; méně než: červená roste k hranici (čím víc, tím hůř)
+    if over:
+        cls = "ok"
+    else:
+        cls = "ok" if leg.get("result") == "win" else "bad"
+    shown = "–" if val is None else (f"{v:g}")
+    txt = f"{shown} / {str(line).replace('.', ',')}" + ("" if over else " (méně)")
+    return (f"<div class='bar {cls}' data-line='{line}' data-side='{'over' if over else 'under'}'>"
+            f"<i style='width:{pct:.0f}%'></i>{''.join(f'<s style=left:{100 * k / target:.1f}%></s>' for k in range(1, target))}"
+            f"</div><small class='bartxt'>{txt}</small>")
 
 
 def _leg_html(lid, leg):
@@ -48,8 +73,9 @@ def _leg_html(lid, leg):
     name = e(label(leg))
     if leg.get("url"):
         name = f'<a href="{e(leg["url"])}" target="_blank" rel="noopener">{name}</a>'
-    return (f"<li class='{st or ('removed' if leg.get('removed') else 'open')}'><span class=ic>{icon}</span> <b>{name}</b> · "
-            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{extra}</li>")
+    return (f"<li data-lid='{e(lid)}' class='{st or ('removed' if leg.get('removed') else 'open')}'><span class=ic>{icon}</span> <b>{name}</b> · "
+            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{extra} <small class=livetag></small>"
+            f"<div class=prog>{_bar(leg)}</div></li>")
 
 
 def _day_html(d, title):
@@ -68,8 +94,8 @@ def _day_html(d, title):
         rows = "".join(_leg_html(l, legs[l]) for l in t.get("legs") or [] if l in legs)
         rows += "".join(_leg_html(l, legs[l]) for l in t.get("removed_legs") or [] if l in legs)
         done = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("result") in ("win", "void"))
-        out.append(f"<section class=t><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz ≈ {o} · {stake} Kč{placed}{win} {badge}"
-                   f"<small class=muted> · {done}/{len(t.get('legs') or [])} noh hotovo</small></header><ul>{rows}</ul></section>")
+        out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz ≈ {o} · {stake} Kč{placed}{win} {badge}"
+                   f"<small class='muted donecnt'> · {done}/{len(t.get('legs') or [])} noh hotovo</small></header><div class=cashhint></div><ul>{rows}</ul></section>")
     return "".join(out)
 
 
@@ -89,8 +115,22 @@ def render(root, day):
         body.append("<p class=muted>Na dnešek zatím žádné tikety.</p>")
     if d2:
         body.append(_day_html(d2, f"Návrh na zítřek {nxt[8:10]}. {nxt[5:7]}."))
+    proxy = os.environ.get("LIVE_PROXY_URL", "").strip()
+    live = ""
+    if proxy and d and d.get("match_ids"):
+        legs = {lid: {k: l.get(k) for k in ("match", "market", "player", "team", "line", "side", "result")}
+                for lid, l in d["legs"].items() if not l.get("removed")}
+        tickets = [{"id": str(t.get("id")), "name": t.get("name"), "legs": t.get("legs") or []} for t in d.get("tickets") or []]
+        matches = {}
+        for l in d["legs"].values():
+            mi = (d.get("match_ids") or {}).get(l["match"])
+            if mi:
+                matches[l["match"]] = {"id": mi["id"], "kickoff": l.get("kickoff")}
+        cfg = json.dumps({"proxy": proxy, "legs": legs, "matches": matches, "tickets": tickets}, ensure_ascii=False).replace("</", "<\\/")
+        live = f"<script>window.LIVE_CFG={cfg};</script><script>{LIVE_JS}</script>"
+    refresh = "" if live else '<meta http-equiv="refresh" content="120">'
     return f"""<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="120"><title>Dnešní tikety</title><style>
+{refresh}<title>Dnešní tikety</title><style>
 body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#06090d;color:#e8edf3}}
 main{{max-width:900px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}} .muted,small{{color:#7d8a99}}
 .hero{{text-align:center;margin:30px 0 20px}} .hero h1{{font-size:50px;letter-spacing:2px;margin:0;font-weight:900;text-transform:uppercase}} .hero p{{margin:8px 0 0}}
@@ -98,13 +138,17 @@ main{{max-width:900px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}} .muted,
 nav{{display:flex;gap:18px;font-size:14px}} nav a{{color:#9fb0c3;text-decoration:none}} section.t{{background:#0e141b;border:1px solid #1a2430;border-radius:18px;margin:14px 0;padding:14px 18px}}
 section.t header{{font-size:17px;line-height:1.7}} ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:7px 0;border-top:1px solid #1a2430;line-height:1.5}}
 li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}} li.removed{{opacity:.55}} .ic{{display:inline-block;width:1.4em}}
+.prog{{display:flex;align-items:center;gap:10px;margin-top:6px}} .bar{{position:relative;flex:1;max-width:340px;height:8px;background:#1a2430;border-radius:99px;overflow:hidden}}
+.bar i{{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3b9bff;transition:width .6s}} .bar s{{position:absolute;top:0;bottom:0;width:2px;background:#06090d}}
+.bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}}
+.cashhint:empty{{display:none}} .cashhint{{background:#2a2212;color:#ffd479;border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
 </style></head><body>{nav_html("tikety")}<main>
-<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p></div>
+<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p><p id=livestatus class=live></p></div>
 {''.join(body)}
 <p class=muted>✅ vyšlo · ❌ nevyšlo · ⏳ čeká (žlutě průběžný stav) · 🔁 výměna podle oficiální sestavy · 🚫 vyřazeno. Rohy se doplňují večer.</p>
-</main></body></html>"""
+</main>{live}</body></html>"""
 
 
 def main(root, web, day=None):

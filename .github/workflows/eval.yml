@@ -12,6 +12,9 @@ on:
       tikety:
         description: "Test tiketů: vyhodnoceni / sestavy / kurzy (bez Discordu, bez ukládání)"
         default: ""
+      live:
+        description: "Test živých dat PitchAPI: id zápasu nebo 'auto' nebo 'list:YYYY-MM-DD' nebo 'cap:ISO-UTC|id1,id2'"
+        default: ""
       teams:
         description: "Týmy kod:jméno oddělené čárkou (rohy, karty, fauly z football-data.co.uk)"
         default: ""
@@ -26,7 +29,7 @@ concurrency:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: ${{ startsWith(inputs.live, 'cap:') && 350 || 20 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -76,3 +79,21 @@ jobs:
             live) LIVE_SEND=0 LIVE_NOW="${DAY}T20:30:00+00:00" python -m bot.live /tmp/datawt "$DAY" ;;
             tyden) python -m bot.weekly /tmp/datawt "$DAY" ;;
           esac
+      - name: Test živých dat
+        if: ${{ inputs.live != '' }}
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          LIVE_ARG: ${{ inputs.live }}
+        run: |
+          case "$LIVE_ARG" in
+            auto) python -m bot.livetest ;;
+            list:*) LIST_DAY="${LIVE_ARG#list:}" python -m bot.livetest ;;
+            cap:*) rest="${LIVE_ARG#cap:}"; LIVE_AT="${rest%%|*}" LIVE_ID="${rest#*|}" python -m bot.livetest ;;
+            *) LIVE_ID="$LIVE_ARG" python -m bot.livetest ;;
+          esac
+      - name: Uložit živá data
+        if: ${{ startsWith(inputs.live, 'cap:') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-capture
+          path: out/
