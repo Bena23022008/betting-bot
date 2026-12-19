@@ -1,6 +1,6 @@
 {
  "AC Milan – Como": {
-  "minute": 23,
+  "minute": 26,
   "status": "started",
   "data": {
    "match_id": "m_1zaNRf",
@@ -8,10 +8,10 @@
    "live": true,
    "clock": {
     "period": "1H",
-    "minute": 23,
+    "minute": 26,
     "added": 0,
-    "display": "23'",
-    "elapsed_seconds": 1431
+    "display": "26'",
+    "elapsed_seconds": 1611
    },
    "score_home": 0,
    "score_away": 0,
@@ -48,7 +48,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.01
+         "value": 6.02
         },
         {
          "key": "accurate_passes",
@@ -108,8 +108,8 @@
        "shirt_number": "34",
        "position_id": 33,
        "is_captain": false,
-       "status": "on_pitch",
-       "subbed_off_minute": null,
+       "status": "subbed_off",
+       "subbed_off_minute": 26,
        "subbed_on_minute": null,
        "red_card_minute": null,
        "stats": [
@@ -311,14 +311,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 12,
-         "total": 17
+         "value": 13,
+         "total": 18
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 19
+         "value": 20
         },
         {
          "key": "touches_opp_box",
@@ -861,8 +861,8 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 4,
-         "total": 6
+         "value": 5,
+         "total": 7
         },
         {
          "key": "touches",
@@ -951,7 +951,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 5.94
+         "value": 5.99
         },
         {
          "key": "accurate_passes",
@@ -1000,7 +1000,7 @@
          "key": "duel_won",
          "title": "Duels won",
          "type": "integer",
-         "value": 1
+         "value": 2
         },
         {
          "key": "duel_lost",
@@ -1012,13 +1012,24 @@
          "key": "aerials_won",
          "title": "Aerial duels won",
          "type": "fractionWithPercentage",
-         "value": 1,
-         "total": 3
+         "value": 2,
+         "total": 4
         }
        ]
       }
      ],
      "subs": [
+      {
+       "player_id": "p_4KsZ2d",
+       "name": "Fikayo Tomori",
+       "shirt_number": "23",
+       "position_id": 1,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": 26,
+       "red_card_minute": null
+      },
       {
        "player_id": "p_3qxxzQ",
        "name": "Lorenzo Torriani",
@@ -1035,17 +1046,6 @@
        "name": "Matteo Pittarella",
        "shirt_number": "37",
        "position_id": null,
-       "is_captain": false,
-       "status": "bench",
-       "subbed_off_minute": null,
-       "subbed_on_minute": null,
-       "red_card_minute": null
-      },
-      {
-       "player_id": "p_4KsZ2d",
-       "name": "Fikayo Tomori",
-       "shirt_number": "23",
-       "position_id": 1,
        "is_captain": false,
        "status": "bench",
        "subbed_off_minute": null,
@@ -1356,7 +1356,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.53
+         "value": 6.47
         },
         {
          "key": "expected_assists",
@@ -1435,14 +1435,14 @@
          "key": "duel_lost",
          "title": "Duels lost",
          "type": "integer",
-         "value": 1
+         "value": 2
         },
         {
          "key": "aerials_won",
          "title": "Aerial duels won",
          "type": "fractionWithPercentage",
          "value": 2,
-         "total": 3
+         "total": 4
         },
         {
          "key": "ground_duels_won",
@@ -1645,13 +1645,13 @@
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
          "value": 15,
-         "total": 17
+         "total": 16
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 18
+         "value": 17
         },
         {
          "key": "passes_into_final_third",
@@ -1864,7 +1864,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 5.95
+         "value": 5.92
         },
         {
          "key": "accurate_passes",
@@ -1877,7 +1877,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 15
+         "value": 16
         },
         {
          "key": "dispossessed",
@@ -1895,7 +1895,7 @@
          "key": "duel_won",
          "title": "Duels won",
          "type": "integer",
-         "value": 4
+         "value": 3
         },
         {
          "key": "duel_lost",
@@ -1907,8 +1907,8 @@
          "key": "aerials_won",
          "title": "Aerial duels won",
          "type": "fractionWithPercentage",
-         "value": 1,
-         "total": 2
+         "value": 0,
+         "total": 1
         },
         {
          "key": "ground_duels_won",
@@ -2426,14 +2426,14 @@
       "red_card_minute": null
      },
      {
-      "player_id": "p_3kcY1i",
-      "name": "Mario Gila",
-      "shirt_number": "34",
-      "position_id": 33,
+      "player_id": "p_4KsZ2d",
+      "name": "Fikayo Tomori",
+      "shirt_number": "23",
+      "position_id": 1,
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
-      "subbed_on_minute": null,
+      "subbed_on_minute": 26,
       "red_card_minute": null
      },
      {
@@ -2660,14 +2660,34 @@
      }
     ]
    },
-   "events": [],
+   "events": [
+    {
+     "type": "substitution",
+     "minute": 26,
+     "added": 0,
+     "team_id": "t_1DYf1D",
+     "player": null,
+     "assist": null,
+     "player_in": {
+      "player_id": "p_4KsZ2d",
+      "name": "Fikayo Tomori"
+     },
+     "player_out": {
+      "player_id": "p_3kcY1i",
+      "name": "Mario Gila"
+     },
+     "score_home": null,
+     "score_away": null,
+     "detail": null
+    }
+   ],
    "stats": [
     {
      "group": "Top stats",
      "key": "BallPossesion",
      "title": "Ball possession",
-     "home": "46",
-     "away": "54",
+     "home": "47",
+     "away": "53",
      "format_type": "integer"
     },
     {
@@ -2722,7 +2742,7 @@
      "group": "Top stats",
      "key": "accurate_passes",
      "title": "Accurate passes",
-     "home": "101 (83%)",
+     "home": "103 (84%)",
      "away": "120 (85%)",
      "format_type": "integerWithPercentage"
     },
@@ -2762,15 +2782,15 @@
      "group": "Passes",
      "key": "passes",
      "title": "Passes",
-     "home": "121",
-     "away": "142",
+     "home": "123",
+     "away": "141",
      "format_type": "integer"
     },
     {
      "group": "Passes",
      "key": "own_half_passes",
      "title": "Own half",
-     "home": "82",
+     "home": "84",
      "away": "63",
      "format_type": "integer"
     },
@@ -2866,8 +2886,8 @@
      "group": "Duels",
      "key": "duel_won",
      "title": "Duels won",
-     "home": "9",
-     "away": "23",
+     "home": "10",
+     "away": "22",
      "format_type": "integer"
     },
     {
@@ -2882,8 +2902,8 @@
      "group": "Duels",
      "key": "aerials_won",
      "title": "Aerial duels won",
-     "home": "3 (38%)",
-     "away": "6 (67%)",
+     "home": "4 (44%)",
+     "away": "5 (56%)",
      "format_type": "integerWithPercentage"
     },
     {
@@ -2925,8 +2945,8 @@
       "group": "Top stats",
       "key": "BallPossesion",
       "title": "Ball possession",
-      "home": "46",
-      "away": "54",
+      "home": "47",
+      "away": "53",
       "format_type": "integer"
      },
      {
@@ -2981,7 +3001,7 @@
       "group": "Top stats",
       "key": "accurate_passes",
       "title": "Accurate passes",
-      "home": "101 (83%)",
+      "home": "103 (84%)",
       "away": "120 (85%)",
       "format_type": "integerWithPercentage"
      },
@@ -3021,15 +3041,15 @@
       "group": "Passes",
       "key": "passes",
       "title": "Passes",
-      "home": "121",
-      "away": "142",
+      "home": "123",
+      "away": "141",
       "format_type": "integer"
      },
      {
       "group": "Passes",
       "key": "own_half_passes",
       "title": "Own half",
-      "home": "82",
+      "home": "84",
       "away": "63",
       "format_type": "integer"
      },
@@ -3125,8 +3145,8 @@
       "group": "Duels",
       "key": "duel_won",
       "title": "Duels won",
-      "home": "9",
-      "away": "23",
+      "home": "10",
+      "away": "22",
       "format_type": "integer"
      },
      {
@@ -3141,8 +3161,8 @@
       "group": "Duels",
       "key": "aerials_won",
       "title": "Aerial duels won",
-      "home": "3 (38%)",
-      "away": "6 (67%)",
+      "home": "4 (44%)",
+      "away": "5 (56%)",
       "format_type": "integerWithPercentage"
      },
      {
@@ -3179,8 +3199,8 @@
      }
     ]
    },
-   "fetched_at": "2026-12-19T17:25:15Z",
-   "age_seconds": 0,
+   "fetched_at": "2026-12-19T17:28:07Z",
+   "age_seconds": 6,
    "stale": false
   }
  }
