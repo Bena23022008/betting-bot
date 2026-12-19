@@ -63,6 +63,11 @@ def _state(m):
         txt += f" · rohy {m['corners'][0]}:{m['corners'][1]}"
     if m.get("cards"):
         txt += f" · karty {m['cards'][0]}:{m['cards'][1]}"
+    if live and m.get("at"):
+        try:
+            txt += f" (stav z {datetime.fromisoformat(m['at']).astimezone(PRAHA):%H:%M})"
+        except ValueError:
+            pass
     return f" <small class='state{' on' if live else ''}'>{html.escape(txt)}</small>"
 
 
