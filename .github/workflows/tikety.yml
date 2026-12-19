@@ -3,6 +3,7 @@ name: Tikety – sestavy, kurzy, bilance
 on:
   schedule:
     - cron: "*/30 13-21 * * *"   # kontrola oficiálních sestav (14:00–22:30 Praha, každých 30 min)
+    - cron: "7,22,37,52 14-22 * * *"  # živé sledování tiketů (každých 15 min během zápasů)
     - cron: "20 16 * * *"        # hlídání kurzů 17:20 Praha (OddsPapi, ~4 dotazy)
     - cron: "15 21 * * *"        # vyhodnocení + bilance 22:15 Praha (před večerní kontrolou ve vlákně)
     - cron: "50 22 * * *"        # znovu 23:50 Praha (pozdní zápasy)
@@ -13,7 +14,7 @@ on:
       mode:
         description: "Co spustit"
         type: choice
-        options: [vyhodnoceni, sestavy, kurzy, tyden]
+        options: [vyhodnoceni, sestavy, kurzy, tyden, live]
         default: vyhodnoceni
       day:
         description: "Den (YYYY-MM-DD), prázdné = dnešek (ráno včerejšek)"
@@ -49,6 +50,7 @@ jobs:
             case "${{ github.event.schedule }}" in
               "20 16 * * *") mode=kurzy ;;
               "40 20 * * 0") mode=tyden ;;
+              "7,22,37,52 14-22 * * *") mode=live ;;
               "15 21 * * *"|"50 22 * * *"|"10 6 * * *") mode=vyhodnoceni ;;
               *) mode=sestavy ;;
             esac
@@ -79,6 +81,14 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           LINEUP_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
         run: python -m bot.lineupcheck /tmp/datawt "${{ steps.m.outputs.day }}"
+      - name: Živé sledování
+        if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'live'
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          PITCH_MAX_REQ: "120"
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          LIVE_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
+        run: python -m bot.live /tmp/datawt "${{ steps.m.outputs.day }}"
       - name: Hlídání kurzů
         if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'kurzy'
         env:

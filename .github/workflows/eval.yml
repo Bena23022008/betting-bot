@@ -73,4 +73,6 @@ jobs:
             vyhodnoceni) for f in /tmp/datawt/data/*/tikety.json; do python -m bot.settle /tmp/datawt "$(basename "$(dirname "$f")")"; done; python -m bot.bilance_web /tmp/datawt site ;;
             sestavy) python -m bot.lineupcheck /tmp/datawt "$DAY" ;;
             kurzy) python -m bot.oddswatch /tmp/datawt "$DAY" ;;
+            live) LIVE_SEND=0 LIVE_NOW="${DAY}T20:30:00+00:00" python -m bot.live /tmp/datawt "$DAY" ;;
+            tyden) python -m bot.weekly /tmp/datawt "$DAY" ;;
           esac

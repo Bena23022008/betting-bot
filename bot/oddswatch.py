@@ -47,7 +47,7 @@ def watch(root, day, send=True):
     if not matches:
         print("Žádné nohy s trhem, který OddsPapi má (rohy celkem, karty celkem, góly).")
         return []
-    res = odds.fetch(key, matches, day)
+    res = odds.fetch(key, matches, day, all_books=os.environ.get("ODDS_ALL_BOOKS", "1") == "1")
     notes = []
     for lid, leg in legs.items():
         r = res.get(idx_of[leg["match"]])
@@ -60,6 +60,12 @@ def watch(root, day, send=True):
         if not now:
             continue
         was = float(leg["odds"])
+        for ob, op in (r.get("other_books") or {}).items():
+            o2 = odds.price_for(op, MARKET[leg["market"]], float(leg["line"]), leg.get("side"))
+            if o2:
+                leg.setdefault("compare", {})[ob] = o2
+                if o2 >= now * 1.04:
+                    notes.append(f"💡 {label(leg)} ({leg['match']}): {ob} má {o2} vs Betano {now} – lepší kurz jinde (pozor, Fortuna PL je polská verze).")
         ch = now / was - 1
         leg.setdefault("odds_history", []).append({"odds": now, "src": r["book"]})
         print(f"  {label(leg)} ({leg['match']}): {was} → {now} ({100 * ch:+.0f} %)")
