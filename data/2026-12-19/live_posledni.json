@@ -18811,7 +18811,7 @@
   }
  },
  "Barcelona – Real Sociedad": {
-  "minute": 51,
+  "minute": 54,
   "status": "started",
   "data": {
    "match_id": "m_1EKkEJ",
@@ -18819,10 +18819,10 @@
    "live": true,
    "clock": {
     "period": "2H",
-    "minute": 51,
+    "minute": 54,
     "added": 0,
-    "display": "51'",
-    "elapsed_seconds": 3107
+    "display": "54'",
+    "elapsed_seconds": 3287
    },
    "score_home": 3,
    "score_away": 0,
@@ -20412,19 +20412,25 @@
          "key": "expected_goals",
          "title": "Expected goals (xG)",
          "type": "double",
-         "value": 0.04
+         "value": 0.02
         },
         {
          "key": "expected_goals_non_penalty",
          "title": "xG Non-penalty",
          "type": "double",
-         "value": 0.04
+         "value": 0.02
+        },
+        {
+         "key": "expected_assists",
+         "title": "Expected assists (xA)",
+         "type": "double",
+         "value": 0.01
         },
         {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.04
+         "value": 0.03
         },
         {
          "key": "total_shots",
@@ -20488,7 +20494,7 @@
          "key": "expected_goals_on_target_variant",
          "title": "Expected goals on target (xGOT)",
          "type": "double",
-         "value": 0.47
+         "value": 0.07
         }
        ]
       },
@@ -20626,7 +20632,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 5.46
+         "value": 5.51
         },
         {
          "key": "accurate_passes",
@@ -20689,7 +20695,7 @@
          "key": "expected_goals_on_target_faced",
          "title": "xGOT faced",
          "type": "double",
-         "value": 1.85
+         "value": 1.92
         },
         {
          "key": "goals_conceded",
@@ -22500,7 +22506,7 @@
      "group": "Top stats",
      "key": "expected_goals",
      "title": "Expected goals (xG)",
-     "home": "2.53",
+     "home": "2.55",
      "away": "0.53",
      "format_type": "double"
     },
@@ -23017,7 +23023,7 @@
       "group": "Top stats",
       "key": "expected_goals",
       "title": "Expected goals (xG)",
-      "home": "0.04",
+      "home": "0.02",
       "away": "0.00",
       "format_type": "double"
      },
@@ -23263,8 +23269,8 @@
      }
     ]
    },
-   "fetched_at": "2026-12-19T21:19:06Z",
-   "age_seconds": 8,
+   "fetched_at": "2026-12-19T21:22:10Z",
+   "age_seconds": 4,
    "stale": false
   }
  }
