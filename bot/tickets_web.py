@@ -25,6 +25,28 @@ def _ko(leg):
         return ""
 
 
+def _bar(leg):
+    """Čárka postupu jako u Betana: kolik už padlo vůči hranici (např. rohy 3 z 4,5)."""
+    val = leg.get("actual") if leg.get("actual") is not None else leg.get("live")
+    try:
+        line = float(leg.get("line") or 0.5)
+    except (TypeError, ValueError):
+        return ""
+    over = (leg.get("side") or "over") == "over"
+    target = int(line) + 1  # kolik je potřeba (over) / kolik už je moc (under)
+    v = float(val) if isinstance(val, (int, float)) else 0.0
+    pct = max(0, min(100, 100 * v / target))
+    if over:
+        cls = "ok" if v >= target else "run"
+    else:
+        cls = "bad" if v >= target else ("warn" if v >= target - 1 and val is not None else "ok")
+    shown = "–" if val is None else (f"{v:g}")
+    txt = f"{shown} / {str(line).replace('.', ',')}" + ("" if over else " (méně)")
+    return (f"<div class='bar {cls}' data-line='{line}' data-side='{'over' if over else 'under'}'>"
+            f"<i style='width:{pct:.0f}%'></i>{''.join(f'<s style=left:{100 * k / target:.1f}%></s>' for k in range(1, target))}"
+            f"</div><small class='bartxt'>{txt}</small>")
+
+
 def _leg_html(lid, leg):
     e = html.escape
     st = leg.get("result")
@@ -49,7 +71,8 @@ def _leg_html(lid, leg):
     if leg.get("url"):
         name = f'<a href="{e(leg["url"])}" target="_blank" rel="noopener">{name}</a>'
     return (f"<li class='{st or ('removed' if leg.get('removed') else 'open')}'><span class=ic>{icon}</span> <b>{name}</b> · "
-            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{extra}</li>")
+            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{extra}"
+            f"<div class=prog>{_bar(leg)}</div></li>")
 
 
 def _day_html(d, title):
@@ -98,6 +121,9 @@ main{{max-width:900px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}} .muted,
 nav{{display:flex;gap:18px;font-size:14px}} nav a{{color:#9fb0c3;text-decoration:none}} section.t{{background:#0e141b;border:1px solid #1a2430;border-radius:18px;margin:14px 0;padding:14px 18px}}
 section.t header{{font-size:17px;line-height:1.7}} ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:7px 0;border-top:1px solid #1a2430;line-height:1.5}}
 li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}} li.removed{{opacity:.55}} .ic{{display:inline-block;width:1.4em}}
+.prog{{display:flex;align-items:center;gap:10px;margin-top:6px}} .bar{{position:relative;flex:1;max-width:340px;height:8px;background:#1a2430;border-radius:99px;overflow:hidden}}
+.bar i{{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3b9bff;transition:width .6s}} .bar s{{position:absolute;top:0;bottom:0;width:2px;background:#06090d}}
+.bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
 </style></head><body>{nav_html("tikety")}<main>

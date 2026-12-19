@@ -42,8 +42,8 @@ def main():
     if not mid:
         for f in sorted(glob.glob("cache/pitchv5_m_*.json")):
             d = json.load(open(f))
-            if d.get("date") == os.environ.get("LIVE_DAY", "2026-12-18"):
-                mid = f.split("_m_")[1].split(".")[0]
+            if d.get("date") == os.environ.get("LIVE_DAY", "2026-12-18") and "Bayern" in str(d.get("teams")):
+                mid = "m_" + f.split("_m_")[1].split(".")[0]
                 print("Zápas:", d.get("teams"), mid)
                 break
     api = pitch.Pitch(KEY)
