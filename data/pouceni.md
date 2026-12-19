@@ -42,3 +42,9 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Bayern více než 1,5 karty prohrálo (0 karet) a shodilo tikety 15 a 4,5. Dominující favorit doma = málo karet → nesázet „favorit více karet“.
 - Střelci 1+ SnB (Ghedjemis, Díaz, Füllkrug, Esposito) 4/4. Karty méně než 4,5 u favorita 2/2. Rohy 4/4.
 - Uživatel 18. 12.: karty „méně než“ výborné (vše vyšlo), na karty „více než“ pozor – většinou riskantní. Preferuj karty méně; karty více jen výjimečně (nízká linie, oba týmy ≥90 %).
+
+## 18. 12. – textový návrh z vyber.md (nevsazený, ranní kontrola 19. 12.)
+- ❌ Frosinone – Lazio více než 9,5 rohu (9) – o 1 roh; vsazená linie 8,5 vyšla. ✅ Bayern více než 4,5 rohu (6). ✅ Bayern – Bremen méně než 4,5 karty (0). ❌ Antwerp – Leuven méně než 5,5 karty (6).
+- Kasımpaşa – Fenerbahçe 0:0, Greenwood i Muriqi v základu; střely Greenwood/Muriqi/Ghedjemis 2+/Lautaro/Mirisola nedohledány (PitchAPI je v eval nemá).
+- Nové pravidlo: u rohů celkem ber linii o 1 níž, než ukazuje průměr (8,5 místo 9,5) – vyšší linie padají o 1 roh. Karty „méně“ jen u favorita/klidného zápasu, ne u zápasu se 6 kartami v průměru (Antwerp–Leuven).
+- Návrh ve vyber.md se lišil od vsazených tiketů v tikety.json – hodnotit podle tikety.json, vyber.md dál jen jako koncept.
