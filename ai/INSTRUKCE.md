@@ -259,6 +259,12 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
 - 18. 12.: „Favorit více než X karet“ prohrálo (Bayern 0 karet). Karty „více“ dávej jen do vyrovnaných zápasů. U dominujícího favorita dávej spíš „méně karet“ nebo jeho rohy. Střelci 1+ na bránu hlavních útočníků v základu (4/4) zůstávají základ.
 
 ## Formát tiketů: vždy 3 (od 19. 12. 2026, uživatel: „v tomhle stylu to dělej vždy takhle 3“)
+
+**Povinné srovnání se soupeřem u KAŽDÉ nohy (uživatel 19. 12.: „na tyhle věci fakt nezapomínej“):**
+- Střely / střely na bránu hráče nebo týmu → kolik jich soupeř povoluje (doma/venku) a řádek „podle soupeře“ z `eval.yml players=` (silná/střední/slabá obrana).
+- Rohy → rohy získané týmem vs. rohy, které soupeř povoluje (doma/venku).
+- Karty / fauly → fauly a karty obou týmů, vyrovnanost zápasu (kurz na výsledek); rozhodčí jen jako poznámka (test PR #4: nic nepřidal).
+- Do tikety.json i do chatu dej u každé nohy krátké „proč“ se dvěma čísly: vlastní průměr + co soupeř povoluje (např. „Leipzig doma 5,8 SnB, Dortmund venku povoluje 4,9“). Noha bez tohohle srovnání na tiket nepatří.
 - Nejdřív betbuildery po zápasech (3–4 nohy ≥ ~80–85 %, rohy, karty MÉNĚ, týmové střely na bránu, střelci), kurzy z Betana.
 - Z nich 3 tikety (nohy řádek po řádku: sázka · kurz · zápas):
   - 🟢 Jistotka ≈ 2: jen nejsilnější nohy (85–100 %).
