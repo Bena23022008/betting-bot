@@ -12,6 +12,8 @@ Se skutečným kurzem sázkovky musí safe mít p × kurz ≥ 0,97, value výhod
 """
 import math
 
+from . import selfcalib
+
 from .scorers import _strict
 
 SAFE_ODDS = (1.30, 1.60)
@@ -230,6 +232,8 @@ def analyse(m, db, up, avg, prices=None):
                 lam = (sum(vals) / n) * (fac[fk] if fk else 1.0)
                 p_pois = 1 - sum(math.exp(-lam) * lam ** i / math.factorial(i) for i in range(k))
                 p = calib(p_pois, CALIB[name]) if name in CALIB else p_pois
+                if name in selfcalib.PROPS_CAT:
+                    p = selfcalib.adjust(p, selfcalib.PROPS_CAT[name])
                 p = min(cap, p)
                 if p <= 0.05:
                     continue

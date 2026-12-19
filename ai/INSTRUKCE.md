@@ -256,3 +256,12 @@ Skutečná úspěšnost tiketů složených podle našich pravidel (data/backtes
   - 🟡 Střední ≈ 4–5: jistotka + další nohy.
   - 🔴 Větší ≈ 10+: střední + další nohy (případně tip na ~17).
 - Upozorni, že společné nohy shodí všechny tři tikety, proto do jistotky jen nejsilnější sázky.
+
+## Soubor tikety.json – povinně ke každým tiketům (od 19. 12. 2026)
+Kdykoliv pošleš tikety (16:12 úloha i vlákno s uživatelem), ulož je i strojově do `data/<den>/tikety.json` (větev data).
+Formát a trhy popisuje `bot/tickets.py`. Na tom stojí čtyři automatiky (workflow `tikety.yml`):
+1. **Kontrola sestav** (každých 30 min 14:00–22:30): po oficiální sestavě nahradí hráče, který nehraje, prvním hráčem z `alt`, který hraje; jinak nohu vyřadí. Opravu pošle do Discordu. → **Ke každé hráčské noze dej 1–2 náhrady do `alt`** (stejný zápas, ≥ 80 %, s kurzem).
+2. **Hlídání kurzů** (17:20): u rohů/karet/gólů celkem porovná kurz s Betanem; kurz výrazně nahoru = varování do Discordu (trh tipu přestal věřit).
+3. **Vyhodnocení a bilance** (22:15, 23:50, 7:10): spočítá nohy z PitchAPI (střely, na bránu, góly, karty – červená = 2, fauly), rohy chybí → `data/<den>/chybi.txt`. Uživatel čísla dopíše → zapiš do `data/<den>/doplneni.json` (`{"rohy": {"Zápas": [domácí, hosté]}, "legs": {"L7": 9}}`) a spusť `tikety.yml` mode=vyhodnoceni. Web: `bilance.html`.
+4. **Samoučení**: `data/calib_legs.json` = úspěšnost podle typu sázky. Před stavbou tiketu ji přečti: typ s příznakem „vyhýbat se“ nedávej, šanci nohy vynásob „factor“. Bot to u hráčských tipů dělá sám (`bot/selfcalib.py`).
+Každá noha: `match` (plné názvy), `home`, `away`, `league`, `kickoff` (UTC), `market`, `line`, `side`, `odds` (Betano), `p` (naše šance 0–1), `book`, u hráče `player` + `team`, u týmu `team`. Tikety: `name` (Jistotka/Střední/Větší), `legs`, `stake` 100, `placed` (true jen když uživatel řekl, že vsadil).

@@ -187,6 +187,7 @@ table a{{color:#7a3ff2}}
 .bb{{color:#ffd479}} .warn{{background:#2a2212;border-radius:8px;padding:10px 12px;color:#ffd479}}
 </style></head><body><main>
 <h1>⚽ Betting asistent</h1>
+<p><a href="bilance.html" style="color:#9d7bff">📒 Bilance tiketů (zisk, úspěšnost podle typu sázky a ligy)</a></p>
 <p class="muted">Tipy na {escape(payload.get("day_label", ""))} · aktualizováno {gen:%d.%m.%Y %H:%M} · {escape(", ".join(payload["competitions"]))}</p>
 {warn}
 <h2>🏆 Nejjistější safe tipy</h2>
