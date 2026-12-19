@@ -1,6 +1,6 @@
 """Spolehlivé „hodiny“ pro tikety: GitHub plánované běhy (cron) někdy hodiny nechodí (19. 12. vůbec).
 Tenhle skript běží v jednom jobu až ~5,8 h a sám ve správnou chvíli spouští tikety.yml (workflow_dispatch):
- - živě každých 5 min, ale jen když běží (nebo za chvíli začne) zápas z dnešních tiketů,
+ - živě každé 3 min, ale jen když běží (nebo za chvíli začne) zápas z dnešních tiketů,
  - sestavy každých 30 min 14:00–22:30 Praha,
  - kurzy 17:20, vyhodnocení 22:15 a 23:50 Praha.
 Použití (v Actions): GH_TOKEN, GITHUB_REPOSITORY, CLOCK_HOURS → python -m bot.clock
@@ -68,7 +68,7 @@ def main():
             dispatch("kurzy", day)
         elif hm in ((22, 15), (23, 50)):
             dispatch("vyhodnoceni", day)
-        elif prague.minute % 5 == 2 and any(k - timedelta(minutes=5) <= now <= k + timedelta(minutes=130) for k in ko_cache):
+        elif prague.minute % 3 == 1 and any(k - timedelta(minutes=5) <= now <= k + timedelta(minutes=130) for k in ko_cache):
             dispatch("live", day)
         # počkat na další celou minutu
         time.sleep(max(1, 60 - datetime.now(timezone.utc).second))
