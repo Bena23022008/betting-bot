@@ -124,6 +124,8 @@ jobs:
           LIVE_PROXY_URL: ${{ vars.LIVE_PROXY_URL }}
         run: |
           mkdir -p site
+          f="/tmp/datawt/data/$(TZ=Europe/Prague date +%F)/tikety.json"
+          if [ -f "$f" ]; then python -m bot.kontrola "$f" || echo "::warning::Kontrola tiketů našla chybu – viz log"; fi
           python -m bot.tickets_web /tmp/datawt site "$(TZ=Europe/Prague date +%F)"
           cp site/tikety.html /tmp/datawt/data/tikety.html
           python -m bot.bilance_web /tmp/datawt site && cp site/bilance.html /tmp/datawt/data/bilance.html || echo "bilance se nepodařila"

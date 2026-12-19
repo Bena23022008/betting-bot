@@ -2,7 +2,7 @@
 
 Ukazuje tikety dne (a návrh na zítřek, pokud už je), u každé nohy kurz, zápas, odkaz na sázkovku a stav:
 ✅ vyšlo / ❌ nevyšlo / ↩️ vráceno / ⏳ čeká (živě s průběžnou hodnotou), výměny podle sestav a pohyb kurzů.
-Stránka se sama obnovuje každých 5 minut; data obnovuje workflow tikety.yml (živě každých 15 min).
+Stránka každých 10 s zkontroluje, jestli je novější verze, a obnoví se; data obnovuje workflow tikety.yml (živě každých 15 min).
 
 Použití: python -m bot.tickets_web <složka s data/> <výstupní složka webu> [den]
 """
@@ -11,10 +11,13 @@ import json
 import os
 import sys
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from .live_js import JS as LIVE_JS
 from .nav import nav_html
 from .tickets import label, load, ticket_odds, ticket_result, ticket_return
+
+PRAHA = ZoneInfo("Europe/Prague")
 
 ICON = {"win": "✅", "loss": "❌", "void": "↩️"}
 
@@ -22,7 +25,7 @@ ICON = {"win": "✅", "loss": "❌", "void": "↩️"}
 def _ko(leg):
     try:
         k = datetime.fromisoformat(str(leg.get("kickoff")).replace("Z", "+00:00"))
-        return (k + timedelta(hours=1)).strftime("%H:%M")  # Praha (zima)
+        return k.astimezone(PRAHA).strftime("%H:%M")
     except ValueError:
         return ""
 
@@ -103,7 +106,7 @@ def render(root, day):
     d = load(os.path.join(root, "data", day, "tikety.json"))
     nxt = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
     d2 = load(os.path.join(root, "data", nxt, "tikety.json"))
-    now = datetime.now(timezone.utc) + timedelta(hours=1)
+    now = datetime.now(PRAHA)
     body = []
     if d:
         if d.get("log"):
@@ -128,7 +131,7 @@ def render(root, day):
                 matches[l["match"]] = {"id": mi["id"], "kickoff": l.get("kickoff")}
         cfg = json.dumps({"proxy": proxy, "legs": legs, "matches": matches, "tickets": tickets}, ensure_ascii=False).replace("</", "<\\/")
         live = f"<script>window.LIVE_CFG={cfg};</script><script>{LIVE_JS}</script>"
-    refresh = "" if live else '<meta http-equiv="refresh" content="120">'
+    refresh = ""  # obnovu řeší nav.REFRESH_JS (kontrola každých 10 s)
     return f"""<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {refresh}<title>Dnešní tikety</title><style>
 body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#06090d;color:#e8edf3}}
@@ -152,7 +155,7 @@ li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}
 
 
 def main(root, web, day=None):
-    day = day or (datetime.now(timezone.utc) + timedelta(hours=1)).date().isoformat()
+    day = day or datetime.now(PRAHA).date().isoformat()
     os.makedirs(web, exist_ok=True)
     with open(os.path.join(web, "tikety.html"), "w", encoding="utf-8") as f:
         f.write(render(root, day))

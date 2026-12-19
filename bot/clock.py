@@ -10,6 +10,9 @@ import os
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+PRAHA = ZoneInfo("Europe/Prague")
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "Bena23022008/betting-bot")
 TOKEN = os.environ.get("GH_TOKEN", "")
@@ -53,7 +56,7 @@ def main():
     ko_cache, ko_at = [], None
     while datetime.now(timezone.utc) < end:
         now = datetime.now(timezone.utc)
-        prague = now + timedelta(hours=1)  # zimní čas
+        prague = now.astimezone(PRAHA)
         day = prague.date().isoformat()
         if ko_at is None or (now - ko_at).total_seconds() > 1800:
             ko_cache, ko_at = kickoffs(day), now

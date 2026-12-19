@@ -22,6 +22,9 @@ result: win / loss / void / null (zatím nevyhodnoceno).  "placed": true = uživ
 import json
 import os
 import unicodedata
+from zoneinfo import ZoneInfo
+
+PRAHA = ZoneInfo("Europe/Prague")
 
 MARKET_CZ = {
     "player_sot": "hráč střely na bránu", "player_shots": "hráč střely", "player_goal": "hráč gól",
@@ -125,5 +128,5 @@ def ticket_return(t, legs):
 def add_log(data, lines):
     """Zprávy pro web (oprava sestav, pohyb kurzů, živě) – stránka tikety.html je ukazuje nahoře."""
     from datetime import datetime, timedelta, timezone
-    t = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%H:%M")
+    t = datetime.now(PRAHA).strftime("%H:%M")
     data.setdefault("log", []).extend({"t": t, "text": x} for x in lines)

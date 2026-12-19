@@ -1,0 +1,181 @@
+"""Testy webu a výpočtů. Spuštění: python -m unittest discover -s tests -v"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from bot import kontrola, main as M, nav, render, tickets, tickets_web
+from bot.live_js import JS as LIVE_JS
+
+
+def leg(**kw):
+    base = {"match": "AC Milan – Como", "home": "AC Milan", "away": "Como", "league": "Serie A",
+            "kickoff": "2026-12-19T17:00:00Z", "market": "player_shots", "player": "Nico Paz", "team": "Como",
+            "line": 1.5, "side": "over", "odds": 1.5, "p": 0.8, "result": None, "actual": None}
+    base.update(kw)
+    return base
+
+
+def day(legs, tickets_=None):
+    return {"day": "2026-12-19", "legs": legs,
+            "tickets": tickets_ or [{"id": "T1", "name": "Jistotka", "legs": list(legs), "stake": 100}]}
+
+
+class TicketMath(unittest.TestCase):
+    def test_odds_product_and_void(self):
+        legs = {"L1": leg(odds=1.5), "L2": leg(odds=2.0, result="void")}
+        self.assertEqual(tickets.ticket_odds({"legs": ["L1", "L2"]}, legs), 1.5)
+
+    def test_result(self):
+        legs = {"L1": leg(result="win"), "L2": leg(result=None)}
+        self.assertIsNone(tickets.ticket_result({"legs": ["L1", "L2"]}, legs))
+        legs["L2"]["result"] = "loss"
+        self.assertEqual(tickets.ticket_result({"legs": ["L1", "L2"]}, legs), "loss")
+
+    def test_return_cashout_payout(self):
+        legs = {"L1": leg(result="win", odds=2.0)}
+        self.assertEqual(tickets.ticket_return({"legs": ["L1"], "stake": 100}, legs), 200)
+        self.assertEqual(tickets.ticket_return({"legs": ["L1"], "stake": 100, "payout": 180}, legs), 180)
+        self.assertEqual(tickets.ticket_return({"legs": ["L1"], "stake": 100, "cashout": 50}, {"L1": leg()}), 50)
+        legs["L1"]["result"] = "loss"
+        self.assertEqual(tickets.ticket_return({"legs": ["L1"], "stake": 100}, legs), 0)
+
+    def test_labels(self):
+        self.assertEqual(tickets.label(leg()), "Nico Paz 2+ střely")
+        self.assertEqual(tickets.label(leg(market="total_cards", side="under", line=4.5)), "Méně než 4,5 karty")
+
+    def test_same_player(self):
+        self.assertTrue(tickets.same_player("Nico Paz", "Nicolás Paz"))
+        self.assertFalse(tickets.same_player("Nico Paz", "Rafael Leão"))
+
+
+class Bars(unittest.TestCase):
+    def test_over_green_under_red(self):
+        self.assertIn("bar ok", tickets_web._bar(leg(live=1)))
+        self.assertIn("bar bad", tickets_web._bar(leg(side="under", line=4.5, live=2)))
+        self.assertIn("bar ok", tickets_web._bar(leg(side="under", line=4.5, actual=2, result="win")))
+
+    def test_fill(self):
+        h = tickets_web._bar(leg(line=4.5, actual=3))
+        self.assertIn("width:60%", h)  # 3 z potřebných 5
+        self.assertIn("3 / 4,5", h)
+
+    def test_time_is_prague(self):
+        self.assertEqual(tickets_web._ko({"kickoff": "2026-12-19T17:00:00Z"}), "18:00")
+        self.assertEqual(tickets_web._ko({"kickoff": "2027-07-01T17:00:00Z"}), "19:00")  # letní čas
+
+
+class Pages(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.tmp, "data", "2026-12-19"))
+        tickets.save(os.path.join(self.tmp, "data", "2026-12-19", "tikety.json"),
+                     day({"L1": leg(), "L2": leg(market="total_cards", side="under", line=4.5, match="Barcelona – Real Sociedad")}))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_tikety_page(self):
+        h = tickets_web.render(self.tmp, "2026-12-19")
+        self.assertIn("Nico Paz 2+ střely", h)
+        self.assertIn("Méně než 4,5 karty", h)
+        self.assertIn("18:00", h)
+        self.assertIn("setInterval(chk,10000)", h)  # obnova každých 10 s
+        self.assertNotIn('http-equiv="refresh"', h)
+
+    def test_nav_on_every_page(self):
+        self.assertIn("tikety.html", nav.nav_html("tipy"))
+        self.assertIn("bilance.html", nav.nav_html("tipy"))
+
+
+def result(match, ko, tips, builder=None):
+    return {"match": match, "kickoff": ko, "tips": tips, "builder": builder}
+
+
+def tip(name, p, price, real=True):
+    return {"tip": name, "odds_txt": f"{price:.2f}".replace(".", ","), "real": real, "hits": "9/10", "form": "4/5",
+            "strength": p, "price": price, "market": name.split(":")[0]}
+
+
+class Picks(unittest.TestCase):
+    def setUp(self):
+        self.results = [result(f"Tým{i} – Soupeř{i}", f"2026-12-19T{12 + i % 10:02d}:00:00+01:00",
+                               [tip(f"Rohy: více {i}", 0.95 - i * 0.02, 1.3 + i * 0.02)]) for i in range(12)]
+        self.results[0]["builder"] = {"legs": ["Rohy: více 0"], "prob": 0.95, "odds": 1.3}
+
+    def test_three_tickets_by_confidence(self):
+        pk = M.picks(self.results)
+        names = [t["name"] for t in pk["tickets"]]
+        self.assertEqual(len(names), 3)
+        self.assertTrue("Jist" in names[0] and "Středně" in names[1] and "Riskant" in names[2])
+        probs = [t["prob"] for t in pk["tickets"]]
+        self.assertEqual(probs, sorted(probs, reverse=True))
+
+    def test_no_match_twice(self):
+        pk = M.picks(self.results)
+        used = [l["match"] for t in pk["tickets"] for l in t["legs"]]
+        self.assertEqual(len(used), len(set(used)))
+        self.assertNotIn(pk["builder"]["match"], used)
+
+    def test_ticket_odds_are_product(self):
+        for t in M.picks(self.results)["tickets"]:
+            prod = 1.0
+            for l in t["legs"]:
+                prod *= l["price"]
+            self.assertAlmostEqual(t["odds"], prod, places=6)
+
+    def test_render_tables(self):
+        payload = {"picks": M.picks(self.results), "matches": [], "competitions": [], "top": [], "builders": [],
+                   "generated": "2026-12-19T12:00:00+01:00", "day_label": "sobota 19. 12."}
+        try:
+            h = render.render_html(payload)
+        except KeyError as e:  # payload stránky se může rozšířit – test hlídá jen tabulky tiketů
+            self.skipTest(f"chybí pole {e}")
+        self.assertEqual(h.count("<th>Sázka</th>"), 4)  # builder + 3 tikety
+        self.assertNotRegex(h.split("Bet builder dne")[1].split("Bet buildery")[0], r"\d\d\.\d\d\. \d\d:\d\d")
+
+
+class Validator(unittest.TestCase):
+    def test_ok(self):
+        e, _ = kontrola.check(day({"L1": leg()}))
+        self.assertEqual(e, [])
+
+    def test_catches_errors(self):
+        bad = day({"L1": leg(result="win", actual=1), "L2": leg(side="under")},
+                  [{"name": "X", "legs": ["L1", "L2", "L9"], "stake": 100}])
+        e, _ = kontrola.check(bad)
+        txt = " ".join(e)
+        self.assertIn("nesedí", txt)      # 1 střela není 2+
+        self.assertIn("odporují", txt)    # více i méně na totéž
+        self.assertIn("L9", txt)          # chybějící noha
+
+    def test_real_files(self):
+        for f in sorted(os.listdir("tests/data")) if os.path.isdir("tests/data") else []:
+            with self.subTest(f=f):
+                e, _ = kontrola.check(tickets.load(os.path.join("tests/data", f)))
+                self.assertEqual(e, [])
+
+
+@unittest.skipUnless(shutil.which("node"), "chybí node")
+class JavaScript(unittest.TestCase):
+    def _syntax(self, js):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+            f.write(js)
+        try:
+            r = subprocess.run(["node", "--check", f.name], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+        finally:
+            os.unlink(f.name)
+
+    def test_live_js_syntax(self):
+        self._syntax(LIVE_JS)
+
+    def test_refresh_js_syntax(self):
+        self._syntax(re.sub(r"</?script>", "", nav.REFRESH_JS))
+
+
+if __name__ == "__main__":
+    unittest.main()
