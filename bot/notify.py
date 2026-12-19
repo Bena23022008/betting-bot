@@ -7,6 +7,10 @@ import urllib.request
 
 
 def post_text(text):
+    from .config import DISCORD_ENABLED
+    if not DISCORD_ENABLED and os.environ.get("DISCORD_FORCE") != "1":
+        print("Discord je vypnutý (config.DISCORD_ENABLED), zpráva jen do logu a na web:\n" + text)
+        return False
     url = os.environ.get("DISCORD_WEBHOOK_URL")
     if not url:
         print("DISCORD_WEBHOOK_URL není nastavená, zpráva jen do logu:\n" + text)

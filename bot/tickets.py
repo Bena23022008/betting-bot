@@ -107,3 +107,23 @@ def ticket_result(t, legs):
     if res and all(r in ("win", "void") for r in res):
         return "win"
     return None
+
+
+def ticket_return(t, legs):
+    """Kolik tiket skutečně vrátil (Kč), nebo None, když ještě běží.
+    "cashout": částka = uživatel tiket předčasně vybral; "payout": skutečně vyplacená výhra (Betano u builderu kurz krátí)."""
+    if t.get("cashout") is not None:
+        return float(t["cashout"])
+    res = ticket_result(t, legs)
+    if res is None:
+        return None
+    if res == "win":
+        return float(t["payout"]) if t.get("payout") is not None else float(t.get("stake") or 100) * ticket_odds(t, legs)
+    return 0.0
+
+
+def add_log(data, lines):
+    """Zprávy pro web (oprava sestav, pohyb kurzů, živě) – stránka tikety.html je ukazuje nahoře."""
+    from datetime import datetime, timedelta, timezone
+    t = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%H:%M")
+    data.setdefault("log", []).extend({"t": t, "text": x} for x in lines)

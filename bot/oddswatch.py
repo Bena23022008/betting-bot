@@ -13,7 +13,7 @@ import sys
 
 from . import odds
 from .notify import post_text
-from .tickets import label, load, save
+from .tickets import add_log, label, load, save
 
 DROP_INFO, RISE_WARN, RISE_SWAP = 0.12, 0.15, 0.25
 MARKET = {"total_corners": "totals-corners", "total_cards": "totals-bookings", "total_goals": "totals"}
@@ -77,6 +77,8 @@ def watch(root, day, send=True):
             notes.append(f"⚠️ {label(leg)} · {was} → **{now}** ({100 * ch:+.0f} %) – {leg['match']}. Trh přestal věřit, zkontroluj zprávy (zranění, sestava).")
         elif ch <= -DROP_INFO:
             notes.append(f"📉 {label(leg)} · {was} → {now} ({100 * ch:+.0f} %) – {leg['match']}. Trh tomu věří ještě víc, noha zůstává.")
+    if notes:
+        add_log(data, notes)
     save(path, data)
     if notes:
         text = "\n".join(["📊 **Pohyb kurzů u dnešních tiketů**", *notes, "Žádná záruka."])

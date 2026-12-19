@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from . import pitch
 from .names import match_team
 from .notify import post_text
-from .tickets import label, load, same_player, save, ticket_odds
+from .tickets import add_log, label, load, same_player, save, ticket_odds
 
 LOOKAHEAD_H = float(os.environ.get("LINEUP_LOOKAHEAD_H", "2.5"))
 
@@ -91,6 +91,13 @@ def check(root, day, send=True):
             continue
         alt = next((a for a in leg.get("alt") or [] if any(same_player(s, a.get("player")) for s in lu["starters"])), None)
         old = label(leg)
+        if any(t.get("placed") and lid in (t.get("legs") or []) for t in data.get("tickets") or []):
+            # tiket už je vsazený – nic neměníme (bilance musí sedět se sázkovkou), jen upozornění
+            leg["benched"] = True
+            changes.append(f"⚠️ {old} ({leg['match']}) – {leg.get('player')} NENÍ v základu, tiket už je vsazený. "
+                           + (f"Pokud ještě jde upravit, náhrada: {label(alt)} · {alt.get('odds')}. " if alt else "")
+                           + "Když hráč vůbec nenastoupí, sázkovka nohu obvykle vrací (ověř v pravidlech).")
+            continue
         if alt:
             leg["replaced"] = {k: leg.get(k) for k in ("player", "market", "line", "side", "odds", "p")}
             leg.update({k: alt[k] for k in ("player", "market", "line", "side", "odds", "p") if k in alt})
@@ -106,10 +113,12 @@ def check(root, day, send=True):
     for m, lu in lus.items():
         if lu["confirmed"] and lu["starters"] and m not in state["done"]:
             state["done"].append(m)
+    if changes:
+        add_log(data, changes)
     save(path, data)
     save(state_path, state)
     if changes:
-        msg = ["⚠️ **Oprava tiketů podle oficiálních sestav**", *changes, ""]
+        msg = ["⚠️ **Sestavy u tiketů**", *changes, ""]
         for t in data.get("tickets") or []:
             msg.append(f"**{t.get('name')}** · kurz ≈ {ticket_odds(t, legs)}")
             msg += [f"- {label(legs[l])} · {legs[l].get('odds')} · {legs[l]['match']}" for l in t.get("legs") or []]
