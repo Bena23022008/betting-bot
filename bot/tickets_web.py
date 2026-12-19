@@ -38,10 +38,11 @@ def _bar(leg):
     target = int(line) + 1  # kolik je potřeba (over) / kolik už je moc (under)
     v = float(val) if isinstance(val, (int, float)) else 0.0
     pct = max(0, min(100, 100 * v / target))
+    # více než: zelená roste k cíli; méně než: červená roste k hranici (čím víc, tím hůř)
     if over:
-        cls = "ok" if v >= target else "run"
+        cls = "ok"
     else:
-        cls = "bad" if v >= target else ("warn" if v >= target - 1 and val is not None else "ok")
+        cls = "ok" if leg.get("result") == "win" else "bad"
     shown = "–" if val is None else (f"{v:g}")
     txt = f"{shown} / {str(line).replace('.', ',')}" + ("" if over else " (méně)")
     return (f"<div class='bar {cls}' data-line='{line}' data-side='{'over' if over else 'under'}'>"

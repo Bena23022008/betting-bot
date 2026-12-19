@@ -134,7 +134,7 @@ function paint(lid, leg, v, info){
     const line=parseFloat(leg.line||0.5), over=(leg.side||'over')==='over', target=Math.floor(line)+1;
     if(v!==null && bar){
       bar.querySelector('i').style.width=Math.min(100,100*v/target)+'%';
-      bar.className='bar '+(over ? (v>=target?'ok':'run') : (v>=target?'bad':(v>=target-1?'warn':'ok')));
+      bar.className='bar '+(over ? 'ok' : 'bad');  // více = zelená nahoru, méně = červená nahoru
       txt.textContent = v+' / '+String(line).replace('.',',')+(over?'':' (méně)');
       const ic=li.querySelector('.ic'); if(ic) ic.textContent = over ? (v>=target?'✅':'⏳') : (v>=target?'❌':'⏳');
       li.classList.toggle('lostlive', !over && v>=target);
