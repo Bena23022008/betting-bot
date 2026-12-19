@@ -10,4 +10,16 @@ def nav_html(active):
             'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}'
             '.topnav a{color:#c9d4df;text-decoration:none;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;border:1px solid #1f2b38}'
             '.topnav a:hover{border-color:#3b9bff}.topnav a.on{background:#1f7fff;border-color:#1f7fff;color:#fff}</style>'
-            f'<nav class="topnav">{links}</nav>')
+            f'<nav class="topnav">{links}</nav>' + REFRESH_JS)
+
+
+# Každých 10 s stáhne stránku znovu (bez cache) a když se na webu objevila novější verze
+# (nové výsledky, sestavy, kurzy), stránku obnoví. Když se nic nezměnilo, nic neblikne.
+REFRESH_JS = """<script>(function(){
+var base=null,url=location.pathname;
+function chk(){if(document.hidden)return;
+fetch(url+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){
+if(!t)return; if(base===null){base=t;return} if(t!==base){sessionStorage.setItem('sy',scrollY);location.reload()}}).catch(function(){})}
+var y=sessionStorage.getItem('sy'); if(y!==null){sessionStorage.removeItem('sy');addEventListener('load',function(){scrollTo(0,+y)})}
+chk(); setInterval(chk,10000); document.addEventListener('visibilitychange',chk);
+})();</script>"""

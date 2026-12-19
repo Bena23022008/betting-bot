@@ -198,6 +198,84 @@ def _fmt(x):
     return f"{x:.2f}".replace(".", ",")
 
 
+TICKET_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Středně jistý tiket", 4.5), ("🔴 Riskantní tiket", 10.0))
+TICKET_MATCHES = 4      # kolik zápasů tvoří základ (jako 18. 12.: Frosinone, Bayern, Lecce, Antwerp)
+TICKET_FROM_HOUR = 17
+LEG_MIN_P, LEG_MIN_P_RISK = 0.75, 0.65   # uživatel sází večer → přednostně zápasy od 17:00
+
+
+def _kind(t):
+    """Druh nohy v zápase: rohy více/méně, karty více/méně, hráč. Dvě nohy stejného druhu v jednom zápase nedáváme."""
+    if t["market"] in ("Rohy", "Karty", "Góly", "Fauly", "Střely"):
+        return f"{t['market']} {'méně' if t['tip'].startswith('Pod') else 'více'}"
+    return "hráč " + t["market"]
+
+
+def _rank(t):
+    """Pořadí jistoty: síla ze statistik; karty „více“ penalizujeme (poučení 18. 12.), odhad kurzu až za skutečným."""
+    k = _kind(t)
+    return t["strength"] - (0.05 if k == "Karty více" else 0) - (0.03 if not t["real"] else 0)
+
+
+def nested_tickets(results, leg):
+    """3 do sebe vnořené tikety ve stylu 18. 12. (2,4 / 4,5 / 15), který uživateli vyšel:
+    1. kolo = nejjistější noha z každého ze 4 nejlepších zápasů (🟢 jistý ≈2),
+    2. kolo = druhá noha ze stejných zápasů (🟡 střední ≈4–5),
+    3. kolo = střelci a další nohy, případně další zápasy (🔴 riskantní ≈10+).
+    Každý další tiket obsahuje celý předchozí."""
+    def hour(r):
+        try:
+            return datetime.fromisoformat(r["kickoff"]).astimezone(ZoneInfo(C.TIMEZONE)).hour
+        except (TypeError, ValueError):
+            return 0
+    per = []
+    for r in results:
+        seen, ts = set(), []
+        for t in sorted(r.get("tips") or [], key=_rank, reverse=True):
+            if _kind(t) not in seen and t.get("price") and t["price"] > 1.01:
+                seen.add(_kind(t))
+                ts.append(t)
+        if ts:
+            per.append((r, ts))
+    late = [x for x in per if hour(x[0]) >= TICKET_FROM_HOUR]
+    if len(late) >= 3:
+        per = late + [x for x in per if x not in late]
+    per.sort(key=lambda x: (x not in late, -_rank(x[1][0])))
+    base, rest = per[:TICKET_MATCHES], per[TICKET_MATCHES:]
+    sure = lambda t: _rank(t) >= LEG_MIN_P       # jistý a střední tiket: jen nohy s šancí ≥ 75 %
+    ok = lambda t: _rank(t) >= LEG_MIN_P_RISK     # riskantní: stačí ≥ 65 %
+    seq = [(r, ts[0]) for r, ts in base if sure(ts[0])]
+    seq += [(r, ts[1]) for r, ts in base if len(ts) > 1 and sure(ts[1])]
+    # 3. kolo jako 18. 12.: další nohy ze STEJNÝCH zápasů, střelci napřed
+    extra = [(r, t) for r, ts in base for t in ts[1:] if ok(t) and (r, t) not in seq]
+    extra.sort(key=lambda x: (not _kind(x[1]).startswith("hráč"), -_rank(x[1])))
+    seq += extra
+    # teprve když to nestačí: další zápasy
+    seq += [(r, ts[0]) for r, ts in rest if sure(ts[0])]
+    seq += [(r, t) for r, ts in rest for t in ts[1:] if ok(t) and (r, t) not in seq]
+    seq = [leg(r, t) for r, t in seq]
+
+    out, n = [], 0
+    for name, target in TICKET_TARGETS:
+        price = 1.0
+        for x in seq[:n]:
+            price *= x["price"]
+        while n < len(seq) and price < target * 0.95 and n < 14:
+            if price >= target * 0.85 and price * seq[n]["price"] > target * 1.3:
+                break  # další noha by kurz přestřelila daleko za cíl – radši o kousek méně
+            price *= seq[n]["price"]
+            n += 1
+        if n < 2 or price < target * 0.8 or (out and n <= len(out[-1]["legs"])):
+            continue
+        part = seq[:n]
+        prob = 1.0
+        for x in part:
+            prob *= x["p"]
+        out.append({"name": name, "legs": sorted(part, key=lambda x: (x["kickoff"], x["match"])), "odds": price,
+                    "odds_txt": _fmt(price), "prob": prob})
+    return out
+
+
 def picks(results):
     """Doporučení dne: nejlepší bet builder (jeden zápas) a 3 tikety přes víc zápasů.
     Jen safe tipy, které prošly kontrolou sezóny, formy i AI; tikety jen se skutečným kurzem sázkovky."""
@@ -217,27 +295,7 @@ def picks(results):
                           "odds_txt": _fmt(b["odds"]), "prob": b["prob"], "real": key[0]})
     best = best[1] if best else None
 
-    # nejjistější tip se skutečným kurzem z každého zápasu (kromě zápasu bet builderu)
-    pool = []
-    for r in results:
-        if best and r["match"] == best["match"]:
-            continue
-        cand = [t for t in r["tips"] if t["real"]] or ([t for t in r["tips"]] if C.PLAYER_ONLY else [])
-        if cand:
-            t = max(cand, key=lambda t: (t["strength"], t.get("form") or ""))
-            pool.append(leg(r, t))
-    pool.sort(key=lambda x: (not x["real"], -x["p"], x["kickoff"]))
-    tickets = []
-    for name, part in (("🟢 Jistý tiket", pool[:3]), ("🟡 Středně jistý tiket", pool[3:6]),
-                       ("🔴 Riskantní tiket", pool[6:10])):
-        if len(part) < 2:
-            continue
-        prob, price = 1.0, 1.0
-        for x in part:
-            prob *= x["p"]
-            price *= x["price"]
-        tickets.append({"name": name, "legs": sorted(part, key=lambda x: x["kickoff"]), "odds": price,
-                        "odds_txt": _fmt(price), "prob": prob})
+    tickets = nested_tickets(results, leg)
     return {"builder": best, "tickets": tickets}
 
 

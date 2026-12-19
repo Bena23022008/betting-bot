@@ -1,0 +1,103 @@
+"""Kontrola přesnosti tiketů před zveřejněním na webu.
+
+Najde chyby, které by na stránce vypadaly jako pravda, ale nejsou:
+noha, která v tiketu chybí, nesmyslná hranice („více než 2“ místo 1,5), kurz pod 1,01,
+pravděpodobnost mimo 0–1, dva různé tipy na stejnou věc v jednom tiketu, špatné časy,
+výsledek, který nesedí se skutečným číslem.
+
+Použití:  python -m bot.kontrola data/2026-12-19/tikety.json
+Vypíše seznam problémů; skončí kódem 1, jen když je chyba vážná (stránka by byla rozbitá).
+"""
+import sys
+from datetime import datetime
+
+from .tickets import load
+
+MARKETS = {"player_sot", "player_shots", "player_goal", "player_fouls", "team_sot", "team_corners", "team_cards",
+           "total_corners", "total_cards", "total_goals", "total_fouls"}
+
+
+def _ko(leg):
+    try:
+        return datetime.fromisoformat(str(leg.get("kickoff")).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def check(d):
+    """Vrátí (vážné, varování) jako dva seznamy textů."""
+    errs, warns = [], []
+    if not isinstance(d, dict) or not isinstance(d.get("legs"), dict) or not isinstance(d.get("tickets"), list):
+        return ["Soubor nemá části „legs“ a „tickets“."], []
+    legs = d["legs"]
+    for lid, l in legs.items():
+        tag = f"{lid} ({l.get('player') or l.get('team') or ''} {l.get('match', '')})".strip()
+        if l.get("market") not in MARKETS:
+            errs.append(f"{tag}: neznámý trh „{l.get('market')}“.")
+        if l.get("side") not in ("over", "under"):
+            errs.append(f"{tag}: strana musí být over/under, je „{l.get('side')}“.")
+        if _ko(l) is None:
+            errs.append(f"{tag}: chybí nebo je špatný čas výkopu.")
+        if not l.get("match"):
+            errs.append(f"{tag}: chybí zápas.")
+        try:
+            line = float(l.get("line"))
+            if abs(line - int(line) - 0.5) > 1e-9:
+                warns.append(f"{tag}: hranice {line:g} není „,5“ – při přesném čísle by šlo o vrácení sázky.")
+        except (TypeError, ValueError):
+            errs.append(f"{tag}: chybí hranice (line).")
+            line = None
+        if str(l.get("market", "")).startswith("player_") and not l.get("player"):
+            errs.append(f"{tag}: hráčská sázka bez jména hráče.")
+        if str(l.get("market", "")).startswith("team_") and not l.get("team"):
+            errs.append(f"{tag}: týmová sázka bez týmu.")
+        o = l.get("odds")
+        if o is not None and (not isinstance(o, (int, float)) or o < 1.01 or o > 50):
+            warns.append(f"{tag}: podezřelý kurz {o}.")
+        p = l.get("p")
+        if p is not None and not (0 < float(p) <= 1):
+            errs.append(f"{tag}: pravděpodobnost {p} mimo 0–1.")
+        if o and p and float(p) * float(o) < 0.85:
+            warns.append(f"{tag}: kurz {o} × šance {p:.0%} = {float(p) * float(o):.2f} – sázka vypadá hodně nevýhodně.")
+        res, act = l.get("result"), l.get("actual")
+        if res in ("win", "loss") and isinstance(act, (int, float)) and line is not None:
+            should = "win" if (act > line) == (l.get("side") == "over") else "loss"
+            if should != res:
+                errs.append(f"{tag}: výsledek „{res}“ nesedí se skutečností {act:g} vůči {line:g}.")
+        if res not in (None, "win", "loss", "void"):
+            errs.append(f"{tag}: neznámý výsledek „{res}“.")
+    for t in d["tickets"]:
+        name = t.get("name") or t.get("id")
+        ids = t.get("legs") or []
+        if not ids:
+            errs.append(f"Tiket {name}: nemá žádné nohy.")
+        if len(ids) != len(set(ids)):
+            errs.append(f"Tiket {name}: stejná noha je tam dvakrát.")
+        miss = [i for i in ids if i not in legs]
+        if miss:
+            errs.append(f"Tiket {name}: chybí nohy {', '.join(miss)}.")
+        seen = {}
+        for i in ids:
+            l = legs.get(i) or {}
+            key = (l.get("match"), l.get("market"), l.get("player") or l.get("team"))
+            if key in seen and l.get("side") != legs[seen[key]].get("side"):
+                errs.append(f"Tiket {name}: {seen[key]} a {i} si odporují (více i méně na totéž).")
+            seen.setdefault(key, i)
+        if t.get("stake") is not None and float(t["stake"]) <= 0:
+            errs.append(f"Tiket {name}: vklad musí být kladný.")
+    return errs, warns
+
+
+def main(path):
+    errs, warns = check(load(path))
+    for e in errs:
+        print("❌", e)
+    for w in warns:
+        print("⚠️", w)
+    if not errs and not warns:
+        print("✅ Tikety v pořádku.")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

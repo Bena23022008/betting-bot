@@ -165,6 +165,5 @@ async function tick(){
   if(status) status.textContent = running ? ('🔴 Živě: '+ok+'/'+running+' zápasů, obnova každých 15 s · '+new Date().toLocaleTimeString('cs-CZ')) : 'Teď neběží žádný zápas z tiketů.';
 }
 tick(); setInterval(tick, 15000);
-setTimeout(()=>location.reload(), 5*60e3);  // jednou za 5 min načíst nová data z bota (výsledky, sestavy)
 })();
 """

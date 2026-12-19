@@ -317,3 +317,9 @@ běží ~5,8 h a sám spouští `tikety.yml` (živě po 5 min během zápasů z 
 - **Večerní úloha (22:27)** spustí `hodiny=2` (vyhodnocení 23:50).
 - Když tips.yml ve 12:00 neproběhl (žádný běh „Krok 1“ s dnešním datem), spusť ho ručně: `-f 'inputs[day]=today'` na `tips.yml`.
 
+
+## Kontrola tiketů před zveřejněním (od 19. 12. 2026)
+Po každém zápisu `data/<den>/tikety.json` spusť `python -m bot.kontrola data/<den>/tikety.json`.
+Každý řádek ❌ oprav dřív, než tiket pošleš na web (chybějící noha, „více i méně“ na totéž, výsledek nesedí se skutečností, chybí hráč/tým/čas).
+⚠️ jsou jen upozornění (např. hranice není „,5“, kurz × šance < 0,85) – posuď je a případně nohu vyměň.
+Testy celého webu: `python -m unittest discover -s tests -t .` (běží i automaticky u každého PR).
