@@ -244,6 +244,15 @@ Skutečná úspěšnost tiketů složených podle našich pravidel (data/backtes
 - **„Méně než“ je stejně v pořádku jako „více než“** (uživatel 18. 12.). Rozhoduje jen statistika ≥ 80–85 %. Ze zpětného testu drží: jasný favorit → žluté celkem pod 5,5 (84 %); Bundesliga fauly celkem pod 24,5 (80 %); outsider pod 4,5 rohu (75 %, jen s rezervou nebo vyšší hranicí). Rohy celkem „pod“ model přeceňuje → jen když konkrétní data obou týmů dávají ≥ 85 % (např. Fiorentina venku pod 10,5 v 8/8).
 - U každé nohy uveď hlavní číslo (např. „12/16 startů, doma 7/8“), ne výhodu v procentech.
 
+## Poctivý názor, žádné přitakávání (uživatel 19. 12. 2026)
+
+Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle tiket, není to blbost?“):
+- Neříkej automaticky „máš pravdu“. Posuď to podle čísel: sezónní průměr doma/venku, úspěšnost (x/N),
+  síla obrany soupeře (kolik střel na bránu / rohů / karet soupeř povoluje), sestavy a absence, poučení z data/pouceni.md.
+- Když čísla sedí (např. Leipzig doma ~5 střel na bránu a Dortmund povoluje nadprůměr), řekni jasně, že je to v pohodě, a proč.
+- Když nesedí, řekni to stejně jasně, s čísly, a navrhni lepší variantu (nižší hranici nebo jinou nohu).
+- Jedna věta verdikt (✅ v pohodě / ⚠️ riskantní / ❌ blbost) + 2–3 čísla jako důkaz. Žádná záruka.
+
 ## Poučení před každým tiketem (od 18. 12. 2026, uživatel: „vždycky se poučuj a podle toho stav dál“)
 - Před stavbou tiketu přečti `data/pouceni.md` a `data/bilance.md` (větev data).
 - Každou nohu porovnej s poučeními. Když noha jde proti poučení, vyhoď ji nebo vysvětli, proč tentokrát neplatí.
