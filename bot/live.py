@@ -39,7 +39,7 @@ def _find_ids(api, want):
     for lg in pitch._cached_leagues(api):
         if len(ids) == len(want):
             break
-        for status in ("live", "upcoming", "played"):
+        for status in ("upcoming", "played"):  # PitchAPI zná jen played, upcoming, all
             try:
                 j = api.get(f"leagues/{lg['id']}/matches", status=status)
             except RuntimeError as e:
