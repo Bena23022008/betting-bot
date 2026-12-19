@@ -18811,7 +18811,7 @@
   }
  },
  "Barcelona – Real Sociedad": {
-  "minute": 17,
+  "minute": 20,
   "status": "started",
   "data": {
    "match_id": "m_1EKkEJ",
@@ -18819,10 +18819,10 @@
    "live": true,
    "clock": {
     "period": "1H",
-    "minute": 17,
+    "minute": 20,
     "added": 0,
-    "display": "17'",
-    "elapsed_seconds": 1041
+    "display": "20'",
+    "elapsed_seconds": 1221
    },
    "score_home": 2,
    "score_away": 0,
@@ -18859,27 +18859,33 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.46
+         "value": 6.52
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 5,
-         "total": 7
+         "value": 7,
+         "total": 11
+        },
+        {
+         "key": "saves",
+         "title": "Saves",
+         "type": "integer",
+         "value": 1
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 9
+         "value": 14
         },
         {
          "key": "long_balls_accurate",
          "title": "Accurate long balls",
          "type": "fractionWithPercentage",
          "value": 1,
-         "total": 3
+         "total": 5
         },
         {
          "key": "clearances",
@@ -18891,7 +18897,7 @@
          "key": "recoveries",
          "title": "Recoveries",
          "type": "integer",
-         "value": 2
+         "value": 3
         },
         {
          "key": "defensive_actions",
@@ -18903,13 +18909,19 @@
          "key": "expected_goals_on_target_faced",
          "title": "xGOT faced",
          "type": "double",
-         "value": 0.02
+         "value": 0.03
         },
         {
          "key": "goals_prevented",
          "title": "Goals prevented",
          "type": "double",
-         "value": 0.02
+         "value": 0.03
+        },
+        {
+         "key": "keeper_diving_save",
+         "title": "Diving save",
+         "type": "integer",
+         "value": 1
         },
         {
          "key": "keeper_sweeper",
@@ -18949,17 +18961,29 @@
          "value": 6.68
         },
         {
+         "key": "expected_assists",
+         "title": "Expected assists (xA)",
+         "type": "double",
+         "value": 0.01
+        },
+        {
+         "key": "xg_and_xa",
+         "title": "xG + xA",
+         "type": "double",
+         "value": 0.01
+        },
+        {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 12,
-         "total": 12
+         "value": 16,
+         "total": 16
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 18
+         "value": 22
         },
         {
          "key": "passes_into_final_third",
@@ -19021,14 +19045,26 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.18
+         "value": 6.22
+        },
+        {
+         "key": "expected_assists",
+         "title": "Expected assists (xA)",
+         "type": "double",
+         "value": 0.01
+        },
+        {
+         "key": "xg_and_xa",
+         "title": "xG + xA",
+         "type": "double",
+         "value": 0.01
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 14,
-         "total": 14
+         "value": 22,
+         "total": 22
         },
         {
          "key": "chances_created",
@@ -19040,13 +19076,13 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 16
+         "value": 24
         },
         {
          "key": "passes_into_final_third",
          "title": "Passes into final third",
          "type": "integer",
-         "value": 1
+         "value": 3
         },
         {
          "key": "clearances",
@@ -19103,7 +19139,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.16
+         "value": 6.34
         },
         {
          "key": "expected_assists",
@@ -19121,27 +19157,33 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 18,
-         "total": 19
+         "value": 23,
+         "total": 24
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 19
+         "value": 24
         },
         {
          "key": "passes_into_final_third",
          "title": "Passes into final third",
          "type": "integer",
-         "value": 5
+         "value": 6
         },
         {
          "key": "long_balls_accurate",
          "title": "Accurate long balls",
          "type": "fractionWithPercentage",
-         "value": 1,
-         "total": 1
+         "value": 2,
+         "total": 2
+        },
+        {
+         "key": "recoveries",
+         "title": "Recoveries",
+         "type": "integer",
+         "value": 2
         },
         {
          "key": "duel_lost",
@@ -19179,20 +19221,20 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.08
+         "value": 6.1
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 5,
-         "total": 5
+         "value": 7,
+         "total": 8
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 6
+         "value": 9
         }
        ]
       },
@@ -19211,7 +19253,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.77
+         "value": 6.78
         },
         {
          "key": "expected_assists",
@@ -19229,8 +19271,8 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 8,
-         "total": 9
+         "value": 9,
+         "total": 10
         },
         {
          "key": "chances_created",
@@ -19242,7 +19284,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 11
+         "value": 12
         },
         {
          "key": "dribbles_succeeded",
@@ -19287,7 +19329,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 7.38
+         "value": 7.42
         },
         {
          "key": "assists",
@@ -19299,20 +19341,20 @@
          "key": "expected_assists",
          "title": "Expected assists (xA)",
          "type": "double",
-         "value": 0.57
+         "value": 0.58
         },
         {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.57
+         "value": 0.58
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 22,
-         "total": 23
+         "value": 29,
+         "total": 30
         },
         {
          "key": "chances_created",
@@ -19324,7 +19366,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 25
+         "value": 32
         },
         {
          "key": "touches_opp_box",
@@ -19337,6 +19379,13 @@
          "title": "Passes into final third",
          "type": "integer",
          "value": 5
+        },
+        {
+         "key": "long_balls_accurate",
+         "title": "Accurate long balls",
+         "type": "fractionWithPercentage",
+         "value": 1,
+         "total": 1
         },
         {
          "key": "duel_won",
@@ -19380,7 +19429,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.28
+         "value": 6.39
         },
         {
          "key": "expected_assists",
@@ -19398,14 +19447,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 12,
-         "total": 12
+         "value": 14,
+         "total": 15
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 14
+         "value": 17
         },
         {
          "key": "touches_opp_box",
@@ -19417,7 +19466,7 @@
          "key": "passes_into_final_third",
          "title": "Passes into final third",
          "type": "integer",
-         "value": 3
+         "value": 4
         },
         {
          "key": "fouls",
@@ -19442,7 +19491,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.45
+         "value": 6.51
         },
         {
          "key": "expected_goals",
@@ -19491,14 +19540,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 6,
-         "total": 6
+         "value": 8,
+         "total": 8
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 10
+         "value": 13
         },
         {
          "key": "touches_opp_box",
@@ -19536,7 +19585,7 @@
          "key": "duel_won",
          "title": "Duels won",
          "type": "integer",
-         "value": 1
+         "value": 2
         },
         {
          "key": "duel_lost",
@@ -19548,8 +19597,14 @@
          "key": "ground_duels_won",
          "title": "Ground duels won",
          "type": "fractionWithPercentage",
-         "value": 1,
-         "total": 2
+         "value": 2,
+         "total": 3
+        },
+        {
+         "key": "was_fouled",
+         "title": "Was fouled",
+         "type": "integer",
+         "value": 1
         }
        ]
       },
@@ -19589,10 +19644,16 @@
          "value": 0.9
         },
         {
+         "key": "expected_assists",
+         "title": "Expected assists (xA)",
+         "type": "double",
+         "value": 0.01
+        },
+        {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.9
+         "value": 0.91
         },
         {
          "key": "total_shots",
@@ -19617,14 +19678,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 6,
-         "total": 6
+         "value": 9,
+         "total": 9
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 13
+         "value": 17
         },
         {
          "key": "touches_opp_box",
@@ -19637,7 +19698,7 @@
          "title": "Successful dribbles",
          "type": "fractionWithPercentage",
          "value": 1,
-         "total": 2
+         "total": 3
         },
         {
          "key": "recoveries",
@@ -19655,14 +19716,14 @@
          "key": "duel_lost",
          "title": "Duels lost",
          "type": "integer",
-         "value": 1
+         "value": 2
         },
         {
          "key": "ground_duels_won",
          "title": "Ground duels won",
          "type": "fractionWithPercentage",
          "value": 2,
-         "total": 3
+         "total": 4
         },
         {
          "key": "was_fouled",
@@ -19693,7 +19754,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 6.31
+         "value": 6.38
         },
         {
          "key": "expected_goals",
@@ -19742,14 +19803,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 7,
-         "total": 8
+         "value": 9,
+         "total": 10
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 10
+         "value": 13
         },
         {
          "key": "touches_opp_box",
@@ -19758,8 +19819,34 @@
          "value": 3
         },
         {
+         "key": "passes_into_final_third",
+         "title": "Passes into final third",
+         "type": "integer",
+         "value": 1
+        },
+        {
          "key": "accurate_crosses",
          "title": "Accurate crosses",
+         "type": "fractionWithPercentage",
+         "value": 0,
+         "total": 1
+        },
+        {
+         "key": "dribbles_succeeded",
+         "title": "Successful dribbles",
+         "type": "fractionWithPercentage",
+         "value": 0,
+         "total": 1
+        },
+        {
+         "key": "duel_lost",
+         "title": "Duels lost",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "ground_duels_won",
+         "title": "Ground duels won",
          "type": "fractionWithPercentage",
          "value": 0,
          "total": 1
@@ -19892,7 +19979,7 @@
      ]
     },
     "away": {
-     "formation": "4-2-3-1",
+     "formation": "4-4-2",
      "confirmed": true,
      "coach": {
       "name": "Pellegrino Matarazzo"
@@ -19913,20 +20000,20 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 4.67
+         "value": 4.68
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 6,
-         "total": 6
+         "value": 7,
+         "total": 7
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 7
+         "value": 8
         },
         {
          "key": "long_balls_accurate",
@@ -19989,7 +20076,7 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 5.36
+         "value": 5.56
         },
         {
          "key": "accurate_passes",
@@ -20002,13 +20089,38 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 10
+         "value": 12
         },
         {
          "key": "passes_into_final_third",
          "title": "Passes into final third",
          "type": "integer",
          "value": 1
+        },
+        {
+         "key": "matchstats.headers.tackles",
+         "title": "Tackles",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "defensive_actions",
+         "title": "Defensive actions",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "duel_won",
+         "title": "Duels won",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "ground_duels_won",
+         "title": "Ground duels won",
+         "type": "fractionWithPercentage",
+         "value": 1,
+         "total": 1
         }
        ]
       },
@@ -20033,14 +20145,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 8,
-         "total": 8
+         "value": 9,
+         "total": 9
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 9
+         "value": 11
         },
         {
          "key": "long_balls_accurate",
@@ -20066,24 +20178,30 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 5.44
+         "value": 5.64
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 7,
-         "total": 7
+         "value": 9,
+         "total": 9
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 8
+         "value": 12
         },
         {
          "key": "passes_into_final_third",
          "title": "Passes into final third",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "interceptions",
+         "title": "Interceptions",
          "type": "integer",
          "value": 1
         },
@@ -20094,10 +20212,16 @@
          "value": 1
         },
         {
+         "key": "recoveries",
+         "title": "Recoveries",
+         "type": "integer",
+         "value": 1
+        },
+        {
          "key": "defensive_actions",
          "title": "Defensive actions",
          "type": "integer",
-         "value": 1
+         "value": 2
         }
        ]
       },
@@ -20116,20 +20240,20 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 5.65
+         "value": 5.55
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 8,
-         "total": 9
+         "value": 9,
+         "total": 10
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 14
+         "value": 15
         },
         {
          "key": "passes_into_final_third",
@@ -20184,28 +20308,34 @@
          "key": "duel_lost",
          "title": "Duels lost",
          "type": "integer",
-         "value": 1
+         "value": 2
         },
         {
          "key": "ground_duels_won",
          "title": "Ground duels won",
          "type": "fractionWithPercentage",
          "value": 2,
-         "total": 3
+         "total": 4
         },
         {
          "key": "was_fouled",
          "title": "Was fouled",
          "type": "integer",
          "value": 1
+        },
+        {
+         "key": "fouls",
+         "title": "Fouls committed",
+         "type": "integer",
+         "value": 1
         }
        ]
       },
       {
-       "player_id": "p_21gBpO",
-       "name": "Jon Gorrotxategi",
-       "shirt_number": "4",
-       "position_id": 64,
+       "player_id": "p_49XmFK",
+       "name": "Takefusa Kubo",
+       "shirt_number": "14",
+       "position_id": 72,
        "is_captain": false,
        "status": "on_pitch",
        "subbed_off_minute": null,
@@ -20216,20 +20346,26 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 5.71
+         "value": 5.66
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 7,
-         "total": 10
+         "value": 3,
+         "total": 5
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 11
+         "value": 6
+        },
+        {
+         "key": "passes_into_final_third",
+         "title": "Passes into final third",
+         "type": "integer",
+         "value": 1
         },
         {
          "key": "long_balls_accurate",
@@ -20242,7 +20378,52 @@
          "key": "recoveries",
          "title": "Recoveries",
          "type": "integer",
-         "value": 2
+         "value": 1
+        }
+       ]
+      },
+      {
+       "player_id": "p_21gBpO",
+       "name": "Jon Gorrotxategi",
+       "shirt_number": "4",
+       "position_id": 74,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null,
+       "stats": [
+        {
+         "key": "rating_title",
+         "title": "Rating",
+         "type": "double",
+         "value": 5.75
+        },
+        {
+         "key": "accurate_passes",
+         "title": "Accurate passes",
+         "type": "fractionWithPercentage",
+         "value": 9,
+         "total": 12
+        },
+        {
+         "key": "touches",
+         "title": "Touches",
+         "type": "integer",
+         "value": 13
+        },
+        {
+         "key": "long_balls_accurate",
+         "title": "Accurate long balls",
+         "type": "fractionWithPercentage",
+         "value": 0,
+         "total": 1
+        },
+        {
+         "key": "recoveries",
+         "title": "Recoveries",
+         "type": "integer",
+         "value": 3
         }
        ]
       },
@@ -20250,7 +20431,7 @@
        "player_id": "p_2p0Tyc",
        "name": "Beñat Turrientes",
        "shirt_number": "8",
-       "position_id": 66,
+       "position_id": 76,
        "is_captain": false,
        "status": "on_pitch",
        "subbed_off_minute": null,
@@ -20359,10 +20540,10 @@
        ]
       },
       {
-       "player_id": "p_49XmFK",
-       "name": "Takefusa Kubo",
-       "shirt_number": "14",
-       "position_id": 83,
+       "player_id": "p_0g6YLw",
+       "name": "Gonçalo Guedes",
+       "shirt_number": "11",
+       "position_id": 78,
        "is_captain": false,
        "status": "on_pitch",
        "subbed_off_minute": null,
@@ -20373,130 +20554,42 @@
          "key": "rating_title",
          "title": "Rating",
          "type": "double",
-         "value": 5.66
+         "value": 5.71
         },
         {
-         "key": "accurate_passes",
-         "title": "Accurate passes",
-         "type": "fractionWithPercentage",
-         "value": 3,
-         "total": 4
-        },
-        {
-         "key": "touches",
-         "title": "Touches",
-         "type": "integer",
-         "value": 5
-        },
-        {
-         "key": "passes_into_final_third",
-         "title": "Passes into final third",
-         "type": "integer",
-         "value": 1
-        },
-        {
-         "key": "recoveries",
-         "title": "Recoveries",
-         "type": "integer",
-         "value": 1
-        }
-       ]
-      },
-      {
-       "player_id": "p_3qk3tO",
-       "name": "Luka Sučić",
-       "shirt_number": "24",
-       "position_id": 85,
-       "is_captain": false,
-       "status": "on_pitch",
-       "subbed_off_minute": null,
-       "subbed_on_minute": null,
-       "red_card_minute": null,
-       "stats": [
-        {
-         "key": "rating_title",
-         "title": "Rating",
+         "key": "expected_assists",
+         "title": "Expected assists (xA)",
          "type": "double",
-         "value": 5.85
-        },
-        {
-         "key": "expected_goals",
-         "title": "Expected goals (xG)",
-         "type": "double",
-         "value": 0.12
-        },
-        {
-         "key": "expected_goals_non_penalty",
-         "title": "xG Non-penalty",
-         "type": "double",
-         "value": 0.12
+         "value": 0.02
         },
         {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.12
-        },
-        {
-         "key": "total_shots",
-         "title": "Total shots",
-         "type": "integer",
-         "value": 3
-        },
-        {
-         "key": "ShotsOnTarget",
-         "title": "Shots on target",
-         "type": "integer",
-         "value": 1
-        },
-        {
-         "key": "ShotsOffTarget",
-         "title": "Shots off target",
-         "type": "integer",
-         "value": 2
-        },
-        {
-         "key": "shot_accuracy",
-         "title": "Shot accuracy",
-         "type": "fractionWithPercentage",
-         "value": 1,
-         "total": 3
+         "value": 0.02
         },
         {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 3,
-         "total": 4
+         "value": 4,
+         "total": 5
+        },
+        {
+         "key": "chances_created",
+         "title": "Chances created",
+         "type": "integer",
+         "value": 1
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 9
-        },
-        {
-         "key": "touches_opp_box",
-         "title": "Touches in opposition box",
-         "type": "integer",
-         "value": 2
-        },
-        {
-         "key": "long_balls_accurate",
-         "title": "Accurate long balls",
-         "type": "fractionWithPercentage",
-         "value": 1,
-         "total": 1
+         "value": 7
         },
         {
          "key": "matchstats.headers.tackles",
          "title": "Tackles",
-         "type": "integer",
-         "value": 1
-        },
-        {
-         "key": "recoveries",
-         "title": "Recoveries",
          "type": "integer",
          "value": 1
         },
@@ -20530,75 +20623,6 @@
          "title": "Fouls committed",
          "type": "integer",
          "value": 1
-        }
-       ]
-      },
-      {
-       "player_id": "p_0g6YLw",
-       "name": "Gonçalo Guedes",
-       "shirt_number": "11",
-       "position_id": 87,
-       "is_captain": false,
-       "status": "on_pitch",
-       "subbed_off_minute": null,
-       "subbed_on_minute": null,
-       "red_card_minute": null,
-       "stats": [
-        {
-         "key": "rating_title",
-         "title": "Rating",
-         "type": "double",
-         "value": 5.61
-        },
-        {
-         "key": "expected_assists",
-         "title": "Expected assists (xA)",
-         "type": "double",
-         "value": 0.02
-        },
-        {
-         "key": "xg_and_xa",
-         "title": "xG + xA",
-         "type": "double",
-         "value": 0.02
-        },
-        {
-         "key": "accurate_passes",
-         "title": "Accurate passes",
-         "type": "fractionWithPercentage",
-         "value": 4,
-         "total": 5
-        },
-        {
-         "key": "chances_created",
-         "title": "Chances created",
-         "type": "integer",
-         "value": 1
-        },
-        {
-         "key": "touches",
-         "title": "Touches",
-         "type": "integer",
-         "value": 6
-        },
-        {
-         "key": "duel_lost",
-         "title": "Duels lost",
-         "type": "integer",
-         "value": 1
-        },
-        {
-         "key": "ground_duels_won",
-         "title": "Ground duels won",
-         "type": "fractionWithPercentage",
-         "value": 0,
-         "total": 1
-        },
-        {
-         "key": "fouls",
-         "title": "Fouls committed",
-         "type": "integer",
-         "value": 1
         },
         {
          "key": "Offsides",
@@ -20612,7 +20636,7 @@
        "player_id": "p_2q4Vsi",
        "name": "Mikel Oyarzabal",
        "shirt_number": "10",
-       "position_id": 115,
+       "position_id": 104,
        "is_captain": true,
        "status": "on_pitch",
        "subbed_off_minute": null,
@@ -20629,14 +20653,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 5,
-         "total": 5
+         "value": 6,
+         "total": 6
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 8
+         "value": 9
         },
         {
          "key": "dispossessed",
@@ -20687,6 +20711,149 @@
          "type": "fractionWithPercentage",
          "value": 0,
          "total": 1
+        }
+       ]
+      },
+      {
+       "player_id": "p_3qk3tO",
+       "name": "Luka Sučić",
+       "shirt_number": "24",
+       "position_id": 106,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null,
+       "stats": [
+        {
+         "key": "rating_title",
+         "title": "Rating",
+         "type": "double",
+         "value": 5.95
+        },
+        {
+         "key": "expected_goals",
+         "title": "Expected goals (xG)",
+         "type": "double",
+         "value": 0.23
+        },
+        {
+         "key": "expected_goals_non_penalty",
+         "title": "xG Non-penalty",
+         "type": "double",
+         "value": 0.23
+        },
+        {
+         "key": "xg_and_xa",
+         "title": "xG + xA",
+         "type": "double",
+         "value": 0.23
+        },
+        {
+         "key": "total_shots",
+         "title": "Total shots",
+         "type": "integer",
+         "value": 3
+        },
+        {
+         "key": "ShotsOnTarget",
+         "title": "Shots on target",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "ShotsOffTarget",
+         "title": "Shots off target",
+         "type": "integer",
+         "value": 2
+        },
+        {
+         "key": "shot_accuracy",
+         "title": "Shot accuracy",
+         "type": "fractionWithPercentage",
+         "value": 1,
+         "total": 3
+        },
+        {
+         "key": "accurate_passes",
+         "title": "Accurate passes",
+         "type": "fractionWithPercentage",
+         "value": 4,
+         "total": 6
+        },
+        {
+         "key": "touches",
+         "title": "Touches",
+         "type": "integer",
+         "value": 11
+        },
+        {
+         "key": "touches_opp_box",
+         "title": "Touches in opposition box",
+         "type": "integer",
+         "value": 2
+        },
+        {
+         "key": "passes_into_final_third",
+         "title": "Passes into final third",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "long_balls_accurate",
+         "title": "Accurate long balls",
+         "type": "fractionWithPercentage",
+         "value": 1,
+         "total": 2
+        },
+        {
+         "key": "matchstats.headers.tackles",
+         "title": "Tackles",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "recoveries",
+         "title": "Recoveries",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "defensive_actions",
+         "title": "Defensive actions",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "duel_won",
+         "title": "Duels won",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "duel_lost",
+         "title": "Duels lost",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "ground_duels_won",
+         "title": "Ground duels won",
+         "type": "fractionWithPercentage",
+         "value": 1,
+         "total": 2
+        },
+        {
+         "key": "fouls",
+         "title": "Fouls committed",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "expected_goals_on_target_variant",
+         "title": "Expected goals on target (xGOT)",
+         "type": "double",
+         "value": 0.03
         }
        ]
       }
@@ -21008,10 +21175,21 @@
       "red_card_minute": null
      },
      {
+      "player_id": "p_49XmFK",
+      "name": "Takefusa Kubo",
+      "shirt_number": "14",
+      "position_id": 72,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
       "player_id": "p_21gBpO",
       "name": "Jon Gorrotxategi",
       "shirt_number": "4",
-      "position_id": 64,
+      "position_id": 74,
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
@@ -21022,29 +21200,7 @@
       "player_id": "p_2p0Tyc",
       "name": "Beñat Turrientes",
       "shirt_number": "8",
-      "position_id": 66,
-      "is_captain": false,
-      "status": "on_pitch",
-      "subbed_off_minute": null,
-      "subbed_on_minute": null,
-      "red_card_minute": null
-     },
-     {
-      "player_id": "p_49XmFK",
-      "name": "Takefusa Kubo",
-      "shirt_number": "14",
-      "position_id": 83,
-      "is_captain": false,
-      "status": "on_pitch",
-      "subbed_off_minute": null,
-      "subbed_on_minute": null,
-      "red_card_minute": null
-     },
-     {
-      "player_id": "p_3qk3tO",
-      "name": "Luka Sučić",
-      "shirt_number": "24",
-      "position_id": 85,
+      "position_id": 76,
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
@@ -21055,7 +21211,7 @@
       "player_id": "p_0g6YLw",
       "name": "Gonçalo Guedes",
       "shirt_number": "11",
-      "position_id": 87,
+      "position_id": 78,
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
@@ -21066,8 +21222,19 @@
       "player_id": "p_2q4Vsi",
       "name": "Mikel Oyarzabal",
       "shirt_number": "10",
-      "position_id": 115,
+      "position_id": 104,
       "is_captain": true,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_3qk3tO",
+      "name": "Luka Sučić",
+      "shirt_number": "24",
+      "position_id": 106,
+      "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
       "subbed_on_minute": null,
@@ -21117,8 +21284,8 @@
      "group": "Top stats",
      "key": "BallPossesion",
      "title": "Ball possession",
-     "home": "63",
-     "away": "37",
+     "home": "66",
+     "away": "34",
      "format_type": "integer"
     },
     {
@@ -21126,7 +21293,7 @@
      "key": "expected_goals",
      "title": "Expected goals (xG)",
      "home": "1.02",
-     "away": "0.12",
+     "away": "0.23",
      "format_type": "double"
     },
     {
@@ -21173,8 +21340,8 @@
      "group": "Top stats",
      "key": "accurate_passes",
      "title": "Accurate passes",
-     "home": "115 (95%)",
-     "away": "61 (85%)",
+     "home": "153 (94%)",
+     "away": "70 (84%)",
      "format_type": "integerWithPercentage"
     },
     {
@@ -21213,23 +21380,23 @@
      "group": "Passes",
      "key": "passes",
      "title": "Passes",
-     "home": "121",
-     "away": "72",
+     "home": "163",
+     "away": "83",
      "format_type": "integer"
     },
     {
      "group": "Passes",
      "key": "own_half_passes",
      "title": "Own half",
-     "home": "43",
-     "away": "50",
+     "home": "61",
+     "away": "59",
      "format_type": "integer"
     },
     {
      "group": "Passes",
      "key": "opposition_half_passes",
      "title": "Opposition half",
-     "home": "72",
+     "home": "92",
      "away": "11",
      "format_type": "integer"
     },
@@ -21245,8 +21412,8 @@
      "group": "Passes",
      "key": "long_balls_accurate",
      "title": "Accurate long balls",
-     "home": "3 (60%)",
-     "away": "5 (63%)",
+     "home": "5 (56%)",
+     "away": "5 (50%)",
      "format_type": "integerWithPercentage"
     },
     {
@@ -21278,7 +21445,7 @@
      "key": "matchstats.headers.tackles",
      "title": "Tackles",
      "home": "1",
-     "away": "2",
+     "away": "4",
      "format_type": "integer"
     },
     {
@@ -21286,7 +21453,7 @@
      "key": "interceptions",
      "title": "Interceptions",
      "home": "2",
-     "away": "1",
+     "away": "2",
      "format_type": "integer"
     },
     {
@@ -21309,7 +21476,7 @@
      "group": "Defence",
      "key": "keeper_saves",
      "title": "Keeper saves",
-     "home": "0",
+     "home": "1",
      "away": "0",
      "format_type": "integer"
     },
@@ -21317,8 +21484,8 @@
      "group": "Duels",
      "key": "duel_won",
      "title": "Duels won",
-     "home": "6",
-     "away": "5",
+     "home": "7",
+     "away": "7",
      "format_type": "integer"
     },
     {
@@ -21341,7 +21508,7 @@
      "group": "Duels",
      "key": "dribbles_succeeded",
      "title": "Successful dribbles",
-     "home": "3 (75%)",
+     "home": "3 (50%)",
      "away": "0",
      "format_type": "integerWithPercentage"
     },
@@ -21350,7 +21517,7 @@
      "key": "fouls",
      "title": "Fouls committed",
      "home": "3",
-     "away": "2",
+     "away": "3",
      "format_type": "integer"
     },
     {
@@ -21376,8 +21543,8 @@
       "group": "Top stats",
       "key": "BallPossesion",
       "title": "Ball possession",
-      "home": "63",
-      "away": "37",
+      "home": "66",
+      "away": "34",
       "format_type": "integer"
      },
      {
@@ -21385,7 +21552,7 @@
       "key": "expected_goals",
       "title": "Expected goals (xG)",
       "home": "1.02",
-      "away": "0.12",
+      "away": "0.23",
       "format_type": "double"
      },
      {
@@ -21432,8 +21599,8 @@
       "group": "Top stats",
       "key": "accurate_passes",
       "title": "Accurate passes",
-      "home": "115 (95%)",
-      "away": "61 (85%)",
+      "home": "153 (94%)",
+      "away": "70 (84%)",
       "format_type": "integerWithPercentage"
      },
      {
@@ -21472,23 +21639,23 @@
       "group": "Passes",
       "key": "passes",
       "title": "Passes",
-      "home": "121",
-      "away": "72",
+      "home": "163",
+      "away": "83",
       "format_type": "integer"
      },
      {
       "group": "Passes",
       "key": "own_half_passes",
       "title": "Own half",
-      "home": "43",
-      "away": "50",
+      "home": "61",
+      "away": "59",
       "format_type": "integer"
      },
      {
       "group": "Passes",
       "key": "opposition_half_passes",
       "title": "Opposition half",
-      "home": "72",
+      "home": "92",
       "away": "11",
       "format_type": "integer"
      },
@@ -21504,8 +21671,8 @@
       "group": "Passes",
       "key": "long_balls_accurate",
       "title": "Accurate long balls",
-      "home": "3 (60%)",
-      "away": "5 (63%)",
+      "home": "5 (56%)",
+      "away": "5 (50%)",
       "format_type": "integerWithPercentage"
      },
      {
@@ -21537,7 +21704,7 @@
       "key": "matchstats.headers.tackles",
       "title": "Tackles",
       "home": "1",
-      "away": "2",
+      "away": "4",
       "format_type": "integer"
      },
      {
@@ -21545,7 +21712,7 @@
       "key": "interceptions",
       "title": "Interceptions",
       "home": "2",
-      "away": "1",
+      "away": "2",
       "format_type": "integer"
      },
      {
@@ -21568,7 +21735,7 @@
       "group": "Defence",
       "key": "keeper_saves",
       "title": "Keeper saves",
-      "home": "0",
+      "home": "1",
       "away": "0",
       "format_type": "integer"
      },
@@ -21576,8 +21743,8 @@
       "group": "Duels",
       "key": "duel_won",
       "title": "Duels won",
-      "home": "6",
-      "away": "5",
+      "home": "7",
+      "away": "7",
       "format_type": "integer"
      },
      {
@@ -21600,7 +21767,7 @@
       "group": "Duels",
       "key": "dribbles_succeeded",
       "title": "Successful dribbles",
-      "home": "3 (75%)",
+      "home": "3 (50%)",
       "away": "0",
       "format_type": "integerWithPercentage"
      },
@@ -21609,7 +21776,7 @@
       "key": "fouls",
       "title": "Fouls committed",
       "home": "3",
-      "away": "2",
+      "away": "3",
       "format_type": "integer"
      },
      {
@@ -21630,8 +21797,8 @@
      }
     ]
    },
-   "fetched_at": "2026-12-19T20:22:10Z",
-   "age_seconds": 6,
+   "fetched_at": "2026-12-19T20:25:11Z",
+   "age_seconds": 2,
    "stale": false
   }
  }
