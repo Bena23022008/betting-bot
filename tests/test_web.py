@@ -103,7 +103,7 @@ def tip(name, p, price, real=True):
 class Picks(unittest.TestCase):
     def setUp(self):
         self.results = [result(f"Tým{i} – Soupeř{i}", f"2026-12-19T{12 + i % 10:02d}:00:00+01:00",
-                               [tip(f"Rohy: více {i}", 0.95 - i * 0.02, 1.3 + i * 0.02)]) for i in range(12)]
+                               [tip(f"Rohy: více {i}", 0.95 - i * 0.02, 1.3 + i * 0.02)]) for i in range(14)]
         self.results[0]["builder"] = {"legs": ["Rohy: více 0"], "prob": 0.95, "odds": 1.3}
 
     def test_three_tickets_by_confidence(self):
@@ -114,11 +114,21 @@ class Picks(unittest.TestCase):
         probs = [t["prob"] for t in pk["tickets"]]
         self.assertEqual(probs, sorted(probs, reverse=True))
 
-    def test_no_match_twice(self):
-        pk = M.picks(self.results)
-        used = [l["match"] for t in pk["tickets"] for l in t["legs"]]
-        self.assertEqual(len(used), len(set(used)))
-        self.assertNotIn(pk["builder"]["match"], used)
+    def test_no_duplicate_leg_kind(self):
+        for t in M.picks(self.results)["tickets"]:
+            used = [(l["match"], l["tip"].split()[0]) for l in t["legs"]]
+            self.assertEqual(len(used), len(set(used)), t["name"])
+
+    def test_nested(self):
+        ts = M.picks(self.results)["tickets"]
+        for a, b in zip(ts, ts[1:]):
+            self.assertTrue({l["tip"] for l in a["legs"]} <= {l["tip"] for l in b["legs"]})
+
+    def test_target_odds(self):
+        odds = [t["odds"] for t in M.picks(self.results)["tickets"]]
+        self.assertTrue(1.8 <= odds[0] <= 2.8, odds)    # jistý ~2
+        self.assertTrue(4.0 <= odds[1] <= 6.0, odds)    # střední ~4–5
+        self.assertGreaterEqual(odds[2], 9.0)           # riskantní ~10+
 
     def test_ticket_odds_are_product(self):
         for t in M.picks(self.results)["tickets"]:

@@ -102,7 +102,7 @@ def render_html(payload):
         picks_html += _pick_table(escape(tk['name']), tk["legs"], tk["odds_txt"], tk["prob"])
     if picks_html:
         picks_html = (picks_html +
-                      "<p class='muted' style='font-size:13px'>Forma = posledních 5 zápasů, Vyšlo = celá sezóna. "
+                      "<p class='muted' style='font-size:13px'>Forma = poslední zápasy (5 u hráčů, 10 u týmů), Vyšlo = celá sezóna. Každý další tiket obsahuje celý předchozí. "
                       "Šance je odhad ze statistik. „odh.“ = odhad kurzu, ne Betano. U karet Betano počítá i červené. Žádná záruka.</p>")
 
     cards = []
