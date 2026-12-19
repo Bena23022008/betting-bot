@@ -101,8 +101,8 @@
    "odds": 1.11,
    "p": 0.89,
    "book": "Betano",
-   "result": null,
-   "actual": null,
+   "result": "win",
+   "actual": 1,
    "player": "Raphinha",
    "team": "Barcelona",
    "alt": [
@@ -117,8 +117,9 @@
    ],
    "url": "https://www.betano.cz/zapas-sance/fc-barcelona-real-sociedad/93250919/",
    "starter": true,
-   "live": 0,
-   "live_min": 0
+   "live": 1,
+   "live_min": 2,
+   "result_src": "živě"
   },
   "L3": {
    "match": "Barcelona – Real Sociedad",
@@ -135,7 +136,9 @@
    "result": null,
    "actual": null,
    "team": "Barcelona",
-   "url": "https://www.betano.cz/zapas-sance/fc-barcelona-real-sociedad/93250919/"
+   "url": "https://www.betano.cz/zapas-sance/fc-barcelona-real-sociedad/93250919/",
+   "live": 0,
+   "live_min": 2
   },
   "L4": {
    "match": "RB Leipzig – Borussia Dortmund",
@@ -293,7 +296,7 @@
    "url": "https://www.betano.cz/zapas-sance/fc-barcelona-real-sociedad/93250919/",
    "starter": true,
    "live": 0,
-   "live_min": 0
+   "live_min": 2
   },
   "L10": {
    "match": "AC Milan – Como",
@@ -421,14 +424,17 @@
    "at": "2026-12-19T19:34:17+00:00"
   },
   "Barcelona – Real Sociedad": {
-   "score": "0:0",
-   "minute": "0'",
-   "corners": null,
+   "score": "1:0",
+   "minute": "2'",
+   "corners": [
+    0,
+    0
+   ],
    "cards": [
     0,
     0
    ],
-   "at": "2026-12-19T20:04:15+00:00"
+   "at": "2026-12-19T20:07:15+00:00"
   }
  },
  "log": [
@@ -455,6 +461,10 @@
   {
    "t": "19:49",
    "text": "✅ Nico Paz 2+ střely – už vyšlo (2, AC Milan – Como, 85. min)"
+  },
+  {
+   "t": "21:07",
+   "text": "✅ Raphinha 1+ na bránu – už vyšlo (1, Barcelona – Real Sociedad, 2. min)"
   }
  ]
 }
