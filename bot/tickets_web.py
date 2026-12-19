@@ -89,8 +89,6 @@ def _leg_html(lid, leg, state=None):
             lm = leg.get("live_min")
             when = "" if lm in (None, "") else (" (konec)" if lm == "konec" else f" ({lm}. min)")
             extra = f" <small class=live>živě {leg['live']}{when}</small>"
-    if leg.get("starter") and not st and not leg.get("benched"):
-        extra += " <small class=ok>✅ v základu</small>"
     if leg.get("benched") and not st:
         extra += " <small class=bad>⚠️ není v základu</small>"
     if leg.get("replaced"):

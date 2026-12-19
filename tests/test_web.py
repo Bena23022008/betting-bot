@@ -117,7 +117,7 @@ class Pages(unittest.TestCase):
         d["legs"]["L1"].update(starter=True, live=1, live_min=63)
         tickets.save(p, d)
         h = tickets_web.render(self.tmp, "2026-12-19")
-        self.assertIn("✅ v základu", h)
+        self.assertNotIn("✅ v základu", h)  # uživatel nechce (19. 12.)
         self.assertIn("živě 1 (63. min)", h)
 
     def test_nav_on_every_page(self):
