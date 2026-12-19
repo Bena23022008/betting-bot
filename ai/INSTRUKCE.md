@@ -266,6 +266,9 @@ Formát a trhy popisuje `bot/tickets.py`. Na tom stojí čtyři automatiky (work
 4. **Samoučení**: `data/calib_legs.json` = úspěšnost podle typu sázky. Před stavbou tiketu ji přečti: typ s příznakem „vyhýbat se“ nedávej, šanci nohy vynásob „factor“. Bot to u hráčských tipů dělá sám (`bot/selfcalib.py`).
 Každá noha: `match` (plné názvy), `home`, `away`, `league`, `kickoff` (UTC), `market`, `line`, `side`, `odds` (Betano), `p` (naše šance 0–1), `book`, u hráče `player` + `team`, u týmu `team`. Tikety: `name` (Jistotka/Střední/Větší), `legs`, `stake` 100, `placed` (true jen když uživatel řekl, že vsadil).
 
+
+Skutečné peníze: když uživatel napíše vklad / výplatu / předčasný výběr, zapiš k tiketu `"stake"`, `"placed": true`, a `"payout": <Kč>` (vyplacená výhra) nebo `"cashout": <Kč>` (vybráno předčasně). Bilance pak počítá skutečné částky.
+
 ## Ranní zprávy ke tiketům ze 2 zdrojů (od 19. 12. 2026, bod 4)
 Ranní úloha (9:47) po obecných zprávách projde `data/<dnes>/tikety.json` (večerní návrh) a u KAŽDÉHO týmu a hráče z tiketu:
 - zranění, karty (tresty), nemoc, rotace před pohárem → potvrď ve 2 nezávislých zdrojích (oficiální web klubu / tisková konference trenéra + jeden ze: Sky/Kicker/Gazzetta/Marca/AS/Sportschau/squawka/fantacalcio). Squawka sama nestačí.
