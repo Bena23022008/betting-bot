@@ -293,7 +293,7 @@ def picks(results):
     def leg(r, t):
         return {"match": r["match"], "kickoff": r["kickoff"], "tip": t["tip"], "odds": t["odds_txt"],
                 "real": t["real"], "hits": t["hits"], "form": t.get("form"), "p": t["strength"], "price": t["price"],
-                "why": t.get("why") or ""}
+                "why": t.get("why") or "", "url": (r.get("bookmaker") or {}).get("url") or ""}
 
     best = None
     for r in results:

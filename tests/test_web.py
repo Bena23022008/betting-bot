@@ -110,7 +110,8 @@ class Pages(unittest.TestCase):
 
 
 def result(match, ko, tips, builder=None):
-    return {"match": match, "kickoff": ko, "tips": tips, "builder": builder}
+    return {"match": match, "kickoff": ko, "tips": tips, "builder": builder,
+            "bookmaker": {"book": "Betano", "url": "https://www.betano.cz/quoten/e-e/123"}}
 
 
 def tip(name, p, price, real=True):
@@ -167,6 +168,7 @@ class Picks(unittest.TestCase):
             self.skipTest(f"chybí pole {e}")
         self.assertEqual(h.count("<th>Sázka</th>"), 4)  # builder + 3 tikety
         self.assertIn("data-ko=", h)
+        self.assertIn("href='https://www.betano.cz/quoten/e-e/123'", h)  # sázka = odkaz na zápas v Betanu
         for js in re.findall(r"<script>(.*?)</script>", h, re.S):
             if shutil.which("node"):
                 with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:

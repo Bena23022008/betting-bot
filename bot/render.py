@@ -84,9 +84,16 @@ def render_html(payload):
         except Exception:
             return "–"
 
+    def _betano(x):
+        """Sázka jako odkaz na zápas v Betanu (otevře se v nové záložce)."""
+        u = x.get("url") or ""
+        if u.startswith("https://www.betano.cz/"):
+            return f"<a class='bet' href='{escape(u)}' target=_blank rel=noopener>{escape(x['tip'])} ↗</a>"
+        return escape(x["tip"])
+
     def _pick_table(title, legs, odds_txt, prob):
         rows = "".join(
-            f"<tr data-ko='{escape(x['kickoff'])}'><td>{i}</td><td><b title='{escape(x.get('why') or '')}'>{escape(x['tip'])}</b>"
+            f"<tr data-ko='{escape(x['kickoff'])}'><td>{i}</td><td><b title='{escape(x.get('why') or '')}'>{_betano(x)}</b>"
             + (f"<br><small>{escape(x['why'])}</small>" if x.get("why") else "") +
             f"</td><td>{escape(x['match'])}</td>"
             f"<td class='ko'>{_hm(x['kickoff'])}</td><td>{escape(x.get('form') or '–')}</td><td>{escape(str(x['hits']))}</td>"
@@ -173,6 +180,7 @@ main{{max-width:1100px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}}
 .hero{{text-align:center;margin:30px 0 24px}} .hero h1{{font-size:50px;letter-spacing:2px;margin:0;font-weight:900;text-transform:uppercase}} .hero p{{margin:8px 0 0}}
 h2{{margin:34px 0 12px;font-size:22px}} h3{{font-size:16px;margin:14px 0 6px}}
 .muted,small{{color:#7d8a99}}
+.bet{{color:#e8edf3;text-decoration:none;border-bottom:1px dashed #3b9bff}} .bet:hover{{color:#3b9bff}}
 .pickodds{{color:#4da3ff;font-size:16px;font-weight:600}}
 .wrap{{overflow-x:auto;background:#0e141b;border:1px solid #1a2430;border-radius:18px;padding:6px}}
 table{{border-collapse:collapse;width:100%;font-size:14px;color:#e8edf3}}
