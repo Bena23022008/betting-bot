@@ -69,7 +69,8 @@ def label(leg):
     what = {"team_sot": "střely na bránu", "team_corners": "rohu", "team_cards": "karty", "total_corners": "rohu",
             "total_cards": "karty", "total_goals": "gólu", "total_fouls": "faulu"}.get(m, m)
     who = f"{leg.get('team')} " if m and m.startswith("team_") else ""
-    return f"{who}{'více' if side == 'over' else 'méně'} než {num} {what}".strip()
+    txt = f"{who}{'více' if side == 'over' else 'méně'} než {num} {what}".strip()
+    return txt[:1].upper() + txt[1:]
 
 
 def load(path):
