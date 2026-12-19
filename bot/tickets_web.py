@@ -6,12 +6,14 @@ Stránka se sama obnovuje každých 5 minut; data obnovuje workflow tikety.yml (
 
 Použití: python -m bot.tickets_web <složka s data/> <výstupní složka webu> [den]
 """
-from .nav import nav_html
 import html
+import json
 import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
+from .live_js import JS as LIVE_JS
+from .nav import nav_html
 from .tickets import label, load, ticket_odds, ticket_result, ticket_return
 
 ICON = {"win": "✅", "loss": "❌", "void": "↩️"}
@@ -70,8 +72,8 @@ def _leg_html(lid, leg):
     name = e(label(leg))
     if leg.get("url"):
         name = f'<a href="{e(leg["url"])}" target="_blank" rel="noopener">{name}</a>'
-    return (f"<li class='{st or ('removed' if leg.get('removed') else 'open')}'><span class=ic>{icon}</span> <b>{name}</b> · "
-            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{extra}"
+    return (f"<li data-lid='{e(lid)}' class='{st or ('removed' if leg.get('removed') else 'open')}'><span class=ic>{icon}</span> <b>{name}</b> · "
+            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{extra} <small class=livetag></small>"
             f"<div class=prog>{_bar(leg)}</div></li>")
 
 
@@ -112,8 +114,21 @@ def render(root, day):
         body.append("<p class=muted>Na dnešek zatím žádné tikety.</p>")
     if d2:
         body.append(_day_html(d2, f"Návrh na zítřek {nxt[8:10]}. {nxt[5:7]}."))
+    proxy = os.environ.get("LIVE_PROXY_URL", "").strip()
+    live = ""
+    if proxy and d and d.get("match_ids"):
+        legs = {lid: {k: l.get(k) for k in ("match", "market", "player", "team", "line", "side")}
+                for lid, l in d["legs"].items() if not l.get("removed") and not l.get("result")}
+        matches = {}
+        for l in d["legs"].values():
+            mi = (d.get("match_ids") or {}).get(l["match"])
+            if mi:
+                matches[l["match"]] = {"id": mi["id"], "kickoff": l.get("kickoff")}
+        cfg = json.dumps({"proxy": proxy, "legs": legs, "matches": matches}, ensure_ascii=False).replace("</", "<\\/")
+        live = f"<script>window.LIVE_CFG={cfg};</script><script>{LIVE_JS}</script>"
+    refresh = "" if live else '<meta http-equiv="refresh" content="120">'
     return f"""<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="120"><title>Dnešní tikety</title><style>
+{refresh}<title>Dnešní tikety</title><style>
 body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#06090d;color:#e8edf3}}
 main{{max-width:900px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}} .muted,small{{color:#7d8a99}}
 .hero{{text-align:center;margin:30px 0 20px}} .hero h1{{font-size:50px;letter-spacing:2px;margin:0;font-weight:900;text-transform:uppercase}} .hero p{{margin:8px 0 0}}
@@ -127,10 +142,10 @@ li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
 </style></head><body>{nav_html("tikety")}<main>
-<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p></div>
+<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p><p id=livestatus class=live></p></div>
 {''.join(body)}
 <p class=muted>✅ vyšlo · ❌ nevyšlo · ⏳ čeká (žlutě průběžný stav) · 🔁 výměna podle oficiální sestavy · 🚫 vyřazeno. Rohy se doplňují večer.</p>
-</main></body></html>"""
+</main>{live}</body></html>"""
 
 
 def main(root, web, day=None):

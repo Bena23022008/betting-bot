@@ -66,7 +66,7 @@ def capture():
     api = pitch.Pitch(KEY)
     os.makedirs("out", exist_ok=True)
     mids = os.environ["LIVE_ID"].split(",")
-    for i in range(int(os.environ.get("LIVE_N", "8"))):
+    for i in range(int(os.environ.get("LIVE_N", "60"))):
         for mid in mids:
             try:
                 j = api.get(f"matches/{mid}/live")

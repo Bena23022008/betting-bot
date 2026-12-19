@@ -1,0 +1,35 @@
+name: Nasadit živý proxy server (Cloudflare Worker)
+
+# Spouští se ručně (Actions → tento workflow → Run workflow) nebo při změně složky worker/.
+# Potřebuje 2 tajemství, která si přidá uživatel sám: CLOUDFLARE_API_TOKEN a CLOUDFLARE_ACCOUNT_ID.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["worker/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kontrola tajemství
+        id: chk
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: if [ -z "$T" ]; then echo "Chybí CLOUDFLARE_API_TOKEN – přeskočeno"; echo "ok=no" >> "$GITHUB_OUTPUT"; else echo "ok=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Nasadit
+        if: steps.chk.outputs.ok == 'yes'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            PITCHAPI_KEY
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
