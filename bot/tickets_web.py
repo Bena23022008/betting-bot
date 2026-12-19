@@ -93,8 +93,8 @@ def _day_html(d, title):
         rows = "".join(_leg_html(l, legs[l]) for l in t.get("legs") or [] if l in legs)
         rows += "".join(_leg_html(l, legs[l]) for l in t.get("removed_legs") or [] if l in legs)
         done = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("result") in ("win", "void"))
-        out.append(f"<section class=t><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz ≈ {o} · {stake} Kč{placed}{win} {badge}"
-                   f"<small class=muted> · {done}/{len(t.get('legs') or [])} noh hotovo</small></header><ul>{rows}</ul></section>")
+        out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz ≈ {o} · {stake} Kč{placed}{win} {badge}"
+                   f"<small class='muted donecnt'> · {done}/{len(t.get('legs') or [])} noh hotovo</small></header><div class=cashhint></div><ul>{rows}</ul></section>")
     return "".join(out)
 
 
@@ -117,14 +117,15 @@ def render(root, day):
     proxy = os.environ.get("LIVE_PROXY_URL", "").strip()
     live = ""
     if proxy and d and d.get("match_ids"):
-        legs = {lid: {k: l.get(k) for k in ("match", "market", "player", "team", "line", "side")}
-                for lid, l in d["legs"].items() if not l.get("removed") and not l.get("result")}
+        legs = {lid: {k: l.get(k) for k in ("match", "market", "player", "team", "line", "side", "result")}
+                for lid, l in d["legs"].items() if not l.get("removed")}
+        tickets = [{"id": str(t.get("id")), "name": t.get("name"), "legs": t.get("legs") or []} for t in d.get("tickets") or []]
         matches = {}
         for l in d["legs"].values():
             mi = (d.get("match_ids") or {}).get(l["match"])
             if mi:
                 matches[l["match"]] = {"id": mi["id"], "kickoff": l.get("kickoff")}
-        cfg = json.dumps({"proxy": proxy, "legs": legs, "matches": matches}, ensure_ascii=False).replace("</", "<\\/")
+        cfg = json.dumps({"proxy": proxy, "legs": legs, "matches": matches, "tickets": tickets}, ensure_ascii=False).replace("</", "<\\/")
         live = f"<script>window.LIVE_CFG={cfg};</script><script>{LIVE_JS}</script>"
     refresh = "" if live else '<meta http-equiv="refresh" content="120">'
     return f"""<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -139,6 +140,7 @@ li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}
 .prog{{display:flex;align-items:center;gap:10px;margin-top:6px}} .bar{{position:relative;flex:1;max-width:340px;height:8px;background:#1a2430;border-radius:99px;overflow:hidden}}
 .bar i{{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3b9bff;transition:width .6s}} .bar s{{position:absolute;top:0;bottom:0;width:2px;background:#06090d}}
 .bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}}
+.cashhint:empty{{display:none}} .cashhint{{background:#2a2212;color:#ffd479;border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
 </style></head><body>{nav_html("tikety")}<main>

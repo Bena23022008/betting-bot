@@ -95,6 +95,38 @@ function legValue(d, leg){
   return null;
 }
 
+const ST = {};   // lid -> {state: win|loss|open, v}
+const MIN = {};  // zápas -> {minute, finished}
+for(const [lid, leg] of Object.entries(CFG.legs)) if(leg.result) ST[lid] = {state: leg.result==='void' ? 'win' : leg.result, v: null};
+
+function legState(leg, v, finished){
+  const line=parseFloat(leg.line||0.5), over=(leg.side||'over')==='over';
+  if(v===null) return 'open';
+  if(over) return v>line ? 'win' : (finished ? 'loss' : 'open');
+  return v>line ? 'loss' : (finished ? 'win' : 'open');
+}
+
+function paintTickets(){
+  for(const t of CFG.tickets||[]){
+    const sec=document.querySelector('section[data-tid="'+t.id+'"]'); if(!sec) continue;
+    const states=t.legs.map(l => (ST[l]||{state:'open'}).state);
+    const wins=states.filter(x=>x==='win').length, lost=states.includes('loss');
+    const cnt=sec.querySelector('.donecnt'); if(cnt) cnt.textContent=' · '+wins+'/'+t.legs.length+' noh vyšlo';
+    const badge=sec.querySelector('.badge');
+    if(badge){ if(lost){badge.className='badge loss';badge.textContent='NEVYŠLO';}
+      else if(wins===t.legs.length){badge.className='badge win';badge.textContent='VYŠLO';} }
+    const hint=sec.querySelector('.cashhint'); if(!hint) continue;
+    const open=t.legs.filter(l => (ST[l]||{state:'open'}).state==='open');
+    hint.textContent='';
+    if(!lost && open.length===1){
+      const leg=CFG.legs[open[0]]||{}; const m=MIN[leg.match]||{};
+      const v=(ST[open[0]]||{}).v;
+      if((m.minute||0)>=70) hint.textContent='💸 Chybí už jen poslední noha ('+(leg.match||'')+', '+m.minute+'. min'+(v!==null&&v!==undefined?', zatím '+v:'')+'). Jestli Betano nabízí cash-out, je teď dobrá chvíle ho zvážit.';
+      else hint.textContent='⏳ Chybí už jen 1 noha.';
+    }
+  }
+}
+
 function paint(lid, leg, v, info){
   document.querySelectorAll('li[data-lid="'+lid+'"]').forEach(li => {
     if(li.classList.contains('win')||li.classList.contains('loss')) return;
@@ -105,6 +137,7 @@ function paint(lid, leg, v, info){
       bar.className='bar '+(over ? (v>=target?'ok':'run') : (v>=target?'bad':(v>=target-1?'warn':'ok')));
       txt.textContent = v+' / '+String(line).replace('.',',')+(over?'':' (méně)');
       const ic=li.querySelector('.ic'); if(ic) ic.textContent = over ? (v>=target?'✅':'⏳') : (v>=target?'❌':'⏳');
+      li.classList.toggle('lostlive', !over && v>=target);
     }
     if(lv) lv.textContent = info;
   });
@@ -121,10 +154,14 @@ async function tick(){
       if(!r.ok) continue;
       const j=await r.json(); const d=j.data||j; ok++;
       const clock = d.clock ? (typeof d.clock==='object' ? (d.clock.minute||d.clock.display||'') : d.clock) : '';
-      const info = '🔴 '+(clock? clock+"' ":'')+(d.score_home??'')+':'+(d.score_away??'');
-      for(const [lid, leg] of Object.entries(CFG.legs)){ if(leg.match!==match) continue; paint(lid, leg, legValue(d, leg), info); }
+      const finished = /finish|ended|ft|full/i.test(d.status||'') && !d.live;
+      const minute = parseInt(clock)||0; MIN[match]={minute, finished};
+      const info = (finished?'⚪ konec ':'🔴 ')+(clock&&!finished? clock+"' ":'')+(d.score_home??'')+':'+(d.score_away??'');
+      for(const [lid, leg] of Object.entries(CFG.legs)){ if(leg.match!==match || leg.result) continue;
+        const v=legValue(d, leg); paint(lid, leg, v, info); ST[lid]={state: legState(leg, v, finished), v}; }
     }catch(e){ console.log('live', match, e); }
   }
+  paintTickets();
   if(status) status.textContent = running ? ('🔴 Živě: '+ok+'/'+running+' zápasů, obnova každých 15 s · '+new Date().toLocaleTimeString('cs-CZ')) : 'Teď neběží žádný zápas z tiketů.';
 }
 tick(); setInterval(tick, 15000);
