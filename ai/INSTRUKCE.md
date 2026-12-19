@@ -302,3 +302,12 @@ Ranní úloha (9:47) po obecných zprávách projde `data/<dnes>/tikety.json` (v
 - `config.DISCORD_ENABLED = False`: nic se do Discordu neposílá (ani send.yml, ani automatiky). Tikety, zprávy o sestavách/kurzech a živý stav jsou na https://bena23022008.github.io/betting-bot/tikety.html, bilance na bilance.html.
 - Tikety uživateli dál piš i do vlákna v projektu a odkaz na tikety.html přidej.
 - Vsazené tikety (`placed: true`) automatika sestav nemění, jen upozorní.
+
+## Hodiny pro tikety – náhrada za nespolehlivý cron (od 19. 12. 2026)
+GitHub 19. 12. plánované běhy (cron) vůbec nespouštěl. Proto „hodiny“: jeden job (`eval.yml` vstup `hodiny`, skript `bot/clock.py`)
+běží ~5,8 h a sám spouští `tikety.yml` (živě po 5 min během zápasů z tiketů, sestavy po 30 min, kurzy 17:20, vyhodnocení 22:15 a 23:50).
+- **Ranní úloha (9:47)** na konci spustí: `gh api -X POST repos/Bena23022008/betting-bot/actions/workflows/eval.yml/dispatches -f ref=main -f 'inputs[hodiny]=5.8'` (pokryje ~10–16 h).
+- **Úloha s tikety (16:12)** po uložení tiketů spustí totéž znovu (pokryje ~16–22 h).
+- **Večerní úloha (22:27)** spustí `hodiny=2` (vyhodnocení 23:50).
+- Když tips.yml ve 12:00 neproběhl (žádný běh „Krok 1“ s dnešním datem), spusť ho ručně: `-f 'inputs[day]=today'` na `tips.yml`.
+
