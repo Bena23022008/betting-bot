@@ -246,10 +246,13 @@ def nested_tickets(results, leg):
     ok = lambda t: _rank(t) >= LEG_MIN_P_RISK     # riskantní: stačí ≥ 65 %
     seq = [(r, ts[0]) for r, ts in base if sure(ts[0])]
     seq += [(r, ts[1]) for r, ts in base if len(ts) > 1 and sure(ts[1])]
+    # 3. kolo jako 18. 12.: další nohy ze STEJNÝCH zápasů, střelci napřed
+    extra = [(r, t) for r, ts in base for t in ts[1:] if ok(t) and (r, t) not in seq]
+    extra.sort(key=lambda x: (not _kind(x[1]).startswith("hráč"), -_rank(x[1])))
+    seq += extra
+    # teprve když to nestačí: další zápasy
     seq += [(r, ts[0]) for r, ts in rest if sure(ts[0])]
-    more = [(r, t) for r, ts in base + rest for t in ts if ok(t) and (r, t) not in seq]
-    more.sort(key=lambda x: (not _kind(x[1]).startswith("hráč"), -_rank(x[1])))  # střelci napřed, jako 18. 12.
-    seq += more
+    seq += [(r, t) for r, ts in rest for t in ts[1:] if ok(t) and (r, t) not in seq]
     seq = [leg(r, t) for r, t in seq]
 
     out, n = [], 0
