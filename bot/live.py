@@ -43,9 +43,9 @@ def _find_ids(api, want):
             try:
                 j = api.get(f"leagues/{lg['id']}/matches", status=status)
             except RuntimeError as e:
-                print(f"  ! {lg.get('name')} status={status}: {str(e)[:120]}")
+                print(f"  ! {lg.get('name')} status={status}: {str(e)[:300]}")
                 continue
-            for m in pitch._items(j)[:60]:
+            for m in pitch._items(j):
                 info = pitch._match_info(m)
                 names = [n for n in info["teams"].values() if n]
                 for key, (h, a, ko) in want.items():
