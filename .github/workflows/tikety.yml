@@ -122,6 +122,7 @@ jobs:
           mkdir -p site
           python -m bot.tickets_web /tmp/datawt site "$(TZ=Europe/Prague date +%F)"
           cp site/tikety.html /tmp/datawt/data/tikety.html
+          python -m bot.bilance_web /tmp/datawt site && cp site/bilance.html /tmp/datawt/data/bilance.html || echo "bilance se nepodařila"
       - name: Uložit do větve data
         id: save
         if: steps.m.outputs.go == 'yes'
@@ -130,7 +131,7 @@ jobs:
           git config user.name "betting-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet -- . ':!data/tikety.html'; then echo "nic nového"; exit 0; fi
+          if git diff --cached --quiet -- . ':!data/tikety.html' ':!data/bilance.html'; then echo "nic nového"; exit 0; fi
           echo "changed=yes" >> "$GITHUB_OUTPUT"
           git commit -q -m "tikety ${{ steps.m.outputs.mode }} ${{ steps.m.outputs.day }}"
           for i in 1 2 3 4; do git push -q origin HEAD:data && exit 0; sleep $((i * 3)); git pull -q --rebase origin data || true; done
@@ -138,8 +139,10 @@ jobs:
       - name: Web (poslední tipy, bilance, tikety)
         if: steps.m.outputs.go == 'yes' && (steps.save.outputs.changed == 'yes' || steps.m.outputs.mode == 'vyhodnoceni' || github.event_name == 'workflow_dispatch')
         run: |
-          d=$(ls -d /tmp/datawt/data/20*/ | sort | tail -1)
-          for f in final.json tips.json; do if [ -f "$d$f" ]; then cp "$d$f" site/tips.json; break; fi; done
+          # poslední den, který má tipy (dnešek může mít jen tikety.json)
+          for d in $(ls -d /tmp/datawt/data/20*/ | sort -r); do
+            for f in final.json tips.json; do if [ -f "$d$f" ]; then cp "$d$f" site/tips.json; break 2; fi; done
+          done
           if [ -f site/tips.json ]; then python -c "import json; from bot import render; open('site/index.html','w',encoding='utf-8').write(render.render_html(json.load(open('site/tips.json'))))" || true; fi
           [ -f /tmp/datawt/data/bilance.html ] && cp /tmp/datawt/data/bilance.html site/bilance.html
           ls site
