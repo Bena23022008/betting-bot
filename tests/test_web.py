@@ -56,7 +56,13 @@ class Bars(unittest.TestCase):
     def test_over_green_under_red(self):
         self.assertIn("bar ok", tickets_web._bar(leg(live=1)))
         self.assertIn("bar bad", tickets_web._bar(leg(side="under", line=4.5, live=2)))
-        self.assertIn("bar ok", tickets_web._bar(leg(side="under", line=4.5, actual=2, result="win")))
+        self.assertIn("✅ splněno", tickets_web._bar(leg(side="under", line=4.5, actual=2, result="win")))
+
+    def test_done_shows_tick_instead_of_bar(self):
+        h = tickets_web._bar(leg(line=1.5, live=2))  # 2+ už padlo, zápas běží
+        self.assertIn("✅ splněno", h)
+        self.assertNotIn("class='bar ", h)
+        self.assertIn("class='bar ", tickets_web._bar(leg(line=1.5, live=1)))
 
     def test_fill(self):
         h = tickets_web._bar(leg(line=4.5, actual=3))
