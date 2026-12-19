@@ -2,8 +2,8 @@
  - ✅ když hráčská / kartová noha už vyšla (např. „Raphinha už má střelu na bránu“),
  - ❌ když noha už prohrála (např. „méně než 5,5 karty“ a padla 6. karta),
  - 💸 tip na cash-out, když tiketu zbývá poslední noha a po 70. minutě to s ní vypadá špatně.
-Rohy PitchAPI nemá, ty se živě nesledují. Jestli PitchAPI dává data i během zápasu, ověří první víkend
-(když ne, skript nic nepošle a jen to napíše do logu).
+Zdroj: PitchAPI /matches/{id}/live (rohy, střely, karty, fauly, hráči). Poslední snímek před koncem zápasu
+se ukládá a rohy z něj jdou rovnou do doplneni.json, takže je uživatel nemusí psát.
 
 Použití: python -m bot.live <složka s data/> <den>    (stav v data/<den>/live_stav.json)
 """
@@ -11,14 +11,13 @@ import os
 import sys
 from datetime import datetime, timedelta, timezone
 
-from . import pitch
+from . import live_parse, pitch
 from .names import match_team
 from .notify import post_text
-from .settle import _value, decide
 from .tickets import add_log, label, load, save, ticket_result
 
 LIVE_MARKETS = ("player_sot", "player_shots", "player_goal", "player_fouls", "team_sot", "team_cards", "total_cards",
-                "total_goals", "total_fouls")
+                "total_goals", "total_fouls", "team_corners", "total_corners")
 
 
 def _running(legs):
@@ -73,25 +72,43 @@ def run(root, day, send=True):
     api = pitch.Pitch(os.environ.get("PITCHAPI_KEY", ""))
     state_path = os.path.join(root, "data", day, "live_stav.json")
     state = load(state_path) or {"sent": []}
-    ids = _find_ids(api, want)
+    known = data.get("match_ids") or {}
+    ids = {k: {"id": known[k]["id"]} for k in want if (known.get(k) or {}).get("id")}
+    if len(ids) < len(want):
+        ids.update({k: v for k, v in _find_ids(api, {k: w for k, w in want.items() if k not in ids}).items()})
+    last_path = os.path.join(root, "data", day, "live_posledni.json")
+    last = load(last_path) or {}
     msgs = []
     minute_of = {}
     for key, info in ids.items():
         try:
-            m = pitch._fetch_match(api, info)
-            ev = pitch._events(api.get(f"matches/{info['id']}/events"))
+            d = (api.get(f"matches/{info['id']}/live") or {}).get("data") or {}
         except RuntimeError as e:
             print(f"  ! {key}: {e}")
             continue
-        minute_of[key] = max([int(pitch._g(e, "minute") or 0) for e in ev] or [0])
-        if not m["players"]:
-            print(f"  {key}: PitchAPI zatím nemá živá data hráčů")
+        finished = d.get("status") == "finished"
+        if d.get("stats"):
+            last[key] = {"minute": live_parse.minute(d), "status": d.get("status"), "data": d}
+        elif finished and key in last:
+            d = dict(last[key]["data"], status="finished", score_home=d.get("score_home"), score_away=d.get("score_away"))
+        if not d.get("stats") and not d.get("lineups"):
+            print(f"  {key}: zatím bez živých dat ({d.get('status')})")
             continue
-        print(f"  {key}: {minute_of[key]}. min, hráčů s daty {len(m['players'])}")
+        minute_of[key] = live_parse.minute(d) if not finished else 90
+        print(f"  {key}: {d.get('status')} {minute_of[key]}. min {d.get('score_home')}:{d.get('score_away')}")
+        if finished and (last.get(key) or {}).get("minute", 0) >= 88:
+            c = live_parse.team_stats(last[key]["data"]).get("corners")
+            xp = os.path.join(root, "data", day, "doplneni.json")
+            extra = load(xp) or {}
+            if c and key not in (extra.get("rohy") or {}):
+                extra.setdefault("rohy", {})[key] = list(c)
+                extra.setdefault("rohy_zdroj", {})[key] = f"PitchAPI živě ({last[key]['minute']}. min)"
+                save(xp, extra)
+                print(f"  {key}: rohy {c[0]}:{c[1]} uloženy z posledního živého snímku")
         for lid, leg in legs.items():
             if leg["match"] != key or leg.get("market") not in LIVE_MARKETS or leg.get("removed"):
                 continue
-            val = _value(m, leg)
+            val = live_parse.value(d, leg)
             if val in (None, "void"):
                 continue
             leg["live"] = val
@@ -101,6 +118,7 @@ def run(root, day, send=True):
             if done and tag not in state["sent"]:
                 state["sent"].append(tag)
                 msgs.append(("✅ " if over else "❌ ") + f"{label(leg)} – {'už vyšlo' if over else 'už nevyjde'} ({val}, {key}, {minute_of[key]}. min)")
+    save(last_path, last)
     # 💸 cash-out: tiketu zbývá jedna noha a po 70. minutě není splněná
     for t in data.get("tickets") or []:
         if ticket_result(t, legs) == "loss":

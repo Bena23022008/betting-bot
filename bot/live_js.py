@@ -1,6 +1,7 @@
 """JavaScript pro živé čárky na stránce tikety.html (každých 15 s přes worker/live-proxy.js).
 
 PitchAPI /matches/{id}/live: přesná jména polí ověřena na záznamu živého zápasu (bot/livetest.py, cap:);
+tvar ověřen 19. 12. 2026 (stats = [{key: corners|ShotsOnTarget|fouls…, home, away}], hráči v lineups.*.starters[].stats = [{key, title, value}]);
 parser je schválně tolerantní (hledá pole podle názvu), aby drobná změna API stránku nerozbila.
 """
 
@@ -19,17 +20,25 @@ function pick(obj, re){ for(const k in obj){ if(re.test(k)){ const n=num(obj[k])
 
 function playerStat(d, name, kind){
   // kind: sot | shots | goals | fouls
-  const RE = {sot:/^(shots?_on_(target|goal)|on_target|sot|shotsontarget)$/i, shots:/^(shots?|total_shots|shots_total|shots_all)$/i,
-              goals:/^goals?$/i, fouls:/^(fouls?|fouls_committed|fouls_made)$/i}[kind];
+  const RE = {sot:/^(shots?_on_(target|goal)|on_target|sot|shotsontarget|shots on target)$/i, shots:/^(shots?|total_shots|shots_total|shots_all|total shots)$/i,
+              goals:/^goals?$/i, fouls:/^(fouls?|fouls_committed|fouls_made|fouls committed)$/i}[kind];
   let best=null;
   walk(d, o => {
     const p = (o.player && typeof o.player==='object') ? o.player : o;
     const nm = p.name || p.display_name || p.short_name || o.player_name;
     if(!nm || !samePlayer(nm, name)) return;
-    const pools=[o, o.stats||{}, o.stat_line||{}, o.statistics||{}, p.stats||{}];
+    // PitchAPI: stats = [{key, title, value}] → převést na {key: value, title: value}
+    const flat = x => Array.isArray(x) ? Object.fromEntries(x.flatMap(s => [[s.key, s.value], [s.title, s.value]])) : (x||{});
+    const pools=[o, flat(o.stats), flat(o.stat_line), flat(o.statistics), flat(p.stats)];
     for(const s of pools){ const v=pick(s, RE); if(v!==null && (best===null || v>best)) best=v; }
   });
   return best;
+}
+
+function inLineup(d, name){
+  for(const side of ['home','away']){ const lu=(d.lineups||{})[side]||{};
+    for(const p of (lu.starters||[]).concat(lu.subs||[])) if(samePlayer(p.name, name)) return true; }
+  return false;
 }
 
 function teamSide(d, tid, teamName){
@@ -80,10 +89,12 @@ function legValue(d, leg){
   const both = x => x ? x.home + x.away : null;
   const one = x => x && side ? x[side] : null;
   switch(leg.market){
-    case 'player_sot': return playerStat(d, leg.player, 'sot');
-    case 'player_shots': return playerStat(d, leg.player, 'shots');
-    case 'player_goal': return playerStat(d, leg.player, 'goals');
-    case 'player_fouls': return playerStat(d, leg.player, 'fouls');
+    case 'player_sot': return inLineup(d, leg.player) ? (playerStat(d, leg.player, 'sot') ?? 0) : playerStat(d, leg.player, 'sot');
+    case 'player_shots': return inLineup(d, leg.player) ? (playerStat(d, leg.player, 'shots') ?? 0) : playerStat(d, leg.player, 'shots');
+    case 'player_goal': {
+      const g=(d.events||[]).filter(e => e.type==='goal' && e.player && samePlayer(e.player.name, leg.player)).length;
+      return (g || inLineup(d, leg.player)) ? g : playerStat(d, leg.player, 'goals'); }
+    case 'player_fouls': return inLineup(d, leg.player) ? (playerStat(d, leg.player, 'fouls') ?? 0) : playerStat(d, leg.player, 'fouls');
     case 'team_corners': return one(teamStat(d, /corner/i));
     case 'total_corners': return both(teamStat(d, /corner/i));
     case 'team_sot': return one(teamStat(d, /on_?target|sot/i));
@@ -95,6 +106,7 @@ function legValue(d, leg){
   return null;
 }
 
+window.__live = {legValue};  // pro testy
 const ST = {};   // lid -> {state: win|loss|open, v}
 const MIN = {};  // zápas -> {minute, finished}
 for(const [lid, leg] of Object.entries(CFG.legs)) if(leg.result) ST[lid] = {state: leg.result==='void' ? 'win' : leg.result, v: null};
@@ -155,6 +167,7 @@ async function tick(){
       const j=await r.json(); const d=j.data||j; ok++;
       const clock = d.clock ? (typeof d.clock==='object' ? (d.clock.minute||d.clock.display||'') : d.clock) : '';
       const finished = /finish|ended|ft|full/i.test(d.status||'') && !d.live;
+      if(finished && !(d.stats||[]).length) continue;  // po konci API statistiky maže – necháme poslední stav na stránce
       const minute = parseInt(clock)||0; MIN[match]={minute, finished};
       const info = (finished?'⚪ konec ':'🔴 ')+(clock&&!finished? clock+"' ":'')+(d.score_home??'')+':'+(d.score_away??'');
       for(const [lid, leg] of Object.entries(CFG.legs)){ if(leg.match!==match || leg.result) continue;
