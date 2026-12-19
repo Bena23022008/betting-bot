@@ -78,21 +78,32 @@ def render_html(payload):
 
     pk = payload.get("picks") or {}
 
-    def _leg(x):
-        src = f"Betano {x['odds']}" if x["real"] else f"~{x['odds']} odhad"
-        return f"{escape(x['tip'])} <small>({src}, vyšlo {x['hits']}, forma {x.get('form') or '–'})</small>"
+    def _hm(iso):
+        try:
+            return f"{datetime.fromisoformat(iso):%H:%M}"
+        except Exception:
+            return "–"
+
+    def _pick_table(title, legs, odds_txt, prob):
+        rows = "".join(
+            f"<tr><td>{i}</td><td><b>{escape(x['tip'])}</b></td><td>{escape(x['match'])}</td>"
+            f"<td>{_hm(x['kickoff'])}</td><td>{escape(x.get('form') or '–')}</td><td>{escape(str(x['hits']))}</td>"
+            f"<td>{escape(str(x['odds']))}{'' if x['real'] else ' <small>odh.</small>'}</td></tr>"
+            for i, x in enumerate(legs, 1))
+        return (f"<h2>{title} <span class='pickodds'>· kurz ~{escape(odds_txt)} · šance ~{prob:.0%}</span></h2>"
+                "<div class='wrap'><table><thead><tr><th>#</th><th>Sázka</th><th>Zápas</th><th>Čas</th><th>Forma</th>"
+                f"<th>Vyšlo</th><th>Kurz</th></tr></thead><tbody>{rows}</tbody></table></div>")
+
     picks_html = ""
     if pk.get("builder"):
         b = pk["builder"]
-        picks_html += (f"<h3>🥇 Bet builder dne: {escape(b['match'])} {_when(b['kickoff'])} · kurz ~{b['odds_txt']} · šance ~{b['prob']:.0%}</h3><ol>"
-                       + "".join(f"<li>{_leg(x)}</li>" for x in b["legs"]) + "</ol>")
+        picks_html += _pick_table(f"🥇 Bet builder dne · {escape(b['match'])}", b["legs"], b["odds_txt"], b["prob"])
     for tk in pk.get("tickets") or []:
-        picks_html += (f"<h3>🎟️ {escape(tk['name'])} · kurz ~{tk['odds_txt']} · šance ~{tk['prob']:.0%}</h3><ol>"
-                       + "".join(f"<li><b>{escape(x['match'])}</b> {_when(x['kickoff'])}: {_leg(x)}</li>" for x in tk["legs"]) + "</ol>")
+        picks_html += _pick_table(escape(tk['name']), tk["legs"], tk["odds_txt"], tk["prob"])
     if picks_html:
-        picks_html = ("<h2>🎯 Doporučení dne</h2><div class='wrap' style='padding:4px 16px'>" + picks_html +
-                      "<p class='muted' style='font-size:13px'>Šance je odhad ze statistik (nohy se berou jako nezávislé). "
-                      "U karet Betano počítá i červené.</p></div>")
+        picks_html = (picks_html +
+                      "<p class='muted' style='font-size:13px'>Forma = posledních 5 zápasů, Vyšlo = celá sezóna. "
+                      "Šance je odhad ze statistik. „odh.“ = odhad kurzu, ne Betano. U karet Betano počítá i červené. Žádná záruka.</p>")
 
     cards = []
     for m in payload["matches"]:
@@ -160,6 +171,7 @@ main{{max-width:1100px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}}
 .hero{{text-align:center;margin:30px 0 24px}} .hero h1{{font-size:50px;letter-spacing:2px;margin:0;font-weight:900;text-transform:uppercase}} .hero p{{margin:8px 0 0}}
 h2{{margin:34px 0 12px;font-size:22px}} h3{{font-size:16px;margin:14px 0 6px}}
 .muted,small{{color:#7d8a99}}
+.pickodds{{color:#4da3ff;font-size:16px;font-weight:600}}
 .wrap{{overflow-x:auto;background:#0e141b;border:1px solid #1a2430;border-radius:18px;padding:6px}}
 table{{border-collapse:collapse;width:100%;font-size:14px;color:#e8edf3}}
 th,td{{padding:10px 12px;border-bottom:1px solid #1a2430;text-align:left;vertical-align:middle}}
