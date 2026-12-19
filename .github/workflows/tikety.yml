@@ -139,8 +139,10 @@ jobs:
       - name: Web (poslední tipy, bilance, tikety)
         if: steps.m.outputs.go == 'yes' && (steps.save.outputs.changed == 'yes' || steps.m.outputs.mode == 'vyhodnoceni' || github.event_name == 'workflow_dispatch')
         run: |
-          d=$(ls -d /tmp/datawt/data/20*/ | sort | tail -1)
-          for f in final.json tips.json; do if [ -f "$d$f" ]; then cp "$d$f" site/tips.json; break; fi; done
+          # poslední den, který má tipy (dnešek může mít jen tikety.json)
+          for d in $(ls -d /tmp/datawt/data/20*/ | sort -r); do
+            for f in final.json tips.json; do if [ -f "$d$f" ]; then cp "$d$f" site/tips.json; break 2; fi; done
+          done
           if [ -f site/tips.json ]; then python -c "import json; from bot import render; open('site/index.html','w',encoding='utf-8').write(render.render_html(json.load(open('site/tips.json'))))" || true; fi
           [ -f /tmp/datawt/data/bilance.html ] && cp /tmp/datawt/data/bilance.html site/bilance.html
           ls site
