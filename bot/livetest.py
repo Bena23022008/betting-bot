@@ -98,6 +98,17 @@ def main():
     j = api.get(f"matches/{mid}/live")
     print("=== tvar odpovědi /live ===")
     shape(j)
+    d = j.get("data") or {}
+    print("=== všechny týmové statistiky (key | title | domácí | hosté) ===")
+    for x in d.get("stats") or []:
+        print("STAT", x.get("group"), "|", x.get("key"), "|", x.get("title"), "|", x.get("home"), "|", x.get("away"))
+    print("=== statistiky hráčů (první 3 hráči každého týmu) ===")
+    for side in ("home", "away"):
+        for p in ((d.get("lineups") or {}).get(side) or {}).get("starters", [])[:3]:
+            print("HRAC", side, p.get("name"), json.dumps(p.get("stats"), ensure_ascii=False)[:1500])
+    print("=== události ===")
+    for e in d.get("events") or []:
+        print("EVENT", json.dumps(e, ensure_ascii=False)[:300])
     print("=== surově (zkráceno) ===")
     print(json.dumps(j, ensure_ascii=False)[:6000])
     base = f"{pitch.BASE}/matches/{mid}/live"
