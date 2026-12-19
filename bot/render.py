@@ -112,7 +112,10 @@ def render_html(payload):
                     f"<td>{f1(r['sot'])}</td><td>{f1(r['shots'])}</td><td>{f1(r['off'])}</td><td>{r['yc']}</td><td>{f1(r.get('fouls'))}</td>"
                     f"<td>{' '.join(str(v) for v in r.get('last5_sot') or [])}</td></tr>" for r in rs)
                 return f'<table class="stats"><thead><tr><th colspan="10">{escape(team)}</th></tr>{head}</thead><tbody>{body}</tbody></table>'
+            team = halves  # týmová tabulka (rohy, karty…) zůstává nad hráči
             halves = _pt(m["home"], m["players"].get("home", [])) + _pt(m["away"], m["players"].get("away", []))
+            if team:
+                halves = team + halves
         h2h_html = _h2h_table(m)
         ai = m.get("ai") or {}
         ai_html = ""
