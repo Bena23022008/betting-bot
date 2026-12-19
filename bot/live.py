@@ -98,7 +98,8 @@ def run(root, day, send=True):
         data.setdefault("live_matches", {})[key] = {
             "score": f"{d.get('score_home') if d.get('score_home') is not None else '?'}:{d.get('score_away') if d.get('score_away') is not None else '?'}",
             "minute": "konec" if finished else (((d.get("clock") or {}).get("display")) or f"{minute_of[key]}'"),
-            "corners": list(live_parse.team_stats(d).get("corners") or []) or None}
+            "corners": list(live_parse.team_stats(d).get("corners") or []) or None,
+            "cards": list(live_parse.cards(d) or []) or None}
         print(f"  {key}: {d.get('status')} {minute_of[key]}. min {d.get('score_home')}:{d.get('score_away')}")
         if finished and (last.get(key) or {}).get("minute", 0) >= 88:
             c = live_parse.team_stats(last[key]["data"]).get("corners")

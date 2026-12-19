@@ -49,7 +49,7 @@ class LiveRun(unittest.TestCase):
         self.assertEqual(d["live_matches"]["Brentford – Newcastle"]["score"], "1:1")
         from bot import tickets_web
         h = tickets_web.render(self.tmp, "2026-12-19")
-        self.assertIn("🔴 90&#x27; 1:1 · rohy 0:4", h)
+        self.assertIn("🔴 90&#x27; 1:1 · rohy 0:4 · karty 2:1", h)
         # konec zápasu: API statistiky smaže, rohy se vezmou z posledního snímku
         self._run({"status": "finished", "score_home": 2, "score_away": 1, "stats": []}, "2026-12-19T14:20:00+00:00")
         extra = tickets.load(os.path.join(self.tmp, "data", "2026-12-19", "doplneni.json"))

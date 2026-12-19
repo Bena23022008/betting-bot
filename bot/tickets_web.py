@@ -54,13 +54,15 @@ def _bar(leg):
 
 
 def _state(m):
-    """Stav zápasu k noze: „🔴 63' 1:0 · rohy 4:2“ / „⚪ konec 2:1“."""
+    """Stav zápasu k noze: „🔴 63' 1:0 · rohy 4:2 · karty 1:3“ / „⚪ konec 2:1 …“."""
     if not m:
         return ""
     live = m.get("minute") != "konec"
     txt = f"{'🔴' if live else '⚪'} {m.get('minute')} {m.get('score')}"
     if m.get("corners"):
         txt += f" · rohy {m['corners'][0]}:{m['corners'][1]}"
+    if m.get("cards"):
+        txt += f" · karty {m['cards'][0]}:{m['cards'][1]}"
     return f" <small class='state{' on' if live else ''}'>{html.escape(txt)}</small>"
 
 
@@ -94,7 +96,7 @@ def _leg_html(lid, leg, state=None):
     if leg.get("url"):
         name = f'<a href="{e(leg["url"])}" target="_blank" rel="noopener">{name}</a>'
     return (f"<li data-lid='{e(lid)}' class='{st or ('removed' if leg.get('removed') else 'open')}'><span class=ic>{icon}</span> <b>{name}</b> · "
-            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{_state(state) if not st else ""}{extra} <small class=livetag></small>"
+            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{_state(state)}{extra} <small class=livetag></small>"
             f"<div class=prog>{_bar(leg)}</div></li>")
 
 
