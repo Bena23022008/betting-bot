@@ -35,6 +35,8 @@ def _leg_html(lid, leg):
     else:
         icon = "⏳"
         extra = f" <small class=live>živě {leg['live']}</small>" if leg.get("live") is not None else ""
+    if leg.get("benched") and not st:
+        extra += " <small class=bad>⚠️ není v základu</small>"
     if leg.get("replaced"):
         extra += f" <small class=warn>🔁 místo {e(str(leg['replaced'].get('player')))}</small>"
     hist = leg.get("odds_history") or []
@@ -76,6 +78,10 @@ def render(root, day):
     now = datetime.now(timezone.utc) + timedelta(hours=1)
     body = []
     if d:
+        if d.get("log"):
+            items = "".join(f"<li><span class=muted>{html.escape(x['t'])}</span> {html.escape(x['text']).replace('**', '')}</li>"
+                            for x in reversed(d["log"][-30:]))
+            body.append(f"<h2>📣 Zprávy</h2><section class=t><ul>{items}</ul></section>")
         body.append(_day_html(d, f"Dnes {day[8:10]}. {day[5:7]}."))
     else:
         body.append("<p class=muted>Na dnešek zatím žádné tikety.</p>")

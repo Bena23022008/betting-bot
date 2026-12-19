@@ -15,7 +15,7 @@ from . import pitch
 from .names import match_team
 from .notify import post_text
 from .settle import _value, decide
-from .tickets import label, load, save, ticket_result
+from .tickets import add_log, label, load, save, ticket_result
 
 LIVE_MARKETS = ("player_sot", "player_shots", "player_goal", "player_fouls", "team_sot", "team_cards", "total_cards",
                 "total_goals", "total_fouls")
@@ -116,6 +116,8 @@ def run(root, day, send=True):
                 state["sent"].append(tag)
                 msgs.append(f"💸 **{t.get('name')}**: chybí už jen {label(leg)} ({leg['match']}, {mnt}. min, zatím {leg['live']}). "
                             f"Jestli ti Betano nabízí cash-out, je teď dobrá chvíle ho zvážit.")
+    if msgs:
+        add_log(data, msgs)
     save(path, data)
     save(state_path, state)
     if msgs:

@@ -231,6 +231,10 @@ def build_messages(payload, site_url=None):
 
 
 def send(payload):
+    from .config import DISCORD_ENABLED
+    if not DISCORD_ENABLED and os.environ.get("DISCORD_FORCE") != "1":
+        print("Discord je vypnutý (config.DISCORD_ENABLED), posílám jen na web.")
+        return
     url = os.environ.get("DISCORD_WEBHOOK_URL")
     if not url:
         print("DISCORD_WEBHOOK_URL není nastavená, Discord přeskakuji.")

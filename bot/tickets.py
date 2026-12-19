@@ -107,3 +107,10 @@ def ticket_result(t, legs):
     if res and all(r in ("win", "void") for r in res):
         return "win"
     return None
+
+
+def add_log(data, lines):
+    """Zprávy pro web (oprava sestav, pohyb kurzů, živě) – stránka tikety.html je ukazuje nahoře."""
+    from datetime import datetime, timedelta, timezone
+    t = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%H:%M")
+    data.setdefault("log", []).extend({"t": t, "text": x} for x in lines)
