@@ -1,24 +1,28 @@
 {
- "avg_odds": 7.56,
- "n_tickets": 3,
+ "avg_odds": 7.28,
+ "n_tickets": 5,
  "wins": 2,
- "stake": 500.0,
+ "stake": 900.0,
  "return": 710.0,
- "profit": 210.0,
- "roi": 0.42,
+ "profit": -190.0,
+ "roi": -0.211,
  "curve": [
   [
    "2026-12-18",
    210.0
+  ],
+  [
+   "2026-12-19",
+   -190.0
   ]
  ],
  "by_league": {
   "Serie A": {
-   "n": 5,
-   "hits": 5
+   "n": 9,
+   "hits": 8
   },
   "Bundesliga": {
-   "n": 6,
+   "n": 7,
    "hits": 5
   },
   "Pro League": {
@@ -41,14 +45,14 @@
    "profit": 280.0
   },
   "Střední": {
-   "n": 1,
+   "n": 2,
    "wins": 0,
-   "profit": -100.0
+   "profit": -300.0
   },
   "Větší": {
-   "n": 1,
+   "n": 2,
    "wins": 1,
-   "profit": 30.0
+   "profit": -170.0
   }
  },
  "tickets": [
@@ -88,7 +92,7 @@
    "day": "2026-12-19",
    "name": "Střední",
    "odds": 4.09,
-   "result": null,
+   "result": "loss",
    "stake": 200.0,
    "placed": true
   },
@@ -96,7 +100,7 @@
    "day": "2026-12-19",
    "name": "Větší",
    "odds": 9.64,
-   "result": null,
+   "result": "loss",
    "stake": 200.0,
    "placed": true
   }
