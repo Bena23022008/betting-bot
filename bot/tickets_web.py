@@ -133,6 +133,35 @@ def _day_html(d, title):
     return "".join(out)
 
 
+def _live_table(d):
+    """Tabulka „Právě se hraje“: každá sázka jen jednou, jen zápasy, které teď běží."""
+    e = html.escape
+    lm = d.get("live_matches") or {}
+    legs = d.get("legs") or {}
+    on = {}
+    for t in d.get("tickets") or []:
+        emoji = {"Jistotka": "🟢", "Střední": "🟡", "Větší": "🔴"}.get(t.get("name"), "🎫")
+        for l in t.get("legs") or []:
+            on.setdefault(l, []).append(emoji)
+    rows = []
+    for lid, leg in legs.items():
+        m = lm.get(leg.get("match"))
+        if not m or m.get("minute") == "konec" or leg.get("removed") or lid not in on:
+            continue
+        stav = f"{m.get('minute')} {m.get('score')}"
+        if m.get("corners"):
+            stav += f" · rohy {m['corners'][0]}:{m['corners'][1]}"
+        if m.get("cards"):
+            stav += f" · karty {m['cards'][0]}:{m['cards'][1]}"
+        icon = ICON.get(leg.get("result"), "⏳")
+        rows.append(f"<tr data-lid='{e(lid)}'><td>{icon}</td><td><b>{e(label(leg))}</b></td><td class=muted>{e(leg.get('match') or '')}</td>"
+                    f"<td>🔴 {e(stav)}</td><td class=now><div class=prog>{_bar(leg)}</div></td><td style='white-space:nowrap'>{''.join(on[lid])}</td></tr>")
+    if not rows:
+        return ""
+    return ("<h2>🔴 Právě se hraje</h2><section class=t style='overflow-x:auto'><table class=livetab><thead><tr><th></th><th>Sázka</th><th>Zápas</th>"
+            "<th>Stav</th><th>Teď</th><th>Tikety</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></section>")
+
+
 def render(root, day):
     d = load(os.path.join(root, "data", day, "tikety.json"))
     nxt = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
@@ -140,6 +169,7 @@ def render(root, day):
     now = datetime.now(PRAHA)
     body = []
     if d:
+        body.append(_live_table(d))
         if d.get("log"):
             items = "".join(f"<li><span class=muted>{html.escape(x['t'])}</span> {html.escape(x['text']).replace('**', '')}</li>"
                             for x in reversed(d["log"][-30:]))
@@ -175,11 +205,12 @@ li.win b{{color:#7ee2a8}} small.state{{color:#9fb0c3;margin-left:6px}} small.sta
 .prog{{display:flex;align-items:center;gap:10px;margin-top:6px}} .bar{{position:relative;flex:1;max-width:340px;height:8px;background:#1a2430;border-radius:99px;overflow:hidden}}
 .bar i{{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3b9bff;transition:width .6s}} .bar s{{position:absolute;top:0;bottom:0;width:2px;background:#06090d}}
 .bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}} .donetag{{color:#22c55e}}
+.livetab{{width:100%;border-collapse:collapse}} .livetab th,.livetab td{{text-align:left;padding:7px 8px;border-bottom:1px solid #1a2430;vertical-align:middle}} .livetab th{{color:#8aa0b4;font-weight:600;font-size:13px}} .livetab .now{{min-width:160px}} .livetab .prog{{margin:0}}
 .cashhint:empty{{display:none}} .cashhint{{background:#2a2212;color:#ffd479;border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
 </style></head><body>{nav_html("tikety")}<main>
-<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} <span id=age data-t='{now.isoformat()}'></span> · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p><p id=livestatus class=live></p></div>
+<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} <span id=age data-t='{now.isoformat()}'></span> · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každé 3 minuty. Žádná záruka.</p><p id=livestatus class=live></p></div>
 <script>(function(){{var a=document.getElementById('age');function u(){{var m=Math.round((Date.now()-Date.parse(a.dataset.t))/60000);a.textContent=m<1?'(právě teď)':'(před '+m+' min)';a.style.color=m>20?'#ff8a8f':''}}u();setInterval(u,30000)}})();</script>
 {''.join(body)}
 <p class=muted>✅ vyšlo · ❌ nevyšlo · ⏳ čeká (žlutě průběžný stav) · 🔁 výměna podle oficiální sestavy · 🚫 vyřazeno. Rohy se doplňují večer.</p>

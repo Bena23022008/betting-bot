@@ -256,3 +256,20 @@ class StaleLive(unittest.TestCase):
         _, w = kontrola.check(d)
         self.assertEqual([x for x in w if "starý" in x], [w for w in w if w.startswith("A – B")])
         self.assertEqual(len([x for x in w if "starý" in x]), 1)
+
+
+class LiveTable(unittest.TestCase):
+    def test_each_leg_once_only_running(self):
+        from bot import tickets_web
+        d = {"legs": {"L1": {"match": "A – B", "market": "team_corners", "side": "over", "line": 3.5, "team": "A", "live": 4},
+                      "L2": {"match": "A – B", "market": "total_cards", "side": "under", "line": 5.5, "live": 1},
+                      "L3": {"match": "C – D", "market": "total_cards", "side": "under", "line": 4.5}},
+             "tickets": [{"name": "Jistotka", "legs": ["L1", "L2"]}, {"name": "Větší", "legs": ["L1", "L2", "L3"]}],
+             "live_matches": {"A – B": {"minute": "60'", "score": "1:0", "corners": [4, 1], "cards": [1, 0]},
+                              "C – D": {"minute": "konec", "score": "0:0"}}}
+        h = tickets_web._live_table(d)
+        self.assertEqual(h.count("<tr data-lid="), 2)          # L1, L2 jednou, L3 (konec) ne
+        self.assertIn("rohy 4:1 · karty 1:0", h)
+        self.assertIn("🟢🔴", h)
+        self.assertIn("✅ splněno", h)                          # L1 už 4 ze 3,5
+        self.assertEqual(tickets_web._live_table({"legs": {}, "tickets": []}), "")
