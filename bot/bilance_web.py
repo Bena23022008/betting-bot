@@ -5,6 +5,7 @@ Použití: python -m bot.bilance_web <složka s data/> <výstupní složka webu>
  - napíše <web>/bilance.html (graf zisku, úspěšnost podle typu sázky, ligy a druhu tiketu),
  - napíše data/bilance.json (souhrn) a data/calib_legs.json (opravy šancí pro bot.selfcalib).
 """
+from .nav import nav_html
 import glob
 import html
 import json
@@ -202,8 +203,7 @@ th,td{{padding:8px 10px;border-bottom:1px solid #1a2430;text-align:left}} th{{co
 section.more{{margin-top:34px}} section.more h2{{font-size:20px;margin-top:28px}}
 details{{background:#0e141b;border:1px solid #1a2430;border-radius:10px;margin:6px 0;padding:9px 13px}} ul{{margin:6px 0;padding-left:18px;line-height:1.6}}
 @media(max-width:820px){{.tiles{{grid-template-columns:1fr 1fr}}.card{{grid-template-columns:1fr}}.hero h1{{font-size:38px}}}}
-</style></head><body><main>
-<nav><a href="./">⚽ Tipy</a><a href="tikety.html">🎫 Dnešní tikety</a><a href="bilance.html">📒 Bilance</a></nav>
+</style></head><body>{nav_html("bilance")}<main>
 <div class="hero"><h1>Statistiky</h1><p>Všechny naše vsazené tikety, poctivě vyhodnocené. Žádná záruka.</p></div>
 <div class="tiles">{tiles}</div>
 <div class="card"><div><h2>Celkem</h2><table class="stab">{stab}</table>
