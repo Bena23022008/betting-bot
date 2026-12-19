@@ -173,6 +173,9 @@ def collect_af(key, now, tz):
     return upcoming, team_hist, analysed, warning, budget.used, budget.remaining
 
 
+TEAM_BLOCKS = ("Rohy", "Karty")
+
+
 def tips_from_reasons(reasons):
     """Hlavní tipy = jen safe tipy, které prošly všemi kontrolami (sezóna, forma, směr, kurz)."""
     safe = sorted((x for x in reasons if x["kind"] == "safe"), key=lambda x: -x["p"])
@@ -393,6 +396,12 @@ def main():
             players_rows, reasons, lineup_info = PR.analyse(m, pitch_db, pitch_up, p_avg,
                                                             (odds_by_idx.get(i) or {}).get("players"))
             table_rows = []
+            # uživatel 19. 12.: na webu chce i rohy a karty (týmová tabulka + tipy), nejen hráče
+            try:
+                table_rows, team_reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set, odds_by_idx.get(i))
+                reasons = reasons + [x for x in team_reasons if x.get("block") in TEAM_BLOCKS]
+            except Exception as e:  # noqa: BLE001 – týmová část nesmí shodit hráčskou
+                print(f"  ! týmové statistiky: {e}")
         else:
             table_rows, reasons = sheet.build(m, hp, ap, exp, h2h_rows, hn_set, an_set, odds_by_idx.get(i))
         for x in reasons:
