@@ -9,6 +9,9 @@ on:
       players:
         description: "Hráči oddělení čárkou (sezónní čísla)"
         default: ""
+      tikety:
+        description: "Test tiketů: vyhodnoceni / sestavy / kurzy (bez Discordu, bez ukládání)"
+        default: ""
       teams:
         description: "Týmy kod:jméno oddělené čárkou (rohy, karty, fauly z football-data.co.uk)"
         default: ""
@@ -55,3 +58,19 @@ jobs:
         env:
           BOT_TEAMS: ${{ inputs.teams }}
         run: python -m bot.team_lookup
+      - name: Test tiketů
+        if: ${{ inputs.tikety != '' }}
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+          LINEUP_SEND: "0"
+          ODDS_SEND: "0"
+          LINEUP_LOOKAHEAD_H: "30"
+          DAY: ${{ inputs.day }}
+        run: |
+          git fetch -q --depth 1 origin data && git worktree add -q -B data /tmp/datawt FETCH_HEAD
+          case "${{ inputs.tikety }}" in
+            vyhodnoceni) for f in /tmp/datawt/data/*/tikety.json; do python -m bot.settle /tmp/datawt "$(basename "$(dirname "$f")")"; done; python -m bot.bilance_web /tmp/datawt site ;;
+            sestavy) python -m bot.lineupcheck /tmp/datawt "$DAY" ;;
+            kurzy) python -m bot.oddswatch /tmp/datawt "$DAY" ;;
+          esac
