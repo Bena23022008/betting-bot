@@ -265,3 +265,19 @@ Formát a trhy popisuje `bot/tickets.py`. Na tom stojí čtyři automatiky (work
 3. **Vyhodnocení a bilance** (22:15, 23:50, 7:10): spočítá nohy z PitchAPI (střely, na bránu, góly, karty – červená = 2, fauly), rohy chybí → `data/<den>/chybi.txt`. Uživatel čísla dopíše → zapiš do `data/<den>/doplneni.json` (`{"rohy": {"Zápas": [domácí, hosté]}, "legs": {"L7": 9}}`) a spusť `tikety.yml` mode=vyhodnoceni. Web: `bilance.html`.
 4. **Samoučení**: `data/calib_legs.json` = úspěšnost podle typu sázky. Před stavbou tiketu ji přečti: typ s příznakem „vyhýbat se“ nedávej, šanci nohy vynásob „factor“. Bot to u hráčských tipů dělá sám (`bot/selfcalib.py`).
 Každá noha: `match` (plné názvy), `home`, `away`, `league`, `kickoff` (UTC), `market`, `line`, `side`, `odds` (Betano), `p` (naše šance 0–1), `book`, u hráče `player` + `team`, u týmu `team`. Tikety: `name` (Jistotka/Střední/Větší), `legs`, `stake` 100, `placed` (true jen když uživatel řekl, že vsadil).
+
+## Ranní zprávy ke tiketům ze 2 zdrojů (od 19. 12. 2026, bod 4)
+Ranní úloha (9:47) po obecných zprávách projde `data/<dnes>/tikety.json` (večerní návrh) a u KAŽDÉHO týmu a hráče z tiketu:
+- zranění, karty (tresty), nemoc, rotace před pohárem → potvrď ve 2 nezávislých zdrojích (oficiální web klubu / tisková konference trenéra + jeden ze: Sky/Kicker/Gazzetta/Marca/AS/Sportschau/squawka/fantacalcio). Squawka sama nestačí.
+- Do `data/zpravy/<den>.md` přidej sekci „Ke tiketům“: u každé nohy ✅ potvrzeno 2× / ⚠️ jen 1 zdroj / ❌ nehraje. Pokud ❌, navrhni náhradu z `alt` a uprav `tikety.json` (tikety se zatím nevsadily).
+- Zprávy jen čteš (žádné hromadné stahování webů), max. pár stránek na zápas.
+
+## Nové údaje v eval.yml players= (od 19. 12. 2026, body 3 a 7)
+- „podle soupeře“: úspěšnost hráče proti silné / střední / slabé obraně (třetiny podle střel na bránu, které tým dovolí). Proti silné obraně ber číslo z řádku „silná obrana“, ne sezónní průměr.
+- „rotace“: kolikrát hrál v základu po ≤ 3 dnech odpočinku. Když má tým zápas po poháru/Evropě a hráč po krátkém odpočinku často nehraje, hráčskou nohu nedávej před oficiální sestavou.
+- Rozhodčí (bod 2): zpětný test (PR #4) ukázal, že průměr karet rozhodčího k přesnosti nic nepřidal → nepoužívat jako důvod nohy, jen jako poznámku.
+
+## Živě, kurzy, týden (od 19. 12. 2026, body 1, 5, 6, 8, 10)
+- `tikety.yml` každých 15 min během zápasů posílá do Discordu ✅/❌ nohy a 💸 tip na cash-out (poslední noha po 70. min).
+- Hlídání kurzů v 17:20 navíc srovná Betano s Fortunou (jen polská Fortuna z OddsPapi; Tipsport není) a napíše 💡, když je jinde kurz o 4 %+ lepší.
+- Neděle 21:40: týdenní report + rozpočet (`data/rozpocet.json`, upozornění při prohře 30 % / 50 % měsíčního rozpočtu).
