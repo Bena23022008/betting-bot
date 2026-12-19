@@ -103,8 +103,11 @@ jobs:
         env:
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
           PITCH_MAX_REQ: "300"
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: |
           python -c "import os; from bot import pitch; pitch.sync(os.environ['PITCHAPI_KEY'])" || echo "sync selhal, vyhodnocuji z cache"
+          # rohy automaticky z API-Football (dnes + včera; free tarif víc dní zpět nedovolí), ať je uživatel nemusí psát
+          python -m bot.af_rohy /tmp/datawt $(for i in 0 1; do TZ=Europe/Prague date -d "-$i day" +%F; done) || echo "rohy se nepodařilo stáhnout"
           for f in /tmp/datawt/data/*/tikety.json; do
             d=$(basename "$(dirname "$f")")
             python -m bot.settle /tmp/datawt "$d"

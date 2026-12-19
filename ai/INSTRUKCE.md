@@ -323,3 +323,7 @@ Po každém zápisu `data/<den>/tikety.json` spusť `python -m bot.kontrola data
 Každý řádek ❌ oprav dřív, než tiket pošleš na web (chybějící noha, „více i méně“ na totéž, výsledek nesedí se skutečností, chybí hráč/tým/čas).
 ⚠️ jsou jen upozornění (např. hranice není „,5“, kurz × šance < 0,85) – posuď je a případně nohu vyměň.
 Testy celého webu: `python -m unittest discover -s tests -t .` (běží i automaticky u každého PR).
+
+## Rohy automaticky (od 19. 12. 2026)
+Vyhodnocení (tikety.yml, režim vyhodnoceni) si rohy stáhne samo z API-Football (`bot/af_rohy.py`, dnes + včera) a zapíše je do `data/<den>/doplneni.json`.
+Uživatele se na rohy ptej jen tehdy, když po vyhodnocení zůstanou v `chybi.txt` (zápas API-Football nemá nebo ještě neskončil). Ruční čísla od uživatele mají vždy přednost.
