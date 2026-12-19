@@ -53,7 +53,18 @@ def _bar(leg):
             f"</div><small class='bartxt'>{txt}</small>")
 
 
-def _leg_html(lid, leg):
+def _state(m):
+    """Stav zápasu k noze: „🔴 63' 1:0 · rohy 4:2“ / „⚪ konec 2:1“."""
+    if not m:
+        return ""
+    live = m.get("minute") != "konec"
+    txt = f"{'🔴' if live else '⚪'} {m.get('minute')} {m.get('score')}"
+    if m.get("corners"):
+        txt += f" · rohy {m['corners'][0]}:{m['corners'][1]}"
+    return f" <small class='state{' on' if live else ''}'>{html.escape(txt)}</small>"
+
+
+def _leg_html(lid, leg, state=None):
     e = html.escape
     st = leg.get("result")
     if leg.get("removed"):
@@ -83,7 +94,7 @@ def _leg_html(lid, leg):
     if leg.get("url"):
         name = f'<a href="{e(leg["url"])}" target="_blank" rel="noopener">{name}</a>'
     return (f"<li data-lid='{e(lid)}' class='{st or ('removed' if leg.get('removed') else 'open')}'><span class=ic>{icon}</span> <b>{name}</b> · "
-            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{extra} <small class=livetag></small>"
+            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{_state(state) if not st else ""}{extra} <small class=livetag></small>"
             f"<div class=prog>{_bar(leg)}</div></li>")
 
 
@@ -105,7 +116,8 @@ def _day_html(d, title):
         bk = t.get("booking") or ""
         link = (f" · <a href='{e(bk)}' target=_blank rel=noopener>otevřít v Betanu</a>"
                 if bk.startswith("https://www.betano.cz/bookingcode/") else "")
-        rows = "".join(_leg_html(l, legs[l]) for l in t.get("legs") or [] if l in legs)
+        lm = d.get("live_matches") or {}
+        rows = "".join(_leg_html(l, legs[l], lm.get(legs[l].get("match"))) for l in t.get("legs") or [] if l in legs)
         rows += "".join(_leg_html(l, legs[l]) for l in t.get("removed_legs") or [] if l in legs)
         done = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("result") in ("win", "void"))
         out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz {str(o).replace(".", ",")} <small class=muted>({src})</small> · {stake} Kč{placed}{maybe}{win}{link} {badge}"
@@ -151,7 +163,7 @@ main{{max-width:900px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}} .muted,
 @media(max-width:600px){{.hero h1{{font-size:34px}}}}
 nav{{display:flex;gap:18px;font-size:14px}} nav a{{color:#9fb0c3;text-decoration:none}} section.t{{background:#0e141b;border:1px solid #1a2430;border-radius:18px;margin:14px 0;padding:14px 18px}}
 section.t header{{font-size:17px;line-height:1.7}} ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:7px 0;border-top:1px solid #1a2430;line-height:1.5}}
-li.win b{{color:#7ee2a8}} small.ok{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}} li.removed{{opacity:.55}} .ic{{display:inline-block;width:1.4em}}
+li.win b{{color:#7ee2a8}} small.state{{color:#9fb0c3;margin-left:6px}} small.state.on{{color:#ff8a8f;font-weight:700}} small.ok{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}} li.removed{{opacity:.55}} .ic{{display:inline-block;width:1.4em}}
 .prog{{display:flex;align-items:center;gap:10px;margin-top:6px}} .bar{{position:relative;flex:1;max-width:340px;height:8px;background:#1a2430;border-radius:99px;overflow:hidden}}
 .bar i{{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3b9bff;transition:width .6s}} .bar s{{position:absolute;top:0;bottom:0;width:2px;background:#06090d}}
 .bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}}
