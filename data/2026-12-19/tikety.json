@@ -1,0 +1,286 @@
+{
+ "day": "2026-12-19",
+ "tickets": [
+  {
+   "id": "T1",
+   "name": "Jistotka",
+   "legs": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "stake": 100,
+   "placed": null
+  },
+  {
+   "id": "T2",
+   "name": "Střední",
+   "legs": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6",
+    "L7",
+    "L8",
+    "L9"
+   ],
+   "stake": 100,
+   "placed": null
+  },
+  {
+   "id": "T3",
+   "name": "Větší",
+   "legs": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6",
+    "L7",
+    "L8",
+    "L9",
+    "L10",
+    "L11"
+   ],
+   "stake": 100,
+   "placed": null
+  }
+ ],
+ "legs": {
+  "L1": {
+   "match": "AC Milan – Como",
+   "home": "AC Milan",
+   "away": "Como",
+   "league": "Serie A",
+   "kickoff": "2026-12-19T17:00:00Z",
+   "market": "player_shots",
+   "line": 1.5,
+   "side": "over",
+   "odds": 1.23,
+   "p": 0.92,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "player": "Nico Paz",
+   "team": "Como",
+   "alt": [
+    {
+     "player": "Anastasios Douvikas",
+     "market": "player_shots",
+     "line": 1.5,
+     "side": "over",
+     "odds": 1.4,
+     "p": 0.83
+    }
+   ]
+  },
+  "L2": {
+   "match": "Barcelona – Real Sociedad",
+   "home": "Barcelona",
+   "away": "Real Sociedad",
+   "league": "LaLiga",
+   "kickoff": "2026-12-19T20:00:00Z",
+   "market": "player_sot",
+   "line": 0.5,
+   "side": "over",
+   "odds": 1.11,
+   "p": 0.89,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "player": "Raphinha",
+   "team": "Barcelona",
+   "alt": [
+    {
+     "player": "Anthony Gordon",
+     "market": "player_sot",
+     "line": 0.5,
+     "side": "over",
+     "odds": 1.19,
+     "p": 0.8
+    }
+   ]
+  },
+  "L3": {
+   "match": "Barcelona – Real Sociedad",
+   "home": "Barcelona",
+   "away": "Real Sociedad",
+   "league": "LaLiga",
+   "kickoff": "2026-12-19T20:00:00Z",
+   "market": "team_corners",
+   "line": 4.5,
+   "side": "over",
+   "odds": 1.12,
+   "p": 0.78,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "team": "Barcelona"
+  },
+  "L4": {
+   "match": "RB Leipzig – Borussia Dortmund",
+   "home": "RB Leipzig",
+   "away": "Borussia Dortmund",
+   "league": "Bundesliga",
+   "kickoff": "2026-12-19T17:30:00Z",
+   "market": "team_sot",
+   "line": 3.5,
+   "side": "over",
+   "odds": 1.21,
+   "p": 0.9,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "team": "RB Leipzig"
+  },
+  "L5": {
+   "match": "Liverpool – Tottenham Hotspur",
+   "home": "Liverpool",
+   "away": "Tottenham Hotspur",
+   "league": "Premier League",
+   "kickoff": "2026-12-19T17:30:00Z",
+   "market": "team_corners",
+   "line": 3.5,
+   "side": "over",
+   "odds": 1.14,
+   "p": 0.86,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "team": "Liverpool"
+  },
+  "L6": {
+   "match": "AC Milan – Como",
+   "home": "AC Milan",
+   "away": "Como",
+   "league": "Serie A",
+   "kickoff": "2026-12-19T17:00:00Z",
+   "market": "total_cards",
+   "line": 5.5,
+   "side": "under",
+   "odds": 1.21,
+   "p": 0.85,
+   "book": "Betano",
+   "result": null,
+   "actual": null
+  },
+  "L7": {
+   "match": "Liverpool – Tottenham Hotspur",
+   "home": "Liverpool",
+   "away": "Tottenham Hotspur",
+   "league": "Premier League",
+   "kickoff": "2026-12-19T17:30:00Z",
+   "market": "player_shots",
+   "line": 1.5,
+   "side": "over",
+   "odds": 1.2,
+   "p": 0.86,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "player": "Alexander Isak",
+   "team": "Liverpool",
+   "alt": [
+    {
+     "player": "Florian Wirtz",
+     "market": "player_shots",
+     "line": 1.5,
+     "side": "over",
+     "odds": 1.33,
+     "p": 0.74
+    }
+   ]
+  },
+  "L8": {
+   "match": "RB Leipzig – Borussia Dortmund",
+   "home": "RB Leipzig",
+   "away": "Borussia Dortmund",
+   "league": "Bundesliga",
+   "kickoff": "2026-12-19T17:30:00Z",
+   "market": "player_sot",
+   "line": 0.5,
+   "side": "over",
+   "odds": 1.28,
+   "p": 0.84,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "player": "Serhou Guirassy",
+   "team": "Borussia Dortmund",
+   "alt": [
+    {
+     "player": "Antonio Nusa",
+     "market": "player_sot",
+     "line": 0.5,
+     "side": "over",
+     "odds": 1.45,
+     "p": 0.76
+    }
+   ]
+  },
+  "L9": {
+   "match": "Barcelona – Real Sociedad",
+   "home": "Barcelona",
+   "away": "Real Sociedad",
+   "league": "LaLiga",
+   "kickoff": "2026-12-19T20:00:00Z",
+   "market": "player_sot",
+   "line": 0.5,
+   "side": "over",
+   "odds": 1.22,
+   "p": 0.81,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "player": "Fermín López",
+   "team": "Barcelona",
+   "alt": [
+    {
+     "player": "Anthony Gordon",
+     "market": "player_sot",
+     "line": 0.5,
+     "side": "over",
+     "odds": 1.19,
+     "p": 0.8
+    }
+   ]
+  },
+  "L10": {
+   "match": "AC Milan – Como",
+   "home": "AC Milan",
+   "away": "Como",
+   "league": "Serie A",
+   "kickoff": "2026-12-19T17:00:00Z",
+   "market": "team_corners",
+   "line": 4.5,
+   "side": "under",
+   "odds": 1.65,
+   "p": 0.86,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "team": "AC Milan"
+  },
+  "L11": {
+   "match": "AC Milan – Como",
+   "home": "AC Milan",
+   "away": "Como",
+   "league": "Serie A",
+   "kickoff": "2026-12-19T17:00:00Z",
+   "market": "team_corners",
+   "line": 3.5,
+   "side": "over",
+   "odds": 1.47,
+   "p": 0.85,
+   "book": "Betano",
+   "result": null,
+   "actual": null,
+   "team": "Como"
+  }
+ }
+}
