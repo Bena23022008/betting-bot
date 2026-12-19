@@ -281,3 +281,8 @@ Ranní úloha (9:47) po obecných zprávách projde `data/<dnes>/tikety.json` (v
 - `tikety.yml` každých 15 min během zápasů posílá do Discordu ✅/❌ nohy a 💸 tip na cash-out (poslední noha po 70. min).
 - Hlídání kurzů v 17:20 navíc srovná Betano s Fortunou (jen polská Fortuna z OddsPapi; Tipsport není) a napíše 💡, když je jinde kurz o 4 %+ lepší.
 - Neděle 21:40: týdenní report + rozpočet (`data/rozpocet.json`, upozornění při prohře 30 % / 50 % měsíčního rozpočtu).
+
+## Discord vypnutý, vše na webu (od 19. 12. 2026, uživatel: „místo Discordu web, vypni ho klidně“)
+- `config.DISCORD_ENABLED = False`: nic se do Discordu neposílá (ani send.yml, ani automatiky). Tikety, zprávy o sestavách/kurzech a živý stav jsou na https://bena23022008.github.io/betting-bot/tikety.html, bilance na bilance.html.
+- Tikety uživateli dál piš i do vlákna v projektu a odkaz na tikety.html přidej.
+- Vsazené tikety (`placed: true`) automatika sestav nemění, jen upozorní.
