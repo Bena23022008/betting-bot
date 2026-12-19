@@ -48,3 +48,9 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Kasımpaşa – Fenerbahçe 0:0, Greenwood i Muriqi v základu; střely Greenwood/Muriqi/Ghedjemis 2+/Lautaro/Mirisola nedohledány (PitchAPI je v eval nemá).
 - Nové pravidlo: u rohů celkem ber linii o 1 níž, než ukazuje průměr (8,5 místo 9,5) – vyšší linie padají o 1 roh. Karty „méně“ jen u favorita/klidného zápasu, ne u zápasu se 6 kartami v průměru (Antwerp–Leuven).
 - Návrh ve vyber.md se lišil od vsazených tiketů v tikety.json – hodnotit podle tikety.json, vyber.md dál jen jako koncept.
+
+## 19. 12. 2026
+- 🟢 Jistotka 1,91 VYŠLA (5/5: Nico Paz 2+ střely, Raphinha 1+ SnB, Barcelona 4,5+ rohů, Lipsko 3,5+ SnB, Liverpool 3,5+ rohů). 🟡 Střední a 🔴 Větší nevyšly.
+- ❌ Guirassy 1+ SnB (0) – Dortmund venku v Lipsku, útočník hostů proti silnému domácímu týmu. Hráčské SnB útočníka hostujícího týmu u vyrovnaného/těžkého venkovního zápasu brát s rezervou (−5 pp).
+- ❌ AC Milan méně než 4,5 rohu (7) – domácí favorit měl rohů hodně. Znovu potvrzeno: rohy „méně“ u domácího favorita nesázet (backtest: favorit má rohů víc, než ukazuje průměr).
+- ✅ Týmové „více“ u favoritů (Barcelona, Liverpool rohy, Lipsko SnB) a karty méně v Miláně (0) vyšly.
