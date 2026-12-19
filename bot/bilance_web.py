@@ -122,7 +122,7 @@ def _pct(a, b):
     return f"{100 * a / b:.0f} %" if b else "–"
 
 
-def render(days, summ, cal):
+def render(days, summ, cal, budget_txt=""):
     e = html.escape
     rows_cat = "".join(
         f"<tr><td>{e(c)}</td><td>{v['hits']}/{v['n']}</td><td>{_pct(v['hits'], v['n'])}</td><td>{100 * v['mean_p']:.0f} %</td>"
@@ -161,6 +161,7 @@ details{{background:#131920;border:1px solid #222a33;border-radius:8px;margin:6p
 <p><a href="./">← Tipy</a></p><h1>📒 Bilance tiketů</h1>
 <div class="kpi"><div><small>Zisk</small><b>{summ['profit']:+.0f} Kč</b></div><div><small>Vsazeno</small><b>{summ['stake']:.0f} Kč</b></div>
 <div><small>ROI</small><b>{roi}</b></div><div><small>Tikety</small><b>{sum(1 for t in summ['tickets'] if t['result'] == 'win')}/{sum(1 for t in summ['tickets'] if t['result'])}</b></div></div>
+<p>{e(budget_txt)}</p>
 <h2>Vývoj zisku</h2>{_svg(summ['curve'])}
 <h2>Podle druhu tiketu</h2><table><tr><th>Tiket</th><th>Vyšlo</th><th>Zisk</th></tr>{rows_t}</table>
 <h2>Podle typu sázky</h2><p class=muted>„Oprava“ = jak bot sám upraví šanci u dalších tipů tohoto typu (1,00 = beze změny).</p>
@@ -177,7 +178,9 @@ def main(root, web):
     summ = summary(days)
     os.makedirs(web, exist_ok=True)
     with open(os.path.join(web, "bilance.html"), "w", encoding="utf-8") as f:
-        f.write(render(days, summ, cal))
+        from datetime import date
+        from .weekly import budget_line, budget_status
+        f.write(render(days, summ, cal, budget_line(budget_status(root, days, date.today()))))
     with open(os.path.join(root, "data", "bilance.json"), "w", encoding="utf-8") as f:
         json.dump({k: v for k, v in summ.items() if k != "tickets"} | {"tickets": summ["tickets"][-60:]}, f, ensure_ascii=False, indent=1)
     with open(os.path.join(root, "data", "calib_legs.json"), "w", encoding="utf-8") as f:
