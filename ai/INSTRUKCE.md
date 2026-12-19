@@ -274,6 +274,9 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
 
 ## Soubor tikety.json – povinně ke každým tiketům (od 19. 12. 2026)
 Kdykoliv pošleš tikety (16:12 úloha i vlákno s uživatelem), ulož je i strojově do `data/<den>/tikety.json` (větev data).
+**Nikdy nepřepisuj vsazené tikety:** když `data/<dnes>/tikety.json` už existuje a některý tiket má `"placed": true`, dnešní soubor neměň
+(jen doplň zprávu do `log`). Nové tikety pak patří na zítřek (`data/<zítra>/tikety.json`) nebo jen do chatu jako návrh.
+Uživatel si tikety často vsadí dopoledne a pošle booking kódy – ty jsou v poli `booking` a skutečný kurz v `odds`.
 **Tikety se posílají na web** (uživatel 19. 12.: „chci abys ty tikety posílal na tu web stránku“): hned po uložení
 `tikety.json` spusť `tikety.yml` ručně (`gh api -X POST repos/Bena23022008/betting-bot/actions/workflows/tikety.yml/dispatches -f ref=main -f 'inputs[mode]=sestavy' -f 'inputs[day]=<den>'`),
 počkej na doběhnutí (~1–2 min) a do chatu pošli hlavně odkaz https://bena23022008.github.io/betting-bot/tikety.html
