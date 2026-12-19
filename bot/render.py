@@ -3,6 +3,7 @@ from datetime import datetime
 from html import escape
 
 from . import config as C
+from .nav import nav_html
 
 DAYS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"]
 
@@ -185,9 +186,8 @@ table a{{color:#7a3ff2}}
 .stats .sec td{{color:#1d0a30;border-left:4px solid #3a1c5c}}
 .h2h{{margin-top:14px;font-size:13px}} .h2h th,.h2h td{{white-space:nowrap}} .h2h td{{text-align:center}} .h2h td:nth-child(2){{text-align:left}} table .muted,table small{{color:#595959}}
 .bb{{color:#ffd479}} .warn{{background:#2a2212;border-radius:8px;padding:10px 12px;color:#ffd479}}
-</style></head><body><main>
+</style></head><body>{nav_html("tipy")}<main>
 <h1>⚽ Betting asistent</h1>
-<p><a href="tikety.html" style="color:#9d7bff">🎫 Dnešní tikety (živě)</a> · <a href="bilance.html" style="color:#9d7bff">📒 Bilance tiketů</a></p>
 <p class="muted">Tipy na {escape(payload.get("day_label", ""))} · aktualizováno {gen:%d.%m.%Y %H:%M} · {escape(", ".join(payload["competitions"]))}</p>
 {warn}
 <h2>🏆 Nejjistější safe tipy</h2>

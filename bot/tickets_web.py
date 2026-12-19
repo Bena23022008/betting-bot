@@ -6,6 +6,7 @@ Stránka se sama obnovuje každých 5 minut; data obnovuje workflow tikety.yml (
 
 Použití: python -m bot.tickets_web <složka s data/> <výstupní složka webu> [den]
 """
+from .nav import nav_html
 import html
 import os
 import sys
@@ -99,8 +100,7 @@ section.t header{{font-size:17px;line-height:1.7}} ul{{list-style:none;padding:0
 li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}} li.removed{{opacity:.55}} .ic{{display:inline-block;width:1.4em}}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}
-</style></head><body><main>
-<nav><a href="./">⚽ Tipy</a><a href="tikety.html">🎫 Dnešní tikety</a><a href="bilance.html">📒 Bilance</a></nav>
+</style></head><body>{nav_html("tikety")}<main>
 <div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno {now:%d. %m. %H:%M} · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každých 5 minut. Žádná záruka.</p></div>
 {''.join(body)}
 <p class=muted>✅ vyšlo · ❌ nevyšlo · ⏳ čeká (žlutě průběžný stav) · 🔁 výměna podle oficiální sestavy · 🚫 vyřazeno. Rohy se doplňují večer.</p>
