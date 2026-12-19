@@ -47,6 +47,9 @@ def _bar(leg):
     else:
         cls = "ok" if leg.get("result") == "win" else "bad"
     shown = "–" if val is None else (f"{v:g}")
+    if leg.get("result") == "win" or (over and val is not None and v >= target and leg.get("result") != "loss"):
+        # splněno: čára zmizí, místo ní fajfka
+        return f"<small class='bartxt donetag'>✅ splněno ({shown} / {str(line).replace('.', ',')}{'' if over else ' méně'})</small>"
     txt = f"{shown} / {str(line).replace('.', ',')}" + ("" if over else " (méně)")
     return (f"<div class='bar {cls}' data-line='{line}' data-side='{'over' if over else 'under'}'>"
             f"<i style='width:{pct:.0f}%'></i>{''.join(f'<s style=left:{100 * k / target:.1f}%></s>' for k in range(1, target))}"
@@ -173,7 +176,7 @@ section.t header{{font-size:17px;line-height:1.7}} ul{{list-style:none;padding:0
 li.win b{{color:#7ee2a8}} small.state{{color:#9fb0c3;margin-left:6px}} small.state.on{{color:#ff8a8f;font-weight:700}} small.ok{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}} li.removed{{opacity:.55}} .ic{{display:inline-block;width:1.4em}}
 .prog{{display:flex;align-items:center;gap:10px;margin-top:6px}} .bar{{position:relative;flex:1;max-width:340px;height:8px;background:#1a2430;border-radius:99px;overflow:hidden}}
 .bar i{{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3b9bff;transition:width .6s}} .bar s{{position:absolute;top:0;bottom:0;width:2px;background:#06090d}}
-.bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}}
+.bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}} .donetag{{color:#22c55e}}
 .cashhint:empty{{display:none}} .cashhint{{background:#2a2212;color:#ffd479;border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:600}}
 .badge{{border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px}} .badge.win{{background:#0e5132;color:#7ee2a8}}
 .badge.loss{{background:#5a1d22;color:#ff8a8f}} .badge.open{{background:#2a3340;color:#c9d4df}} .live{{color:#ffd479}} .warn{{color:#ffd479}} .bad{{color:#ff8a8f}}

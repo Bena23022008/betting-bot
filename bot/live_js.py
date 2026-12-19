@@ -144,7 +144,11 @@ function paint(lid, leg, v, info){
     if(li.classList.contains('win')||li.classList.contains('loss')) return;
     const bar=li.querySelector('.bar'), txt=li.querySelector('.bartxt'), lv=li.querySelector('.livetag');
     const line=parseFloat(leg.line||0.5), over=(leg.side||'over')==='over', target=Math.floor(line)+1;
-    if(v!==null && bar){
+    if(v!==null && over && v>=target){  // splněno: čára zmizí, fajfka
+      if(bar) bar.remove();
+      if(txt){ txt.textContent='✅ splněno ('+v+' / '+String(line).replace('.',',')+')'; txt.classList.add('donetag'); }
+      const ic=li.querySelector('.ic'); if(ic) ic.textContent='✅';
+    } else if(v!==null && bar){
       bar.querySelector('i').style.width=Math.min(100,100*v/target)+'%';
       bar.className='bar '+(over ? 'ok' : 'bad');  // více = zelená nahoru, méně = červená nahoru
       txt.textContent = v+' / '+String(line).replace('.',',')+(over?'':' (méně)');
