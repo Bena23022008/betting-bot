@@ -112,6 +112,7 @@ def run(root, day, send=True):
             if val in (None, "void"):
                 continue
             leg["live"] = val
+            leg["live_min"] = "konec" if finished else minute_of[key]
             over = (leg.get("side") or "over") == "over"
             done = val > float(leg.get("line") or 0.5)
             tag = f"{lid}:{'win' if over else 'loss'}"

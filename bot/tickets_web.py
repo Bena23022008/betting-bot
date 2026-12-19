@@ -63,7 +63,13 @@ def _leg_html(lid, leg):
         extra = f" <small>(skutečnost {leg['actual']})</small>" if leg.get("actual") is not None else ""
     else:
         icon = "⏳"
-        extra = f" <small class=live>živě {leg['live']}</small>" if leg.get("live") is not None else ""
+        extra = ""
+        if leg.get("live") is not None:
+            lm = leg.get("live_min")
+            when = "" if lm in (None, "") else (" (konec)" if lm == "konec" else f" ({lm}. min)")
+            extra = f" <small class=live>živě {leg['live']}{when}</small>"
+    if leg.get("starter") and not st and not leg.get("benched"):
+        extra += " <small class=ok>✅ v základu</small>"
     if leg.get("benched") and not st:
         extra += " <small class=bad>⚠️ není v základu</small>"
     if leg.get("replaced"):
@@ -91,6 +97,8 @@ def _day_html(d, title):
         stake = t.get("stake") or 100
         o = ticket_odds(t, legs)
         placed = " · vsazeno" if t.get("placed") else ""
+        src = "Betano" if t.get("odds") else "odhad"
+        maybe = "" if res or t.get("cashout") is not None else f" · možná výhra {stake * o:.0f} Kč"
         r = ticket_return(t, legs)
         win = f" · vybráno {r:.0f} Kč" if t.get("cashout") is not None else (f" · výhra {r:.0f} Kč" if res == "win" else "")
         emoji = {"Jistotka": "🟢", "Střední": "🟡", "Větší": "🔴"}.get(t.get("name"), "🎫")
@@ -100,7 +108,7 @@ def _day_html(d, title):
         rows = "".join(_leg_html(l, legs[l]) for l in t.get("legs") or [] if l in legs)
         rows += "".join(_leg_html(l, legs[l]) for l in t.get("removed_legs") or [] if l in legs)
         done = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("result") in ("win", "void"))
-        out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz ≈ {str(o).replace(".", ",")} · {stake} Kč{placed}{win}{link} {badge}"
+        out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz {str(o).replace(".", ",")} <small class=muted>({src})</small> · {stake} Kč{placed}{maybe}{win}{link} {badge}"
                    f"<small class='muted donecnt'> · {done}/{len(t.get('legs') or [])} noh hotovo</small></header><div class=cashhint></div><ul>{rows}</ul></section>")
     return "".join(out)
 
@@ -143,7 +151,7 @@ main{{max-width:900px;margin:auto;padding:28px 20px}} a{{color:#3b9bff}} .muted,
 @media(max-width:600px){{.hero h1{{font-size:34px}}}}
 nav{{display:flex;gap:18px;font-size:14px}} nav a{{color:#9fb0c3;text-decoration:none}} section.t{{background:#0e141b;border:1px solid #1a2430;border-radius:18px;margin:14px 0;padding:14px 18px}}
 section.t header{{font-size:17px;line-height:1.7}} ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:7px 0;border-top:1px solid #1a2430;line-height:1.5}}
-li.win b{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}} li.removed{{opacity:.55}} .ic{{display:inline-block;width:1.4em}}
+li.win b{{color:#7ee2a8}} small.ok{{color:#7ee2a8}} li.loss b{{color:#ff8a8f;text-decoration:line-through}} li.removed{{opacity:.55}} .ic{{display:inline-block;width:1.4em}}
 .prog{{display:flex;align-items:center;gap:10px;margin-top:6px}} .bar{{position:relative;flex:1;max-width:340px;height:8px;background:#1a2430;border-radius:99px;overflow:hidden}}
 .bar i{{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#3b9bff;transition:width .6s}} .bar s{{position:absolute;top:0;bottom:0;width:2px;background:#06090d}}
 .bar.ok i{{background:#22c55e}} .bar.warn i{{background:#f5a524}} .bar.bad i{{background:#ff5d6c}} .bartxt{{min-width:90px;color:#c9d4df;font-weight:700}}

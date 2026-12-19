@@ -88,6 +88,7 @@ def check(root, day, send=True):
         if not lu or not lu["confirmed"] or not lu["starters"]:
             continue
         if any(same_player(s, leg.get("player")) for s in lu["starters"]):
+            leg["starter"] = True  # potvrzeno v základní sestavě – stránka ukáže ✅ v základu
             continue
         alt = next((a for a in leg.get("alt") or [] if any(same_player(s, a.get("player")) for s in lu["starters"])), None)
         old = label(leg)
