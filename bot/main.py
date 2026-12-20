@@ -202,7 +202,7 @@ TICKET_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Středně jistý tiket", 4.
 # Styl tiketů. Uživatel 20. 12.: „nedělej tři tikety, kde budou stejné věci… riziko bude u těch jiných větší“
 # → "oddelene" = 3 tikety bez společných noh (nejjistější nohy do prvního), "vnorene" = styl 18.–19. 12.
 TICKET_STYLE = "oddelene"
-SEPARATE_TARGETS = (("🟡 Střední tiket", 4.5), ("🟠 Odvážnější tiket", 7.0), ("🔴 Riskantní tiket", 12.0))
+SEPARATE_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Střední tiket", 4.5), ("🔴 Riskantní tiket", 10.0))  # simulace 20. 12.: s ~2 vyjde aspoň 1 tiket v 63 % dnů
 SEPARATE_MAX_PER_MATCH = 2
 TICKET_MATCHES = 4      # kolik zápasů tvoří základ (jako 18. 12.: Frosinone, Bayern, Lecce, Antwerp)
 TICKET_FROM_HOUR = 17
@@ -327,8 +327,8 @@ def nested_tickets(results, leg):
 
 def separate_tickets(results, leg):
     """3 tikety BEZ společných noh (uživatel 20. 12.): jedna špatná noha shodí jen jeden tiket.
-    Nohy seřazené od nejjistější; první tiket (~4,5) bere ty nejlepší, další dva čerpají z dalších
-    v pořadí, takže riziko (i kurz ~7 a ~12) stoupá. V jednom tiketu max. 2 nohy z jednoho zápasu,
+    Nohy seřazené od nejjistější; první tiket (~2) bere ty nejlepší, další dva čerpají z dalších
+    v pořadí, takže riziko (i kurz ~4,5 a ~10) stoupá. V jednom tiketu max. 2 nohy z jednoho zápasu,
     stejné síto jako u vnořených (_nested_risky), přednost zápasy od TICKET_FROM_HOUR."""
     def hour(r):
         try:

@@ -218,9 +218,9 @@ class SeparatePicks(unittest.TestCase):
     def test_risk_rises(self):
         ts = M.picks(self.results)["tickets"]
         odds = [t["odds"] for t in ts]
-        self.assertTrue(3.6 <= odds[0] <= 6.0, odds)
-        self.assertTrue(5.6 <= odds[1] <= 9.5, odds)
-        self.assertGreaterEqual(odds[2], 9.6)
+        self.assertTrue(1.6 <= odds[0] <= 2.8, odds)
+        self.assertTrue(3.6 <= odds[1] <= 6.0, odds)
+        self.assertGreaterEqual(odds[2], 8.0)
         self.assertGreater(ts[0]["prob"], ts[2]["prob"])
         self.assertTrue(all(l["p"] >= M.LEG_MIN_P for l in ts[0]["legs"]))
 
