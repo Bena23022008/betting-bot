@@ -237,6 +237,20 @@ def _penalty(t, r):
     return pen
 
 
+NESTED_AWAY_MIN = 0.80
+
+
+def _nested_risky(t, r):
+    """Poučení 19. 12. (ranní kontrola 20. 12.): tikety jsou vnořené, 1 slabá noha shodí dva tikety.
+    Proto do nich nedáváme rohy „méně“ (domácí Milan 7 rohů, backtest: rohy pod přeceněné)
+    a hráče hostů jen se šancí ≥ 80 % po srážce (Guirassy 0 SnB v Lipsku)."""
+    tip = t.get("tip") or ""
+    if t.get("market") == "Rohy" and tip.startswith("Pod"):
+        return True
+    away = {p.get("name") for p in ((r.get("players") or {}).get("away") or [])}
+    return t.get("market") in away and _rank(dict(t, _pen=_penalty(t, r))) < NESTED_AWAY_MIN
+
+
 def _rank(t):
     """Pořadí jistoty: síla ze statistik; karty „více“ penalizujeme (poučení 18. 12.), odhad kurzu až za skutečným,
     srážka z poučení (_penalty) se počítá v nested_tickets."""
@@ -261,6 +275,8 @@ def nested_tickets(results, leg):
             t["_pen"] = _penalty(t, r)
         seen, ts = set(), []
         for t in sorted(r.get("tips") or [], key=_rank, reverse=True):
+            if _nested_risky(t, r):
+                continue
             if _kind(t) not in seen and t.get("price") and t["price"] > 1.01:
                 seen.add(_kind(t))
                 ts.append(t)

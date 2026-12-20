@@ -272,6 +272,15 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
   - 🔴 Větší ≈ 10+: střední + další nohy (případně tip na ~17).
 - Upozorni, že společné nohy shodí všechny tři tikety, proto do jistotky jen nejsilnější sázky.
 
+## Kvalita vnořených tiketů (od 20. 12. 2026, uživatel: „dneska jsou super zápasy, chci fakt dobrý tickety“)
+Tikety jsou vnořené (🟢 ⊂ 🟡 ⊂ 🔴), takže **jedna slabá noha shodí dva nebo tři tikety** (19. 12. Guirassy shodil Střední i Větší). Proto před uložením tikety.json projdi každou nohu tímhle sítem:
+1. **Do žádného tiketu:** rohy „méně“ (celkem i týmové; 19. 12. Milan 7 rohů, backtest: přeceněné), karty „více“ u favorita (18. 12. Bayern 0), 2+ fauly, žlutá karta hráče, hráč bez potvrzené sestavy v pohárech.
+2. **Hráč hostů** (hlavně útočník proti silnému domácímu) jen se šancí ≥ 80 % po srážce −4 b. Jinak ho vynech.
+3. **Nejspolehlivější typy** (vyšly 18.–19. 12. skoro vše): týmové „více“ favorita (rohy, SnB), 1+ střela / 1+ SnB hlavního střelce domácích v základu, karty „méně“ v klidném zápase / u dominujícího favorita. Nohy navíc do 🟡 a 🔴 ber napřed z těchto typů.
+4. U každé nohy srovnání se soupeřem (2 čísla), jak říká „Formát tiketů: vždy 3“. Zprávy z `data/zpravy/<dnes>.md` (zranění, rotace) zkontroluj u každého hráče.
+5. Kurzy cílit pořád ≈2 / ≈4–5 / ≈10+, vklad 100 Kč na každý tiket. Žádná záruka.
+Bot to dělá i sám (`main._nested_risky`), ty to ale zkontroluj ručně i u nohou, které přidáváš ty.
+
 ## Soubor tikety.json – povinně ke každým tiketům (od 19. 12. 2026)
 Kdykoliv pošleš tikety (16:12 úloha i vlákno s uživatelem), ulož je i strojově do `data/<den>/tikety.json` (větev data).
 **Nikdy nepřepisuj vsazené tikety:** když `data/<dnes>/tikety.json` už existuje a některý tiket má `"placed": true`, dnešní soubor neměň
