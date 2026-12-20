@@ -19,12 +19,18 @@
   },
   {
    "id": "T2",
-   "name": "Týmový + střelci (vlna 17:30)",
+   "name": "Týmový + střelci (vlna 17:30) – nesázet",
    "wave": "17:30",
    "stake": 100,
-   "placed": null,
+   "placed": false,
    "odds": null,
    "legs": [
+    "L6",
+    "L7",
+    "L8",
+    "L9"
+   ],
+   "removed_legs": [
     "L6",
     "L7",
     "L8",
@@ -137,7 +143,8 @@
    "why": "v základu (3 zdroje); ⌀ 3,25 střely/zápas, 20 startů; venku proti silné obraně Arsenalu −5 pp",
    "result": null,
    "actual": null,
-   "overeno": "17:00"
+   "overeno": "17:00",
+   "why_removed": "Betano nenabízí 1+ střelu; náhrada ≥80 % není"
   },
   "L7": {
    "match": "Arsenal – Manchester United",
@@ -156,7 +163,8 @@
    "why": "v základu (3 zdroje); ⌀ 2,5 střely/start, 14 startů; favorit doma +3 pp",
    "result": null,
    "actual": null,
-   "overeno": "17:00"
+   "overeno": "17:00",
+   "why_removed": "Betano nenabízí 1+ střelu; náhrada ≥80 % není"
   },
   "L8": {
    "match": "1. FC Union Berlin – TSG Hoffenheim",
@@ -175,7 +183,8 @@
    "why": "v základu (WhoScored + TSG); ⌀ 4,0 střely/start, 12 startů",
    "result": null,
    "actual": null,
-   "overeno": "17:00"
+   "overeno": "17:00",
+   "why_removed": "Betano nenabízí 1+ střelu; náhrada ≥80 % není"
   },
   "L9": {
    "match": "1. FC Union Berlin – TSG Hoffenheim",
@@ -194,7 +203,8 @@
    "why": "v základu (WhoScored + TSG); ⌀ 3,7 střely/start, 13 startů",
    "result": null,
    "actual": null,
-   "overeno": "17:00"
+   "overeno": "17:00",
+   "why_removed": "Betano nenabízí 1+ střelu; náhrada ≥80 % není"
   }
  },
  "log": [
@@ -209,6 +219,10 @@
   {
    "t": "2026-12-20T16:05:00Z",
    "msg": "Vlna 17:30: sestavy ověřeny, 4 střelci 1+ střela (Fernandes, Madueke, Asllani, Hložek); týmové nohy pro 17:30 žádné ≥80 %."
+  },
+  {
+   "t": "2026-12-20T16:08:00Z",
+   "msg": "Vlna 17:30: Betano nemá 1+ střelu u žádného hráče → nesázet (Asllani 2+ střely jen hraničně ~80 %)."
   }
  ],
  "match_ids": {
