@@ -199,6 +199,11 @@ def _fmt(x):
 
 
 TICKET_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Středně jistý tiket", 4.5), ("🔴 Riskantní tiket", 10.0))
+# Styl tiketů. Uživatel 20. 12.: „nedělej tři tikety, kde budou stejné věci… riziko bude u těch jiných větší“
+# → "oddelene" = 3 tikety bez společných noh (nejjistější nohy do prvního), "vnorene" = styl 18.–19. 12.
+TICKET_STYLE = "oddelene"
+SEPARATE_TARGETS = (("🟡 Střední tiket", 4.5), ("🟠 Odvážnější tiket", 7.0), ("🔴 Riskantní tiket", 12.0))
+SEPARATE_MAX_PER_MATCH = 2
 TICKET_MATCHES = 4      # kolik zápasů tvoří základ (jako 18. 12.: Frosinone, Bayern, Lecce, Antwerp)
 TICKET_FROM_HOUR = 17
 LEG_MIN_P, LEG_MIN_P_RISK = 0.75, 0.65
@@ -320,6 +325,58 @@ def nested_tickets(results, leg):
     return out
 
 
+def separate_tickets(results, leg):
+    """3 tikety BEZ společných noh (uživatel 20. 12.): jedna špatná noha shodí jen jeden tiket.
+    Nohy seřazené od nejjistější; první tiket (~4,5) bere ty nejlepší, další dva čerpají z dalších
+    v pořadí, takže riziko (i kurz ~7 a ~12) stoupá. V jednom tiketu max. 2 nohy z jednoho zápasu,
+    stejné síto jako u vnořených (_nested_risky), přednost zápasy od TICKET_FROM_HOUR."""
+    def hour(r):
+        try:
+            return datetime.fromisoformat(r["kickoff"]).astimezone(ZoneInfo(C.TIMEZONE)).hour
+        except (TypeError, ValueError):
+            return 0
+    pool = []
+    for r in results:
+        seen = set()
+        for t in r.get("tips") or []:
+            t["_pen"] = _penalty(t, r)
+        for t in sorted(r.get("tips") or [], key=_rank, reverse=True):
+            if _nested_risky(t, r) or _kind(t) in seen or not (t.get("price") and t["price"] > 1.01):
+                continue
+            seen.add(_kind(t))
+            if _rank(t) >= LEG_MIN_P_RISK:
+                pool.append((r, t))
+    late = sum(1 for r in {id(r): r for r, _ in pool}.values() if hour(r) >= TICKET_FROM_HOUR) >= 3
+    pool.sort(key=lambda x: (late and hour(x[0]) < TICKET_FROM_HOUR, -_rank(x[1])))
+    used, out = set(), []
+    for i, (name, target) in enumerate(SEPARATE_TARGETS):
+        legs, per = [], {}
+        for r, t in pool:
+            if id(t) in used or per.get(r["match"], 0) >= SEPARATE_MAX_PER_MATCH:
+                continue
+            if i == 0 and _rank(t) < LEG_MIN_P:
+                continue                      # první tiket jen z noh ≥ 75 %
+            x = leg(r, t)
+            price = betano_price(legs)
+            nxt = betano_price(legs + [x])
+            if price >= target * 0.85 and nxt > target * 1.3:
+                continue                      # tahle by kurz přestřelila, zkus slabší kurz
+            legs.append(x)
+            used.add(id(t))
+            per[r["match"]] = per.get(r["match"], 0) + 1
+            if nxt >= target * 0.95 or len(legs) >= 14:
+                break
+        price = betano_price(legs) if legs else 1.0
+        if len(legs) < 2 or price < target * 0.8:
+            continue
+        prob = 1.0
+        for x in legs:
+            prob *= x["p"]
+        out.append({"name": name, "legs": sorted(legs, key=lambda x: (x["kickoff"], x["match"])), "odds": price,
+                    "odds_txt": _fmt(price), "prob": prob})
+    return out
+
+
 def picks(results):
     """Doporučení dne: nejlepší bet builder (jeden zápas) a 3 tikety přes víc zápasů.
     Jen safe tipy, které prošly kontrolou sezóny, formy i AI; tikety jen se skutečným kurzem sázkovky."""
@@ -340,7 +397,7 @@ def picks(results):
                           "odds_txt": _fmt(b["odds"]), "prob": b["prob"], "real": key[0]})
     best = best[1] if best else None
 
-    tickets = nested_tickets(results, leg)
+    tickets = separate_tickets(results, leg) if TICKET_STYLE == "oddelene" else nested_tickets(results, leg)
     return {"builder": best, "tickets": tickets}
 
 

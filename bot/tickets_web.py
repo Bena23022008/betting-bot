@@ -120,7 +120,7 @@ def _day_html(d, title):
         maybe = "" if res or t.get("cashout") is not None else f" · možná výhra {stake * o:.0f} Kč"
         r = ticket_return(t, legs)
         win = f" · vybráno {r:.0f} Kč" if t.get("cashout") is not None else (f" · výhra {r:.0f} Kč" if res == "win" else "")
-        emoji = {"Jistotka": "🟢", "Střední": "🟡", "Větší": "🔴"}.get(t.get("name"), "🎫")
+        emoji = {"Jistotka": "🟢", "Střední": "🟡", "Odvážnější": "🟠", "Větší": "🔴", "Riskantní": "🔴"}.get(t.get("name"), "🎫")
         bk = t.get("booking") or ""
         link = (f" · <a href='{e(bk)}' target=_blank rel=noopener>otevřít v Betanu</a>"
                 if bk.startswith("https://www.betano.cz/bookingcode/") else "")
@@ -140,7 +140,7 @@ def _live_table(d):
     legs = d.get("legs") or {}
     on = {}
     for t in d.get("tickets") or []:
-        emoji = {"Jistotka": "🟢", "Střední": "🟡", "Větší": "🔴"}.get(t.get("name"), "🎫")
+        emoji = {"Jistotka": "🟢", "Střední": "🟡", "Odvážnější": "🟠", "Větší": "🔴", "Riskantní": "🔴"}.get(t.get("name"), "🎫")
         for l in t.get("legs") or []:
             on.setdefault(l, []).append(emoji)
     groups = {}

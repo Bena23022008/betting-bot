@@ -137,6 +137,8 @@ def tip(name, p, price, real=True):
 
 class Picks(unittest.TestCase):
     def setUp(self):
+        old, M.TICKET_STYLE = M.TICKET_STYLE, "vnorene"
+        self.addCleanup(setattr, M, "TICKET_STYLE", old)
         self.results = [result(f"Tým{i} – Soupeř{i}", f"2026-12-19T{12 + i % 10:02d}:00:00+01:00",
                                [tip(f"Rohy: více {i}", 0.95 - i * 0.02, 1.3 + i * 0.02)]) for i in range(14)]
         self.results[0]["builder"] = {"legs": ["Rohy: více 0"], "prob": 0.95, "odds": 1.3}
@@ -193,6 +195,39 @@ class Picks(unittest.TestCase):
                 os.unlink(f.name)
                 self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotRegex(h.split("Bet builder dne")[1].split("Bet buildery")[0], r"\d\d\.\d\d\. \d\d:\d\d")
+
+
+class SeparatePicks(unittest.TestCase):
+    """Uživatel 20. 12.: 3 tikety bez společných noh, riziko stoupá."""
+    def setUp(self):
+        old, M.TICKET_STYLE = M.TICKET_STYLE, "oddelene"
+        self.addCleanup(setattr, M, "TICKET_STYLE", old)
+        self.results = [result(f"Tým{i} – Soupeř{i}", f"2026-12-20T{12 + i % 10:02d}:00:00+01:00",
+                               [tip(f"Rohy: více {i}", 0.95 - i * 0.015, 1.3 + i * 0.02),
+                                tip(f"Karty: Pod {i}", 0.88 - i * 0.012, 1.35 + i * 0.02),
+                                tip(f"Hráč{i}: 1+ střela", 0.80 - i * 0.01, 1.4)]) for i in range(14)]
+
+    def test_three_disjoint_tickets(self):
+        ts = M.picks(self.results)["tickets"]
+        self.assertEqual(len(ts), 3, [t["name"] for t in ts])
+        sets = [{l["tip"] for l in t["legs"]} for t in ts]
+        for a in range(3):
+            for b in range(a + 1, 3):
+                self.assertFalse(sets[a] & sets[b])
+
+    def test_risk_rises(self):
+        ts = M.picks(self.results)["tickets"]
+        odds = [t["odds"] for t in ts]
+        self.assertTrue(3.6 <= odds[0] <= 6.0, odds)
+        self.assertTrue(5.6 <= odds[1] <= 9.5, odds)
+        self.assertGreaterEqual(odds[2], 9.6)
+        self.assertGreater(ts[0]["prob"], ts[2]["prob"])
+        self.assertTrue(all(l["p"] >= M.LEG_MIN_P for l in ts[0]["legs"]))
+
+    def test_max_two_legs_per_match(self):
+        for t in M.picks(self.results)["tickets"]:
+            ms = [l["match"] for l in t["legs"]]
+            self.assertTrue(all(ms.count(m) <= M.SEPARATE_MAX_PER_MATCH for m in ms))
 
 
 class Validator(unittest.TestCase):

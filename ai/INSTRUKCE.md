@@ -272,6 +272,16 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
   - 🔴 Větší ≈ 10+: střední + další nohy (případně tip na ~17).
 - Upozorni, že společné nohy shodí všechny tři tikety, proto do jistotky jen nejsilnější sázky.
 
+## Tikety bez společných sázek (od 20. 12. 2026, MÁ PŘEDNOST před „Formát tiketů: vždy 3“ a vnořením)
+Uživatel 20. 12.: „nebudeš dávat jistotu… nedělal bys tři tikety, kde budou stejné věci, ale bude to rozdílné, riziko bude u těch jiných větší“.
+- Žádná Jistotka. Tři tikety, **každá sázka jen v jednom tiketu** (žádné společné nohy):
+  - 🟡 **Střední** ≈ 4–5: nejjistější nohy dne (každá ≥ 75 %).
+  - 🟠 **Odvážnější** ≈ 7: další nohy v pořadí jistoty (≥ 65 %).
+  - 🔴 **Větší** ≈ 12: zbylé nohy, riziko největší.
+- V jednom tiketu max. 2 nohy z jednoho zápasu. Stejný zápas může být ve víc tiketech, ale vždy s jinou sázkou.
+- Síto z „Kvalita vnořených tiketů“ níže platí dál pro všechny nohy. Vklad 100 Kč na každý tiket.
+- V tikety.json jména `Střední`, `Odvážnější`, `Větší`. Bot to dělá stejně (`main.separate_tickets`, `TICKET_STYLE = "oddelene"`).
+
 ## Kvalita vnořených tiketů (od 20. 12. 2026, uživatel: „dneska jsou super zápasy, chci fakt dobrý tickety“)
 Tikety jsou vnořené (🟢 ⊂ 🟡 ⊂ 🔴), takže **jedna slabá noha shodí dva nebo tři tikety** (19. 12. Guirassy shodil Střední i Větší). Proto před uložením tikety.json projdi každou nohu tímhle sítem:
 1. **Do žádného tiketu:** rohy „méně“ (celkem i týmové; 19. 12. Milan 7 rohů, backtest: přeceněné), karty „více“ u favorita (18. 12. Bayern 0), 2+ fauly, žlutá karta hráče, hráč bez potvrzené sestavy v pohárech.
