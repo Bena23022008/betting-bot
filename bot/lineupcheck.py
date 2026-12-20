@@ -8,6 +8,7 @@ Stav (které zápasy už jsou zkontrolované) je v data/<den>/sestavy_stav.json,
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from . import pitch
 from .names import match_team
@@ -15,6 +16,7 @@ from .notify import post_text
 from .tickets import add_log, label, load, same_player, save, ticket_odds
 
 LOOKAHEAD_H = float(os.environ.get("LINEUP_LOOKAHEAD_H", "2.5"))
+PRAHA = ZoneInfo("Europe/Prague")
 
 
 def _upcoming_lineups(api, legs):
@@ -79,9 +81,11 @@ def check(root, day, send=True):
         print("Chybí PITCHAPI_KEY")
         return []
     api = pitch.Pitch(key)
-    todo = {k: v for k, v in legs.items() if (v.get("market") or "").startswith("player_") and v["match"] not in state["done"]
-            and not v.get("removed")}
-    lus = _upcoming_lineups(api, todo)
+    # uživatel 20. 12.: „celý zápas vyhodnoť vždycky po sestavách“ → sestavu hlídáme u všech zápasů z tiketů,
+    # nejen u hráčských noh; po potvrzené sestavě dostane každá noha zápasu značku „ověřeno“.
+    pending = {k: v for k, v in legs.items() if v["match"] not in state["done"] and not v.get("removed")}
+    todo = {k: v for k, v in pending.items() if (v.get("market") or "").startswith("player_")}
+    lus = _upcoming_lineups(api, pending)
     changes = []
     for lid, leg in todo.items():
         lu = lus.get(leg["match"])
@@ -111,9 +115,13 @@ def check(root, day, send=True):
                     t.setdefault("removed_legs", []).append(lid)
                     t["odds"] = None
             changes.append(f"❌ {old} ({leg['match']}) – nehraje v základu, noha vyřazena (náhrada není)")
+    stamp = datetime.now(timezone.utc).astimezone(PRAHA).strftime("%H:%M")
     for m, lu in lus.items():
         if lu["confirmed"] and lu["starters"] and m not in state["done"]:
             state["done"].append(m)
+            for leg in legs.values():
+                if leg["match"] == m and not leg.get("removed") and not leg.get("benched"):
+                    leg["overeno"] = stamp
     if changes:
         add_log(data, changes)
     save(path, data)

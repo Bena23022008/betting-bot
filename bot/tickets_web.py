@@ -89,6 +89,10 @@ def _leg_html(lid, leg, state=None):
             lm = leg.get("live_min")
             when = "" if lm in (None, "") else (" (konec)" if lm == "konec" else f" ({lm}. min)")
             extra = f" <small class=live>živě {leg['live']}{when}</small>"
+    if not st and not leg.get("removed"):
+        # uživatel 20. 12.: sázet až po sestavách → u každé nohy je vidět, jestli už je sestava ověřená
+        extra += (f" <small class=ok>✅ ověřeno po sestavě {e(str(leg['overeno']))}</small>" if leg.get("overeno")
+                  else " <small class=muted>⏳ čeká na sestavu</small>")
     if leg.get("benched") and not st:
         extra += " <small class=bad>⚠️ není v základu</small>"
     if leg.get("replaced"):
@@ -128,6 +132,11 @@ def _day_html(d, title):
         rows = "".join(_leg_html(l, legs[l], lm.get(legs[l].get("match"))) for l in t.get("legs") or [] if l in legs)
         rows += "".join(_leg_html(l, legs[l]) for l in t.get("removed_legs") or [] if l in legs)
         done = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("result") in ("win", "void"))
+        ver = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("overeno") or (legs.get(l) or {}).get("result"))
+        nl = len(t.get("legs") or [])
+        if not res and not t.get("placed"):
+            badge += (" <span class='badge win'>✅ vše ověřeno po sestavách – můžeš vsadit</span>" if nl and ver == nl
+                      else f" <span class='badge open'>⏳ sestavy {ver}/{nl} – zatím nesázet</span>")
         out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz {str(o).replace(".", ",")} <small class=muted>({src})</small> · {stake} Kč{placed}{maybe}{win}{link} {badge}"
                    f"<small class='muted donecnt'> · {done}/{len(t.get('legs') or [])} noh hotovo</small></header><div class=cashhint></div><ul>{rows}</ul></section>")
     return "".join(out)
