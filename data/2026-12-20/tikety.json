@@ -36,6 +36,18 @@
     "L8",
     "L9"
    ]
+  },
+  {
+   "id": "T3",
+   "name": "Na nervy (pod limitem 80 %)",
+   "stake": 100,
+   "placed": null,
+   "odds": null,
+   "legs": [
+    "L10",
+    "L11",
+    "L12"
+   ]
   }
  ],
  "legs": {
@@ -205,6 +217,57 @@
    "actual": null,
    "overeno": "17:00",
    "why_removed": "Betano nenabízí 1+ střelu; náhrada ≥80 % není"
+  },
+  "L10": {
+   "match": "Genoa CFC – Udinese Calcio",
+   "home": "Genoa CFC",
+   "away": "Udinese Calcio",
+   "league": "Serie A",
+   "kickoff": "2026-12-20T17:00:00Z",
+   "market": "total_cards",
+   "line": 4.5,
+   "side": "under",
+   "odds": 1.33,
+   "p": 0.78,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/96495849",
+   "why": "12/15 zápasů, forma 8/10",
+   "result": null,
+   "actual": null
+  },
+  "L11": {
+   "match": "Union Saint-Gilloise – Club Brugge",
+   "home": "Union Saint-Gilloise",
+   "away": "Club Brugge",
+   "league": "Jupiler Pro League",
+   "kickoff": "2026-12-20T17:30:00Z",
+   "market": "total_cards",
+   "line": 4.5,
+   "side": "under",
+   "odds": 1.57,
+   "p": 0.77,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/95430483",
+   "why": "11/14 zápasů, forma 7/10",
+   "result": null,
+   "actual": null
+  },
+  "L12": {
+   "match": "Westerlo – KAA Gent",
+   "home": "Westerlo",
+   "away": "KAA Gent",
+   "league": "Jupiler Pro League",
+   "kickoff": "2026-12-20T18:15:00Z",
+   "market": "total_cards",
+   "line": 4.5,
+   "side": "under",
+   "odds": 1.55,
+   "p": 0.77,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/95430473",
+   "why": "11/14 zápasů, forma 7/10",
+   "result": null,
+   "actual": null
   }
  },
  "log": [
@@ -223,6 +286,10 @@
   {
    "t": "2026-12-20T16:08:00Z",
    "msg": "Vlna 17:30: Betano nemá 1+ střelu u žádného hráče → nesázet (Asllani 2+ střely jen hraničně ~80 %)."
+  },
+  {
+   "t": "2026-12-20T16:10:00Z",
+   "msg": "Uživatel chtěl ještě 1 tiket: 'Na nervy' = 3× pod 4,5 karet (77–78 %), kurz ~3,24."
   }
  ],
  "match_ids": {
