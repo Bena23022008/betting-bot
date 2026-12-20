@@ -74,10 +74,12 @@
    "legs": [
     "L3",
     "L4",
-    "L15",
     "L16",
     "L17",
     "L18"
+   ],
+   "removed_legs": [
+    "L15"
    ]
   }
  ],
@@ -351,7 +353,8 @@
    "book": "odhad",
    "why": "2+ střely 6/8 startů, forma 4/5; čeká na sestavu",
    "result": null,
-   "actual": null
+   "actual": null,
+   "why_removed": "jen 6/8 startů (75 %), málo dat; po srážce bez kurzu ~77 % < 80 %"
   },
   "L16": {
    "match": "Atalanta BC – SSC Napoli",
@@ -443,6 +446,10 @@
   {
    "t": "2026-12-20T16:42:00Z",
    "msg": "Uživatel chce bet buildery (víc nohou na zápas, i střelci): T5 Schalke BB + střelci PSV/Atalanta/Real, vše ≥80 %, ~3,8; střelci čekají na sestavy."
+  },
+  {
+   "t": "2026-12-20T16:44:00Z",
+   "msg": "T5: van Hooijdonk vyřazen (6/8 = 75 %)."
   }
  ],
  "match_ids": {
