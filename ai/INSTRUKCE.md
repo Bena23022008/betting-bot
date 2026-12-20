@@ -357,3 +357,10 @@ Testy celého webu: `python -m unittest discover -s tests -t .` (běží i autom
 ## Rohy automaticky (od 19. 12. 2026)
 Vyhodnocení (tikety.yml, režim vyhodnoceni) si rohy stáhne samo z API-Football (`bot/af_rohy.py`, dnes + včera) a zapíše je do `data/<den>/doplneni.json`.
 Uživatele se na rohy ptej jen tehdy, když po vyhodnocení zůstanou v `chybi.txt` (zápas API-Football nemá nebo ještě neskončil). Ruční čísla od uživatele mají vždy přednost.
+
+## Jen trhy, které Betano nabízí (od 20. 12. 2026)
+
+- Betano **nenabízí „1+ střela“ hráče** (20. 12. Fernandes, Madueke, Asllani, Hložek). Na tiket dávej jen trhy, které jsou v nabídce: 2+ / 3+ střely, 1+ / 2+ střely na bránu, gól.
+- Hráčskou sázku bez kurzu z Betana (book „odhad“) před odesláním ověř přímo na stránce zápasu. Když trh není, nohu vyhoď; když nic ≥ 80 % nezbude, napiš „nesázet“.
+- `bot/kontrola.py` na obojí upozorní.
+- Hráčské tipy nad 80 % už bot vytváří (dolní hranice odhadu kurzu je 1,01 místo 1,30). Proto ve vlnách hledej střelce i v tipech bota.
