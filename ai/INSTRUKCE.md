@@ -272,6 +272,13 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
   - 🔴 Větší ≈ 10+: střední + další nohy (případně tip na ~17).
 - Upozorni, že společné nohy shodí všechny tři tikety, proto do jistotky jen nejsilnější sázky.
 
+## Všechno až po sestavách (od 20. 12. 2026, uživatel: „ty tipy tam posílej až po sestavách… vždycky to celý zápas vyhodnoť po sestavách“)
+- Každý zápas (hráčské i týmové nohy) vyhodnoť znovu, až je **oficiální** sestava. Předpokládaná sestava nestačí.
+- Po sestavě zkontroluj: hraje střelec od začátku? Točí favorit sestavu (víc než 3 změny → jeho rohy/SnB/střely „více“ vyhodit)? Chybí klíčový obránce či záložník (karty/rohy se mění)?
+- Noha, která po sestavě neobstojí (< 80 %), jde z tiketu ven nebo se vymění za jinou ≥ 80 % ze zápasu s potvrzenou sestavou.
+- Bot po potvrzené sestavě označí nohy `"overeno": "HH:MM"` (`bot/lineupcheck.py`) a web píše „✅ ověřeno po sestavě“ / „⏳ čeká na sestavu“. Tiket má štítek „✅ vše ověřeno – můžeš vsadit“, až jsou ověřené všechny nohy.
+- Do chatu piš uživateli, že vsadit má až po štítku ✅. Žádná záruka.
+
 ## Tikety 5 / 10 / 15 nohou, všechny nohy ≥ 80 % (od 20. 12. 2026 odpoledne, MÁ PŘEDNOST před vším starším o formátu tiketů)
 Uživatel 20. 12.: „nechci, aby to byla nižší procenta, jen chci, aby tam bylo hodně věcí… u jistoty třeba pět nohou a u rizikovějšího patnáct“ + karta: „Ano, ať je vždy 5 / 10 / 15“.
 - **Každá noha ve všech třech tiketech má šanci ≥ 80 %** (po srážkách z poučení). Žádné slabší nohy do většího tiketu (žádné 3+ střely na 64 % apod.). Riziko roste jen počtem noh.
