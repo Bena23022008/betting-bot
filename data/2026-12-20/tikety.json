@@ -344,6 +344,10 @@
   {
    "t": "2026-12-20T16:18:00Z",
    "msg": "Uživatel chtěl kurz 10–15: tiket 'Na koukání' 7 nohou, 1 na zápas, ~10,1."
+  },
+  {
+   "t": "2026-12-20T16:30:00Z",
+   "msg": "Vlna 18:00–18:30: střelci nic ≥80 % → nesázet."
   }
  ],
  "match_ids": {
@@ -391,5 +395,12 @@
     "t_2toJRF": "away"
    }
   }
- }
+ },
+ "waves_done": [
+  {
+   "wave": "18:00–18:30",
+   "result": "nesázet",
+   "why": "žádný střelec ≥80 % (nejlepší Azón 2+ střely 79 %, Tresoldi 74 %)"
+  }
+ ]
 }
