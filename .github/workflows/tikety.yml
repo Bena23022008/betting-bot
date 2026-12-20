@@ -127,7 +127,9 @@ jobs:
         if: steps.m.outputs.go == 'yes'
         env:
           LIVE_PROXY_URL: ${{ vars.LIVE_PROXY_URL }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
+          python -m bot.push /tmp/datawt "$(TZ=Europe/Prague date +%F)" || echo "push se nepodařil"
           mkdir -p site
           f="/tmp/datawt/data/$(TZ=Europe/Prague date +%F)/tikety.json"
           if [ -f "$f" ]; then python -m bot.kontrola "$f" || echo "::warning::Kontrola tiketů našla chybu – viz log"; fi
