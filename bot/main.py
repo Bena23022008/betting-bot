@@ -205,8 +205,10 @@ TICKET_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Středně jistý tiket", 4.
 TICKET_STYLE = "oddelene"
 SEPARATE_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Střední tiket", 4.5), ("🔴 Riskantní tiket", 10.0))  # simulace 20. 12.: s ~2 vyjde aspoň 1 tiket v 63 % dnů
 SEPARATE_MAX_PER_MATCH = 2
+SEPARATE_LEGS = (("🟢 Jistý tiket", 5), ("🟡 Střední tiket", 10), ("🔴 Riskantní tiket", 15))
+SEPARATE_LEG_MIN_P = 0.80
 # Tikety vycházejí v 16:12 a uživatel sází ~16–17 h → zápasy s výkopem před 16:30 do tiketu nedávat
-# (20. 12. se do Riskantního dostal Freiburg 15:30). Platí, jen když pozdějších noh je dost.
+# (20. 12. se do Riskantního dostal Freiburg 15:30). Platí natvrdo – raději kratší tikety.
 TICKET_MIN_KO = (16, 30)
 TICKET_MIN_LATE_LEGS = 8
 # Max. noh stejného druhu (např. karty „méně“) v jednom tiketu: když se model u jednoho trhu plete,
@@ -393,39 +395,47 @@ def separate_tickets(results, leg):
         except (TypeError, ValueError, KeyError):
             return True
         return (k.hour, k.minute) >= TICKET_MIN_KO
-    later = [x for x in pool if after_min(x[0])]
-    if len(later) >= TICKET_MIN_LATE_LEGS:
-        pool = later
+    pool = [x for x in pool if _rank(x[1]) >= SEPARATE_LEG_MIN_P]   # všechny nohy ≥ 80 % (uživatel 20. 12.)
+    pool = [x for x in pool if after_min(x[0])]   # natvrdo: zápas před 16:30 uživatel už nevsadí
     late = sum(1 for r in {id(r): r for r, _ in pool}.values() if hour(r) >= TICKET_FROM_HOUR) >= 3
     pool.sort(key=lambda x: (late and hour(x[0]) < TICKET_FROM_HOUR, -_rank(x[1])))
+    # Uživatel 20. 12. odpoledne: „nechci nižší procenta, jen víc věcí“ → VŠECHNY nohy ≥ 80 %,
+    # tikety se liší jen počtem noh (jistotka ~5, střední ~10, větší ~15), ne slabšími sázkami.
+    # Uživatel (karta 20. 12.): „ať je vždy 5 / 10 / 15“ → napřed nepoužité nohy, a když nestačí,
+    # doplní se nejlepšími nohami z předchozích tiketů (pak se nohy opakují).
+    sizes = [n for _, n in SEPARATE_LEGS]
     used, out = set(), []
-    for i, (name, target) in enumerate(SEPARATE_TARGETS):
+    for (name, _), size in zip(SEPARATE_LEGS, sizes):
         legs, per, kinds = [], {}, {}
-        for r, t in pool:
+        cap = max(SEPARATE_MAX_SAME_KIND, -(-size * 2 // 5))   # max. ~40 % tiketu z jednoho týmového trhu
+        # 1. průchod s limitem stejného trhu, 2. průchod bez něj (jen když by tiket jinak zůstal krátký)
+        mine, reuse = set(), False
+        for r, t in pool + [(None, None)] + pool + [(None, None)] + pool:
+            if r is None:
+                if cap < 10 ** 6:
+                    cap = 10 ** 6
+                else:
+                    reuse = True          # 3. průchod: smí se vzít i noha z předchozího tiketu
+                continue
+            if len(legs) >= size:
+                break
             g = group[id(r)]
-            if id(t) in used or per.get(g, 0) >= SEPARATE_MAX_PER_MATCH:
+            if id(t) in mine or (id(t) in used and not reuse) or per.get(g, 0) >= SEPARATE_MAX_PER_MATCH:
                 continue
             kd = _kind(t)          # hráči jsou každý jiný druh – střelce (hlavní zbraň) neomezujeme
-            if not kd.startswith("hráč") and kinds.get(kd, 0) >= SEPARATE_MAX_SAME_KIND:
+            if not kd.startswith("hráč") and kinds.get(kd, 0) >= cap:
                 continue
-            if i == 0 and _rank(t) < LEG_MIN_P:
-                continue                      # první tiket jen z noh ≥ 75 %
             x = leg(r, t)
             if t.get("_pen"):
                 x["p"] = round(max(0.01, x["p"] - t["_pen"]), 3)   # šance po srážce z poučení (poctivější kalibrace)
-            price = betano_price(legs)
-            nxt = betano_price(legs + [x])
-            if price >= target * 0.85 and nxt > target * 1.3:
-                continue                      # tahle by kurz přestřelila, zkus slabší kurz
             legs.append(x)
-            used.add(id(t))
+            mine.add(id(t))
             per[g] = per.get(g, 0) + 1
             kinds[kd] = kinds.get(kd, 0) + 1
-            if nxt >= target * 0.95 or len(legs) >= 14:
-                break
-        price = betano_price(legs) if legs else 1.0
-        if len(legs) < 2 or price < target * 0.8:
+        used |= mine
+        if len(legs) < 2 or (out and len(legs) <= len(out[-1]["legs"])):
             continue
+        price = betano_price(legs)
         prob = 1.0
         for x in legs:
             prob *= x["p"]
