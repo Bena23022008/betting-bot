@@ -3,17 +3,19 @@
  "tickets": [
   {
    "id": "T1",
-   "name": "Jistotka",
+   "name": "Týmový",
    "legs": [
     "L1",
     "L2",
     "L3",
-    "L4",
-    "L5"
+    "L4"
    ],
    "stake": 100,
    "placed": null,
-   "odds": 4.72
+   "odds": null,
+   "removed_legs": [
+    "L5"
+   ]
   }
  ],
  "legs": {
@@ -100,13 +102,19 @@
    "url": "https://www.betano.cz/quoten/e-e/96495813",
    "why": "13/15 zápasů; Atalanta doma 0,6 + Napoli venku 1,0 žluté, vzájemné ⌀ 4,2",
    "result": null,
-   "actual": null
+   "actual": null,
+   "removed": true,
+   "why_removed": "Atalanta – Napoli je vyrovnaný zápas, kde karet bývá víc (zpětný test: vyrovnané zápasy 3+ karty 79 %) – pod 4,5 karty je přeceněné."
   }
  },
  "log": [
   {
    "t": "16:20",
    "text": "16:20 úloha 16:12: jen 5 noh ≥ 80 % od 16:30 (API-Football dnes jen záložní data, hráčské nohy max 75 %) → jen Jistotka, Střední a Větší by byly stejné nohy."
+  },
+  {
+   "t": "16:30",
+   "text": "Týmový tiket (uživatel: týmové sázky hned, střelci až po sestavách). Atalanta – Napoli pod 4,5 karty vyřazeno – vyrovnaný zápas = víc karet."
   }
  ],
  "match_ids": {
