@@ -112,6 +112,16 @@ def check(d):
         if len(names) > 1:
             warns.append(f"{i}: noha je ve více tiketech ({', '.join(map(str, names))}) – tikety mají být bez společných sázek.")
     for t in d["tickets"]:
+        kinds = {}
+        for i in t.get("legs") or []:
+            l = legs.get(i) or {}
+            if str(l.get("market", "")).startswith(("team_", "total_")):
+                k = (l.get("market"), l.get("side"))
+                kinds[k] = kinds.get(k, 0) + 1
+        for (m, side), n in kinds.items():
+            if n > 3:
+                warns.append(f"Tiket {t.get('name') or t.get('id')}: {n}× {m} {side} – když se u tohohle trhu spleteme, padnou všechny naráz (max. 3).")
+    for t in d["tickets"]:
         per = {}
         for i in t.get("legs") or []:
             m = (legs.get(i) or {}).get("match")
