@@ -169,6 +169,35 @@ def _live_table(d):
             "<th>Teď</th><th>Tikety</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></section>")
 
 
+def _live_all_table(root, day, d):
+    """Uživatel 20. 12.: živě i zápasy s tipy, které v tiketu nejsou (data/<den>/live_vse.json z bot.live_all)."""
+    e = html.escape
+    lv = load(os.path.join(root, "data", day, "live_vse.json")) or {}
+    in_tickets = {l.get("match") for l in ((d or {}).get("legs") or {}).values()}
+    ms = {k: m for k, m in (lv.get("matches") or {}).items() if k not in in_tickets and m.get("tips")}
+    if not ms:
+        return ""
+    rows = []
+    for match in sorted(ms, key=lambda k: (ms[k].get("minute") == "konec", str(ms[k].get("kickoff")), k)):
+        m = ms[match]
+        live = m.get("minute") != "konec"
+        stav = f"{m.get('minute')} {m.get('score')}"
+        if m.get("corners"):
+            stav += f" · rohy {m['corners'][0]}:{m['corners'][1]}"
+        if m.get("cards"):
+            stav += f" · karty {m['cards'][0]}:{m['cards'][1]}"
+        rows.append(f"<tr class=mrow><td colspan=3><b>{e(match)}</b> <span class=mstate>{'🔴' if live else '⚪'} {e(stav)}</span></td></tr>")
+        for t in m["tips"]:
+            leg = {"live": t.get("value"), "line": t.get("line"), "side": t.get("side"), "result": t.get("result")}
+            bar = _bar(leg) if t.get("line") is not None else "<small class=muted>bez živých dat</small>"
+            icon = ICON.get(t.get("result"), "✅" if "splněno" in bar else "⏳")
+            rows.append(f"<tr><td>{icon}</td><td><b>{e(t['tip'])}</b> <small class=muted>{e(str(t.get('odds') or ''))}</small></td>"
+                        f"<td class=now><div class=prog>{bar}</div></td></tr>")
+    return ("<h2>📺 Živě – další zápasy s tipy</h2><p class=muted>Zápasy z Tipů, které nejsou v tiketech. Jen pro přehled, nevsazeno.</p>"
+            "<section class=t style='overflow-x:auto'><table class=livetab><thead><tr><th></th><th>Tip</th><th>Teď</th></tr></thead><tbody>"
+            + "".join(rows) + "</tbody></table></section>")
+
+
 def render(root, day):
     d = load(os.path.join(root, "data", day, "tikety.json"))
     nxt = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
@@ -177,6 +206,8 @@ def render(root, day):
     body = []
     if d:
         body.append(_live_table(d))
+    body.append(_live_all_table(root, day, d))
+    if d:
         if d.get("log"):
             items = "".join(f"<li><span class=muted>{html.escape(x['t'])}</span> {html.escape(x['text']).replace('**', '')}</li>"
                             for x in reversed(d["log"][-30:]))
