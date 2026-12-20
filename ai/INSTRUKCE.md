@@ -364,3 +364,13 @@ Uživatele se na rohy ptej jen tehdy, když po vyhodnocení zůstanou v `chybi.t
 - Hráčskou sázku bez kurzu z Betana (book „odhad“) před odesláním ověř přímo na stránce zápasu. Když trh není, nohu vyhoď; když nic ≥ 80 % nezbude, napiš „nesázet“.
 - `bot/kontrola.py` na obojí upozorní.
 - Hráčské tipy nad 80 % už bot vytváří (dolní hranice odhadu kurzu je 1,01 místo 1,30). Proto ve vlnách hledej střelce i v tipech bota.
+
+## Než napíšeš „nemám data“ (uživatel 20. 12. 2026)
+Uživateli nikdy nepiš, že informace chybí, dokud nezkusíš všechno tohle:
+1. Živý stav zápasů z tiketů (skóre, minuta, rohy, karty): větev `data`, `data/<den>/tikety.json` → `live_matches`. Čerstvě: spusť `tikety.yml` s `mode=live` a počkej minutu.
+2. Ostatní zápasy s tipy: `data/<den>/live_vse.json`.
+3. Odehrané zápasy (střely, SnB, fauly, karty hráčů): `eval.yml` s `day=YYYY-MM-DD` a čti log.
+4. Vyhodnocení tiketů: `tikety.yml` s `mode=vyhodnoceni`.
+5. Web, jednotlivé stránky: vyhledat a otevřít stránku zápasu (theScore, Yahoo). Zkontroluj datum zápasu.
+6. Kurzy Betano: vestavěný prohlížeč na stránce zápasu betano.cz (jen číst).
+Až když selže všechno, napiš, co jsi zkusil. Divná čísla (např. 14 karet) si ověř ve druhém zdroji.

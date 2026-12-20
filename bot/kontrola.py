@@ -75,6 +75,11 @@ def check(d):
             home = str(l.get("match", "")).split(" – ")[0]
             if m == "total_corners" or l.get("team") == home:
                 warns.append(f"{tag}: rohy „méně“ u domácího týmu/celkem nám padají (19. 12. AC Milan 7 rohů) – zvaž náhradu.")
+        h2h = re.search(r"vzájemn\w*\s*⌀\s*(\d+(?:[.,]\d+)?)", str(l.get("why") or ""))
+        if h2h and m.endswith("_cards") and side == "under" and l.get("line") is not None \
+                and float(h2h.group(1).replace(",", ".")) > float(l["line"]):
+            warns.append(f"{tag}: vzájemné zápasy mají ⌀ {h2h.group(1)} karet, víc než čára {l['line']} – "
+                         f"pod je riskantní (20. 12. Getafe–Levante 7 karet).")
         if m in ("team_cards",) and side == "over":
             warns.append(f"{tag}: karty „více“ u týmu – u favorita padají (18. 12. Bayern 0 karet).")
         res, act = l.get("result"), l.get("actual")
