@@ -51,6 +51,10 @@ def settle(pick, players, teams):
         return "win" if val > s["line"] else "loss"
     if t == "pen":
         return "win" if pen >= s["n"] and pen_o >= s["n"] else "loss"
+    if t == "pen1":   # jeden tým n+ trestů (řádek je z pohledu s["team"])
+        return "win" if pen >= s["n"] else "loss"
+    if t == "pent":   # celkem n+ trestů v zápase
+        return "win" if pen + pen_o >= s["n"] else "loss"
     return None
 
 

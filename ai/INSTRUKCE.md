@@ -374,3 +374,10 @@ Uživateli nikdy nepiš, že informace chybí, dokud nezkusíš všechno tohle:
 5. Web, jednotlivé stránky: vyhledat a otevřít stránku zápasu (theScore, Yahoo). Zkontroluj datum zápasu.
 6. Kurzy Betano: vestavěný prohlížeč na stránce zápasu betano.cz (jen číst).
 Až když selže všechno, napiš, co jsi zkusil. Divná čísla (např. 14 karet) si ověř ve druhém zdroji.
+
+## NHL na Betanu (od 20. 12. 2026, zpětný test týmů)
+- Betano nabízí u NHL: střely na bránu týmu a zápasu („X+“, 4 čáry), počet dvouminutových trestů týmu a zápasu („X+“, jen více), hráče (střely na bránu, body, asistence, gól). Méně než u týmových trhů není.
+- Čáry jsou kolem průměru. Přes 80 % vychází hlavně „tým 2+ trestů“ (kurz 1,15–1,25). Zápas 5+ trestů ~75–78 %.
+- Hráčské čáry (např. 2,5+ / 3,5+ střel) jsou ~50 %: do jistých tiketů NE, jen jako value singly, když p × kurz > 1,03.
+- Kanadský bod: model přestřeluje o 4–5 pb. Gól hráče jen value (kurz 2,5+). Moneyline a góly zápasu nehrát.
+- Kandidáti jsou v `data/<den>/hokej.json` → `candidates` (druh „Tresty“, „Střely“). Kurz vždy přečti na Betanu.
