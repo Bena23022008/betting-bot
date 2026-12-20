@@ -59,3 +59,11 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - ✅ Nico Paz 2+ střely (2), Raphinha 1+ SnB (2), Barcelona 4,5+ rohů (5), Lipsko 3,5+ SnB (8), Liverpool 3,5+ rohů (7), Milan–Como méně než 5,5 karty (0), Isak 2+ střely (4), Fermín López 1+ SnB (1), Como 3,5+ rohů (5).
 - ❌ Guirassy 1+ SnB (0) → shodil Střední i Větší. ❌ AC Milan méně než 4,5 rohu (7).
 - Nové pravidlo: tikety jsou vnořené, takže 1 slabá noha zabije dva tikety. Nohy navíc ve Středním/Větším brát jen z nejspolehlivějších typů (týmové „více“ favorita, střely domácích hvězd, karty méně v klidném zápase); hostující útočník proti silnému domácímu (Guirassy) a rohy „méně“ u domácího týmu do vnořených tiketů nedávat.
+
+
+## 20. 12. 2026
+- Getafe–Levante pod 6,5 karet: padlo 7, tiket „Na koukání“ a „Týmový“ padly o jednu kartu. Vzájemné zápasy měly ⌀ 7,2 karet, víc než čára → u „méně karet“ musí vzájemné ⌀ být pod čárou (kontrola teď varuje).
+- Ostatní karty pod (Janov 3, USG 3, Westerlo 3, Schalke 4, Atalanta 1) vyšly. Karty pod dál fungují, jen ne u vyhrocených dvojic.
+- Večer vyšlo všechno: střelci v základu (Krstović 2, McTominay 5, Mbappé 3 SnB + gól, Bellingham 2), Real −1 (0:3), rohy nad 8,5, Santa Clara 1X a pod 2,5.
+- Vlna 17:30 (Fernandes, Madueke, Asllani, Hložek 1+ střela) by vyšla celá, ale Betano ten trh nenabízí – příště 1+ na bránu nebo 2+ střely.
+- Data: PitchAPI občas zdvojí karty (14 místo 7) – opraveno, divná čísla ověřit ve 2. zdroji.
