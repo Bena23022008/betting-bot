@@ -203,7 +203,8 @@ def _fetch_match(api, info):
         typ = str(_g(e, "type", "event_type", "kind") or "").lower().replace("_", "").replace(" ", "")
         if typ in ("yellowcard", "redcard", "card"):
             cpid = _pid(e.get("player")) or str(_g(e, "player_id") or "")
-            key = (cpid, typ, str(_g(e, "minute", "min", "time") or ""), str(_g(e, "card", "card_type", "color") or ""))
+            is_red = typ == "redcard" or "red" in str(_g(e, "card", "card_type", "color") or "").lower()
+            key = (cpid, is_red, str(_g(e, "minute", "min", "time") or ""))
             if key in seen_cards:
                 continue
             seen_cards.add(key)
