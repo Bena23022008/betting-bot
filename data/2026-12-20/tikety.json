@@ -190,7 +190,9 @@
    "url": "https://www.betano.cz/quoten/e-e/95424842",
    "why": "12/13 zápasů; vzájemné ⌀ 4,8 žluté, Schalke doma 1,3",
    "result": null,
-   "actual": null
+   "actual": null,
+   "live": 3,
+   "live_min": 85
   },
   "L4": {
    "match": "FC Schalke 04 – Borussia Mönchengladbach",
@@ -206,8 +208,11 @@
    "book": "Betano",
    "url": "https://www.betano.cz/quoten/e-e/95424842",
    "why": "11/13 zápasů; vzájemné ⌀ 10,2 rohu",
-   "result": null,
-   "actual": null
+   "result": "win",
+   "actual": 12,
+   "live": 12,
+   "live_min": 85,
+   "result_src": "živě"
   },
   "L5": {
    "match": "Atalanta BC – SSC Napoli",
@@ -357,7 +362,9 @@
    "url": "https://www.betano.cz/quoten/e-e/95430473",
    "why": "11/14 zápasů, forma 7/10",
    "result": null,
-   "actual": null
+   "actual": null,
+   "live": 3,
+   "live_min": "konec"
   },
   "L13": {
    "match": "PSV – PEC Zwolle",
@@ -374,7 +381,9 @@
    "url": "https://www.betano.cz/quoten/e-e/95430135",
    "why": "11/15 zápasů, forma 7/10",
    "result": null,
-   "actual": null
+   "actual": null,
+   "live": 1,
+   "live_min": 53
   },
   "L14": {
    "match": "Atalanta BC – SSC Napoli",
@@ -391,7 +400,9 @@
    "url": "https://www.betano.cz/quoten/e-e/96495813",
    "why": "13/15 zápasů; Atalanta doma 0,6 + Napoli venku 1,0 žluté, vzájemné ⌀ 4,2",
    "result": null,
-   "actual": null
+   "actual": null,
+   "live": 0,
+   "live_min": 27
   },
   "L15": {
    "match": "PSV – PEC Zwolle",
@@ -411,7 +422,9 @@
    "why": "2+ střely 6/8 startů, forma 4/5; čeká na sestavu",
    "result": null,
    "actual": null,
-   "why_removed": "jen 6/8 startů (75 %), málo dat; po srážce bez kurzu ~77 % < 80 %"
+   "why_removed": "jen 6/8 startů (75 %), málo dat; po srážce bez kurzu ~77 % < 80 %",
+   "live": 0,
+   "live_min": 53
   },
   "L16": {
    "match": "Atalanta BC – SSC Napoli",
@@ -431,7 +444,9 @@
    "why": "2+ střely 10/11, forma 5/5; v základu (2 zdroje)",
    "result": null,
    "actual": null,
-   "overeno": "20:00"
+   "overeno": "20:00",
+   "live": 1,
+   "live_min": 27
   },
   "L17": {
    "match": "Atalanta BC – SSC Napoli",
@@ -451,7 +466,9 @@
    "why": "2+ střely 13/16, forma 5/5; v základu (2 zdroje)",
    "result": null,
    "actual": null,
-   "overeno": "20:00"
+   "overeno": "20:00",
+   "live": 1,
+   "live_min": 27
   },
   "L18": {
    "match": "Deportivo La Coruña – Real Madrid",
@@ -469,9 +486,12 @@
    "p": 0.85,
    "book": "odhad",
    "why": "1+ na bránu 20/22, forma 5/5; v základu (2 zdroje)",
-   "result": null,
-   "actual": null,
-   "overeno": "20:00"
+   "result": "win",
+   "actual": 1,
+   "overeno": "20:00",
+   "live": 1,
+   "live_min": 12,
+   "result_src": "živě"
   },
   "L19": {
    "match": "Deportivo La Coruña – Real Madrid",
@@ -523,7 +543,9 @@
    "line": 0.5,
    "side": "over",
    "p": 0.57,
-   "why": "gól Mbappé ~55–60 %"
+   "why": "gól Mbappé ~55–60 %",
+   "live": 0,
+   "live_min": 12
   },
   "L22": {
    "match": "Deportivo La Coruña – Real Madrid",
@@ -541,7 +563,9 @@
    "line": 1.5,
    "side": "over",
    "p": 0.7,
-   "why": "2+ střely 16/20"
+   "why": "2+ střely 16/20",
+   "live": 0,
+   "live_min": 12
   },
   "L23": {
    "match": "Deportivo La Coruña – Real Madrid",
@@ -557,7 +581,9 @@
    "line": 8.5,
    "side": "over",
    "p": 0.66,
-   "why": "10/15, forma 10/10"
+   "why": "10/15, forma 10/10",
+   "live": 1,
+   "live_min": 12
   },
   "L24": {
    "match": "Santa Clara – Vitória SC",
@@ -655,6 +681,14 @@
   {
    "t": "2026-12-20T19:56:00Z",
    "text": "Uživatel: bet buildery ze všech večerních zápasů → T9 = Real BB + Santa Clara BB (~12–16)."
+  },
+  {
+   "t": "21:13",
+   "text": "✅ Více než 7,5 rohu – už vyšlo (12, FC Schalke 04 – Borussia Mönchengladbach, 85. min)"
+  },
+  {
+   "t": "21:13",
+   "text": "✅ Kylian Mbappé 1+ na bránu – už vyšlo (1, Deportivo La Coruña – Real Madrid, 12. min)"
   }
  ],
  "match_ids": {
@@ -719,5 +753,72 @@
    "result": "T5 potvrzen",
    "why": "Krstović, McTominay, Mbappé v základu"
   }
- ]
+ ],
+ "live_matches": {
+  "FC Schalke 04 – Borussia Mönchengladbach": {
+   "score": "1:1",
+   "minute": "85'",
+   "corners": [
+    5,
+    7
+   ],
+   "cards": [
+    1,
+    2
+   ],
+   "at": "2026-12-20T20:13:22+00:00"
+  },
+  "Atalanta BC – SSC Napoli": {
+   "score": "0:1",
+   "minute": "27'",
+   "corners": [
+    0,
+    1
+   ],
+   "cards": [
+    0,
+    0
+   ],
+   "at": "2026-12-20T20:13:22+00:00"
+  },
+  "PSV – PEC Zwolle": {
+   "score": "1:0",
+   "minute": "53'",
+   "corners": [
+    10,
+    1
+   ],
+   "cards": [
+    0,
+    1
+   ],
+   "at": "2026-12-20T20:13:23+00:00"
+  },
+  "Westerlo – KAA Gent": {
+   "score": "3:2",
+   "minute": "konec",
+   "corners": [
+    4,
+    10
+   ],
+   "cards": [
+    1,
+    2
+   ],
+   "at": "2026-12-20T20:13:23+00:00"
+  },
+  "Deportivo La Coruña – Real Madrid": {
+   "score": "0:0",
+   "minute": "12'",
+   "corners": [
+    0,
+    1
+   ],
+   "cards": [
+    0,
+    1
+   ],
+   "at": "2026-12-20T20:13:23+00:00"
+  }
+ }
 }
