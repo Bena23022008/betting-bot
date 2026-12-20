@@ -1,11 +1,11 @@
 {
- "avg_odds": 5.89,
- "n_tickets": 9,
- "wins": 4,
- "stake": 1500.0,
- "return": 1383.0,
- "profit": -117.0,
- "roi": -0.078,
+ "avg_odds": 5.28,
+ "n_tickets": 11,
+ "wins": 6,
+ "stake": 1700.0,
+ "return": 1889.0,
+ "profit": 189.0,
+ "roi": 0.111,
  "curve": [
   [
    "2026-12-18",
@@ -17,7 +17,7 @@
   ],
   [
    "2026-12-20",
-   -117.0
+   189.0
   ]
  ],
  "by_league": {
@@ -26,8 +26,8 @@
    "hits": 11
   },
   "Bundesliga": {
-   "n": 10,
-   "hits": 8
+   "n": 11,
+   "hits": 9
   },
   "Pro League": {
    "n": 2,
@@ -46,11 +46,11 @@
    "hits": 0
   },
   "Jupiler Pro League": {
-   "n": 1,
-   "hits": 1
+   "n": 2,
+   "hits": 2
   },
   "Eredivisie": {
-   "n": 1,
+   "n": 2,
    "hits": 1
   },
   "Copa del Rey": {
@@ -79,10 +79,20 @@
    "wins": 0,
    "profit": -100.0
   },
+  "Na nervy (pod limitem 80 %)": {
+   "n": 1,
+   "wins": 1,
+   "profit": 224.0
+  },
   "Na koukání (~10)": {
    "n": 1,
    "wins": 0,
    "profit": -100.0
+  },
+  "Bet builder večer (jistota)": {
+   "n": 1,
+   "wins": 1,
+   "profit": 82.0
   },
   "Večerní střelci": {
    "n": 1,
@@ -159,7 +169,7 @@
    "day": "2026-12-20",
    "name": "Na nervy (pod limitem 80 %)",
    "odds": 3.24,
-   "result": null,
+   "result": "win",
    "stake": 100.0,
    "placed": null
   },
@@ -175,7 +185,7 @@
    "day": "2026-12-20",
    "name": "Bet builder večer (jistota)",
    "odds": 1.82,
-   "result": null,
+   "result": "win",
    "stake": 100.0,
    "placed": null
   },
