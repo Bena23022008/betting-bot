@@ -61,6 +61,10 @@ def check(d):
             warns.append(f"{tag}: kurz {o} × šance {p:.0%} = {float(p) * float(o):.2f} – sázka vypadá hodně nevýhodně.")
         # poučení (data/pouceni.md, zpětný test): tyhle nohy nám dlouhodobě padají
         m, side = l.get("market"), l.get("side")
+        if m == "player_shots" and side == "over" and line is not None and line < 1:
+            warns.append(f"{tag}: Betano nenabízí „1+ střela“ hráče (20. 12. Fernandes, Madueke, Asllani, Hložek) – dej 2+ střely nebo 1+ na bránu.")
+        if str(m or "").startswith("player_") and o is None and not l.get("removed"):
+            warns.append(f"{tag}: hráčská sázka bez kurzu z Betana – ověř, že ten trh vůbec nabízí.")
         if m == "player_fouls" and (line or 0) >= 1.5:
             warns.append(f"{tag}: 2+ fauly hráče se nedají předpovědět (zpětný test 45–48 %) – raději vynech.")
         if m in ("team_corners", "total_corners") and side == "under":

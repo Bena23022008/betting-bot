@@ -16,7 +16,9 @@ from . import selfcalib
 
 from .scorers import _strict
 
-SAFE_ODDS = (1.30, 1.60)
+# Dolní hranice 1,01 (hodina 20. 12. 17:11): tikety od 20. 12. berou jen nohy ≥ 80 %, jenže se starou dolní
+# hranicí 1,30 (≈ šance ≤ 77 %) hráčské tipy nad 80 % nikdy nevznikly – proto dnes žádní střelci v tiketech.
+SAFE_ODDS = (1.01, 1.60)
 VALUE_ODDS = (1.80, 3.00)
 MIN_STARTS = 5        # value tip
 MIN_STARTS_SAFE = 8   # safe tip
@@ -28,6 +30,7 @@ MARKETS = [  # jen trhy, které uživatel sází (13. 12. 2026): gól, 1+/2+ st�
     ("Gól", lambda g: g["goals"], 1, "sot", 0.65),
     ("1+ střela na branku", lambda g: g["sot"], 1, "sot", 0.85),
     ("2+ střely na branku", lambda g: g["sot"], 2, "sot", 0.75),
+    ("2+ střely", lambda g: g["shots"], 2, "shots", 0.85),   # Betano nabízí 2+ střely, 1+ střelu ne (20. 12.)
     ("3+ střely", lambda g: g["shots"], 3, "shots", 0.80),
 ]
 # Kalibrace ze zpětného testu 14. 12. 2026 (PitchAPI, celá sezóna, 9 102 startů hráčů): model „Poisson z průměru
@@ -39,6 +42,9 @@ CALIB = {
     "2+ střely na branku": [(0.025, 0.03), (0.144, 0.152), (0.247, 0.229), (0.347, 0.26), (0.446, 0.311), (0.539, 0.418)],
     "3+ střely": [(0.027, 0.042), (0.146, 0.17), (0.247, 0.25), (0.349, 0.328), (0.445, 0.431), (0.548, 0.476),
                   (0.642, 0.555), (0.745, 0.64), (0.845, 0.80)],
+    # z nočního zpětného testu 20. 12. (data/backtest/calib_fotbal.json); bez kalibrace by 93 % bylo ve skutečnosti 86 %
+    "2+ střely": [(0.034, 0.07), (0.146, 0.175), (0.248, 0.257), (0.349, 0.351), (0.448, 0.443), (0.549, 0.511),
+                  (0.649, 0.609), (0.749, 0.695), (0.843, 0.784), (0.932, 0.863)],
     "Gól": [(0.026, 0.047), (0.144, 0.131), (0.245, 0.191), (0.349, 0.288), (0.449, 0.337), (0.543, 0.357), (0.639, 0.492)],
 }
 
