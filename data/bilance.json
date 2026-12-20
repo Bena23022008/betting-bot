@@ -1,10 +1,10 @@
 {
- "avg_odds": 5.28,
- "n_tickets": 11,
- "wins": 6,
- "stake": 1700.0,
- "return": 1889.0,
- "profit": 189.0,
+ "avg_odds": 4.39,
+ "n_tickets": 14,
+ "wins": 9,
+ "stake": 2000.0,
+ "return": 2222.0,
+ "profit": 222.0,
  "roi": 0.111,
  "curve": [
   [
@@ -17,13 +17,13 @@
   ],
   [
    "2026-12-20",
-   189.0
+   222.0
   ]
  ],
  "by_league": {
   "Serie A": {
-   "n": 12,
-   "hits": 11
+   "n": 14,
+   "hits": 13
   },
   "Bundesliga": {
    "n": 11,
@@ -46,16 +46,20 @@
    "hits": 0
   },
   "Jupiler Pro League": {
-   "n": 2,
-   "hits": 2
+   "n": 3,
+   "hits": 3
   },
   "Eredivisie": {
    "n": 2,
    "hits": 1
   },
   "Copa del Rey": {
-   "n": 4,
-   "hits": 4
+   "n": 6,
+   "hits": 6
+  },
+  "Liga Portugal": {
+   "n": 2,
+   "hits": 2
   }
  },
  "by_ticket": {
@@ -95,6 +99,21 @@
    "profit": 82.0
   },
   "Večerní střelci": {
+   "n": 1,
+   "wins": 0,
+   "profit": 0.0
+  },
+  "Riskantní večer": {
+   "n": 1,
+   "wins": 1,
+   "profit": 33.0
+  },
+  "Bet builder Real": {
+   "n": 1,
+   "wins": 0,
+   "profit": 0.0
+  },
+  "Velký tiket z bet builderů": {
    "n": 1,
    "wins": 0,
    "profit": 0.0
@@ -201,7 +220,7 @@
    "day": "2026-12-20",
    "name": "Riskantní večer",
    "odds": 1.33,
-   "result": null,
+   "result": "win",
    "stake": 100.0,
    "placed": null
   },
@@ -209,7 +228,7 @@
    "day": "2026-12-20",
    "name": "Bet builder Real",
    "odds": 1.0,
-   "result": null,
+   "result": "win",
    "stake": 100.0,
    "placed": null
   },
@@ -217,7 +236,7 @@
    "day": "2026-12-20",
    "name": "Velký tiket z bet builderů",
    "odds": 1.0,
-   "result": null,
+   "result": "win",
    "stake": 100.0,
    "placed": null
   }

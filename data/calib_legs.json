@@ -8,11 +8,11 @@
   "flag": ""
  },
  "karty celkem méně": {
-  "n": 8,
-  "hits": 7,
-  "rate": 0.875,
-  "mean_p": 0.833,
-  "factor": 1.023,
+  "n": 10,
+  "hits": 9,
+  "rate": 0.9,
+  "mean_p": 0.834,
+  "factor": 1.04,
   "flag": "výborné"
  },
  "karty celkem více": {
@@ -24,11 +24,11 @@
   "flag": ""
  },
  "rohy celkem více": {
-  "n": 4,
-  "hits": 4,
+  "n": 5,
+  "hits": 5,
   "rate": 1.0,
-  "mean_p": 0.807,
-  "factor": 1.068,
+  "mean_p": 0.812,
+  "factor": 1.077,
   "flag": ""
  },
  "tým karty více": {
@@ -71,12 +71,28 @@
   "factor": 0.909,
   "flag": ""
  },
+ "team_goal_diff více": {
+  "n": 3,
+  "hits": 3,
+  "rate": 1.0,
+  "mean_p": 0.587,
+  "factor": 1.15,
+  "flag": ""
+ },
  "hráč gól více": {
   "n": 1,
   "hits": 1,
   "rate": 1.0,
   "mean_p": 0.57,
   "factor": 1.069,
+  "flag": ""
+ },
+ "góly celkem méně": {
+  "n": 1,
+  "hits": 1,
+  "rate": 1.0,
+  "mean_p": 0.62,
+  "factor": 1.056,
   "flag": ""
  }
 }
