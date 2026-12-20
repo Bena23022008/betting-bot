@@ -122,6 +122,22 @@
     "L22",
     "L23"
    ]
+  },
+  {
+   "id": "T9",
+   "name": "Velký tiket z bet builderů",
+   "stake": 100,
+   "placed": null,
+   "odds": null,
+   "legs": [
+    "L20",
+    "L18",
+    "L21",
+    "L22",
+    "L23",
+    "L24",
+    "L25"
+   ]
   }
  ],
  "legs": {
@@ -542,6 +558,41 @@
    "side": "over",
    "p": 0.66,
    "why": "10/15, forma 10/10"
+  },
+  "L24": {
+   "match": "Santa Clara – Vitória SC",
+   "home": "Santa Clara",
+   "away": "Vitória SC",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-20T20:30:00Z",
+   "url": "https://www.betano.cz/quoten/e-e/96796432",
+   "odds": null,
+   "book": "odhad",
+   "result": null,
+   "actual": null,
+   "market": "total_goals",
+   "line": 2.5,
+   "side": "under",
+   "p": 0.62,
+   "why": "Vitória venku 3 góly v 6 zápasech (Sports Mole)"
+  },
+  "L25": {
+   "match": "Santa Clara – Vitória SC",
+   "home": "Santa Clara",
+   "away": "Vitória SC",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-20T20:30:00Z",
+   "url": "https://www.betano.cz/quoten/e-e/96796432",
+   "odds": null,
+   "book": "odhad",
+   "result": null,
+   "actual": null,
+   "market": "team_goal_diff",
+   "team": "Santa Clara",
+   "line": -0.5,
+   "side": "over",
+   "p": 0.68,
+   "why": "1X; Vitória venku 0 výher ze 6; vyhodnotit ručně"
   }
  },
  "log": [
@@ -600,6 +651,10 @@
   {
    "t": "2026-12-20T19:52:00Z",
    "msg": "Uživatel: větší kurz, bet builder → T8 Real BB (výhra, Mbappé SnB + gól, Bellingham 2+, nad 8,5 rohů), ~6–8."
+  },
+  {
+   "t": "2026-12-20T19:56:00Z",
+   "msg": "Uživatel: bet buildery ze všech večerních zápasů → T9 = Real BB + Santa Clara BB (~12–16)."
   }
  ],
  "match_ids": {
