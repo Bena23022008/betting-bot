@@ -64,6 +64,21 @@
     "L14",
     "L13"
    ]
+  },
+  {
+   "id": "T5",
+   "name": "Bet builder večer (jistota)",
+   "stake": 100,
+   "placed": null,
+   "odds": null,
+   "legs": [
+    "L3",
+    "L4",
+    "L15",
+    "L16",
+    "L17",
+    "L18"
+   ]
   }
  ],
  "legs": {
@@ -318,6 +333,82 @@
    "why": "13/15 zápasů; Atalanta doma 0,6 + Napoli venku 1,0 žluté, vzájemné ⌀ 4,2",
    "result": null,
    "actual": null
+  },
+  "L15": {
+   "match": "PSV – PEC Zwolle",
+   "home": "PSV",
+   "away": "PEC Zwolle",
+   "league": "Eredivisie",
+   "kickoff": "2026-12-20T19:00:00Z",
+   "url": "https://www.betano.cz/quoten/e-e/95430135",
+   "market": "player_shots",
+   "player": "Sydney van Hooijdonk",
+   "team": "PSV",
+   "line": 1.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.8,
+   "book": "odhad",
+   "why": "2+ střely 6/8 startů, forma 4/5; čeká na sestavu",
+   "result": null,
+   "actual": null
+  },
+  "L16": {
+   "match": "Atalanta BC – SSC Napoli",
+   "home": "Atalanta BC",
+   "away": "SSC Napoli",
+   "league": "Serie A",
+   "kickoff": "2026-12-20T19:45:00Z",
+   "url": "https://www.betano.cz/quoten/e-e/96495813",
+   "market": "player_shots",
+   "player": "Nikola Krstović",
+   "team": "Atalanta BC",
+   "line": 1.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.84,
+   "book": "odhad",
+   "why": "2+ střely 10/11, forma 5/5; čeká na sestavu",
+   "result": null,
+   "actual": null
+  },
+  "L17": {
+   "match": "Atalanta BC – SSC Napoli",
+   "home": "Atalanta BC",
+   "away": "SSC Napoli",
+   "league": "Serie A",
+   "kickoff": "2026-12-20T19:45:00Z",
+   "url": "https://www.betano.cz/quoten/e-e/96495813",
+   "market": "player_shots",
+   "player": "Scott McTominay",
+   "team": "SSC Napoli",
+   "line": 1.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.83,
+   "book": "odhad",
+   "why": "2+ střely 13/16, forma 5/5; čeká na sestavu",
+   "result": null,
+   "actual": null
+  },
+  "L18": {
+   "match": "Deportivo La Coruña – Real Madrid",
+   "home": "Deportivo La Coruña",
+   "away": "Real Madrid",
+   "league": "Copa del Rey",
+   "kickoff": "2026-12-20T20:00:00Z",
+   "url": null,
+   "market": "player_sot",
+   "player": "Kylian Mbappé",
+   "team": "Real Madrid",
+   "line": 0.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.85,
+   "book": "odhad",
+   "why": "1+ na bránu 20/22, forma 5/5; čeká na sestavu",
+   "result": null,
+   "actual": null
   }
  },
  "log": [
@@ -348,6 +439,10 @@
   {
    "t": "2026-12-20T16:30:00Z",
    "msg": "Vlna 18:00–18:30: střelci nic ≥80 % → nesázet."
+  },
+  {
+   "t": "2026-12-20T16:42:00Z",
+   "msg": "Uživatel chce bet buildery (víc nohou na zápas, i střelci): T5 Schalke BB + střelci PSV/Atalanta/Real, vše ≥80 %, ~3,8; střelci čekají na sestavy."
   }
  ],
  "match_ids": {
