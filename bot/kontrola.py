@@ -59,6 +59,16 @@ def check(d):
             errs.append(f"{tag}: pravděpodobnost {p} mimo 0–1.")
         if o and p and float(p) * float(o) < 0.85:
             warns.append(f"{tag}: kurz {o} × šance {p:.0%} = {float(p) * float(o):.2f} – sázka vypadá hodně nevýhodně.")
+        # poučení (data/pouceni.md, zpětný test): tyhle nohy nám dlouhodobě padají
+        m, side = l.get("market"), l.get("side")
+        if m == "player_fouls" and (line or 0) >= 1.5:
+            warns.append(f"{tag}: 2+ fauly hráče se nedají předpovědět (zpětný test 45–48 %) – raději vynech.")
+        if m in ("team_corners", "total_corners") and side == "under":
+            home = str(l.get("match", "")).split(" – ")[0]
+            if m == "total_corners" or l.get("team") == home:
+                warns.append(f"{tag}: rohy „méně“ u domácího týmu/celkem nám padají (19. 12. AC Milan 7 rohů) – zvaž náhradu.")
+        if m in ("team_cards",) and side == "over":
+            warns.append(f"{tag}: karty „více“ u týmu – u favorita padají (18. 12. Bayern 0 karet).")
         res, act = l.get("result"), l.get("actual")
         if res in ("win", "loss") and isinstance(act, (int, float)) and line is not None:
             should = "win" if (act > line) == (l.get("side") == "over") else "loss"
