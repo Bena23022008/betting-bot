@@ -198,10 +198,16 @@ def _fetch_match(api, info):
             d["blk"] += 1
         else:
             d["off"] += 1  # mimo branku / tyč
+    seen_cards = set()  # 20. 12.: Getafe–Levante ukázalo 14 karet místo 7 → stejná karta v událostech dvakrát
     for e in _events(ev):
         typ = str(_g(e, "type", "event_type", "kind") or "").lower().replace("_", "").replace(" ", "")
         if typ in ("yellowcard", "redcard", "card"):
-            d = players.get(_pid(e.get("player")) or str(_g(e, "player_id") or ""))
+            cpid = _pid(e.get("player")) or str(_g(e, "player_id") or "")
+            key = (cpid, typ, str(_g(e, "minute", "min", "time") or ""), str(_g(e, "card", "card_type", "color") or ""))
+            if key in seen_cards:
+                continue
+            seen_cards.add(key)
+            d = players.get(cpid)
             if d:
                 if typ == "redcard" or "red" in str(_g(e, "card", "card_type", "color") or "").lower():
                     d["rc"] += 1
