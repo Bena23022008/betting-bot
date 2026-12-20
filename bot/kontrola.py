@@ -8,6 +8,7 @@ výsledek, který nesedí se skutečným číslem.
 Použití:  python -m bot.kontrola data/2026-12-19/tikety.json
 Vypíše seznam problémů; skončí kódem 1, jen když je chyba vážná (stránka by byla rozbitá).
 """
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -65,6 +66,9 @@ def check(d):
             warns.append(f"{tag}: Betano nenabízí „1+ střela“ hráče (20. 12. Fernandes, Madueke, Asllani, Hložek) – dej 2+ střely nebo 1+ na bránu.")
         if str(m or "").startswith("player_") and o is None and not l.get("removed"):
             warns.append(f"{tag}: hráčská sázka bez kurzu z Betana – ověř, že ten trh vůbec nabízí.")
+        hr = re.search(r"(\d+)\s*/\s*(\d+)", str(l.get("why") or ""))
+        if p is not None and float(p) >= 0.80 and hr and 0 < int(hr.group(2)) < 12 and int(hr.group(1)) / int(hr.group(2)) < 0.78:
+            warns.append(f"{tag}: šance {float(p):.0%}, ale skutečně jen {hr.group(1)}/{hr.group(2)} – málo zápasů, model přestřeluje (van Hooijdonk 20. 12.).")
         if m == "player_fouls" and (line or 0) >= 1.5:
             warns.append(f"{tag}: 2+ fauly hráče se nedají předpovědět (zpětný test 45–48 %) – raději vynech.")
         if m in ("team_corners", "total_corners") and side == "under":
