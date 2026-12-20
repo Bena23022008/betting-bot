@@ -79,6 +79,17 @@ def calib(p, table):
 FAMILY = {"Gól": "g", "Asistence": "a", "Gól nebo asistence": "ga", "Žlutá karta": "yc"}
 
 
+SMALL_N = 12   # pod tolik startů nevěříme modelu víc než skutečnému hit rate (+ 5 pp)
+
+
+def small_sample_cap(p, ok, n):
+    """Poučení 20. 12. (van Hooijdonk: model 80 %, ve skutečnosti 6/8 = 75 %): u málo startů model přestřelí.
+    Strop = Laplaceův hit rate (ok+1)/(n+2) + 5 pp; od SMALL_N startů se model nechá být."""
+    if n >= SMALL_N or n <= 0:
+        return p
+    return min(p, (ok + 1) / (n + 2) + 0.05)
+
+
 def _fam(name):
     if name in FAMILY:
         return FAMILY[name]
@@ -241,6 +252,7 @@ def analyse(m, db, up, avg, prices=None):
                 if name in selfcalib.PROPS_CAT:
                     p = selfcalib.adjust(p, selfcalib.PROPS_CAT[name])
                 p = min(cap, p)
+                p = small_sample_cap(p, ok, n)
                 if p <= 0.05:
                     continue
                 real = _price(prices, d["name"], name)
