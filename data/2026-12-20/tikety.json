@@ -402,7 +402,7 @@
    "result": null,
    "actual": null,
    "live": 1,
-   "live_min": 76
+   "live_min": 79
   },
   "L15": {
    "match": "PSV – PEC Zwolle",
@@ -446,7 +446,7 @@
    "actual": 2,
    "overeno": "20:00",
    "live": 2,
-   "live_min": 76,
+   "live_min": 79,
    "result_src": "živě"
   },
   "L17": {
@@ -469,7 +469,7 @@
    "actual": 2,
    "overeno": "20:00",
    "live": 5,
-   "live_min": 76,
+   "live_min": 79,
    "result_src": "živě"
   },
   "L18": {
@@ -491,8 +491,8 @@
    "result": "win",
    "actual": 1,
    "overeno": "20:00",
-   "live": 2,
-   "live_min": 63,
+   "live": 3,
+   "live_min": 66,
    "result_src": "živě"
   },
   "L19": {
@@ -546,8 +546,8 @@
    "side": "over",
    "p": 0.57,
    "why": "gól Mbappé ~55–60 %",
-   "live": 1,
-   "live_min": 63,
+   "live": 2,
+   "live_min": 66,
    "result_src": "živě"
   },
   "L22": {
@@ -558,8 +558,8 @@
    "kickoff": "2026-12-20T20:00:00Z",
    "odds": null,
    "book": "odhad",
-   "result": null,
-   "actual": null,
+   "result": "win",
+   "actual": 2,
    "market": "player_shots",
    "player": "Jude Bellingham",
    "team": "Real Madrid",
@@ -567,8 +567,9 @@
    "side": "over",
    "p": 0.7,
    "why": "2+ střely 16/20",
-   "live": 1,
-   "live_min": 63
+   "live": 2,
+   "live_min": 66,
+   "result_src": "živě"
   },
   "L23": {
    "match": "Deportivo La Coruña – Real Madrid",
@@ -578,15 +579,16 @@
    "kickoff": "2026-12-20T20:00:00Z",
    "odds": null,
    "book": "odhad",
-   "result": null,
-   "actual": null,
+   "result": "win",
+   "actual": 9,
    "market": "total_corners",
    "line": 8.5,
    "side": "over",
    "p": 0.66,
    "why": "10/15, forma 10/10",
-   "live": 8,
-   "live_min": 63
+   "live": 9,
+   "live_min": 66,
+   "result_src": "živě"
   },
   "L24": {
    "match": "Santa Clara – Vitória SC",
@@ -712,6 +714,14 @@
   {
    "t": "21:43",
    "text": "✅ Více než 1,5 karty – už vyšlo (3, PSV – PEC Zwolle, 83. min)"
+  },
+  {
+   "t": "22:25",
+   "text": "✅ Jude Bellingham 2+ střely – už vyšlo (2, Deportivo La Coruña – Real Madrid, 66. min)"
+  },
+  {
+   "t": "22:25",
+   "text": "✅ Více než 8,5 rohu – už vyšlo (9, Deportivo La Coruña – Real Madrid, 66. min)"
   }
  ],
  "match_ids": {
@@ -870,7 +880,7 @@
   },
   "Atalanta BC – SSC Napoli": {
    "score": "2:2",
-   "minute": "76'",
+   "minute": "79'",
    "corners": [
     0,
     6
@@ -879,7 +889,7 @@
     1,
     0
    ],
-   "at": "2026-12-20T21:22:13+00:00"
+   "at": "2026-12-20T21:25:31+00:00"
   },
   "PSV – PEC Zwolle": {
    "score": "1:0",
@@ -908,17 +918,17 @@
    "at": "2026-12-20T20:19:52+00:00"
   },
   "Deportivo La Coruña – Real Madrid": {
-   "score": "0:1",
-   "minute": "63'",
+   "score": "0:2",
+   "minute": "66'",
    "corners": [
-    3,
+    4,
     5
    ],
    "cards": [
     0,
     1
    ],
-   "at": "2026-12-20T21:22:14+00:00"
+   "at": "2026-12-20T21:25:31+00:00"
   },
   "Santa Clara – Vitória SC": {
    "score": "0:0",
@@ -931,7 +941,7 @@
     0,
     2
    ],
-   "at": "2026-12-20T21:22:14+00:00"
+   "at": "2026-12-20T21:25:31+00:00"
   }
  }
 }
