@@ -105,14 +105,19 @@ def _real(market, line=None, side=None, period="fulltime"):
     return price_for(_CTX.get("prices"), market, line, side, period)
 
 
-def _totals(hh, ah, hid, aid, value_of, lines, proj, noun, market=None, period="fulltime"):
+def _totals(hh, ah, hid, aid, value_of, lines, proj, noun, market=None, period="fulltime", h2h=None):
+    """h2h = (⌀ ve vzájemných zápasech, počet): „pod“ nad průměrem vzájemných zápasů se nenabízí
+    (20. 12. 2026 Getafe–Levante pod 6,5 karet, vzájemné ⌀ 7,2 → padlo 7)."""
     cands = []
+    h2h_avg = h2h[0] if h2h and h2h[1] >= 3 else None
     for L in lines:
         over = lambda m, L=L: None if value_of(m) is None else value_of(m) > L
         under = lambda m, L=L: None if value_of(m) is None else value_of(m) < L
         ok, n = _rate(hh, ah, hid, aid, over)
         cands.append((f"Nad {_line(L)} {noun}", ok, n, proj is not None and proj > L, over,
                       _real(market, L, "over", period) if market else None))
+        if h2h_avg is not None and h2h_avg > L:
+            continue
         ok, n = _rate(hh, ah, hid, aid, under)
         cands.append((f"Pod {_line(L)} {noun}", ok, n, proj is not None and proj < L, under,
                       _real(market, L, "under", period) if market else None))
@@ -245,7 +250,8 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
     ctx = (f"{H} má doma ⌀ {fmt(hp.get('yellow_home'))} žlutých, {A} venku {fmt(ap.get('yellow_away'))}."
            + proj_note(proj_y, "žlutých karet") + h2h_note("yellow", "žlutých"))
     tips("Karty", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "yellow"),
-                        [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], proj_y, "žlutých karet", "totals-bookings")))
+                        [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], proj_y, "žlutých karet", "totals-bookings",
+                        h2h=_h2h_total(h2h_rows, "yellow"))))
 
     # FAULY
     ef = exp.get("fouls") or (None, None)
