@@ -28,6 +28,9 @@ jobs:
         run: python -c "import os; from bot import pitch; pitch.sync(os.environ['PITCHAPI_KEY'])"
       - name: NHL
         run: python -m bot.backtest_nhl
+      - name: NHL týmy (střely, vyloučení, góly)
+        if: always()
+        run: python -m bot.backtest_nhl_teams
       - name: Fotbal
         if: always()
         run: python -m bot.backtest_props
@@ -36,4 +39,4 @@ jobs:
         run: python -m bot.backtest_teams
       - name: Uložit (větev data)
         if: always()
-        run: scripts/save_data.sh backtest site/backtest_*.md site/calib_*.json
+        run: scripts/save_data.sh backtest site/backtest_*.md site/calib_*.json site/nhl_tymy.json

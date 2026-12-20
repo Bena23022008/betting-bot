@@ -12,7 +12,7 @@ else
   git worktree add --orphan -b data /tmp/datawt
 fi
 mkdir -p "/tmp/datawt/data/$day"
-for f in "$@"; do cp "$f" "/tmp/datawt/data/$day/"; done
+for f in "$@"; do [ -e "$f" ] && cp "$f" "/tmp/datawt/data/$day/" || echo "chybí $f"; done
 cd /tmp/datawt
 git add -A
 git commit -q -m "data $day: $(cd "/tmp/datawt/data/$day" && ls | tr '\n' ' ')" || { echo "nic nového"; exit 0; }
