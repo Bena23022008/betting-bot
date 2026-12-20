@@ -1,0 +1,109 @@
+{
+ "day": "2026-12-20",
+ "tickets": [
+  {
+   "id": "T1",
+   "name": "Jistotka",
+   "legs": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "stake": 100,
+   "placed": null,
+   "odds": 4.72
+  }
+ ],
+ "legs": {
+  "L1": {
+   "match": "Getafe CF – Levante UD",
+   "home": "Getafe CF",
+   "away": "Levante UD",
+   "league": "La Liga",
+   "kickoff": "2026-12-20T17:30:00Z",
+   "market": "total_cards",
+   "line": 6.5,
+   "side": "under",
+   "odds": 1.42,
+   "p": 0.9,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/93250901",
+   "why": "14/15 zápasů; Getafe doma 3,2 + Levante venku 1,6 žluté (pozor: vzájemné ⌀ 7,2)",
+   "result": null,
+   "actual": null
+  },
+  "L2": {
+   "match": "Union Saint-Gilloise – Club Brugge",
+   "home": "Union Saint-Gilloise",
+   "away": "Club Brugge",
+   "league": "Jupiler Pro League",
+   "kickoff": "2026-12-20T17:30:00Z",
+   "market": "total_corners",
+   "line": 8.5,
+   "side": "over",
+   "odds": 1.4,
+   "p": 0.83,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/95430483",
+   "why": "12/14 zápasů; vzájemné ⌀ 10,2 rohu, Brugge venku 9,1",
+   "result": null,
+   "actual": null
+  },
+  "L3": {
+   "match": "FC Schalke 04 – Borussia Mönchengladbach",
+   "home": "FC Schalke 04",
+   "away": "Borussia Mönchengladbach",
+   "league": "Bundesliga",
+   "kickoff": "2026-12-20T18:30:00Z",
+   "market": "total_cards",
+   "line": 5.5,
+   "side": "under",
+   "odds": 1.37,
+   "p": 0.89,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/95424842",
+   "why": "12/13 zápasů; vzájemné ⌀ 4,8 žluté, Schalke doma 1,3",
+   "result": null,
+   "actual": null
+  },
+  "L4": {
+   "match": "FC Schalke 04 – Borussia Mönchengladbach",
+   "home": "FC Schalke 04",
+   "away": "Borussia Mönchengladbach",
+   "league": "Bundesliga",
+   "kickoff": "2026-12-20T18:30:00Z",
+   "market": "total_corners",
+   "line": 7.5,
+   "side": "over",
+   "odds": 1.33,
+   "p": 0.82,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/95424842",
+   "why": "11/13 zápasů; vzájemné ⌀ 10,2 rohu",
+   "result": null,
+   "actual": null
+  },
+  "L5": {
+   "match": "Atalanta BC – SSC Napoli",
+   "home": "Atalanta BC",
+   "away": "SSC Napoli",
+   "league": "Serie A",
+   "kickoff": "2026-12-20T19:45:00Z",
+   "market": "total_cards",
+   "line": 4.5,
+   "side": "under",
+   "odds": 1.33,
+   "p": 0.84,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/96495813",
+   "why": "13/15 zápasů; Atalanta doma 0,6 + Napoli venku 1,0 žluté, vzájemné ⌀ 4,2",
+   "result": null,
+   "actual": null
+  }
+ },
+ "log": [
+  "16:20 úloha 16:12: jen 5 noh ≥ 80 % od 16:30 (API-Football dnes jen záložní data, hráčské nohy max 75 %) → jen Jistotka, Střední a Větší by byly stejné nohy."
+ ]
+}
