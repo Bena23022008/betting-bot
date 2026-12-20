@@ -367,6 +367,37 @@ def fixture_groups(results):
     return out
 
 
+def merge_duplicate_fixtures(results):
+    """Hodina 20. 12. 19:11: tips.json měl stejný zápas 2× (Atalanta BC – SSC Napoli / Atalanta – Napoli,
+    Deportivo – Real / La Coruna – Real) → web ukazoval tipy dvakrát a tikety/builder je mohly zdvojit.
+    Sloučí je do záznamu s nejvíc daty (tabulka + kurzy), tipy doplní z ostatních (bez opakování)."""
+    group = fixture_groups(results)
+    out, by_key = [], {}
+    def score(r):
+        return (bool((r.get("bookmaker") or {}).get("url")), len(r.get("table") or []), len(r.get("tips") or []))
+    for r in results:
+        k = group[id(r)]
+        if k not in by_key:
+            by_key[k] = [r]
+            out.append(k)
+        else:
+            by_key[k].append(r)
+    merged = []
+    for k in out:
+        rs = sorted(by_key[k], key=score, reverse=True)
+        best = rs[0]
+        have = {t.get("tip") for t in best.get("tips") or []}
+        for other in rs[1:]:
+            for t in other.get("tips") or []:
+                if t.get("tip") not in have:
+                    best.setdefault("tips", []).append(t)
+                    have.add(t.get("tip"))
+        if len(rs) > 1:
+            best["builder"] = _builder(best.get("tips") or [])
+        merged.append(best)
+    return merged
+
+
 def separate_tickets(results, leg):
     """3 tikety BEZ společných noh (uživatel 20. 12.): jedna špatná noha shodí jen jeden tiket.
     Nohy seřazené od nejjistější; první tiket (~2) bere ty nejlepší, další dva čerpají z dalších
@@ -659,6 +690,7 @@ def main():
             "builder": _builder(tips),
         })
 
+    results = merge_duplicate_fixtures(results)
     top, builders = top_and_builders(results)
     pk = picks(results)
     comps = sorted({m["competition"] for m in upcoming})
