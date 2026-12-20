@@ -54,3 +54,8 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - ❌ Guirassy 1+ SnB (0) – Dortmund venku v Lipsku, útočník hostů proti silnému domácímu týmu. Hráčské SnB útočníka hostujícího týmu u vyrovnaného/těžkého venkovního zápasu brát s rezervou (−5 pp).
 - ❌ AC Milan méně než 4,5 rohu (7) – domácí favorit měl rohů hodně. Znovu potvrzeno: rohy „méně“ u domácího favorita nesázet (backtest: favorit má rohů víc, než ukazuje průměr).
 - ✅ Týmové „více“ u favoritů (Barcelona, Liverpool rohy, Lipsko SnB) a karty méně v Miláně (0) vyšly.
+
+## 19. 12. – ranní kontrola 20. 12. (každá noha zvlášť, 9/11)
+- ✅ Nico Paz 2+ střely (2), Raphinha 1+ SnB (2), Barcelona 4,5+ rohů (5), Lipsko 3,5+ SnB (8), Liverpool 3,5+ rohů (7), Milan–Como méně než 5,5 karty (0), Isak 2+ střely (4), Fermín López 1+ SnB (1), Como 3,5+ rohů (5).
+- ❌ Guirassy 1+ SnB (0) → shodil Střední i Větší. ❌ AC Milan méně než 4,5 rohu (7).
+- Nové pravidlo: tikety jsou vnořené, takže 1 slabá noha zabije dva tikety. Nohy navíc ve Středním/Větším brát jen z nejspolehlivějších typů (týmové „více“ favorita, střely domácích hvězd, karty méně v klidném zápase); hostující útočník proti silnému domácímu (Guirassy) a rohy „méně“ u domácího týmu do vnořených tiketů nedávat.
