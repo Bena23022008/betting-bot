@@ -1,6 +1,7 @@
 """Spuštění: python -m bot.main  -> vytvoří site/index.html a site/tips.json"""
 import json
 import os
+import unicodedata
 import sys
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -204,6 +205,13 @@ TICKET_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Středně jistý tiket", 4.
 TICKET_STYLE = "oddelene"
 SEPARATE_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Střední tiket", 4.5), ("🔴 Riskantní tiket", 10.0))  # simulace 20. 12.: s ~2 vyjde aspoň 1 tiket v 63 % dnů
 SEPARATE_MAX_PER_MATCH = 2
+# Tikety vycházejí v 16:12 a uživatel sází ~16–17 h → zápasy s výkopem před 16:30 do tiketu nedávat
+# (20. 12. se do Riskantního dostal Freiburg 15:30). Platí, jen když pozdějších noh je dost.
+TICKET_MIN_KO = (16, 30)
+TICKET_MIN_LATE_LEGS = 8
+# Max. noh stejného druhu (např. karty „méně“) v jednom tiketu: když se model u jednoho trhu plete,
+# shodí to všechny jeho nohy naráz (20. 12. 9 z 15 noh byly karty méně). Hráčů se to netýká.
+SEPARATE_MAX_SAME_KIND = 3
 TICKET_MATCHES = 4      # kolik zápasů tvoří základ (jako 18. 12.: Frosinone, Bayern, Lecce, Antwerp)
 TICKET_FROM_HOUR = 17
 LEG_MIN_P, LEG_MIN_P_RISK = 0.75, 0.65
@@ -325,15 +333,17 @@ def nested_tickets(results, leg):
     return out
 
 
-_PREFIX = {"fc", "sc", "ac", "afc", "ssc", "cd", "cf", "rc", "rcd", "ud", "sv", "vfb", "vfl", "tsg", "fk", "sk", "1.", "ca", "acf", "bc", "real"}
+_PREFIX = {"fc", "sc", "ac", "afc", "ssc", "cd", "cf", "rc", "rcd", "ud", "sv", "vfb", "vfl", "tsg", "fk", "sk", "1.", "ca", "acf", "bc",
+           "real", "union", "sporting", "atlético", "atletico", "athletic", "inter", "borussia", "club", "olympique", "racing"}
 
 
 def _team_word(name):
     """První „významné“ slovo názvu týmu (bez FC, SC, 1. …) malými písmeny."""
-    for w in (name or "").lower().replace("-", " ").split():
+    plain = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode()   # Marítimo = Maritimo
+    for w in plain.lower().replace("-", " ").split():
         if w not in _PREFIX and len(w) > 2:
-            return w[:5]
-    return (name or "").lower()[:5]
+            return w
+    return plain.lower()
 
 
 def fixture_groups(results):
@@ -377,14 +387,26 @@ def separate_tickets(results, leg):
             seen.add(_kind(t))
             if _rank(t) >= LEG_MIN_P_RISK:
                 pool.append((r, t))
+    def after_min(r):
+        try:
+            k = datetime.fromisoformat(r["kickoff"]).astimezone(ZoneInfo(C.TIMEZONE))
+        except (TypeError, ValueError, KeyError):
+            return True
+        return (k.hour, k.minute) >= TICKET_MIN_KO
+    later = [x for x in pool if after_min(x[0])]
+    if len(later) >= TICKET_MIN_LATE_LEGS:
+        pool = later
     late = sum(1 for r in {id(r): r for r, _ in pool}.values() if hour(r) >= TICKET_FROM_HOUR) >= 3
     pool.sort(key=lambda x: (late and hour(x[0]) < TICKET_FROM_HOUR, -_rank(x[1])))
     used, out = set(), []
     for i, (name, target) in enumerate(SEPARATE_TARGETS):
-        legs, per = [], {}
+        legs, per, kinds = [], {}, {}
         for r, t in pool:
             g = group[id(r)]
             if id(t) in used or per.get(g, 0) >= SEPARATE_MAX_PER_MATCH:
+                continue
+            kd = _kind(t)          # hráči jsou každý jiný druh – střelce (hlavní zbraň) neomezujeme
+            if not kd.startswith("hráč") and kinds.get(kd, 0) >= SEPARATE_MAX_SAME_KIND:
                 continue
             if i == 0 and _rank(t) < LEG_MIN_P:
                 continue                      # první tiket jen z noh ≥ 75 %
@@ -398,6 +420,7 @@ def separate_tickets(results, leg):
             legs.append(x)
             used.add(id(t))
             per[g] = per.get(g, 0) + 1
+            kinds[kd] = kinds.get(kd, 0) + 1
             if nxt >= target * 0.95 or len(legs) >= 14:
                 break
         price = betano_price(legs) if legs else 1.0
