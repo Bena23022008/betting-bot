@@ -34,3 +34,12 @@ class Hodina1711(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SmallSampleWarn(unittest.TestCase):
+    def test_warns_6_of_8(self):
+        d = {"day": "2026-12-20", "legs": {"L1": {"match": "PSV – PEC Zwolle", "kickoff": "2026-12-20T19:00:00Z", "market": "player_shots",
+                                                  "player": "Sydney van Hooijdonk", "line": 1.5, "side": "over", "odds": 1.25, "p": 0.80,
+                                                  "why": "2+ střely 6/8 startů"}},
+             "tickets": [{"id": "T1", "name": "T", "legs": ["L1"], "stake": 100}]}
+        self.assertIn("6/8", " ".join(kontrola.check(d)[1]))
