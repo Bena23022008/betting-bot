@@ -16,6 +16,20 @@
    "removed_legs": [
     "L5"
    ]
+  },
+  {
+   "id": "T2",
+   "name": "Týmový + střelci (vlna 17:30)",
+   "wave": "17:30",
+   "stake": 100,
+   "placed": null,
+   "odds": null,
+   "legs": [
+    "L6",
+    "L7",
+    "L8",
+    "L9"
+   ]
   }
  ],
  "legs": {
@@ -105,6 +119,82 @@
    "actual": null,
    "removed": true,
    "why_removed": "Atalanta – Napoli je vyrovnaný zápas, kde karet bývá víc (zpětný test: vyrovnané zápasy 3+ karty 79 %) – pod 4,5 karty je přeceněné."
+  },
+  "L6": {
+   "match": "Arsenal – Manchester United",
+   "home": "Arsenal",
+   "away": "Manchester United",
+   "league": "Premier League",
+   "kickoff": "2026-12-20T16:30:00Z",
+   "market": "player_shots",
+   "player": "Bruno Fernandes",
+   "team": "Manchester United",
+   "line": 0.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.82,
+   "book": "odhad",
+   "why": "v základu (3 zdroje); ⌀ 3,25 střely/zápas, 20 startů; venku proti silné obraně Arsenalu −5 pp",
+   "result": null,
+   "actual": null,
+   "overeno": "17:00"
+  },
+  "L7": {
+   "match": "Arsenal – Manchester United",
+   "home": "Arsenal",
+   "away": "Manchester United",
+   "league": "Premier League",
+   "kickoff": "2026-12-20T16:30:00Z",
+   "market": "player_shots",
+   "player": "Noni Madueke",
+   "team": "Arsenal",
+   "line": 0.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.85,
+   "book": "odhad",
+   "why": "v základu (3 zdroje); ⌀ 2,5 střely/start, 14 startů; favorit doma +3 pp",
+   "result": null,
+   "actual": null,
+   "overeno": "17:00"
+  },
+  "L8": {
+   "match": "1. FC Union Berlin – TSG Hoffenheim",
+   "home": "1. FC Union Berlin",
+   "away": "TSG Hoffenheim",
+   "league": "Bundesliga",
+   "kickoff": "2026-12-20T16:30:00Z",
+   "market": "player_shots",
+   "player": "Fisnik Asllani",
+   "team": "TSG Hoffenheim",
+   "line": 0.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.88,
+   "book": "odhad",
+   "why": "v základu (WhoScored + TSG); ⌀ 4,0 střely/start, 12 startů",
+   "result": null,
+   "actual": null,
+   "overeno": "17:00"
+  },
+  "L9": {
+   "match": "1. FC Union Berlin – TSG Hoffenheim",
+   "home": "1. FC Union Berlin",
+   "away": "TSG Hoffenheim",
+   "league": "Bundesliga",
+   "kickoff": "2026-12-20T16:30:00Z",
+   "market": "player_shots",
+   "player": "Adam Hložek",
+   "team": "TSG Hoffenheim",
+   "line": 0.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.87,
+   "book": "odhad",
+   "why": "v základu (WhoScored + TSG); ⌀ 3,7 střely/start, 13 startů",
+   "result": null,
+   "actual": null,
+   "overeno": "17:00"
   }
  },
  "log": [
@@ -115,6 +205,10 @@
   {
    "t": "16:30",
    "text": "Týmový tiket (uživatel: týmové sázky hned, střelci až po sestavách). Atalanta – Napoli pod 4,5 karty vyřazeno – vyrovnaný zápas = víc karet."
+  },
+  {
+   "t": "2026-12-20T16:05:00Z",
+   "msg": "Vlna 17:30: sestavy ověřeny, 4 střelci 1+ střela (Fernandes, Madueke, Asllani, Hložek); týmové nohy pro 17:30 žádné ≥80 %."
   }
  ],
  "match_ids": {
