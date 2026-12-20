@@ -286,6 +286,16 @@ class Lessons(unittest.TestCase):
         self.assertAlmostEqual(main._penalty({"market": "Nico Paz", "tip": "1+ střela na branku: Nico Paz"}, r), 0.04)
         self.assertAlmostEqual(main._penalty({"market": "Leão", "tip": "1+ střela na branku: Leão"}, r), 0.0)
 
+    def test_nested_skips_corner_unders_and_weak_away_players(self):
+        from bot import main
+        r = {"home": "AC Milan", "away": "Como", "players": {"home": [{"name": "Leão"}], "away": [{"name": "Nico Paz"}]}}
+        tip = lambda m, t, s: {"market": m, "tip": t, "strength": s, "real": True}
+        self.assertTrue(main._nested_risky(tip("Rohy", "Pod 9,5 rohů", 0.95), r))
+        self.assertFalse(main._nested_risky(tip("Rohy", "Nad 3,5 rohů Como", 0.85), r))
+        self.assertTrue(main._nested_risky(tip("Nico Paz", "1+ střela na branku: Nico Paz", 0.82), r))   # 0,82 − 0,04 < 0,80
+        self.assertFalse(main._nested_risky(tip("Nico Paz", "1+ střela: Nico Paz", 0.90), r))
+        self.assertFalse(main._nested_risky(tip("Leão", "1+ střela na branku: Leão", 0.78), r))
+
 
 class LessonWarnings(unittest.TestCase):
     def test_validator_warns_on_known_bad_legs(self):
