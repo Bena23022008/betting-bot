@@ -192,7 +192,7 @@
    "result": null,
    "actual": null,
    "live": 4,
-   "live_min": 90
+   "live_min": "konec"
   },
   "L4": {
    "match": "FC Schalke 04 – Borussia Mönchengladbach",
@@ -211,7 +211,7 @@
    "result": "win",
    "actual": 12,
    "live": 14,
-   "live_min": 90,
+   "live_min": "konec",
    "result_src": "živě"
   },
   "L5": {
@@ -383,7 +383,7 @@
    "result": null,
    "actual": null,
    "live": 1,
-   "live_min": 61
+   "live_min": 64
   },
   "L14": {
    "match": "Atalanta BC – SSC Napoli",
@@ -402,7 +402,7 @@
    "result": null,
    "actual": null,
    "live": 0,
-   "live_min": 36
+   "live_min": 39
   },
   "L15": {
    "match": "PSV – PEC Zwolle",
@@ -424,7 +424,7 @@
    "actual": null,
    "why_removed": "jen 6/8 startů (75 %), málo dat; po srážce bez kurzu ~77 % < 80 %",
    "live": 1,
-   "live_min": 61
+   "live_min": 64
   },
   "L16": {
    "match": "Atalanta BC – SSC Napoli",
@@ -442,11 +442,12 @@
    "p": 0.84,
    "book": "odhad",
    "why": "2+ střely 10/11, forma 5/5; v základu (2 zdroje)",
-   "result": null,
-   "actual": null,
+   "result": "win",
+   "actual": 2,
    "overeno": "20:00",
-   "live": 1,
-   "live_min": 36
+   "live": 2,
+   "live_min": 39,
+   "result_src": "živě"
   },
   "L17": {
    "match": "Atalanta BC – SSC Napoli",
@@ -468,7 +469,7 @@
    "actual": 2,
    "overeno": "20:00",
    "live": 2,
-   "live_min": 36,
+   "live_min": 39,
    "result_src": "živě"
   },
   "L18": {
@@ -491,7 +492,7 @@
    "actual": 1,
    "overeno": "20:00",
    "live": 2,
-   "live_min": 21,
+   "live_min": 24,
    "result_src": "živě"
   },
   "L19": {
@@ -546,7 +547,7 @@
    "p": 0.57,
    "why": "gól Mbappé ~55–60 %",
    "live": 1,
-   "live_min": 21,
+   "live_min": 24,
    "result_src": "živě"
   },
   "L22": {
@@ -567,7 +568,7 @@
    "p": 0.7,
    "why": "2+ střely 16/20",
    "live": 0,
-   "live_min": 21
+   "live_min": 24
   },
   "L23": {
    "match": "Deportivo La Coruña – Real Madrid",
@@ -585,7 +586,7 @@
    "p": 0.66,
    "why": "10/15, forma 10/10",
    "live": 1,
-   "live_min": 21
+   "live_min": 24
   },
   "L24": {
    "match": "Santa Clara – Vitória SC",
@@ -699,6 +700,10 @@
   {
    "t": "21:22",
    "text": "✅ Kylian Mbappé dá gól – už vyšlo (1, Deportivo La Coruña – Real Madrid, 21. min)"
+  },
+  {
+   "t": "21:25",
+   "text": "✅ Nikola Krstović 2+ střely – už vyšlo (2, Atalanta BC – SSC Napoli, 39. min)"
   }
  ],
  "match_ids": {
@@ -767,7 +772,7 @@
  "live_matches": {
   "FC Schalke 04 – Borussia Mönchengladbach": {
    "score": "2:1",
-   "minute": "90+4'",
+   "minute": "konec",
    "corners": [
     6,
     8
@@ -776,11 +781,11 @@
     2,
     2
    ],
-   "at": "2026-12-20T20:22:17+00:00"
+   "at": "2026-12-20T20:25:14+00:00"
   },
   "Atalanta BC – SSC Napoli": {
    "score": "0:1",
-   "minute": "36'",
+   "minute": "39'",
    "corners": [
     0,
     2
@@ -789,20 +794,20 @@
     0,
     0
    ],
-   "at": "2026-12-20T20:22:17+00:00"
+   "at": "2026-12-20T20:25:14+00:00"
   },
   "PSV – PEC Zwolle": {
    "score": "1:0",
-   "minute": "61'",
+   "minute": "64'",
    "corners": [
-    11,
+    12,
     1
    ],
    "cards": [
     0,
     1
    ],
-   "at": "2026-12-20T20:22:18+00:00"
+   "at": "2026-12-20T20:25:14+00:00"
   },
   "Westerlo – KAA Gent": {
    "score": "3:2",
@@ -819,7 +824,7 @@
   },
   "Deportivo La Coruña – Real Madrid": {
    "score": "0:1",
-   "minute": "21'",
+   "minute": "24'",
    "corners": [
     0,
     1
@@ -828,7 +833,7 @@
     0,
     1
    ],
-   "at": "2026-12-20T20:22:18+00:00"
+   "at": "2026-12-20T20:25:14+00:00"
   }
  }
 }
