@@ -103,6 +103,22 @@ def check(d):
                 warns.append(f"Tiket {name}: zadaný kurz {t['odds']} je {r:.0%} součinu noh ({prod:.2f}) – překlep, nebo se kurzy hodně pohnuly?")
         if t.get("stake") is not None and float(t["stake"]) <= 0:
             errs.append(f"Tiket {name}: vklad musí být kladný.")
+    # od 20. 12. jsou tikety oddělené: stejná noha ve dvou tiketech by shodila oba (INSTRUKCE „Tikety bez společných sázek“)
+    where = {}
+    for t in d["tickets"]:
+        for i in set(t.get("legs") or []):
+            where.setdefault(i, []).append(t.get("name") or t.get("id"))
+    for i, names in where.items():
+        if len(names) > 1:
+            warns.append(f"{i}: noha je ve více tiketech ({', '.join(map(str, names))}) – tikety mají být bez společných sázek.")
+    for t in d["tickets"]:
+        per = {}
+        for i in t.get("legs") or []:
+            m = (legs.get(i) or {}).get("match")
+            per[m] = per.get(m, 0) + 1
+        for m, n in per.items():
+            if m and n > 3:
+                warns.append(f"Tiket {t.get('name') or t.get('id')}: {n} nohou ze zápasu {m} – jeden špatný zápas shodí celý tiket.")
     now = datetime.now(timezone.utc)
     for key, m in (d.get("live_matches") or {}).items():
         if m.get("minute") == "konec" or not m.get("at"):

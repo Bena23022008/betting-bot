@@ -14,6 +14,7 @@ import sys
 from collections import defaultdict
 
 from .tickets import category, label, load, ticket_odds, ticket_result, ticket_return
+from . import clv
 
 K = 10            # síla „předchozí víry“: s málo nohama se šance mění jen málo
 MIN_FLAG = 8      # od kolika noh se kategorie může označit „vyhýbat se“
@@ -181,7 +182,8 @@ def render(days, summ, cal, budget_txt=""):
                  ("Vyšlo tiketů", f"{summ.get('wins', 0)}/{summ.get('n_tickets') or 0}"),
                  ("Úspěšnost noh", f"{hits}/{nlegs} ({_pct(hits, nlegs)})"),
                  ("Průměrný kurz", avg), ("Vsazeno", f"{summ['stake']:,.0f} Kč".replace(",", " ")),
-                 ("Yield", roi), ("Čistý zisk", profit)]
+                 ("Yield", roi), ("Čistý zisk", profit),
+                 ("Kurz vs. pozdější kurz (CLV)", clv.text(clv.summary(days)))]
     stab = "".join(f"<tr><td>{e(k)}</td><td>{e(v)}</td></tr>" for k, v in stat_rows)
     return f"""<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bilance tiketů</title><style>

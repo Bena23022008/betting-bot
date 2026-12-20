@@ -325,6 +325,36 @@ def nested_tickets(results, leg):
     return out
 
 
+_PREFIX = {"fc", "sc", "ac", "afc", "ssc", "cd", "cf", "rc", "rcd", "ud", "sv", "vfb", "vfl", "tsg", "fk", "sk", "1.", "ca", "acf", "bc", "real"}
+
+
+def _team_word(name):
+    """První „významné“ slovo názvu týmu (bez FC, SC, 1. …) malými písmeny."""
+    for w in (name or "").lower().replace("-", " ").split():
+        if w not in _PREFIX and len(w) > 2:
+            return w[:5]
+    return (name or "").lower()[:5]
+
+
+def fixture_groups(results):
+    """Stejný zápas bývá v datech 2× pod jinými názvy (Arsenal – Manchester United / Arsenal – Man United).
+    Vrátí {id(r): klíč zápasu}: stejný výkop a shodné první slovo domácích NEBO hostů = stejný zápas."""
+    out, seen = {}, []
+    for r in results:
+        home, away = (r.get("match") or " – ").split(" – ", 1) if " – " in (r.get("match") or "") else (r.get("match"), "")
+        h, a = _team_word(r.get("home") or home), _team_word(r.get("away") or away)
+        key = None
+        for ko, sh, sa, k in seen:
+            if ko == r.get("kickoff") and (sh == h or sa == a):
+                key = k
+                break
+        if key is None:
+            key = r.get("match")
+            seen.append((r.get("kickoff"), h, a, key))
+        out[id(r)] = key
+    return out
+
+
 def separate_tickets(results, leg):
     """3 tikety BEZ společných noh (uživatel 20. 12.): jedna špatná noha shodí jen jeden tiket.
     Nohy seřazené od nejjistější; první tiket (~2) bere ty nejlepší, další dva čerpají z dalších
@@ -335,9 +365,10 @@ def separate_tickets(results, leg):
             return datetime.fromisoformat(r["kickoff"]).astimezone(ZoneInfo(C.TIMEZONE)).hour
         except (TypeError, ValueError):
             return 0
-    pool = []
+    group = fixture_groups(results)
+    pool, kinds = [], {}
     for r in results:
-        seen = set()
+        seen = kinds.setdefault(group[id(r)], set())   # stejný zápas pod jiným názvem sdílí druhy noh
         for t in r.get("tips") or []:
             t["_pen"] = _penalty(t, r)
         for t in sorted(r.get("tips") or [], key=_rank, reverse=True):
@@ -352,18 +383,21 @@ def separate_tickets(results, leg):
     for i, (name, target) in enumerate(SEPARATE_TARGETS):
         legs, per = [], {}
         for r, t in pool:
-            if id(t) in used or per.get(r["match"], 0) >= SEPARATE_MAX_PER_MATCH:
+            g = group[id(r)]
+            if id(t) in used or per.get(g, 0) >= SEPARATE_MAX_PER_MATCH:
                 continue
             if i == 0 and _rank(t) < LEG_MIN_P:
                 continue                      # první tiket jen z noh ≥ 75 %
             x = leg(r, t)
+            if t.get("_pen"):
+                x["p"] = round(max(0.01, x["p"] - t["_pen"]), 3)   # šance po srážce z poučení (poctivější kalibrace)
             price = betano_price(legs)
             nxt = betano_price(legs + [x])
             if price >= target * 0.85 and nxt > target * 1.3:
                 continue                      # tahle by kurz přestřelila, zkus slabší kurz
             legs.append(x)
             used.add(id(t))
-            per[r["match"]] = per.get(r["match"], 0) + 1
+            per[g] = per.get(g, 0) + 1
             if nxt >= target * 0.95 or len(legs) >= 14:
                 break
         price = betano_price(legs) if legs else 1.0
