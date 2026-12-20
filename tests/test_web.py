@@ -202,27 +202,37 @@ class SeparatePicks(unittest.TestCase):
     def setUp(self):
         old, M.TICKET_STYLE = M.TICKET_STYLE, "oddelene"
         self.addCleanup(setattr, M, "TICKET_STYLE", old)
-        self.results = [result(f"Tým{i} – Soupeř{i}", f"2026-12-20T{12 + i % 10:02d}:00:00+01:00",
+        self.results = [result(f"Tým{i} – Soupeř{i}", f"2026-12-20T{17 + i % 5:02d}:00:00+01:00",
                                [tip(f"Rohy: více {i}", 0.95 - i * 0.015, 1.3 + i * 0.02),
                                 tip(f"Karty: Pod {i}", 0.88 - i * 0.012, 1.35 + i * 0.02),
                                 tip(f"Hráč{i}: 1+ střela", 0.80 - i * 0.01, 1.4)]) for i in range(14)]
 
-    def test_three_disjoint_tickets(self):
+    def test_disjoint_when_enough_legs(self):
+        rs = [result(f"T{i} – S{i}", f"2026-12-20T{17 + i % 4}:00:00+01:00",
+                     [tip(f"Rohy: více {i}", 0.9, 1.25), tip(f"Hráč{i}: 1+ střela", 0.88, 1.3)]) for i in range(16)]
+        ts = M.picks(rs)["tickets"]
+        sets = [{(l["match"], l["tip"]) for l in t["legs"]} for t in ts]
+        self.assertFalse(sets[0] & sets[1] or sets[0] & sets[2] or sets[1] & sets[2])
+
+    def test_reuse_when_few_legs(self):
         ts = M.picks(self.results)["tickets"]
         self.assertEqual(len(ts), 3, [t["name"] for t in ts])
-        sets = [{l["tip"] for l in t["legs"]} for t in ts]
-        for a in range(3):
-            for b in range(a + 1, 3):
-                self.assertFalse(sets[a] & sets[b])
+        self.assertEqual(len(ts[0]["legs"]), 5)
 
     def test_risk_rises(self):
+        """Uživatel 20. 12.: všechny nohy ≥ 80 %, riziko roste jen počtem noh."""
         ts = M.picks(self.results)["tickets"]
+        n = [len(t["legs"]) for t in ts]
+        self.assertEqual(n, sorted(n))
+        self.assertLess(n[0], n[2])
+        self.assertTrue(all(l["p"] >= M.SEPARATE_LEG_MIN_P for t in ts for l in t["legs"]))
         odds = [t["odds"] for t in ts]
-        self.assertTrue(1.6 <= odds[0] <= 2.8, odds)
-        self.assertTrue(3.6 <= odds[1] <= 6.0, odds)
-        self.assertGreaterEqual(odds[2], 8.0)
-        self.assertGreater(ts[0]["prob"], ts[2]["prob"])
-        self.assertTrue(all(l["p"] >= M.LEG_MIN_P for l in ts[0]["legs"]))
+        self.assertEqual(odds, sorted(odds))
+
+    def test_full_sizes_when_enough_legs(self):
+        rs = [result(f"T{i} – S{i}", f"2026-12-20T{17 + i % 4}:00:00+01:00",
+                     [tip(f"Rohy: více {i}", 0.9, 1.25), tip(f"Hráč{i}: 1+ střela", 0.88, 1.3)]) for i in range(16)]
+        self.assertEqual([len(t["legs"]) for t in M.picks(rs)["tickets"]], [5, 10, 15])
 
     def test_max_two_legs_per_match(self):
         for t in M.picks(self.results)["tickets"]:

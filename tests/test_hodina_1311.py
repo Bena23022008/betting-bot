@@ -21,9 +21,9 @@ class TicketFilters(unittest.TestCase):
     def test_same_kind_cap(self):
         rs = [result(f"T{i} – S{i}", "2026-12-20T18:30:00+01:00", [tip(f"Karty: Pod {i}", 0.9, 1.25)]) for i in range(12)]
         rs += [result(f"R{i} – Q{i}", "2026-12-20T19:30:00+01:00", [tip(f"Rohy: více {i}", 0.8, 1.3)]) for i in range(12)]
-        for t in M.picks(rs)["tickets"]:
-            n = sum(1 for l in t["legs"] if l["tip"].startswith("Karty"))
-            self.assertLessEqual(n, M.SEPARATE_MAX_SAME_KIND, t["name"])
+        t = M.picks(rs)["tickets"][0]     # jistotka: dost jiných noh → limit stejného trhu platí
+        n = sum(1 for l in t["legs"] if l["tip"].startswith("Karty"))
+        self.assertLessEqual(n, M.SEPARATE_MAX_SAME_KIND, t["name"])
 
     def test_accent_duplicate(self):
         ko = "2026-12-20T19:00:00+01:00"

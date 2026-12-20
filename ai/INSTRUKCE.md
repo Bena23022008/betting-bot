@@ -272,17 +272,16 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
   - 🔴 Větší ≈ 10+: střední + další nohy (případně tip na ~17).
 - Upozorni, že společné nohy shodí všechny tři tikety, proto do jistotky jen nejsilnější sázky.
 
-## Tikety bez společných sázek (od 20. 12. 2026, MÁ PŘEDNOST před „Formát tiketů: vždy 3“ a vnořením)
-Uživatel 20. 12.: „nedělal bys tři tikety, kde budou stejné věci, ale bude to rozdílné, riziko bude u těch jiných větší“.
-- Tři tikety, **každá sázka jen v jednom tiketu** (žádné společné nohy). Simulace 100 000 dnů (20. 12.): stejný průměrný zisk jako vnořené, ale aspoň 1 tiket vyjde v 63 % dnů místo 49 %:
-  - 🟢 **Jistotka** ≈ 2: nejjistější nohy dne (každá ≥ 75 %).
-  - 🟡 **Střední** ≈ 4–5: další nohy v pořadí jistoty (≥ 65 %).
-  - 🔴 **Větší** ≈ 10+: zbylé nohy, riziko největší.
-- Když dobrých noh na 3 oddělené tikety nestačí, dej jen 1–2 tikety. Slabé nohy nedávej jen kvůli počtu.
-- Do tiketů jen zápasy s výkopem od 16:30 (tikety vycházejí 16:12). V jednom tiketu max. 3 nohy stejného týmového trhu (např. karty méně), střelců se limit netýká. Hlídá to i `kontrola.py`.
-- V jednom tiketu max. 2 nohy z jednoho zápasu. Stejný zápas může být ve víc tiketech, ale vždy s jinou sázkou.
-- Síto z „Kvalita vnořených tiketů“ níže platí dál pro všechny nohy. Vklad 100 Kč na každý tiket.
-- V tikety.json jména `Jistotka`, `Střední`, `Větší`. Bot to dělá stejně (`main.separate_tickets`, `TICKET_STYLE = "oddelene"`).
+## Tikety 5 / 10 / 15 nohou, všechny nohy ≥ 80 % (od 20. 12. 2026 odpoledne, MÁ PŘEDNOST před vším starším o formátu tiketů)
+Uživatel 20. 12.: „nechci, aby to byla nižší procenta, jen chci, aby tam bylo hodně věcí… u jistoty třeba pět nohou a u rizikovějšího patnáct“ + karta: „Ano, ať je vždy 5 / 10 / 15“.
+- **Každá noha ve všech třech tiketech má šanci ≥ 80 %** (po srážkách z poučení). Žádné slabší nohy do většího tiketu (žádné 3+ střely na 64 % apod.). Riziko roste jen počtem noh.
+  - 🟢 **Jistotka**: 5 nejjistějších noh.
+  - 🟡 **Střední**: 10 noh.
+  - 🔴 **Větší**: 15 noh.
+- Nejdřív ber nohy, které ještě v žádném tiketu nejsou. Když jich nad 80 % není dost, doplň nejlepšími z předchozích tiketů (uživatel souhlasil, že se pak nohy opakují). Když ani tak nejsou, tiket bude kratší, ale **nikdy nepřidávej nohu pod 80 %**.
+- Jen zápasy s výkopem od 16:30 (tikety vycházejí 16:12). Max. 2 nohy z jednoho zápasu v tiketu. Jeden týmový trh (např. karty méně) max. ~40 % tiketu, když jsou k dispozici jiné nohy nad 80 %. Střelce (1+ SnB / 1+ střela hlavních střelců v základu) ber co nejvíc, jsou náš nejlepší trh.
+- Kurzy už necílíme (~2 / ~4,5 / ~10 neplatí), vyjdou z počtu noh. Vklad 100 Kč na každý tiket.
+- Síto z „Kvalita vnořených tiketů“ níže platí pro všechny nohy. V tikety.json jména `Jistotka`, `Střední`, `Větší`. Bot: `main.separate_tickets` (`SEPARATE_LEGS`, `SEPARATE_LEG_MIN_P = 0.80`).
 
 ## Kvalita vnořených tiketů (od 20. 12. 2026, uživatel: „dneska jsou super zápasy, chci fakt dobrý tickety“)
 Tikety jsou vnořené (🟢 ⊂ 🟡 ⊂ 🔴), takže **jedna slabá noha shodí dva nebo tři tikety** (19. 12. Guirassy shodil Střední i Větší). Proto před uložením tikety.json projdi každou nohu tímhle sítem:
