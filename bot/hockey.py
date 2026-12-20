@@ -114,6 +114,9 @@ def _blend(rows, i, recent=15):
     return 0.5 * _avg([r[i] for r in rows]) + 0.5 * _avg([r[i] for r in rows[-recent:]])
 
 
+PEN_2MIN_ADJ = 0.03  # Betano počítá jen dvouminutové tresty, MoneyPuck všechny
+
+
 def _pois(lam, k):
     return math.exp(-lam) * lam ** k / math.factorial(k)
 
@@ -288,12 +291,23 @@ def candidates(h, a, f, players, teams):
     for lab, mu, back, who in ((f"střel na bránu {name[h]}", sh, 1.5, h), (f"střel na bránu {name[a]}", sa, 1.5, a),
                                ("střel na bránu v zápase", sh + sa, 2.5, None)):
         line = math.floor(mu) - back
-        pm = _norm_over(mu, math.sqrt(1.6 * mu), line)
+        # zpětný test týmů 20. 12. 2026: rozptyl týmových střel ≈ NB r=81 (zápas r≈380), Betano čáry „X+“
+        pm = _nb_ge(mu, int(line + 0.5), r=81 if who else 380)
         add("Střely", f"Více než {line:g} {lab}".replace(".", ","), pm, None, None, f"Očekávám {mu:.1f}".replace(".", ",") + f" ({lab}).",
             settle={"t": "sog", "team": h, "who": who, "line": line})
     # tresty: každý tým 3+ trestů
     add("Tresty", "Každý tým 3+ trestů", _pois_ge(ph, 3) * _pois_ge(pa, 3), None, None,
         f"Očekávané tresty {ph:.1f} a {pa:.1f}.", settle={"t": "pen", "team": h, "n": 3})
+    # Betano nabízí „Počet 2minutových trestů“ týmu 2+/3+ a zápasu 5+/6+ (jen více, 20. 12. 2026).
+    # Zpětný test: tým 2+ trestů vyjde 88 %, zápas 5+ 78 %; naše data počítají všechny tresty → −3 pb.
+    for team, lam in ((h, ph), (a, pa)):
+        for n in (2, 3):
+            add("Tresty", f"{name[team]} {n}+ trestů", max(0.0, _pois_ge(lam, n) - PEN_2MIN_ADJ), None, None,
+                f"Očekávám {lam:.1f} trestu ({name[team]}).".replace(".", ",", 1),
+                settle={"t": "pen1", "team": team, "n": n})
+    for n in (5, 6):
+        add("Tresty", f"{n}+ trestů v zápase", max(0.0, _nb_ge(ph + pa, n, r=10) - PEN_2MIN_ADJ), None, None,
+            f"Očekávám {ph + pa:.1f} trestu v zápase.".replace(".", ",", 1), settle={"t": "pent", "team": h, "n": n})
 
     # hráči
     P = f["players"]
