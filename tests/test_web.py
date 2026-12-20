@@ -285,3 +285,21 @@ class Lessons(unittest.TestCase):
         self.assertAlmostEqual(main._penalty({"market": "Rohy", "tip": "Nad 3,5 rohů Como"}, r), 0.0)
         self.assertAlmostEqual(main._penalty({"market": "Nico Paz", "tip": "1+ střela na branku: Nico Paz"}, r), 0.04)
         self.assertAlmostEqual(main._penalty({"market": "Leão", "tip": "1+ střela na branku: Leão"}, r), 0.0)
+
+
+class LessonWarnings(unittest.TestCase):
+    def test_validator_warns_on_known_bad_legs(self):
+        from bot import kontrola
+        ko = "2026-12-19T17:00:00Z"
+        d = {"legs": {
+            "A": {"match": "AC Milan – Como", "market": "team_corners", "side": "under", "line": 4.5, "team": "AC Milan", "kickoff": ko},
+            "B": {"match": "AC Milan – Como", "market": "team_corners", "side": "over", "line": 3.5, "team": "Como", "kickoff": ko},
+            "C": {"match": "Bayern – Bremen", "market": "team_cards", "side": "over", "line": 1.5, "team": "Bayern", "kickoff": ko},
+            "D": {"match": "X – Y", "market": "player_fouls", "side": "over", "line": 1.5, "player": "Z", "kickoff": ko}},
+             "tickets": [{"name": "T", "legs": ["A", "B", "C", "D"]}]}
+        _, w = kontrola.check(d)
+        txt = "\n".join(w)
+        self.assertIn("rohy „méně“", txt)
+        self.assertIn("karty „více“", txt)
+        self.assertIn("2+ fauly", txt)
+        self.assertFalse(any(x.startswith("B ") for x in w))
