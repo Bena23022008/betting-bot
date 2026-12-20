@@ -61,7 +61,7 @@ jobs:
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"; echo "day=$day" >> "$GITHUB_OUTPUT"
           git fetch -q --depth 1 origin data
-          if git cat-file -e "FETCH_HEAD:data/$day/tikety.json" 2>/dev/null || [ "$mode" = vyhodnoceni ] || [ "$mode" = tyden ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; echo "Žádné tikety na $day"; fi
+          if git cat-file -e "FETCH_HEAD:data/$day/tikety.json" 2>/dev/null || [ "$mode" = vyhodnoceni ] || [ "$mode" = tyden ] || { [ "$mode" = live ] && git cat-file -e "FETCH_HEAD:data/$day/tips.json" 2>/dev/null; }; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; echo "Žádné tikety na $day"; fi
           echo "režim $mode, den $day"
       - name: Větev data
         if: steps.m.outputs.go == 'yes'
@@ -90,7 +90,9 @@ jobs:
           PITCH_MAX_REQ: "120"
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           LIVE_SEND: ${{ (github.event_name == 'schedule' || inputs.send) && '1' || '0' }}
-        run: python -m bot.live /tmp/datawt "${{ steps.m.outputs.day }}"
+        run: |
+          python -m bot.live /tmp/datawt "${{ steps.m.outputs.day }}"
+          python -m bot.live_all /tmp/datawt "${{ steps.m.outputs.day }}" || echo "živě – ostatní zápasy se nepodařilo"
       - name: Hlídání kurzů
         if: steps.m.outputs.go == 'yes' && steps.m.outputs.mode == 'kurzy'
         env:
