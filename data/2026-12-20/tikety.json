@@ -94,6 +94,20 @@
     "L17",
     "L18"
    ]
+  },
+  {
+   "id": "T7",
+   "name": "Riskantní večer",
+   "stake": 100,
+   "placed": null,
+   "odds": null,
+   "legs": [
+    "L16",
+    "L17",
+    "L18",
+    "L14",
+    "L19"
+   ]
   }
  ],
  "legs": {
@@ -428,6 +442,23 @@
    "result": null,
    "actual": null,
    "overeno": "20:00"
+  },
+  "L19": {
+   "match": "Deportivo La Coruña – Real Madrid",
+   "home": "Deportivo La Coruña",
+   "away": "Real Madrid",
+   "league": "Copa del Rey",
+   "kickoff": "2026-12-20T20:00:00Z",
+   "market": "team_goal_diff",
+   "team": "Real Madrid",
+   "line": 1.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.43,
+   "book": "odhad",
+   "why": "handicap −1 = Real vyhraje o 2+ góly; Real dává ⌀ 2,1, Deportivo doma inkasuje ⌀ 1,6, ale dává gól v 80 % zápasů; vyhodnotit ručně",
+   "result": null,
+   "actual": null
   }
  },
  "log": [
@@ -478,6 +509,10 @@
   {
    "t": "2026-12-20T19:34:00Z",
    "msg": "Uživatel chtěl ještě večerní tiket: T6 Krstović 2+, McTominay 2+, Mbappé 1+ SnB (vše ≥80 %, v základu), ~1,7."
+  },
+  {
+   "t": "2026-12-20T19:37:00Z",
+   "msg": "Uživatel chtěl víc riziko + Real −1 handicap: T7 = 3 střelci + Atalanta pod 4,5 karet + Real −1 (~5)."
   }
  ],
  "match_ids": {
