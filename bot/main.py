@@ -223,10 +223,25 @@ def _kind(t):
     return "hráč " + t["market"]
 
 
+def _penalty(t, r):
+    """Srážka podle poučení z vyhodnocených tiketů (data/pouceni.md):
+    - rohy „méně“ jsou dlouhodobě přeceněné (backtest 17. 12.), u domácího týmu nejvíc (19. 12. AC Milan 7 rohů),
+    - střelec hostů je slabší než jeho průměr (backtest: outsider −2–5 b., 19. 12. Guirassy 0 SnB v Lipsku)."""
+    pen = 0.0
+    tip = t.get("tip") or ""
+    if t.get("market") == "Rohy" and tip.startswith("Pod"):
+        pen += 0.08 if r.get("home") and r["home"] in tip else 0.04
+    away = {p.get("name") for p in ((r.get("players") or {}).get("away") or [])}
+    if t.get("market") in away:
+        pen += 0.04
+    return pen
+
+
 def _rank(t):
-    """Pořadí jistoty: síla ze statistik; karty „více“ penalizujeme (poučení 18. 12.), odhad kurzu až za skutečným."""
+    """Pořadí jistoty: síla ze statistik; karty „více“ penalizujeme (poučení 18. 12.), odhad kurzu až za skutečným,
+    srážka z poučení (_penalty) se počítá v nested_tickets."""
     k = _kind(t)
-    return t["strength"] - (0.05 if k == "Karty více" else 0) - (0.03 if not t["real"] else 0)
+    return t["strength"] - (0.05 if k == "Karty více" else 0) - (0.03 if not t["real"] else 0) - t.get("_pen", 0.0)
 
 
 def nested_tickets(results, leg):
@@ -242,6 +257,8 @@ def nested_tickets(results, leg):
             return 0
     per = []
     for r in results:
+        for t in r.get("tips") or []:
+            t["_pen"] = _penalty(t, r)
         seen, ts = set(), []
         for t in sorted(r.get("tips") or [], key=_rank, reverse=True):
             if _kind(t) not in seen and t.get("price") and t["price"] > 1.01:

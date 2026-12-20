@@ -274,3 +274,14 @@ class LiveTable(unittest.TestCase):
         self.assertIn("✅ splněno", h)                          # L1 už 4 ze 3,5
         self.assertEqual(h.count("class=mrow"), 1)              # zápas A – B jen jednou nahoře
         self.assertEqual(tickets_web._live_table({"legs": {}, "tickets": []}), "")
+
+
+class Lessons(unittest.TestCase):
+    def test_penalty_home_corner_under_and_away_shooter(self):
+        from bot import main
+        r = {"home": "AC Milan", "away": "Como", "players": {"home": [{"name": "Leão"}], "away": [{"name": "Nico Paz"}]}}
+        self.assertAlmostEqual(main._penalty({"market": "Rohy", "tip": "Pod 4,5 rohů AC Milan"}, r), 0.08)
+        self.assertAlmostEqual(main._penalty({"market": "Rohy", "tip": "Pod 9,5 rohů"}, r), 0.04)
+        self.assertAlmostEqual(main._penalty({"market": "Rohy", "tip": "Nad 3,5 rohů Como"}, r), 0.0)
+        self.assertAlmostEqual(main._penalty({"market": "Nico Paz", "tip": "1+ střela na branku: Nico Paz"}, r), 0.04)
+        self.assertAlmostEqual(main._penalty({"market": "Leão", "tip": "1+ střela na branku: Leão"}, r), 0.0)
