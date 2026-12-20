@@ -218,7 +218,7 @@ def render(root, day):
     body.append(_live_all_table(root, day, d))
     if d:
         if d.get("log"):
-            items = "".join(f"<li><span class=muted>{html.escape(x['t'])}</span> {html.escape(x['text']).replace('**', '')}</li>"
+            items = "".join(f"<li><span class=muted>{html.escape(str(x.get('t', '')))}</span> {html.escape(str(x.get('text') or x.get('msg') or '')).replace('**', '')}</li>"
                             for x in reversed(d["log"][-30:]))
             body.append(f"<h2>📣 Zprávy</h2><section class=t><ul>{items}</ul></section>")
         body.append(_day_html(d, f"Dnes {day[8:10]}. {day[5:7]}."))
