@@ -1,11 +1,11 @@
 {
- "avg_odds": 6.39,
- "n_tickets": 6,
+ "avg_odds": 6.5,
+ "n_tickets": 8,
  "wins": 3,
- "stake": 1200.0,
+ "stake": 1400.0,
  "return": 1283.0,
- "profit": 83.0,
- "roi": 0.069,
+ "profit": -117.0,
+ "roi": -0.084,
  "curve": [
   [
    "2026-12-18",
@@ -14,16 +14,20 @@
   [
    "2026-12-19",
    83.0
+  ],
+  [
+   "2026-12-20",
+   -117.0
   ]
  ],
  "by_league": {
   "Serie A": {
-   "n": 9,
-   "hits": 8
+   "n": 10,
+   "hits": 9
   },
   "Bundesliga": {
-   "n": 7,
-   "hits": 5
+   "n": 9,
+   "hits": 7
   },
   "Pro League": {
    "n": 2,
@@ -34,8 +38,16 @@
    "hits": 3
   },
   "Premier League": {
-   "n": 2,
-   "hits": 2
+   "n": 4,
+   "hits": 4
+  },
+  "La Liga": {
+   "n": 1,
+   "hits": 0
+  },
+  "Jupiler Pro League": {
+   "n": 1,
+   "hits": 1
   }
  },
  "by_ticket": {
@@ -53,6 +65,16 @@
    "n": 2,
    "wins": 1,
    "profit": -170.0
+  },
+  "Týmový": {
+   "n": 1,
+   "wins": 0,
+   "profit": -100.0
+  },
+  "Na koukání (~10)": {
+   "n": 1,
+   "wins": 0,
+   "profit": -100.0
   }
  },
  "tickets": [
@@ -108,6 +130,70 @@
    "day": "2026-12-20",
    "name": "Týmový",
    "odds": 3.62,
+   "result": "loss",
+   "stake": 100.0,
+   "placed": null
+  },
+  {
+   "day": "2026-12-20",
+   "name": "Týmový + střelci (vlna 17:30) – nesázet",
+   "odds": 1.0,
+   "result": "win",
+   "stake": 100.0,
+   "placed": false
+  },
+  {
+   "day": "2026-12-20",
+   "name": "Na nervy (pod limitem 80 %)",
+   "odds": 3.24,
+   "result": null,
+   "stake": 100.0,
+   "placed": null
+  },
+  {
+   "day": "2026-12-20",
+   "name": "Na koukání (~10)",
+   "odds": 10.08,
+   "result": "loss",
+   "stake": 100.0,
+   "placed": null
+  },
+  {
+   "day": "2026-12-20",
+   "name": "Bet builder večer (jistota)",
+   "odds": 1.82,
+   "result": null,
+   "stake": 100.0,
+   "placed": null
+  },
+  {
+   "day": "2026-12-20",
+   "name": "Večerní střelci",
+   "odds": 1.0,
+   "result": null,
+   "stake": 100.0,
+   "placed": null
+  },
+  {
+   "day": "2026-12-20",
+   "name": "Riskantní večer",
+   "odds": 1.33,
+   "result": null,
+   "stake": 100.0,
+   "placed": null
+  },
+  {
+   "day": "2026-12-20",
+   "name": "Bet builder Real",
+   "odds": 1.0,
+   "result": null,
+   "stake": 100.0,
+   "placed": null
+  },
+  {
+   "day": "2026-12-20",
+   "name": "Velký tiket z bet builderů",
+   "odds": 1.0,
    "result": null,
    "stake": 100.0,
    "placed": null
