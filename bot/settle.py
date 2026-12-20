@@ -43,6 +43,15 @@ def _tid(m, team):
     return names.get(hit)
 
 
+def _cards(x):
+    """Karty hráče. Dvě žluté bez červené nejdou (druhá žlutá = červená) → v datech je to duplicita
+    (20. 12. Getafe–Levante: PitchAPI dalo 14 místo 7), počítáme 1."""
+    yc, rc = int(x.get("yc") or 0), int(x.get("rc") or 0)
+    if rc == 0:
+        yc = min(yc, 1)
+    return yc + 2 * rc
+
+
 def _value(m, leg):
     """Skutečná hodnota pro nohu z dat zápasu; None = nejde spočítat; "void" = hráč nenastoupil."""
     mk = leg.get("market") or ""
@@ -57,7 +66,7 @@ def _value(m, leg):
     tid = _tid(m, leg.get("team")) if mk.startswith("team_") else None
     rows = [x for x in players if tid is None or x.get("tid") == tid]
     if mk.endswith("_cards"):
-        return sum(int(x.get("yc") or 0) + 2 * int(x.get("rc") or 0) for x in rows)
+        return sum(_cards(x) for x in rows)
     if mk.endswith("_fouls"):
         return sum(_fouls(x.get("st") or {}) or 0 for x in rows)
     if mk == "total_goals":
