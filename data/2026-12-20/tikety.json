@@ -48,6 +48,22 @@
     "L11",
     "L12"
    ]
+  },
+  {
+   "id": "T4",
+   "name": "Na koukání (~10)",
+   "stake": 100,
+   "placed": null,
+   "odds": null,
+   "legs": [
+    "L10",
+    "L2",
+    "L1",
+    "L12",
+    "L3",
+    "L14",
+    "L13"
+   ]
   }
  ],
  "legs": {
@@ -268,6 +284,40 @@
    "why": "11/14 zápasů, forma 7/10",
    "result": null,
    "actual": null
+  },
+  "L13": {
+   "match": "PSV – PEC Zwolle",
+   "home": "PSV",
+   "away": "PEC Zwolle",
+   "league": "Eredivisie",
+   "kickoff": "2026-12-20T19:00:00Z",
+   "market": "total_cards",
+   "line": 1.5,
+   "side": "over",
+   "odds": 1.35,
+   "p": 0.72,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/95430135",
+   "why": "11/15 zápasů, forma 7/10",
+   "result": null,
+   "actual": null
+  },
+  "L14": {
+   "match": "Atalanta BC – SSC Napoli",
+   "home": "Atalanta BC",
+   "away": "SSC Napoli",
+   "league": "Serie A",
+   "kickoff": "2026-12-20T19:45:00Z",
+   "market": "total_cards",
+   "line": 4.5,
+   "side": "under",
+   "odds": 1.33,
+   "p": 0.84,
+   "book": "Betano",
+   "url": "https://www.betano.cz/quoten/e-e/96495813",
+   "why": "13/15 zápasů; Atalanta doma 0,6 + Napoli venku 1,0 žluté, vzájemné ⌀ 4,2",
+   "result": null,
+   "actual": null
   }
  },
  "log": [
@@ -290,6 +340,10 @@
   {
    "t": "2026-12-20T16:10:00Z",
    "msg": "Uživatel chtěl ještě 1 tiket: 'Na nervy' = 3× pod 4,5 karet (77–78 %), kurz ~3,24."
+  },
+  {
+   "t": "2026-12-20T16:18:00Z",
+   "msg": "Uživatel chtěl kurz 10–15: tiket 'Na koukání' 7 nohou, 1 na zápas, ~10,1."
   }
  ],
  "match_ids": {
