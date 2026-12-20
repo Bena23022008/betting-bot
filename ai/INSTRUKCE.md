@@ -279,6 +279,7 @@ Uživatel 20. 12.: „nedělal bys tři tikety, kde budou stejné věci, ale bud
   - 🟡 **Střední** ≈ 4–5: další nohy v pořadí jistoty (≥ 65 %).
   - 🔴 **Větší** ≈ 10+: zbylé nohy, riziko největší.
 - Když dobrých noh na 3 oddělené tikety nestačí, dej jen 1–2 tikety. Slabé nohy nedávej jen kvůli počtu.
+- Do tiketů jen zápasy s výkopem od 16:30 (tikety vycházejí 16:12). V jednom tiketu max. 3 nohy stejného týmového trhu (např. karty méně), střelců se limit netýká. Hlídá to i `kontrola.py`.
 - V jednom tiketu max. 2 nohy z jednoho zápasu. Stejný zápas může být ve víc tiketech, ale vždy s jinou sázkou.
 - Síto z „Kvalita vnořených tiketů“ níže platí dál pro všechny nohy. Vklad 100 Kč na každý tiket.
 - V tikety.json jména `Jistotka`, `Střední`, `Větší`. Bot to dělá stejně (`main.separate_tickets`, `TICKET_STYLE = "oddelene"`).
