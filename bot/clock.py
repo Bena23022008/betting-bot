@@ -2,7 +2,9 @@
 Tenhle skript běží v jednom jobu až ~5,8 h a sám ve správnou chvíli spouští tikety.yml (workflow_dispatch):
  - živě každé 3 min, ale jen když běží (nebo za chvíli začne) zápas z dnešních tiketů nebo s tipem,
  - sestavy každých 30 min 14:00–22:30 Praha,
- - kurzy 17:20, vyhodnocení 22:15 a 23:50 Praha.
+ - kurzy 17:20, vyhodnocení 22:15 a 23:50 Praha,
+ - 5 min před koncem spustí další hodiny (eval.yml hodiny=5.8), takže běží nonstop
+   (21. 12. hodiny skončily v 16:00 a večer nikdo živá data neobnovoval; CLOCK_CHAIN=0 vypne).
 Použití (v Actions): GH_TOKEN, GITHUB_REPOSITORY, CLOCK_HOURS → python -m bot.clock
 """
 import json
@@ -34,6 +36,17 @@ def dispatch(mode, day):
         print(f"{datetime.now(timezone.utc):%H:%M} → tikety.yml {mode} {day}", flush=True)
     except Exception as e:  # noqa: BLE001 – hodiny nesmí spadnout
         print(f"  ! dispatch {mode}: {e}", flush=True)
+
+
+def relaunch(hours="5.8"):
+    """Další hodiny; díky concurrency „hodiny“ počká ve frontě, než tahle skončí."""
+    try:
+        _req("POST", f"/repos/{REPO}/actions/workflows/eval.yml/dispatches", {"ref": "main", "inputs": {"hodiny": hours}})
+        print("  → další hodiny spuštěny", flush=True)
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"  ! další hodiny: {e}", flush=True)
+        return False
 
 
 def kickoffs(day):
@@ -71,8 +84,11 @@ def main():
     hours = float(os.environ.get("CLOCK_HOURS", "5.8"))
     end = datetime.now(timezone.utc) + timedelta(hours=hours)
     ko_cache, ko_at = [], None
+    chain = os.environ.get("CLOCK_CHAIN", "1") != "0"
     while datetime.now(timezone.utc) < end:
         now = datetime.now(timezone.utc)
+        if chain and end - now <= timedelta(minutes=5):
+            chain = not relaunch()  # při chybě zkusit znovu za minutu
         prague = now.astimezone(PRAHA)
         day = prague.date().isoformat()
         if ko_at is None or (now - ko_at).total_seconds() > 1800:
