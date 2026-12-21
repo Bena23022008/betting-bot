@@ -15,6 +15,7 @@ BUCKETS = [(0.0, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.85), (0.85, 0.9), (0.9, 1
 
 
 def run(hist):
+    trhy._CALIB = {}  # měříme surový model, jinak by se kalibrace kalibrovala sama
     hist = sorted(hist, key=lambda m: m["date"])
     stats = {}  # (q, bucket) -> [n, hits, sum_p]
     for i, m in enumerate(hist):

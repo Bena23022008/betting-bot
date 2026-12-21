@@ -15,6 +15,32 @@ from datetime import datetime, timezone
 
 NAMES = {"sot": "střel na branku", "c": "rohů", "y": "žlutých", "f": "faulů", "g": "gólů"}
 RES_PEN = 0.06
+CALIB_PATH = "cache/calib_trhy.json"  # z backtest_trhy (větev data/backtest), kopíruje tips.yml
+CALIB_MIN_N = 300
+_CALIB = None
+
+
+def _calib():
+    global _CALIB
+    if _CALIB is None:
+        try:
+            with open(CALIB_PATH, encoding="utf-8") as f:
+                _CALIB = json.load(f)
+        except (OSError, ValueError):
+            _CALIB = {}
+    return _CALIB
+
+
+def calibrate(p, q):
+    """Posun odhadu podle zpětného testu (koš → skutečnost − čekáno), jen koše s ≥ 300 sázkami, max ±6 b."""
+    table = _calib().get(q) or {}
+    lo = max((float(k) for k in table if float(k) <= p), default=None)
+    if lo is None:
+        return p
+    b = table[f"{lo:.2f}"]
+    if b.get("n", 0) < CALIB_MIN_N:
+        return p
+    return min(0.97, max(0.0, p + max(-0.06, min(0.06, b["real"] - b["p"]))))
 KEYS = {"sot": "sot", "c": "corners", "y": "yellow", "f": "fouls"}
 
 
@@ -74,7 +100,7 @@ def compute(hist, home, away):
                 ln = k + 0.5
                 pm = _nb_over(lam, ln) if side == "nad" else 1 - _nb_over(lam, ln)
                 em = [(sum(1 for v in s if (v > ln if side == "nad" else v < ln)), len(s)) for s in hs + as_]
-                p = 0.5 * pm + 0.5 * sum(a for a, _ in em) / sum(b for _, b in em)
+                p = calibrate(0.5 * pm + 0.5 * sum(a for a, _ in em) / sum(b for _, b in em), (key or ["?"])[0])
                 if 0.6 <= p <= 0.95:
                     cands.append((ln, p, pm, em))
             picked = {min(cands, key=lambda c: abs(c[1] - t))[0] for t in (0.85, 0.70)} if cands else set()
