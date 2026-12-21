@@ -80,6 +80,10 @@ SITU = {
     ("fauly", "Nad"): (-0.07, +0.05), ("fauly", "Pod"): (+0.08, -0.02),
 }
 FAV_STRONG, FAV_CLOSE = 0.65, 0.45
+# Liga a fauly (zpětný test, situace „liga“, n≈320 na ligu): Bundesliga má výrazně méně faulů, než čeká model
+# (nad 21,5 −8,7 b., nad 23,5 −12,9 b., pod 24,5 +12,7 b.), Süper Lig víc (+8,3 / +6,5 / −5,1). Ostatní ligy ±4 b. → nechat.
+# Posun (nad, pod) zhruba poloviční, aby to nepřestřelilo.
+LEAGUE_FOULS = {"Bundesliga": (-0.06, +0.06), "Süper Lig": (+0.05, -0.04)}
 
 
 def _fav_strength(prices):
@@ -176,6 +180,9 @@ def _totals(hh, ah, hid, aid, value_of, lines, proj, noun, market=None, period="
         cat = _CTX.setdefault("cat", {})
         for c in cands:
             adj[c[0]] = _situ_delta(kind, c[0], fav)
+            if kind == "fauly" and _CTX.get("league") in LEAGUE_FOULS:
+                lo = LEAGUE_FOULS[_CTX["league"]]
+                adj[c[0]] += lo[0] if c[0].startswith("Nad") else lo[1]
             cat[c[0]] = f"{kind} celkem {'více' if c[0].startswith('Nad') else 'méně'}"
     return cands
 
@@ -211,6 +218,7 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
     _CTX.update(hh=hh, ah=ah, hid=hid, aid=aid, prices=(odds or {}).get("prices"), book=(odds or {}).get("book"))
     _CTX["adj"] = {}
     _CTX["cat"] = {}
+    _CTX["league"] = m.get("league")
     _CTX["fav"] = _fav_strength(_CTX.get("prices"))
 
     def h2h_note(key, noun):
