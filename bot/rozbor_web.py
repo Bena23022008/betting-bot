@@ -92,8 +92,8 @@ def _trhy(items):
         p = t.get("p")
         pct = f"{p * 100:.0f} %" if isinstance(p, (int, float)) else "–"
         cls = "ok" if isinstance(p, (int, float)) and p >= 0.8 else ("muted" if isinstance(p, (int, float)) and p < 0.6 else "")
-        rows.append(f"<tr><td><b>{e(str(t.get('sazka') or ''))}</b></td><td class='{cls}'>{pct}</td><td><small>{e(str(t.get('detail') or ''))}</small></td></tr>")
-    return ("<h3>📈 Všechny trhy – procenta</h3><table class=tab><thead><tr><th>Sázka</th><th>Šance</th><th>Z čeho</th></tr></thead><tbody>"
+        rows.append(f"<tr><td><b>{e(str(t.get('sazka') or ''))}</b></td><td class='{cls}'>{pct}</td><td>{'✓' if t.get('betano') else '–'}</td><td><small>{e(str(t.get('detail') or ''))}</small></td></tr>")
+    return ("<h3>📈 Všechny trhy – procenta</h3><table class=tab><thead><tr><th>Sázka</th><th>Šance</th><th>Betano</th><th>Z čeho</th></tr></thead><tbody>"
             + "".join(rows) + "</tbody></table>")
 
 
