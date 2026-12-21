@@ -381,3 +381,13 @@ Až když selže všechno, napiš, co jsi zkusil. Divná čísla (např. 14 kare
 - Hráčské čáry (např. 2,5+ / 3,5+ střel) jsou ~50 %: do jistých tiketů NE, jen jako value singly, když p × kurz > 1,03.
 - Kanadský bod: model přestřeluje o 4–5 pb. Gól hráče jen value (kurz 2,5+). Moneyline a góly zápasu nehrát.
 - Kandidáti jsou v `data/<den>/hokej.json` → `candidates` (druh „Tresty“, „Střely“). Kurz vždy přečti na Betanu.
+
+## Rozbory zápasů z webu (uživatel 21. 12. 2026)
+Před každým tiketem přečti u každého zápasu ručně (jednotlivé stránky, žádné hromadné stahování) aspoň 2–3 z těchto zdrojů:
+1. **Sports Mole** (sportsmole.co.uk, „… prediction, team news, lineups“): předpokládané sestavy, zranění, tresty.
+2. **Livesport / Flashscore**: předpokládané a oficiální sestavy, chybějící hráči.
+3. **Sports Illustrated** (si.com/soccer, „… preview, predictions, lineups“): rozbor a sestavy u velkých zápasů.
+4. **Oficiální weby klubů a lig** (např. laliga.com, „match pack“ klubu): oficiální zprávy o zraněných.
+5. **FotMob** (stránka zápasu): sestavy, hodnocení hráčů, zranění.
+Tipařské weby (docsports, betclan apod.) ber jen jako názor, nikdy jako fakt. Squawka se u absencí mýlila (14. 12.).
+Zranění nebo absence platí až po potvrzení ve 2 zdrojích. Co jsi z rozborů vzal, napiš 1 řádkem k noze („proč“).
