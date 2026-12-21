@@ -96,6 +96,20 @@ def decide(leg, val):
     return "win" if (val > line) == (side == "over") else "loss"
 
 
+def _live_final(data, leg):
+    """Konečný počet karet/rohů z živého sledování (live_matches, minuta „konec“), jinak None."""
+    mk = leg.get("market") or ""
+    if mk not in ("total_cards", "total_corners"):
+        return None
+    lm = (data.get("live_matches") or {}).get(leg.get("match")) or {}
+    if lm.get("minute") != "konec":
+        return None
+    v = lm.get("cards" if mk == "total_cards" else "corners")
+    if isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v):
+        return v[0] + v[1]
+    return None
+
+
 def settle_day(root, day):
     path = os.path.join(root, "data", day, "tikety.json")
     data = load(path)
@@ -113,6 +127,14 @@ def settle_day(root, day):
         if val is None:
             m = _find(matches, leg)
             val = _value(m, leg) if m else None
+            lv = _live_final(data, leg)
+            if lv is not None and val not in (None, "void") and val != lv:
+                # 20. 12.: PitchAPI dalo Schalke–Gladbach 0 karet, živá data 4 → bereme živý konečný stav
+                # a necháme to ověřit v druhém zdroji
+                missing.append(f"{leg.get('match')}: {label(leg)} – zdroje se liší ({val} vs. živě {lv}), ověř")
+                val = lv
+            elif val is None and lv is not None:
+                val = lv
         if val is None and live_res:
             continue  # výsledek z živých dat zůstává, dokud nejsou oficiální statistiky
         if val is None:
