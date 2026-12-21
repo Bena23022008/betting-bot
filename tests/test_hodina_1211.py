@@ -35,3 +35,11 @@ class BuilderEstimate(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Trhy(unittest.TestCase):
+    def test_trhy_table_sorted(self):
+        h = rozbor_web._trhy([{"sazka": "A", "p": 0.6, "detail": "x"}, {"sazka": "B", "p": 0.91, "detail": "y"}])
+        self.assertLess(h.index(">B<"), h.index(">A<"))
+        self.assertIn("91 %", h)
+        self.assertEqual(rozbor_web._trhy([]), "")
