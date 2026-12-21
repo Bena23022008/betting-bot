@@ -9,6 +9,7 @@ Value tip = kurz 1,80–3,00 ve směru, kam ukazuje očekávání proti soupeři
 import math
 
 from .names import full_name
+from . import selfcalib
 from .rules import _mix, _rate, fmt
 
 SAFE_ODDS = (1.30, 1.60)
@@ -125,6 +126,9 @@ def _pick(cands, n_needed=MIN_SAMPLE):
             p = (ok + 0.5) / (n + 1)
             adj = (_CTX.get("adj") or {}).get(t, 0.0)
             p = max(0.01, min(0.97, p + adj))
+            cat = (_CTX.get("cat") or {}).get(t)
+            if cat:   # samoučení z vlastní bilance (data/calib_legs.json), stejně jako u hráčů v props.py
+                p = selfcalib.adjust(p, cat)
             rok, rn, last2 = _recent(test)
             good.append({"t": t, "ok": ok, "n": n, "along": d, "p": p, "adj": adj, "rok": rok, "rn": rn, "last2": last2,
                          "test": test, "real": real, "o": real or 1 / p})
@@ -169,8 +173,10 @@ def _totals(hh, ah, hid, aid, value_of, lines, proj, noun, market=None, period="
     if kind:
         fav = _CTX.get("fav")
         adj = _CTX.setdefault("adj", {})
+        cat = _CTX.setdefault("cat", {})
         for c in cands:
             adj[c[0]] = _situ_delta(kind, c[0], fav)
+            cat[c[0]] = f"{kind} celkem {'více' if c[0].startswith('Nad') else 'méně'}"
     return cands
 
 
@@ -204,6 +210,7 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
     R, WHY = [], []
     _CTX.update(hh=hh, ah=ah, hid=hid, aid=aid, prices=(odds or {}).get("prices"), book=(odds or {}).get("book"))
     _CTX["adj"] = {}
+    _CTX["cat"] = {}
     _CTX["fav"] = _fav_strength(_CTX.get("prices"))
 
     def h2h_note(key, noun):

@@ -69,6 +69,8 @@ def check(d):
         hr = re.search(r"(\d+)\s*/\s*(\d+)", str(l.get("why") or ""))
         if p is not None and float(p) >= 0.80 and hr and 0 < int(hr.group(2)) < 12 and int(hr.group(1)) / int(hr.group(2)) < 0.78:
             warns.append(f"{tag}: šance {float(p):.0%}, ale skutečně jen {hr.group(1)}/{hr.group(2)} – málo zápasů, model přestřeluje (van Hooijdonk 20. 12.).")
+        if str(m or "").startswith("player_") and hr and int(hr.group(2)) < 12:
+            warns.append(f"{tag}: hráč má jen {hr.group(2)} zápasů – jistota u hráče až od 12 (zpětný test 21. 12.: 2+ střely 74 % → 78 % od 12+).")
         if m == "player_fouls" and (line or 0) >= 1.5:
             warns.append(f"{tag}: 2+ fauly hráče se nedají předpovědět (zpětný test 45–48 %) – raději vynech.")
         if m in ("team_corners", "total_corners") and side == "under":
@@ -116,6 +118,13 @@ def check(d):
                 warns.append(f"Tiket {name}: zadaný kurz {t['odds']} je {r:.0%} součinu noh ({prod:.2f}) – překlep, nebo se kurzy hodně pohnuly?")
         if t.get("stake") is not None and float(t["stake"]) <= 0:
             errs.append(f"Tiket {name}: vklad musí být kladný.")
+    # od 21. 12. tikety 3 / 5 / 8 noh (karta uživatele): delší tiket = víc šancí, že padne
+    want = {"Jistotka": 3, "Střední": 5, "Větší": 8}
+    for t in d["tickets"]:
+        nm, n = str(t.get("name") or ""), len(t.get("legs") or [])
+        lim = next((v for k, v in want.items() if k.lower() in nm.lower()), None)
+        if lim and n > lim:
+            warns.append(f"Tiket {nm}: {n} noh, od 21. 12. má mít max. {lim} (3 / 5 / 8).")
     # od 20. 12. jsou tikety oddělené: stejná noha ve dvou tiketech by shodila oba (INSTRUKCE „Tikety bez společných sázek“)
     where = {}
     for t in d["tickets"]:
