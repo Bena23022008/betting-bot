@@ -217,7 +217,7 @@ class SeparatePicks(unittest.TestCase):
     def test_reuse_when_few_legs(self):
         ts = M.picks(self.results)["tickets"]
         self.assertEqual(len(ts), 3, [t["name"] for t in ts])
-        self.assertEqual(len(ts[0]["legs"]), 5)
+        self.assertEqual(len(ts[0]["legs"]), 3)
 
     def test_risk_rises(self):
         """Uživatel 20. 12.: všechny nohy ≥ 80 %, riziko roste jen počtem noh."""
@@ -232,7 +232,7 @@ class SeparatePicks(unittest.TestCase):
     def test_full_sizes_when_enough_legs(self):
         rs = [result(f"T{i} – S{i}", f"2026-12-20T{17 + i % 4}:00:00+01:00",
                      [tip(f"Rohy: více {i}", 0.9, 1.25), tip(f"Hráč{i}: 1+ střela", 0.88, 1.3)]) for i in range(16)]
-        self.assertEqual([len(t["legs"]) for t in M.picks(rs)["tickets"]], [5, 10, 15])
+        self.assertEqual([len(t["legs"]) for t in M.picks(rs)["tickets"]], [3, 5, 8])
 
     def test_max_two_legs_per_match(self):
         for t in M.picks(self.results)["tickets"]:

@@ -279,12 +279,15 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
 - Bot po potvrzené sestavě označí nohy `"overeno": "HH:MM"` (`bot/lineupcheck.py`) a web píše „✅ ověřeno po sestavě“ / „⏳ čeká na sestavu“. Tiket má štítek „✅ vše ověřeno – můžeš vsadit“, až jsou ověřené všechny nohy.
 - Do chatu piš uživateli, že vsadit má až po štítku ✅. Žádná záruka.
 
-## Tikety 5 / 10 / 15 nohou, všechny nohy ≥ 80 % (od 20. 12. 2026 odpoledne, MÁ PŘEDNOST před vším starším o formátu tiketů)
+## Tikety 3 / 5 / 8 nohou, všechny nohy ≥ 80 % (od 21. 12. 2026, MÁ PŘEDNOST před vším starším o formátu tiketů)
+Uživatel 21. 12. (karta): „Kratší tikety 3 / 5 / 8“. Důvod: nohy trefujeme ~92 % (44/48, 13.–20. 12.), tikety shazoval počet noh (15 noh po 90 % ≈ 21 %). Nejlepší nohy do nejkratšího tiketu. Níže platí vše stejně, jen počty jsou 3 / 5 / 8 místo 5 / 10 / 15.
+
+Původně (20. 12.):
 Uživatel 20. 12.: „nechci, aby to byla nižší procenta, jen chci, aby tam bylo hodně věcí… u jistoty třeba pět nohou a u rizikovějšího patnáct“ + karta: „Ano, ať je vždy 5 / 10 / 15“.
 - **Každá noha ve všech třech tiketech má šanci ≥ 80 %** (po srážkách z poučení). Žádné slabší nohy do většího tiketu (žádné 3+ střely na 64 % apod.). Riziko roste jen počtem noh.
-  - 🟢 **Jistotka**: 5 nejjistějších noh.
-  - 🟡 **Střední**: 10 noh.
-  - 🔴 **Větší**: 15 noh.
+  - 🟢 **Jistotka**: 3 nejjistější nohy.
+  - 🟡 **Střední**: 5 noh.
+  - 🔴 **Větší**: 8 noh.
 - Nejdřív ber nohy, které ještě v žádném tiketu nejsou. Když jich nad 80 % není dost, doplň nejlepšími z předchozích tiketů (uživatel souhlasil, že se pak nohy opakují). Když ani tak nejsou, tiket bude kratší, ale **nikdy nepřidávej nohu pod 80 %**.
 - Jen zápasy s výkopem od 16:30 (tikety vycházejí 16:12). Max. 2 nohy z jednoho zápasu v tiketu. Jeden týmový trh (např. karty méně) max. ~40 % tiketu, když jsou k dispozici jiné nohy nad 80 %. Střelce (1+ SnB / 1+ střela hlavních střelců v základu) ber co nejvíc, jsou náš nejlepší trh.
 - Kurzy už necílíme (~2 / ~4,5 / ~10 neplatí), vyjdou z počtu noh. Vklad 100 Kč na každý tiket.

@@ -205,7 +205,7 @@ TICKET_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Středně jistý tiket", 4.
 TICKET_STYLE = "oddelene"
 SEPARATE_TARGETS = (("🟢 Jistý tiket", 2.0), ("🟡 Střední tiket", 4.5), ("🔴 Riskantní tiket", 10.0))  # simulace 20. 12.: s ~2 vyjde aspoň 1 tiket v 63 % dnů
 SEPARATE_MAX_PER_MATCH = 2
-SEPARATE_LEGS = (("🟢 Jistý tiket", 5), ("🟡 Střední tiket", 10), ("🔴 Riskantní tiket", 15))
+SEPARATE_LEGS = (("🟢 Jistý tiket", 3), ("🟡 Střední tiket", 5), ("🔴 Riskantní tiket", 8))  # uživatel 21. 12. (karta): kratší tikety 3 / 5 / 8
 SEPARATE_LEG_MIN_P = 0.80
 # Tikety vycházejí v 16:12 a uživatel sází ~16–17 h → zápasy s výkopem před 16:30 do tiketu nedávat
 # (20. 12. se do Riskantního dostal Freiburg 15:30). Platí natvrdo – raději kratší tikety.
@@ -432,7 +432,7 @@ def separate_tickets(results, leg):
     pool.sort(key=lambda x: (late and hour(x[0]) < TICKET_FROM_HOUR, -_rank(x[1])))
     # Uživatel 20. 12. odpoledne: „nechci nižší procenta, jen víc věcí“ → VŠECHNY nohy ≥ 80 %,
     # tikety se liší jen počtem noh (jistotka ~5, střední ~10, větší ~15), ne slabšími sázkami.
-    # Uživatel (karta 20. 12.): „ať je vždy 5 / 10 / 15“ → napřed nepoužité nohy, a když nestačí,
+    # Uživatel (karta 21. 12.): 3 / 5 / 8 (dřív 5 / 10 / 15) → napřed nepoužité nohy, a když nestačí,
     # doplní se nejlepšími nohami z předchozích tiketů (pak se nohy opakují).
     sizes = [n for _, n in SEPARATE_LEGS]
     used, out = set(), []
