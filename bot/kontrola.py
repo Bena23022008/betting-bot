@@ -44,7 +44,7 @@ def check(d):
             errs.append(f"{tag}: chybí zápas.")
         try:
             line = float(l.get("line"))
-            if abs(line - int(line) - 0.5) > 1e-9:
+            if abs(abs(line) % 1 - 0.5) > 1e-9:  # −0,5 (neprohra) je taky „,5“
                 warns.append(f"{tag}: hranice {line:g} není „,5“ – při přesném čísle by šlo o vrácení sázky.")
         except (TypeError, ValueError):
             errs.append(f"{tag}: chybí hranice (line).")

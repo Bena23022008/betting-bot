@@ -20,6 +20,12 @@ class TeamGoals(unittest.TestCase):
         self.assertIn("team_goals", kontrola.MARKETS)
         self.assertIn("team_goal_diff", kontrola.MARKETS)
 
+    def test_negative_half_line_ok(self):
+        d = {"day": "2026-12-21", "tickets": [{"id": "T1", "stake": 100, "legs": ["L1"]}],
+             "legs": {"L1": {"match": "A – B", "market": "team_goal_diff", "team": "B", "line": -0.5, "side": "over", "p": 0.86}}}
+        errs, warns = kontrola.check(d)
+        self.assertFalse([w for w in warns if "není „,5“" in w])
+
 
 if __name__ == "__main__":
     unittest.main()
