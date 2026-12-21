@@ -69,6 +69,49 @@ def _fails(test):
             for x in sample if test(x) is False]
 
 
+# Situace zápasu podle kurzu 1X2 (zpětný test 9 lig × 2 sezóny, data/backtest/backtest_tymy.md „Situace“,
+# n≈760 na skupinu): u silného favorita (šance ≥ 65 %) padá méně karet a faulů a víc rohů,
+# ve vyrovnaném zápase (favorit < 45 %) naopak víc karet i faulů. Hodnoty jsou posun šance (body / 100),
+# lehce pod naměřeným rozdílem, aby to nepřestřelilo. Pořadí: (silný favorit, vyrovnaný zápas).
+SITU = {
+    ("karty", "Nad"): (-0.06, +0.07), ("karty", "Pod"): (+0.07, -0.05),
+    ("rohy", "Nad"): (+0.06, 0.0), ("rohy", "Pod"): (-0.04, +0.02),
+    ("fauly", "Nad"): (-0.07, +0.05), ("fauly", "Pod"): (+0.08, -0.02),
+}
+FAV_STRONG, FAV_CLOSE = 0.65, 0.45
+
+
+def _fav_strength(prices):
+    """Šance favorita bez marže z kurzu 1X2 na celý zápas, nebo None, když kurz chybí."""
+    if not prices:
+        return None
+    draw, sides = None, []
+    for (mt, per, hc, oc), pr in prices.items():
+        if mt != "1x2" or per not in ("fulltime", "ft", "regular", None) or not pr or pr <= 1:
+            continue
+        if oc in ("x", "draw"):
+            draw = draw or pr
+        elif len(sides) < 2:
+            sides.append(pr)
+    if draw is None or len(sides) != 2:
+        return None
+    inv = [1 / sides[0], 1 / sides[1], 1 / draw]
+    return max(inv[:2]) / sum(inv)
+
+
+def _situ_delta(kind, text, fav):
+    if fav is None or kind is None:
+        return 0.0
+    d = SITU.get((kind, text.split(" ")[0]))
+    if not d:
+        return 0.0
+    if fav >= FAV_STRONG:
+        return d[0]
+    if fav < FAV_CLOSE:
+        return d[1]
+    return 0.0
+
+
 def _pick(cands, n_needed=MIN_SAMPLE):
     """cands: (text, ok, n, ve_smeru_ocekavani, test, skutečný_kurz|None).
     p = pravděpodobnost z historie (mírně opatrná), kurz = skutečný kurz sázkovky, jinak odhad 1/p.
@@ -80,8 +123,10 @@ def _pick(cands, n_needed=MIN_SAMPLE):
     for t, ok, n, d, test, real in cands:
         if n >= n_needed:
             p = (ok + 0.5) / (n + 1)
+            adj = (_CTX.get("adj") or {}).get(t, 0.0)
+            p = max(0.01, min(0.97, p + adj))
             rok, rn, last2 = _recent(test)
-            good.append({"t": t, "ok": ok, "n": n, "along": d, "p": p, "rok": rok, "rn": rn, "last2": last2,
+            good.append({"t": t, "ok": ok, "n": n, "along": d, "p": p, "adj": adj, "rok": rok, "rn": rn, "last2": last2,
                          "test": test, "real": real, "o": real or 1 / p})
     form = lambda c, x: c["rn"] and c["rok"] / c["rn"] >= x
     safe_c = [c for c in good if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and c["along"] and form(c, 0.7)
@@ -105,7 +150,7 @@ def _real(market, line=None, side=None, period="fulltime"):
     return price_for(_CTX.get("prices"), market, line, side, period)
 
 
-def _totals(hh, ah, hid, aid, value_of, lines, proj, noun, market=None, period="fulltime", h2h=None):
+def _totals(hh, ah, hid, aid, value_of, lines, proj, noun, market=None, period="fulltime", h2h=None, kind=None):
     """h2h = (⌀ ve vzájemných zápasech, počet): „pod“ nad průměrem vzájemných zápasů se nenabízí
     (20. 12. 2026 Getafe–Levante pod 6,5 karet, vzájemné ⌀ 7,2 → padlo 7)."""
     cands = []
@@ -121,6 +166,11 @@ def _totals(hh, ah, hid, aid, value_of, lines, proj, noun, market=None, period="
         ok, n = _rate(hh, ah, hid, aid, under)
         cands.append((f"Pod {_line(L)} {noun}", ok, n, proj is not None and proj < L, under,
                       _real(market, L, "under", period) if market else None))
+    if kind:
+        fav = _CTX.get("fav")
+        adj = _CTX.setdefault("adj", {})
+        for c in cands:
+            adj[c[0]] = _situ_delta(kind, c[0], fav)
     return cands
 
 
@@ -153,6 +203,8 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
     H, A = m["home"], m["away"]
     R, WHY = [], []
     _CTX.update(hh=hh, ah=ah, hid=hid, aid=aid, prices=(odds or {}).get("prices"), book=(odds or {}).get("book"))
+    _CTX["adj"] = {}
+    _CTX["fav"] = _fav_strength(_CTX.get("prices"))
 
     def h2h_note(key, noun):
         avg, k = _h2h_total(h2h_rows, key)
@@ -182,6 +234,10 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
                 why += f" {_CTX.get('book')} vypisuje {_odds(1 / c['real'])}, výhoda {edge:+.0f} %."
                 if block == "Karty":
                     why += " Pozor: sázkovka počítá všechny karty (i červené), statistika jen žluté."
+            if c.get("adj"):
+                fav = _CTX.get("fav") or 0
+                sit = f"silný favorit ({fav:.0%})" if fav >= FAV_STRONG else f"vyrovnaný zápas (favorit {fav:.0%})"
+                why += f" Situace: {sit} → šance upravena o {c['adj'] * 100:+.0f} b. podle zpětného testu."
             fails = _fails(test)
             if fails:
                 why += " Nevyšel v: " + ", ".join(fails[:4]) + ("…" if len(fails) > 4 else "") + "."
@@ -226,7 +282,7 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
            f"{A} venku kope {fmt(ap.get('corners_for_away'))} a povoluje {fmt(ap.get('corners_against_away'))}."
            + proj_note(pc, "rohů") + h2h_note("corners", "rohů"))
     tips("Rohy", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "corners"),
-                        [6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5], None if None in ec else sum(ec), "rohů", "totals-corners")))
+                        [6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5], None if None in ec else sum(ec), "rohů", "totals-corners", kind="rohy")))
 
     # STŘELY NA BRANKU
     proj_s = None
@@ -251,7 +307,7 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
            + proj_note(proj_y, "žlutých karet") + h2h_note("yellow", "žlutých"))
     tips("Karty", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "yellow"),
                         [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], proj_y, "žlutých karet", "totals-bookings",
-                        h2h=_h2h_total(h2h_rows, "yellow"))))
+                        h2h=_h2h_total(h2h_rows, "yellow"), kind="karty")))
 
     # FAULY
     ef = exp.get("fouls") or (None, None)
@@ -263,7 +319,7 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
            f"{A} fauluje {fmt(ap.get('fouls'))} a na něm {fmt(ap.get('fouls_drawn'))}."
            + proj_note(pf, "faulů") + h2h_note("fouls", "faulů"))
     tips("Fauly", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "fouls"),
-                        [17.5, 19.5, 21.5, 23.5, 25.5, 27.5, 29.5], None if None in ef else sum(ef), "faulů")))
+                        [17.5, 19.5, 21.5, 23.5, 25.5, 27.5, 29.5], None if None in ef else sum(ef), "faulů", kind="fauly")))
 
     # POLOČAS
     sec("POLOČAS")
