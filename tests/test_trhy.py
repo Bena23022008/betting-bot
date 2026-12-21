@@ -62,3 +62,12 @@ class Calib(unittest.TestCase):
         self.assertEqual(trhy.calibrate(0.82, "c"), 0.82)
         trhy._CALIB = {"f": {"0.80": {"n": 999, "p": 0.8, "real": 0.99}}}
         self.assertAlmostEqual(trhy.calibrate(0.82, "f"), 0.88)  # max +6 b.
+
+
+class Joint(unittest.TestCase):
+    def test_joint_vs_product(self):
+        keys = [["res", "2"], ["c", "a", "nad", 2.5]]
+        j, prod, n = trhy.joint(HIST, "Rio Ave", "Benfica", keys)
+        self.assertTrue(0 <= j <= 1 and 0 <= prod <= 1)
+        self.assertGreater(n, 0)
+        self.assertEqual(trhy.joint(HIST, "X", "Y", keys), (None, None, 0))

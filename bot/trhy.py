@@ -133,6 +133,35 @@ def compute(hist, home, away):
     return out
 
 
+def joint(hist, home, away, keys):
+    """Šance, že vyjdou VŠECHNY nohy builderu naráz (keys = klíče z compute), z reálných zápasů.
+
+    Nohy jednoho zápasu spolu souvisí (Benfica dominuje → víc rohů i střel), součin šancí to neví.
+    Domácí zápasy domácích a venkovní zápasy hostů: u hostů se pohled otočí (soupeř = domácí strana).
+    Vrací (společná šance, součin jednotlivých šancí, počet zápasů)."""
+    sets = [(_view(hist, home, None), False), (_view(hist, home, True), False),
+            (_view(hist, away, None), True), (_view(hist, away, False), True)]
+    flip = lambda x: {k: (v[1], v[0]) for k, v in x.items()}
+    rates, n = [], 0
+    for rows, sw in sets:
+        if not rows:
+            continue
+        rows = [flip(x) if sw else x for x in rows]
+        rates.append(sum(1 for x in rows if all(outcome(k, x) for k in keys)) / len(rows))
+        n += len(rows)
+    if not rates:
+        return None, None, 0
+    single = 1.0
+    for k in keys:
+        rs = []
+        for rows, sw in sets:
+            if rows:
+                rows = [flip(x) if sw else x for x in rows]
+                rs.append(sum(1 for x in rows if outcome(k, x)) / len(rows))
+        single *= sum(rs) / len(rs)
+    return sum(rates) / len(rates), single, n
+
+
 def find_team(name, hist):
     """Jméno z tipů (např. „SL Benfica“) → jméno ve football-data.co.uk („Benfica“)."""
     from .names import full_name, match_team
