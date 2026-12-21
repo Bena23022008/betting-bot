@@ -91,7 +91,9 @@
    "side": "under",
    "odds": 1.22,
    "p": 0.87,
-   "why": "Porto ⌀ 1,6 žluté"
+   "why": "Porto ⌀ 1,6 žluté",
+   "live": 5,
+   "live_min": 62
   },
   "L5": {
    "match": "Famalicao – FC Porto",
@@ -123,12 +125,21 @@
    "side": "over",
    "odds": 1.07,
    "p": 0.84,
-   "why": "Veiga, Pepê, Omorodion, Sainz v základu"
+   "why": "Veiga, Pepê, Omorodion, Sainz v základu",
+   "live": 7,
+   "live_min": 62,
+   "result": "win",
+   "actual": 7,
+   "result_src": "živě"
   }
  },
  "log": [
   "20:33 builder Athletic – Betis; Trabzonspor, Benfica, Chelsea nesázet",
-  "21:15 builder Famalicão – Porto"
+  "21:15 builder Famalicão – Porto",
+  {
+   "t": "23:11",
+   "text": "✅ FC Porto více než 2,5 střely na bránu – už vyšlo (7, Famalicao – FC Porto, 62. min)"
+  }
  ],
  "match_ids": {
   "Athletic Club – Real Betis": {
@@ -152,6 +163,21 @@
     "t_3cfbYN": "home",
     "t_0dVrhE": "away"
    }
+  }
+ },
+ "live_matches": {
+  "Famalicao – FC Porto": {
+   "score": "3:3",
+   "minute": "62'",
+   "corners": [
+    0,
+    8
+   ],
+   "cards": [
+    1,
+    4
+   ],
+   "at": "2026-12-21T22:11:09+00:00"
   }
  }
 }
