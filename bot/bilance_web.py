@@ -56,6 +56,25 @@ def calib_table(days):
     return out
 
 
+P_BUCKETS = ((0.0, 0.80, "pod 80 %"), (0.80, 0.85, "80–85 %"), (0.85, 0.90, "85–90 %"), (0.90, 1.01, "90 % a víc"))
+
+
+def p_buckets(days):
+    """Přesnost podle čekané šance: vychází noha s 90 % opravdu častěji než s 80 %? (kalibrace odhadu)"""
+    out = {name: {"n": 0, "hits": 0, "psum": 0.0} for _, _, name in P_BUCKETS}
+    for d in days:
+        for leg in d["legs"].values():
+            if leg.get("result") not in ("win", "loss") or not leg.get("p"):
+                continue
+            p = float(leg["p"])
+            name = next(n for lo, hi, n in P_BUCKETS if lo <= p < hi)
+            b = out[name]
+            b["n"] += 1
+            b["hits"] += leg["result"] == "win"
+            b["psum"] += p
+    return out
+
+
 def summary(days):
     by_league, by_name, curve = defaultdict(lambda: [0, 0]), defaultdict(lambda: [0, 0, 0.0]), []
     total_stake = total_ret = 0.0
@@ -143,6 +162,9 @@ def render(days, summ, cal, budget_txt=""):
         f"<tr><td>{e(c)}</td><td>{v['hits']}/{v['n']}</td><td>{_pct(v['hits'], v['n'])}</td><td>{100 * v['mean_p']:.0f} %</td>"
         f"<td>{v['factor']:.2f}</td><td>{e(v['flag'])}</td></tr>"
         for c, v in sorted(cal.items(), key=lambda kv: (-kv[1]["n"], kv[0])))
+    rows_pb = "".join(f"<tr><td>{e(k)}</td><td>{v['hits']}/{v['n']}</td><td>{_pct(v['hits'], v['n'])}</td>"
+                      f"<td>{100 * v['psum'] / v['n']:.0f} %</td></tr>"
+                      for k, v in p_buckets(days).items() if v["n"])
     rows_lg = "".join(f"<tr><td>{e(k)}</td><td>{v['hits']}/{v['n']}</td><td>{_pct(v['hits'], v['n'])}</td></tr>"
                       for k, v in sorted(summ["by_league"].items(), key=lambda kv: -kv[1]["n"]))
     rows_t = "".join(f"<tr><td>{e(k)}</td><td>{v['wins']}/{v['n']}</td><td>{v['profit']:+.0f} Kč</td></tr>"
@@ -215,6 +237,8 @@ details{{background:#0e141b;border:1px solid #1a2430;border-radius:10px;margin:6
 <h2>Podle druhu tiketu</h2><table><tr><th>Tiket</th><th>Vyšlo</th><th>Zisk</th></tr>{rows_t}</table>
 <h2>Podle typu sázky</h2><p class=muted>„Oprava“ = jak bot sám upraví šanci u dalších tipů tohoto typu (1,00 = beze změny).</p>
 <table><tr><th>Typ</th><th>Vyšlo</th><th>Úspěšnost</th><th>Čekali jsme</th><th>Oprava</th><th></th></tr>{rows_cat}</table>
+<h2>Podle čekané šance</h2><p class=muted>Sedí odhad? Když nohy s vyšší šancí nevycházejí častěji, model přestřeluje.</p>
+<table><tr><th>Čekaná šance</th><th>Vyšlo</th><th>Úspěšnost</th><th>Čekali jsme</th></tr>{rows_pb}</table>
 <h2>Podle ligy</h2><table><tr><th>Liga</th><th>Vyšlo</th><th>Úspěšnost</th></tr>{rows_lg}</table>
 <h2>Tikety po dnech</h2>{''.join(days_html)}
 <p class=muted>Zisk počítá skutečné vklady a skutečně vyplacené/vybrané částky (💰 = předčasně vybráno). Kde výplatu neznáme, počítá se součin kurzů. Žádná záruka.</p>
