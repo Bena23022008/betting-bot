@@ -14,7 +14,7 @@ on:
       mode:
         description: "Co spustit"
         type: choice
-        options: [vyhodnoceni, sestavy, kurzy, tyden, live]
+        options: [vyhodnoceni, sestavy, kurzy, tyden, live, rozbor]
         default: vyhodnoceni
       day:
         description: "Den (YYYY-MM-DD), prázdné = dnešek (ráno včerejšek)"
@@ -61,7 +61,7 @@ jobs:
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"; echo "day=$day" >> "$GITHUB_OUTPUT"
           git fetch -q --depth 1 origin data
-          if git cat-file -e "FETCH_HEAD:data/$day/tikety.json" 2>/dev/null || [ "$mode" = vyhodnoceni ] || [ "$mode" = tyden ] || { [ "$mode" = live ] && git cat-file -e "FETCH_HEAD:data/$day/tips.json" 2>/dev/null; }; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; echo "Žádné tikety na $day"; fi
+          if git cat-file -e "FETCH_HEAD:data/$day/tikety.json" 2>/dev/null || [ "$mode" = vyhodnoceni ] || [ "$mode" = tyden ] || [ "$mode" = rozbor ] || { [ "$mode" = live ] && git cat-file -e "FETCH_HEAD:data/$day/tips.json" 2>/dev/null; }; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; echo "Žádné tikety na $day"; fi
           echo "režim $mode, den $day"
       - name: Větev data
         if: steps.m.outputs.go == 'yes'
