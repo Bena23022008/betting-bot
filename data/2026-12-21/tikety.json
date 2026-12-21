@@ -13,6 +13,19 @@
     "L2",
     "L3"
    ]
+  },
+  {
+   "id": "T2",
+   "name": "Bet builder Famalicão – Porto (21:30)",
+   "wave": "21:30",
+   "stake": 100,
+   "placed": null,
+   "odds": 1.42,
+   "legs": [
+    "L4",
+    "L5",
+    "L6"
+   ]
   }
  ],
  "legs": {
@@ -63,9 +76,58 @@
    "odds": 1.13,
    "p": 0.84,
    "why": "Betis venku 2+ góly 4/8"
+  },
+  "L4": {
+   "match": "Famalicao – FC Porto",
+   "home": "Famalicao",
+   "away": "FC Porto",
+   "league": "Primeira Liga",
+   "kickoff": "2026-12-21T20:45:00Z",
+   "book": "Betano",
+   "overeno": "21:15",
+   "market": "total_cards",
+   "team": null,
+   "line": 6.5,
+   "side": "under",
+   "odds": 1.22,
+   "p": 0.87,
+   "why": "Porto ⌀ 1,6 žluté"
+  },
+  "L5": {
+   "match": "Famalicao – FC Porto",
+   "home": "Famalicao",
+   "away": "FC Porto",
+   "league": "Primeira Liga",
+   "kickoff": "2026-12-21T20:45:00Z",
+   "book": "Betano",
+   "overeno": "21:15",
+   "market": "team_goal_diff",
+   "team": "FC Porto",
+   "line": -0.5,
+   "side": "over",
+   "odds": 1.09,
+   "p": 0.86,
+   "why": "neprohra Porta, nejsilnější sestava (A Bola)"
+  },
+  "L6": {
+   "match": "Famalicao – FC Porto",
+   "home": "Famalicao",
+   "away": "FC Porto",
+   "league": "Primeira Liga",
+   "kickoff": "2026-12-21T20:45:00Z",
+   "book": "Betano",
+   "overeno": "21:15",
+   "market": "team_sot",
+   "team": "FC Porto",
+   "line": 2.5,
+   "side": "over",
+   "odds": 1.07,
+   "p": 0.84,
+   "why": "Veiga, Pepê, Omorodion, Sainz v základu"
   }
  },
  "log": [
-  "20:33 builder Athletic – Betis; Trabzonspor, Benfica, Chelsea nesázet"
+  "20:33 builder Athletic – Betis; Trabzonspor, Benfica, Chelsea nesázet",
+  "21:15 builder Famalicão – Porto"
  ]
 }
