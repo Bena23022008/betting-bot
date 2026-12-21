@@ -22,7 +22,7 @@ if(!t)return; if(base===null){base=t;return} if(t!==base){sessionStorage.setItem
 var y=sessionStorage.getItem('sy'); if(y!==null){sessionStorage.removeItem('sy');addEventListener('load',function(){scrollTo(0,+y)})}
 chk(); setInterval(chk,10000); document.addEventListener('visibilitychange',chk);
 })();</script><main>
-<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno 21. 12. 00:48 <span id=age data-t='2026-12-21T00:48:24.395664+01:00'></span> · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každé 3 minuty. Žádná záruka.</p><p id=livestatus class=live></p></div>
+<div class="hero"><h1>Dnešní tikety</h1><p class=muted>Aktualizováno 21. 12. 01:22 <span id=age data-t='2026-12-21T01:22:27.818450+01:00'></span> · stránka se sama obnovuje · během zápasů se stav nohou mění zhruba každé 3 minuty. Žádná záruka.</p><p id=livestatus class=live></p></div>
 <script>(function(){var a=document.getElementById('age');function u(){var m=Math.round((Date.now()-Date.parse(a.dataset.t))/60000);a.textContent=m<1?'(právě teď)':'(před '+m+' min)';a.style.color=m>20?'#ff8a8f':''}u();setInterval(u,30000)})();</script>
 <p class=muted>Na dnešek zatím žádné tikety.</p>
 <p class=muted>✅ vyšlo · ❌ nevyšlo · ⏳ čeká (žlutě průběžný stav) · 🔁 výměna podle oficiální sestavy · 🚫 vyřazeno. Rohy se doplňují večer.</p>
