@@ -82,6 +82,21 @@ def _analyzy(items):
     return "<h3>🧠 Výtažky z analýz</h3><ul>" + "".join(rows) + "</ul>"
 
 
+def _trhy(items):
+    """Uživatel 21. 12.: procenta ke každé sázce, co jde vsadit (data/<den>/rozbor.json „trhy“)."""
+    e = html.escape
+    if not items:
+        return ""
+    rows = []
+    for t in sorted(items, key=lambda t: -(t.get("p") or 0)):
+        p = t.get("p")
+        pct = f"{p * 100:.0f} %" if isinstance(p, (int, float)) else "–"
+        cls = "ok" if isinstance(p, (int, float)) and p >= 0.8 else ("muted" if isinstance(p, (int, float)) and p < 0.6 else "")
+        rows.append(f"<tr><td><b>{e(str(t.get('sazka') or ''))}</b></td><td class='{cls}'>{pct}</td><td><small>{e(str(t.get('detail') or ''))}</small></td></tr>")
+    return ("<h3>📈 Všechny trhy – procenta</h3><table class=tab><thead><tr><th>Sázka</th><th>Šance</th><th>Z čeho</th></tr></thead><tbody>"
+            + "".join(rows) + "</tbody></table>")
+
+
 def _tips_table(m):
     e = html.escape
     tips = m.get("tips") or []
@@ -155,6 +170,7 @@ def _match_html(m, r):
 {f"<p class=zaver>📋 {e(str(zaver))}</p>" if zaver else "<p class=muted>Rešerše (sestavy, X, weby) se doplní před výkopem.</p>"}
 {bhtml}
 <h3>🎯 Kandidáti sázek</h3>{_tips_table(m)}
+{_trhy(r.get("trhy"))}
 {_list("📰 Zprávy (sestavy, zranění, nemoci)", r.get("zpravy"))}
 {_analyzy(r.get("analyzy"))}
 {_list("✅ Shody (potvrzení)", r.get("shody"), "good")}
