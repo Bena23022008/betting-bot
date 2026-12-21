@@ -19,6 +19,24 @@ CALIB_PATH = "cache/calib_trhy.json"  # z backtest_trhy (větev data/backtest), 
 CALIB_MIN_N = 300
 _CALIB = None
 
+# Hranice, které Betano u zápasu opravdu nabízí (přečteno ručně 21. 12. na Trabzonspor – Kocaelispor,
+# záložka „Vše“): (trh, kdo) → (strany, nejnižší, nejvyšší hranice). Fauly Betano nenabízí.
+# Karty u Betana = všechny karty (i červené), u nás žluté → hranice bereme stejně, šance je mírně nadsazená.
+BETANO = {("c", "t"): (("nad", "pod"), 6.5, 12.5), ("c", "h"): (("nad",), 1.5, 6.5), ("c", "a"): (("nad",), 1.5, 6.5),
+          ("y", "t"): (("nad", "pod"), 2.5, 6.5),
+          ("sot", "h"): (("nad", "pod"), 1.5, 6.5), ("sot", "a"): (("nad", "pod"), 1.5, 6.5), ("sot", "t"): (("nad", "pod"), 5.5, 11.5),
+          ("g", "t"): (("nad", "pod"), 0.5, 4.5), ("g", "h"): (("nad", "pod"), 0.5, 2.5), ("g", "a"): (("nad", "pod"), 0.5, 2.5)}
+
+
+def on_betano(key):
+    """Je sázka (klíč z compute) mezi trhy, které Betano nabízí? Výsledky a BTTS ano vždy."""
+    if not key:
+        return False
+    if key[0] == "res":
+        return True
+    b = BETANO.get((key[0], key[1]))
+    return bool(b) and key[2] in b[0] and b[1] <= key[3] <= b[2]
+
 
 def _calib():
     global _CALIB
@@ -105,9 +123,9 @@ def compute(hist, home, away):
                     cands.append((ln, p, pm, em))
             picked = {min(cands, key=lambda c: abs(c[1] - t))[0] for t in (0.85, 0.70)} if cands else set()
             for ln, p, pm, em in cands:
-                if ln in picked:
+                if ln in picked or (p >= 0.75 and on_betano([*(key or []), side, ln])):
                     out.append({"sazka": f"{label} {'více' if side == 'nad' else 'méně'} než {ln:g}".replace(".", ","),
-                                "p": round(p, 3), "key": [*(key or []), side, ln],
+                                "p": round(p, 3), "key": [*(key or []), side, ln], "betano": on_betano([*(key or []), side, ln]),
                                 "detail": f"model {pm * 100:.0f} % · {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
                                           f"{away} vš {em[2][0]}/{em[2][1]}, venku {em[3][0]}/{em[3][1]} · čekáme ⌀ {lam:.1f}"})
 
@@ -120,7 +138,7 @@ def compute(hist, home, away):
         em = [(sum(1 for x in s if f(x)), len(s)) for s, f in ((Hall, fh), (Hh, fh), (Aall, fa), (Aa, fa))]
         # zpětný test 21. 12. (backtest_trhy.md): výsledky jen ze zápasů přestřelují o 5–8 b. → −6 b.
         p = max(0.0, sum(a for a, _ in em) / sum(b for _, b in em) - RES_PEN)
-        out.append({"sazka": label, "p": round(p, 3), "key": ["res", key],
+        out.append({"sazka": label, "p": round(p, 3), "key": ["res", key], "betano": True,
                     "detail": f"jen ze zápasů, −6 b. dle zpětného testu: {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
                               f"{away} vš {em[2][0]}/{em[2][1]}, venku {em[3][0]}/{em[3][1]}"})
 
@@ -171,7 +189,8 @@ def suggest(hist, home, away, items, min_p=0.80, max_legs=5):
     Nohu přidá jen když společná šance všech nohou (joint) zůstane ≥ JOINT_MIN.
     Vrací {"legs": [sazka…], "joint", "soucin", "n"} nebo None, když nejsou aspoň 3 nohy."""
     legs, fams = [], set()
-    for t in sorted((t for t in items if t.get("p", 0) >= min_p and t.get("key")), key=lambda t: -t["p"]):
+    # jen sázky, které Betano nabízí (21. 12.: Kocaelispor „pod 7,5 SnB“ v nabídce nebyla)
+    for t in sorted((t for t in items if t.get("p", 0) >= min_p and on_betano(t.get("key"))), key=lambda t: -t["p"]):
         fam = tuple(t["key"][:2])
         if fam in fams:
             continue

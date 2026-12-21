@@ -44,6 +44,19 @@ class Trhy(unittest.TestCase):
         self.assertIn("Návrh builderu", rozbor_web._navrh(b))
         self.assertEqual(rozbor_web._navrh(None), "")
 
+    def test_on_betano(self):
+        self.assertTrue(trhy.on_betano(["y", "t", "pod", 5.5]))
+        self.assertTrue(trhy.on_betano(["res", "1x"]))
+        self.assertFalse(trhy.on_betano(["f", "h", "nad", 8.5]))
+        self.assertFalse(trhy.on_betano(["c", "a", "pod", 6.5]))
+        self.assertFalse(trhy.on_betano(["sot", "a", "pod", 7.5]))
+        out = trhy.compute(HIST, "Rio Ave", "Benfica")
+        b = trhy.suggest(HIST, "Rio Ave", "Benfica", out)
+        if b:
+            leg_keys = [t["key"] for t in out if t["sazka"] in b["legs"]]
+            self.assertTrue(all(trhy.on_betano(k) for k in leg_keys))
+        self.assertIn("Betano", rozbor_web._trhy(out))
+
 
 if __name__ == "__main__":
     unittest.main()
