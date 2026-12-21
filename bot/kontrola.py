@@ -118,6 +118,23 @@ def check(d):
                 warns.append(f"Tiket {name}: zadaný kurz {t['odds']} je {r:.0%} součinu noh ({prod:.2f}) – překlep, nebo se kurzy hodně pohnuly?")
         if t.get("stake") is not None and float(t["stake"]) <= 0:
             errs.append(f"Tiket {name}: vklad musí být kladný.")
+    # od 21. 12. 12:06 (uživatel): sázíme po zápasech – 1 bet builder = 1 zápas, 3–5 noh ≥ 80 %, 100 Kč
+    for t in d["tickets"]:
+        if not t.get("wave"):
+            continue
+        nm = t.get("name") or t.get("id")
+        zap = {(legs.get(i) or {}).get("match") for i in t.get("legs") or []} - {None}
+        if len(zap) > 1:
+            warns.append(f"Builder {nm}: nohy z {len(zap)} zápasů – od 21. 12. jeden builder = jeden zápas.")
+        n = len(t.get("legs") or [])
+        if n and not 3 <= n <= 5:
+            warns.append(f"Builder {nm}: {n} noh – má mít 3–5.")
+        if (t.get("stake") or 100) != 100:
+            warns.append(f"Builder {nm}: vklad {t.get('stake')} Kč – pravidlo je 100 Kč.")
+        for i in t.get("legs") or []:
+            p = (legs.get(i) or {}).get("p")
+            if isinstance(p, (int, float)) and p < 0.8:
+                warns.append(f"Builder {nm}: noha {i} má jen {p * 100:.0f} % – do builderu jen ≥ 80 %.")
     # od 21. 12. tikety 3 / 5 / 8 noh (karta uživatele): delší tiket = víc šancí, že padne
     want = {"Jistotka": 3, "Střední": 5, "Větší": 8}
     for t in d["tickets"]:
@@ -149,7 +166,7 @@ def check(d):
             m = (legs.get(i) or {}).get("match")
             per[m] = per.get(m, 0) + 1
         for m, n in per.items():
-            if m and n > 3:
+            if m and n > 3 and len(per) > 1:  # builder na jeden zápas (od 21. 12.) má nohy jen z něj
                 warns.append(f"Tiket {t.get('name') or t.get('id')}: {n} nohou ze zápasu {m} – jeden špatný zápas shodí celý tiket.")
     now = datetime.now(timezone.utc)
     for key, m in (d.get("live_matches") or {}).items():
