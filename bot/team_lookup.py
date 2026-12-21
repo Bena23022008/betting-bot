@@ -48,6 +48,11 @@ def main():
             print(f"  {lab} ({len(sub)}): rohy vlastní {avg(cf):.1f} >2.5 {_rate(cf,2.5)} >3.5 {_rate(cf,3.5)} >4.5 {_rate(cf,4.5)} | soupeř {avg(ca):.1f} | celkem {avg(ct):.1f} >8.5 {_rate(ct,8.5)} | žluté celkem >1.5 {_rate(yt,1.5)} >2.5 {_rate(yt,2.5)}")
             print(f"    vlastní rohy po zápasech: {'-'.join(str(int(x)) for x in cf if x is not None)} | celkem: {'-'.join(str(int(x)) for x in ct if x is not None)}")
         print(f"  střely na bránu: vlastní {avg(s_for):.1f}, soupeř {avg(s_ag):.1f} | vlastní >3.5 {_rate(s_for,3.5)} >4.5 {_rate(s_for,4.5)} >5.5 {_rate(s_for,5.5)}")
+        # uživatel 21. 12.: procenta ke každé sázce → vypiš každý zápas, ať jde spočítat jakákoli hranice
+        st = lambda m, k: "-" if m["stats"][m["home_id"]].get(k) is None else f"{int(m['stats'][m['home_id']][k])}:{int(m['stats'][m['away_id']][k])}"
+        for m in rows[-25:]:
+            print(f"    {m['date'][:10]} {m['home']} {int(m['home_score'])}:{int(m['away_score'])} {m['away']}"
+                  f" | SnB {st(m, 'sot')} | rohy {st(m, 'corners')} | žluté {st(m, 'yellow')} | fauly {st(m, 'fouls')}")
 
 
 if __name__ == "__main__":
