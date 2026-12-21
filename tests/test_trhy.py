@@ -49,3 +49,16 @@ class Backtest(unittest.TestCase):
         md, calib = backtest_trhy.report(stats)
         self.assertIn("Všechny trhy", md)
         self.assertTrue(any(k[0] == "vše" for k in stats))
+
+
+class Calib(unittest.TestCase):
+    def tearDown(self):
+        trhy._CALIB = None
+
+    def test_calibrate_shifts_only_big_buckets(self):
+        trhy._CALIB = {"f": {"0.80": {"n": 1968, "p": 0.836, "real": 0.894}, "0.85": {"n": 10, "p": 0.86, "real": 0.5}}}
+        self.assertAlmostEqual(trhy.calibrate(0.82, "f"), 0.82 + 0.058, places=3)
+        self.assertEqual(trhy.calibrate(0.87, "f"), 0.87)  # malý koš → beze změny
+        self.assertEqual(trhy.calibrate(0.82, "c"), 0.82)
+        trhy._CALIB = {"f": {"0.80": {"n": 999, "p": 0.8, "real": 0.99}}}
+        self.assertAlmostEqual(trhy.calibrate(0.82, "f"), 0.88)  # max +6 b.

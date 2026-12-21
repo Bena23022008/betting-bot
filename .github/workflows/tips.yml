@@ -56,7 +56,7 @@ jobs:
         run: |
           mkdir -p cache
           if git fetch -q --depth 1 origin data; then
-            for f in calib_fotbal.json calib_nhl.json; do git show "FETCH_HEAD:data/backtest/$f" > "cache/$f" 2>/dev/null || rm -f "cache/$f"; done
+            for f in calib_fotbal.json calib_nhl.json calib_trhy.json; do git show "FETCH_HEAD:data/backtest/$f" > "cache/$f" 2>/dev/null || rm -f "cache/$f"; done
             git show "FETCH_HEAD:data/calib_legs.json" > cache/calib_legs.json 2>/dev/null || rm -f cache/calib_legs.json
           fi
           ls cache/calib_* 2>/dev/null || true
