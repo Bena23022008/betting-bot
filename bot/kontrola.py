@@ -15,7 +15,8 @@ from datetime import datetime, timezone
 from .tickets import load
 
 MARKETS = {"player_sot", "player_shots", "player_goal", "player_fouls", "team_sot", "team_corners", "team_cards",
-           "total_corners", "total_cards", "total_goals", "total_fouls"}
+           "total_corners", "total_cards", "total_goals", "total_fouls",
+           "team_goals", "team_goal_diff"}  # 21. 12.: Betis pod 2,5 gólu; neprohra = rozdíl gólů > −0,5
 
 
 def _ko(leg):
