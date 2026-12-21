@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rozbory zápasů</title><style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#06090d;color:#e8edf3}
+main{max-width:900px;margin:auto;padding:28px 20px} a{color:#3b9bff} .muted,small{color:#7d8a99}
+.hero{text-align:center;margin:30px 0 20px} .hero h1{font-size:44px;letter-spacing:2px;margin:0;font-weight:900;text-transform:uppercase}
+@media(max-width:600px){.hero h1{font-size:30px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 20px} .chipm{background:#0e141b;border:1px solid #1f2b38;border-radius:999px;padding:7px 14px;text-decoration:none;color:#c9d4df;font-weight:600}
+.chipm:hover{border-color:#3b9bff} section.t{background:#0e141b;border:1px solid #1a2430;border-radius:18px;margin:16px 0;padding:14px 18px;scroll-margin-top:70px}
+section.t:target{border-color:#3b9bff} section.t header{font-size:19px;line-height:1.6} h3{font-size:15px;color:#9fb0c3;margin:16px 0 6px}
+ul{padding-left:18px;margin:4px 0} li{padding:3px 0;line-height:1.5} ul.good li::marker{color:#22c55e} ul.warnl li::marker{color:#f5a524}
+.zaver{background:#111a24;border-radius:12px;padding:10px 14px;font-weight:600} .builder{background:#0f2a1c;border:1px solid #1f5c3a;border-radius:12px;padding:10px 14px;margin:10px 0}
+.tab{width:100%;border-collapse:collapse;font-size:14px} .tab th,.tab td{text-align:left;padding:6px 8px;border-bottom:1px solid #1a2430} .tab th{color:#8aa0b4;font-weight:600}
+.tab tr.sec td{color:#3b9bff;font-weight:800;padding-top:12px} td.ok{color:#7ee2a8;font-weight:700} details summary{cursor:pointer;color:#9fb0c3;margin-top:12px}
+</style></head><body><style>.topnav{position:sticky;top:0;z-index:50;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px;background:rgba(6,9,13,.92);backdrop-filter:blur(6px);border-bottom:1px solid #1a2430;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}.topnav a{color:#c9d4df;text-decoration:none;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;border:1px solid #1f2b38}.topnav a:hover{border-color:#3b9bff}.topnav a.on{background:#1f7fff;border-color:#1f7fff;color:#fff}</style><nav class="topnav"><a href="tikety.html" class="">🎫 Dnešní tikety</a><a href="bilance.html" class="">📊 Statistiky</a><a href="rozbor.html" class="on">🔎 Rozbory zápasů</a><a href="./" class="">⚽ Tipy</a></nav><script>(function(){
+var base=null,url=location.pathname;
+function chk(){if(document.hidden)return;
+fetch(url+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){
+if(!t)return; if(base===null){base=t;return} if(t!==base){sessionStorage.setItem('sy',scrollY);location.reload()}}).catch(function(){})}
+var y=sessionStorage.getItem('sy'); if(y!==null){sessionStorage.removeItem('sy');addEventListener('load',function(){scrollTo(0,+y)})}
+chk(); setInterval(chk,10000); document.addEventListener('visibilitychange',chk);
+})();</script><main>
+<div class="hero"><h1>Rozbory zápasů</h1><p class=muted>21. 12. · stránka 22:57 · rešerše 21. 12. 12:40 (před sestavami) · Bet builder se posílá 15 min před výkopem po sestavách. Žádná záruka.</p></div>
+<p class=muted id=nahoru>Na dnešek zatím žádné rozbory.</p>
+</main></body></html>
