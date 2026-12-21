@@ -33,6 +33,17 @@ class Trhy(unittest.TestCase):
         self.assertTrue(p["matches"][0]["trhy"])
         self.assertIn("Všechny trhy", rozbor_web._trhy(p["matches"][0]["trhy"]))
 
+    def test_suggest_builder_distinct_families(self):
+        out = trhy.compute(HIST, "Rio Ave", "Benfica")
+        b = trhy.suggest(HIST, "Rio Ave", "Benfica", out)
+        self.assertIsNotNone(b)
+        self.assertTrue(3 <= len(b["legs"]) <= 5)
+        self.assertGreaterEqual(b["joint"], trhy.JOINT_MIN)
+        keys = {tuple(t["key"][:2]) for t in out if t["sazka"] in b["legs"]}
+        self.assertEqual(len(keys), len(b["legs"]))
+        self.assertIn("Návrh builderu", rozbor_web._navrh(b))
+        self.assertEqual(rozbor_web._navrh(None), "")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -97,6 +97,17 @@ def _trhy(items):
             + "".join(rows) + "</tbody></table>")
 
 
+def _navrh(b):
+    """Návrh builderu z trhů (trhy.suggest) se společnou šancí ze skutečných zápasů."""
+    if not b or not b.get("legs"):
+        return ""
+    e = html.escape
+    return ("<div class=builder><b>🤖 Návrh builderu z čísel</b> · všechny nohy naráz vyšly v "
+            f"{b['joint'] * 100:.0f} % zápasů (n={b.get('n')}, součin {b.get('soucin', 0) * 100:.0f} %)<ul>"
+            + "".join(f"<li>{e(str(x))}</li>" for x in b["legs"])
+            + "</ul><span class=muted>Jen čísla – před sázkou ještě sestavy, X a nabídka Betana.</span></div>")
+
+
 def _tips_table(m):
     e = html.escape
     tips = m.get("tips") or []
@@ -171,6 +182,7 @@ def _match_html(m, r):
 {bhtml}
 <h3>🎯 Kandidáti sázek</h3>{_tips_table(m)}
 {_trhy(r.get("trhy") or m.get("trhy"))}
+{_navrh(m.get("trhy_builder"))}
 {_list("📰 Zprávy (sestavy, zranění, nemoci)", r.get("zpravy"))}
 {_analyzy(r.get("analyzy"))}
 {_list("✅ Shody (potvrzení)", r.get("shody"), "good")}
