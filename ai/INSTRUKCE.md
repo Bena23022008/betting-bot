@@ -292,6 +292,10 @@ Uživatel: „Už nikdy mi neposílej tikety, pokud jsi neudělal všechno… s�
 2. **15 min před výkopem** (úlohy „Bet builder 15 min před výkopem“, :13/:28/:43/:58): znovu oficiální sestavy (2 zdroje) a znovu X (nové zprávy), pak **1 bet builder na 1 zápas**: 3–5 noh, každá ≥ 80 %, jen trhy Betana, vklad 100 Kč. Žádné tikety přes víc zápasů. Když nejsou 3 nohy ≥ 80 %, napiš „nesázet“.
 3. V tikety.json builder = tiket s `"wave": "HH:MM"`, nohy jen z jednoho zápasu (`bot/kontrola.py` hlídá zápasy, počet noh, vklad a nohy < 80 %).
 4. Poučení 21. 12. (Trabzonspor): výsledková noha (výhra/neprohra) jen když favoritovi nechybí hlavní střelec a neprohrál 2 poslední zápasy; jinak ji vyhoď, i když model dává 80 %+.
+5. **Čtení Betana (poučení 21. 12., Benfica):** u každého trhu klikni na **„ZOBRAZIT VŠE“** – bez toho Betano ukáže jen 3 hranice kolem středu (Benfica jen 6,5–8,5 SnB), celý žebříček je např. karty 1,5–9,5, SnB týmu 1,5–7,5. Bez rozbalení nikdy nepiš „Betano to nenabízí“.
+6. **Oficiální sestavy:** Betano záložka „Sestavy“ s nápisem „OZNÁMENÉ SESTAVY“ = zdroj č. 1, druhý zdroj X (klub/novinář, „ilk 11“, „onze“, „alineación confirmada“). Ranní zprávy o absenci vždy přepiš sestavou (21. 12. Salah „chyběl“ ráno, ale hrál).
+7. U builderu napiš i **společnou šanci** (všechny nohy naráz): `python3 /mnt/project-files/analyzy/joint.py <repo> <log> "<domácí>" "<hosté>" <klíče>` nebo „Návrh builderu z čísel“ na rozbor.html. Tři nohy po 80–85 % dají jen ~55 %.
+8. Hned po zprávě pošli i push notifikaci (uživatel 21. 12.: „pošli push notifikaci“).
 
 ## Tikety 3 / 5 / 8 nohou, všechny nohy ≥ 80 % (od 21. 12. 2026, MÁ PŘEDNOST před vším starším o formátu tiketů)
 Uživatel 21. 12. (karta): „Kratší tikety 3 / 5 / 8“. Důvod: nohy trefujeme ~92 % (44/48, 13.–20. 12.), tikety shazoval počet noh (15 noh po 90 % ≈ 21 %). Nejlepší nohy do nejkratšího tiketu. Níže platí vše stejně, jen počty jsou 3 / 5 / 8 místo 5 / 10 / 15.
