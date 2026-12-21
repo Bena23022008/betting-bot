@@ -279,6 +279,10 @@ Když se uživatel zeptá, jestli je tip / noha / tiket blbost („a co tenhle t
 - Bot po potvrzené sestavě označí nohy `"overeno": "HH:MM"` (`bot/lineupcheck.py`) a web píše „✅ ověřeno po sestavě“ / „⏳ čeká na sestavu“. Tiket má štítek „✅ vše ověřeno – můžeš vsadit“, až jsou ověřené všechny nohy.
 - Do chatu piš uživateli, že vsadit má až po štítku ✅. Žádná záruka.
 
+## Změny strategie dělá Claude sám (uživatel 21. 12. 2026)
+Uživatel: „chci abys to dělal sám i ty velké změny“. Počet noh, trhy a hranice šancí smíš měnit bez ptaní, ale jen když to podloží zpětný test nebo bilance (hranice úspěchu daná předem). Každou změnu zapiš do Wordu (`zapis.py`) a napiš uživateli 1 větu. Vklad 100 Kč na tiket se nemění.
+Zpětný test 21. 12.: únava (≤ 3 dny od minulého zápasu týmu) −2 b. u hráčů (`props.TIRED_PEN`); brzké střídání v posl. 3 startech šanci nesnižuje; jistota hráče až od 12 startů a ≥ 70 % startů 75+ min.
+
 ## Tikety 3 / 5 / 8 nohou, všechny nohy ≥ 80 % (od 21. 12. 2026, MÁ PŘEDNOST před vším starším o formátu tiketů)
 Uživatel 21. 12. (karta): „Kratší tikety 3 / 5 / 8“. Důvod: nohy trefujeme ~92 % (44/48, 13.–20. 12.), tikety shazoval počet noh (15 noh po 90 % ≈ 21 %). Nejlepší nohy do nejkratšího tiketu. Níže platí vše stejně, jen počty jsou 3 / 5 / 8 místo 5 / 10 / 15.
 
