@@ -104,6 +104,72 @@ def _fav_strength(prices):
     return max(inv[:2]) / sum(inv)
 
 
+ML_MIN_P = 0.80      # uživatel 21. 12.: výhra / neprohra / bez remízy jen u jasného favorita, nohy ≥ 80 %
+ML_SAFETY = 0.02     # srážka z tržní šance (bez marže), trh u favoritů mírně přeceňuje
+
+
+def _ml_probs(prices):
+    """(domácí, remíza, hosté) bez marže z kurzu 1X2 na celý zápas + skutečné kurzy, nebo None."""
+    if not prices:
+        return None
+    got = {}
+    for (mt, per, hc, oc), pr in prices.items():
+        if mt != "1x2" or per not in ("fulltime", "ft", "regular", None) or not pr or pr <= 1:
+            continue
+        side = {"1": "h", "home": "h", "x": "x", "draw": "x", "2": "a", "away": "a"}.get(oc)
+        if side and side not in got:
+            got[side] = pr
+    if len(got) != 3:
+        return None
+    inv = {k: 1 / v for k, v in got.items()}
+    tot = sum(inv.values())
+    return {k: inv[k] / tot for k in inv}, got
+
+
+def result_tips(H, A, hist_h, hist_a, hid, aid, prices):
+    """Výhra favorita / neprohra / bez remízy (uživatel 21. 12.), jen když šance po srážce ≥ 80 %."""
+    r = _ml_probs(prices)
+    if not r:
+        return []
+    p, odds = r
+    out = []
+
+    def record(hist, tid):
+        res = []
+        for m in hist:
+            home = m["home_id"] == tid
+            gf, ga = (m["home_score"], m["away_score"]) if home else (m["away_score"], m["home_score"])
+            if gf is not None and ga is not None:
+                res.append((gf > ga, gf >= ga))
+        return res
+
+    for side, name, other, hist, tid in (("h", H, A, hist_h, hid), ("a", A, H, hist_a, aid)):
+        rec = record(hist, tid)
+        n = len(rec)
+        if n < 6:
+            continue
+        wins, unbeaten = sum(w for w, _ in rec), sum(u for _, u in rec)
+        w5 = sum(w for w, _ in rec[:5])
+        cands = [(f"Výhra {name}", p[side] - ML_SAFETY, odds[side], wins, True),
+                 (f"Neprohra {name}", p[side] + p["x"] - ML_SAFETY, None, unbeaten, False),
+                 (f"Bez remízy ({name} – {other})", 1 - p["x"] - ML_SAFETY, None, None, False)]
+        for tip, pp, real, ok, is_real in cands:
+            if pp < ML_MIN_P or (tip.startswith("Bez remízy") and side == "a"):
+                continue
+            # jen nejvyšší sázka z rodiny: výhru když drží, jinak neprohru / bez remízy
+            if out and tip.startswith(("Neprohra", "Bez remízy")) and any(o["tip"].startswith(("Výhra", "Neprohra")) for o in out):
+                continue
+            ok = ok if ok is not None else sum(1 for w, u in rec if w or not u)
+            out.append({"kind": "safe", "block": "Výsledek", "tip": tip, "p": round(pp, 3), "ok": ok, "n": n,
+                        "form": f"{w5}/{min(5, n)}", "odds": _odds(1 / real) if real else _odds(pp),
+                        "real": bool(real and is_real), "book": _CTX.get("book") if real else None,
+                        "price": real or 1 / pp,
+                        "why": f"Trh dává {name} šanci {p[side]:.0%} na výhru (remíza {p['x']:.0%}); "
+                               f"{name} vyhrál {wins}/{n}, neprohrál {unbeaten}/{n}, posl. 5: {w5} výher. "
+                               f"Šance po srážce {pp:.0%}."})
+    return out
+
+
 def _situ_delta(kind, text, fav):
     if fav is None or kind is None:
         return 0.0
@@ -335,6 +401,9 @@ def build(m, hp, ap, exp, h2h_rows, home_names, away_names, odds=None):
            + proj_note(pf, "faulů") + h2h_note("fouls", "faulů"))
     tips("Fauly", ctx, _pick(_totals(hh, ah, hid, aid, lambda m: _sum_stat(m, "fouls"),
                         [17.5, 19.5, 21.5, 23.5, 25.5, 27.5, 29.5], None if None in ef else sum(ef), "faulů", kind="fauly")))
+
+    # VÝSLEDEK (uživatel 21. 12.: moneyline / neprohra / bez remízy u jasných favoritů)
+    WHY.extend(result_tips(H, A, hh, ah, hid, aid, _CTX.get("prices")))
 
     # POLOČAS
     sec("POLOČAS")

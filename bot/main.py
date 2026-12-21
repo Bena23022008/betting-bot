@@ -174,7 +174,7 @@ def collect_af(key, now, tz):
     return upcoming, team_hist, analysed, warning, budget.used, budget.remaining
 
 
-TEAM_BLOCKS = ("Rohy", "Karty")
+TEAM_BLOCKS = ("Rohy", "Karty", "Výsledek")   # Výsledek = výhra / neprohra favorita (uživatel 21. 12.)
 
 
 def tips_from_reasons(reasons):
