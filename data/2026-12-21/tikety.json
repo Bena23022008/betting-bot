@@ -1,0 +1,71 @@
+{
+ "day": "2026-12-21",
+ "tickets": [
+  {
+   "id": "T1",
+   "name": "Bet builder Athletic – Betis (20:45)",
+   "wave": "20:45",
+   "stake": 100,
+   "placed": null,
+   "odds": 1.67,
+   "legs": [
+    "L1",
+    "L2",
+    "L3"
+   ]
+  }
+ ],
+ "legs": {
+  "L1": {
+   "match": "Athletic Club – Real Betis",
+   "home": "Athletic Club",
+   "away": "Real Betis",
+   "league": "LaLiga",
+   "kickoff": "2026-12-21T20:00:00Z",
+   "book": "Betano",
+   "overeno": "20:30",
+   "market": "total_cards",
+   "team": null,
+   "line": 6.5,
+   "side": "under",
+   "odds": 1.19,
+   "p": 0.85,
+   "why": "Betano celkem karet; žluté ⌀ obou + 3 tipy"
+  },
+  "L2": {
+   "match": "Athletic Club – Real Betis",
+   "home": "Athletic Club",
+   "away": "Real Betis",
+   "league": "LaLiga",
+   "kickoff": "2026-12-21T20:00:00Z",
+   "book": "Betano",
+   "overeno": "20:30",
+   "market": "team_sot",
+   "team": "Real Betis",
+   "line": 2.5,
+   "side": "over",
+   "odds": 1.24,
+   "p": 0.8,
+   "why": "Isco, Cucho, Abde v základu (Betano oznámené sestavy)"
+  },
+  "L3": {
+   "match": "Athletic Club – Real Betis",
+   "home": "Athletic Club",
+   "away": "Real Betis",
+   "league": "LaLiga",
+   "kickoff": "2026-12-21T20:00:00Z",
+   "book": "Betano",
+   "overeno": "20:30",
+   "market": "team_goals",
+   "team": "Real Betis",
+   "line": 2.5,
+   "side": "under",
+   "odds": 1.13,
+   "p": 0.84,
+   "why": "Betis venku 2+ góly 4/8"
+  }
+ },
+ "log": [
+  "20:33 builder Athletic – Betis; Trabzonspor, Benfica, Chelsea nesázet"
+ ]
+}
