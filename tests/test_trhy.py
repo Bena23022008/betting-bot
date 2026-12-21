@@ -50,6 +50,10 @@ class Trhy(unittest.TestCase):
         self.assertFalse(trhy.on_betano(["f", "h", "nad", 8.5]))
         self.assertFalse(trhy.on_betano(["c", "a", "pod", 6.5]))
         self.assertFalse(trhy.on_betano(["sot", "a", "pod", 7.5]))
+        # Benfica ⌀ 7,5 SnB: Betano má 6,5–8,5, ne 2,5
+        self.assertTrue(trhy.on_betano(["sot", "a", "nad", 6.5], 7.5))
+        self.assertFalse(trhy.on_betano(["sot", "a", "nad", 2.5], 7.5))
+        self.assertFalse(trhy.on_betano(["g", "a", "nad", 0.5], 2.8))
         out = trhy.compute(HIST, "Rio Ave", "Benfica")
         b = trhy.suggest(HIST, "Rio Ave", "Benfica", out)
         if b:
