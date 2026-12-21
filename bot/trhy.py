@@ -14,6 +14,7 @@ import sys
 from datetime import datetime, timezone
 
 NAMES = {"sot": "střel na branku", "c": "rohů", "y": "žlutých", "f": "faulů", "g": "gólů"}
+RES_PEN = 0.06
 KEYS = {"sot": "sot", "c": "corners", "y": "yellow", "f": "fouls"}
 
 
@@ -91,8 +92,10 @@ def compute(hist, home, away):
 
     def res(label, fh, fa, key=None):
         em = [(sum(1 for x in s if f(x)), len(s)) for s, f in ((Hall, fh), (Hh, fh), (Aall, fa), (Aa, fa))]
-        out.append({"sazka": label, "p": round(sum(a for a, _ in em) / sum(b for _, b in em), 3), "key": ["res", key],
-                    "detail": f"jen ze zápasů (bez kurzu): {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
+        # zpětný test 21. 12. (backtest_trhy.md): výsledky jen ze zápasů přestřelují o 5–8 b. → −6 b.
+        p = max(0.0, sum(a for a, _ in em) / sum(b for _, b in em) - RES_PEN)
+        out.append({"sazka": label, "p": round(p, 3), "key": ["res", key],
+                    "detail": f"jen ze zápasů, −6 b. dle zpětného testu: {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
                               f"{away} vš {em[2][0]}/{em[2][1]}, venku {em[3][0]}/{em[3][1]}"})
 
     res(f"Výhra {home}", lambda x: x["g"][0] > x["g"][1], lambda x: x["g"][0] < x["g"][1], "1")
