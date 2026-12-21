@@ -95,8 +95,17 @@ def _tips_table(m):
         kurz = str(t.get("odds_txt") or "") + ("" if t.get("real") else " (odhad)")
         rows.append(f"<tr><td><b>{e(str(t.get('tip')))}</b></td><td class={cls}>{pct}</td>"
                     f"<td>{e(str(t.get('hits') or ''))}</td><td>{e(str(t.get('form') or ''))}</td><td>{e(kurz)}</td></tr>")
+    good = [t["strength"] for t in tips if isinstance(t.get("strength"), (int, float)) and t["strength"] >= 0.8]
+    if len(good) >= 3:
+        both = 1.0
+        for p in good[:5]:
+            both *= p
+        note = (f"Sázek nad 80 %: {len(good)} → builder ze {min(len(good), 5)} noh vyjde zhruba na {both * 100:.0f} % "
+                "(počítáno, jako by spolu nesouvisely).")
+    else:
+        note = f"Sázek nad 80 %: {len(good)} – na builder (3–5 noh) zatím málo, bez nových zpráv ze sestav nesázet."
     return ("<table class=tab><thead><tr><th>Sázka</th><th>Šance</th><th>Vyšlo</th><th>Forma</th><th>Kurz</th></tr></thead><tbody>"
-            + "".join(rows) + "</tbody></table><p class=muted>Do bet builderu jdou jen sázky se šancí aspoň 80 % (zeleně).</p>")
+            + "".join(rows) + f"</tbody></table><p class=muted>Do bet builderu jdou jen sázky se šancí aspoň 80 % (zeleně). {html.escape(note)}</p>")
 
 
 def _stats_table(m):

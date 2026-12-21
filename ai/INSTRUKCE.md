@@ -286,6 +286,13 @@ Zpětný test 21. 12.: únava (≤ 3 dny od minulého zápasu týmu) −2 b. u h
 ## Výsledek zápasu: výhra / neprohra / bez remízy favorita (uživatel 21. 12. 2026)
 Uživatel: „klidně už začínej dávat na fakt ty favority… Money line, pokud to není vyrovnaný zápas“. Bot (`sheet.result_tips`) dává „Výhra X“ jen když trh (kurz 1X2 bez marže) − 2 b. ≥ 80 % (kurz zhruba ≤ 1,22); jinak „Neprohra X“ nebo „Bez remízy“, pokud ≥ 80 %. Vyrovnané zápasy nikdy. Před tiketem ověř sestavy (rotace favorita před pohárem!). Max. 1 výsledková noha na zápas.
 
+## Bet builder na zápas 15 min před výkopem (uživatel 21. 12. 2026 12:06, MÁ PŘEDNOST před vším o tiketech níže)
+Uživatel: „Už nikdy mi neposílej tikety, pokud jsi neudělal všechno… sázet po zápasech, bet buildery na určitý zápas 15 minut do výkopu za stovku.“
+1. **Nic neposílej dopředu.** Celá analýza předem: čísla a % (tips.json), výtažek z KAŽDÉ analýzy (weby + X novináři/analytici, bod 6), shody = potvrzení, rozpory = noha ven. Ukládej do `data/<den>/rozbor.json` → web **rozbor.html** (analýza ke každému zápasu, klik na zápas vede sem).
+2. **15 min před výkopem** (úlohy „Bet builder 15 min před výkopem“, :13/:28/:43/:58): znovu oficiální sestavy (2 zdroje) a znovu X (nové zprávy), pak **1 bet builder na 1 zápas**: 3–5 noh, každá ≥ 80 %, jen trhy Betana, vklad 100 Kč. Žádné tikety přes víc zápasů. Když nejsou 3 nohy ≥ 80 %, napiš „nesázet“.
+3. V tikety.json builder = tiket s `"wave": "HH:MM"`, nohy jen z jednoho zápasu (`bot/kontrola.py` hlídá zápasy, počet noh, vklad a nohy < 80 %).
+4. Poučení 21. 12. (Trabzonspor): výsledková noha (výhra/neprohra) jen když favoritovi nechybí hlavní střelec a neprohrál 2 poslední zápasy; jinak ji vyhoď, i když model dává 80 %+.
+
 ## Tikety 3 / 5 / 8 nohou, všechny nohy ≥ 80 % (od 21. 12. 2026, MÁ PŘEDNOST před vším starším o formátu tiketů)
 Uživatel 21. 12. (karta): „Kratší tikety 3 / 5 / 8“. Důvod: nohy trefujeme ~92 % (44/48, 13.–20. 12.), tikety shazoval počet noh (15 noh po 90 % ≈ 21 %). Nejlepší nohy do nejkratšího tiketu. Níže platí vše stejně, jen počty jsou 3 / 5 / 8 místo 5 / 10 / 15.
 
