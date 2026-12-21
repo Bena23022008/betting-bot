@@ -83,7 +83,7 @@ jobs:
         continue-on-error: true
       - name: Přidat bilanci tiketů na web
         if: ${{ !inputs.test }}
-        run: git fetch -q --depth 1 origin data && { git show FETCH_HEAD:data/bilance.html > site/bilance.html || rm -f site/bilance.html; git show FETCH_HEAD:data/tikety.html > site/tikety.html || rm -f site/tikety.html; }
+        run: git fetch -q --depth 1 origin data && { git show FETCH_HEAD:data/bilance.html > site/bilance.html || rm -f site/bilance.html; git show FETCH_HEAD:data/tikety.html > site/tikety.html || rm -f site/tikety.html; git show FETCH_HEAD:data/rozbor.html > site/rozbor.html || rm -f site/rozbor.html; }
       - uses: actions/upload-pages-artifact@v3
         if: ${{ !inputs.test }}
         with:

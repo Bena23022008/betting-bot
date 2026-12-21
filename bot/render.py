@@ -3,7 +3,7 @@ from datetime import datetime
 from html import escape
 
 from . import config as C
-from .nav import nav_html
+from .nav import match_link, nav_html
 
 DAYS = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"]
 
@@ -159,7 +159,7 @@ def render_html(payload):
         chips = "".join(f'<span class="chip">{escape(t["tip"])} {t["stars"]}</span>' for t in m["tips"][:3])
         cards.append(f"""
 <details class="match"{' open' if m['tips'] else ''}>
-<summary><b>{escape(m['match'])}</b> <span class="muted">{escape(m['competition'])} · {_when(m['kickoff'])}</span> {chips}</summary>
+<summary><b>{match_link(m['match'])}</b> <span class="muted">{escape(m['competition'])} · {_when(m['kickoff'])}</span> {chips}</summary>
 <p class="mhead"><b>{escape(m['home'])} vs {escape(m['away'])}</b> · Datum: {_when(m['kickoff'])}</p>
 <div class="halves">{halves}</div>
 {ai_html}
