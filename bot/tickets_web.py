@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from .live_js import JS as LIVE_JS
-from .nav import nav_html
+from .nav import match_link, nav_html
 from .tickets import label, load, ticket_odds, ticket_result, ticket_return
 
 PRAHA = ZoneInfo("Europe/Prague")
@@ -106,7 +106,7 @@ def _leg_html(lid, leg, state=None):
     if leg.get("url"):
         name = f'<a href="{e(leg["url"])}" target="_blank" rel="noopener">{name}</a>'
     return (f"<li data-lid='{e(lid)}' class='{st or ('removed' if leg.get('removed') else 'open')}'><span class=ic>{icon}</span> <b>{name}</b> · "
-            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{e(leg.get('match') or '')} {_ko(leg)}</span>{_state(state)}{extra} <small class=livetag></small>"
+            f"{e(str(leg.get('odds') or ''))} · <span class=muted>{match_link(leg.get('match'))} {_ko(leg)}</span>{_state(state)}{extra} <small class=livetag></small>"
             f"<div class=prog>{_bar(leg)}</div></li>")
 
 
@@ -168,7 +168,7 @@ def _live_table(d):
             stav += f" · rohy {m['corners'][0]}:{m['corners'][1]}"
         if m.get("cards"):
             stav += f" · karty {m['cards'][0]}:{m['cards'][1]}"
-        rows.append(f"<tr class=mrow><td colspan=4><b>{e(match)}</b> <span class=mstate>🔴 {e(stav)}</span></td></tr>")
+        rows.append(f"<tr class=mrow><td colspan=4><b>{match_link(match)}</b> <span class=mstate>🔴 {e(stav)}</span></td></tr>")
         for lid, leg in groups[match]:
             bar = _bar(leg)
             icon = ICON.get(leg.get("result"), "✅" if "splněno" in bar else "⏳")
@@ -195,7 +195,7 @@ def _live_all_table(root, day, d):
             stav += f" · rohy {m['corners'][0]}:{m['corners'][1]}"
         if m.get("cards"):
             stav += f" · karty {m['cards'][0]}:{m['cards'][1]}"
-        rows.append(f"<tr class=mrow><td colspan=3><b>{e(match)}</b> <span class=mstate>{'🔴' if live else '⚪'} {e(stav)}</span></td></tr>")
+        rows.append(f"<tr class=mrow><td colspan=3><b>{match_link(match)}</b> <span class=mstate>{'🔴' if live else '⚪'} {e(stav)}</span></td></tr>")
         for t in m["tips"]:
             leg = {"live": t.get("value"), "line": t.get("line"), "side": t.get("side"), "result": t.get("result")}
             bar = _bar(leg) if t.get("line") is not None else "<small class=muted>bez živých dat</small>"

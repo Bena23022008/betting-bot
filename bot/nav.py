@@ -1,6 +1,20 @@
 """Společné záložky nahoře na všech stránkách webu (Tikety · Statistiky · Tipy)."""
 
-TABS = [("tikety", "tikety.html", "🎫 Dnešní tikety"), ("bilance", "bilance.html", "📊 Statistiky"), ("tipy", "./", "⚽ Tipy a rozbory")]
+TABS = [("tikety", "tikety.html", "🎫 Dnešní tikety"), ("bilance", "bilance.html", "📊 Statistiky"), ("rozbor", "rozbor.html", "🔎 Rozbory zápasů"), ("tipy", "./", "⚽ Tipy")]
+
+
+def match_slug(name):
+    """Kotva zápasu na stránce rozbor.html (stejná ze všech stránek)."""
+    import re
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-") or "zapas"
+
+
+def match_link(name, text=None):
+    """Odkaz z názvu zápasu na jeho rozbor (uživatel 21. 12.: klik na zápas → rozbor)."""
+    import html
+    return f'<a class="mlink" href="rozbor.html#{match_slug(name)}">{html.escape(str(text if text is not None else name or ""))}</a>'
 
 
 def nav_html(active):

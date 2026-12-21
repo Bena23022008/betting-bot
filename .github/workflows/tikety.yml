@@ -135,6 +135,7 @@ jobs:
           if [ -f "$f" ]; then python -m bot.kontrola "$f" || echo "::warning::Kontrola tiketů našla chybu – viz log"; fi
           python -m bot.tickets_web /tmp/datawt site "$(TZ=Europe/Prague date +%F)"
           cp site/tikety.html /tmp/datawt/data/tikety.html
+          python -m bot.rozbor_web /tmp/datawt site "$(TZ=Europe/Prague date +%F)" && cp site/rozbor.html /tmp/datawt/data/rozbor.html || echo "rozbory se nepodařily"
           python -m bot.bilance_web /tmp/datawt site && cp site/bilance.html /tmp/datawt/data/bilance.html || echo "bilance se nepodařila"
       - name: Uložit do větve data
         id: save
@@ -144,7 +145,7 @@ jobs:
           git config user.name "betting-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet -- . ':!data/tikety.html' ':!data/bilance.html'; then echo "nic nového"; exit 0; fi
+          if git diff --cached --quiet -- . ':!data/tikety.html' ':!data/bilance.html' ':!data/rozbor.html'; then echo "nic nového"; exit 0; fi
           echo "changed=yes" >> "$GITHUB_OUTPUT"
           git commit -q -m "tikety ${{ steps.m.outputs.mode }} ${{ steps.m.outputs.day }}"
           for i in 1 2 3 4; do git push -q origin HEAD:data && exit 0; sleep $((i * 3)); git pull -q --rebase origin data || true; done
