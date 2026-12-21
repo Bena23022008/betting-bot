@@ -37,6 +37,9 @@ jobs:
       - name: Rohy a karty (týmy)
         if: always()
         run: python -m bot.backtest_teams
+      - name: Všechny trhy (rozbor.html)
+        if: always()
+        run: python -m bot.backtest_trhy
       - name: Uložit (větev data)
         if: always()
         run: scripts/save_data.sh backtest site/backtest_*.md site/calib_*.json site/nhl_tymy.json
