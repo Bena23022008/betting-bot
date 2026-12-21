@@ -391,3 +391,4 @@ Před každým tiketem přečti u každého zápasu ručně (jednotlivé stránk
 5. **FotMob** (stránka zápasu): sestavy, hodnocení hráčů, zranění.
 Tipařské weby (docsports, betclan apod.) ber jen jako názor, nikdy jako fakt. Squawka se u absencí mýlila (14. 12.).
 Zranění nebo absence platí až po potvrzení ve 2 zdrojích. Co jsi z rozborů vzal, napiš 1 řádkem k noze („proč“).
+6. **X (Twitter), vyhledávání podle klubu** (uživatel 21. 12.): před každým zápasem ve vestavěném prohlížeči (uživatel je tam přihlášený) zadej do vyhledávání X název klubu, případně „<klub> lineup“ / „<klub> injury“, karta Nejnovější. Přečti jen první desítky příspěvků, ručně, jedno hledání na tým. Hledej: oficiální sestavy, zranění, nemoci, rotaci a novinky od trenéra. Příspěvek z X je jen tip: platí, až když ho potvrdí oficiální klubový účet nebo jiný zdroj z tohoto seznamu. Když prohlížeč není dostupný, napiš to a pokračuj ostatními zdroji.
