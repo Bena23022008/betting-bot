@@ -31,6 +31,7 @@ MARKET_CZ = {
     "player_fouls": "hráč fauly", "team_sot": "tým střely na bránu", "team_corners": "tým rohy",
     "team_cards": "tým karty", "total_corners": "rohy celkem", "total_cards": "karty celkem",
     "total_goals": "góly celkem", "total_fouls": "fauly celkem",
+    "team_goals": "tým góly", "team_goal_diff": "tým rozdíl gólů",
 }
 SIDE_CZ = {"over": "více", "under": "méně"}
 

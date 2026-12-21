@@ -71,6 +71,11 @@ def _value(m, leg):
         return sum(_fouls(x.get("st") or {}) or 0 for x in rows)
     if mk == "total_goals":
         return sum(int((x.get("st") or {}).get("goals") or 0) for x in players)
+    if mk in ("team_goals", "team_goal_diff") and tid:
+        mine = sum(int((x.get("st") or {}).get("goals") or 0) for x in players if x.get("tid") == tid)
+        if mk == "team_goals":
+            return mine
+        return mine - sum(int((x.get("st") or {}).get("goals") or 0) for x in players if x.get("tid") != tid)
     if mk == "team_sot":
         return (m.get("team_shots") or {}).get(tid, [0, 0])[1] if tid else None
     return None  # rohy – PitchAPI je nemá
