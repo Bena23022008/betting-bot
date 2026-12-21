@@ -162,6 +162,32 @@ def joint(hist, home, away, keys):
     return sum(rates) / len(rates), single, n
 
 
+JOINT_MIN = 0.65  # builder z trhů: přidej nohu jen dokud společná šance (ze skutečných zápasů) neklesne pod 65 %
+
+
+def suggest(hist, home, away, items, min_p=0.80, max_legs=5):
+    """Návrh builderu: nohy ≥ 80 %, z každé rodiny (trh × tým) jen jedna, od nejsilnější.
+
+    Nohu přidá jen když společná šance všech nohou (joint) zůstane ≥ JOINT_MIN.
+    Vrací {"legs": [sazka…], "joint", "soucin", "n"} nebo None, když nejsou aspoň 3 nohy."""
+    legs, fams = [], set()
+    for t in sorted((t for t in items if t.get("p", 0) >= min_p and t.get("key")), key=lambda t: -t["p"]):
+        fam = tuple(t["key"][:2])
+        if fam in fams:
+            continue
+        j, _, _ = joint(hist, home, away, [x["key"] for x in legs + [t]])
+        if j is None or (len(legs) >= 2 and j < JOINT_MIN):
+            continue
+        legs.append(t)
+        fams.add(fam)
+        if len(legs) >= max_legs:
+            break
+    if len(legs) < 3:
+        return None
+    j, single, n = joint(hist, home, away, [x["key"] for x in legs])
+    return {"legs": [x["sazka"] for x in legs], "joint": round(j, 3), "soucin": round(single, 3), "n": n}
+
+
 def find_team(name, hist):
     """Jméno z tipů (např. „SL Benfica“) → jméno ve football-data.co.uk („Benfica“)."""
     from .names import full_name, match_team
@@ -177,6 +203,7 @@ def enrich(payload, hist):
         h, a = find_team(m.get("home") or "", hist), find_team(m.get("away") or "", hist)
         if h and a and h != a:
             m["trhy"] = compute(hist, h, a)
+            m["trhy_builder"] = suggest(hist, h, a, m["trhy"])
             n += bool(m["trhy"])
     return n
 
