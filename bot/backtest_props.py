@@ -25,6 +25,14 @@ def avg(x):
     return sum(x) / len(x) if x else 0.0
 
 
+def _days(a, b):
+    from datetime import date as _d
+    try:
+        return (_d.fromisoformat(str(b)[:10]) - _d.fromisoformat(str(a)[:10])).days
+    except (TypeError, ValueError):
+        return None
+
+
 def run():
     db = pitch.load()
     acc = Acc()
@@ -56,6 +64,9 @@ def run():
                 fac = ({"shots": min(1.3, max(0.75, avg([c[1] for c in oc]) / lg[0])),
                         "sot": min(1.35, max(0.7, avg([c[2] for c in oc]) / lg[1]))} if len(oc) >= 4 else {"shots": 1.0, "sot": 1.0})
                 mins = avg([x["min"] for x in prev[-5:]])
+                rest = _days(starts[i - 1][0], date)
+                early3 = any(x["min"] < 60 for x in prev[-3:])
+                full70 = sum(1 for x in prev if x["min"] >= 75) / len(prev) >= 0.7
                 for mk, key, k, fk in MARKETS:
                     vals = [x[key] for x in prev]
                     hit = int(g[key] >= k)
@@ -108,7 +119,12 @@ def run():
                                        ("forma posl. 5 pod sezónou o 30 %", avg(vals[-5:]) < 0.7 * lam),
                                        ("tým je výrazný favorit (poměr střel > 1,4)", ratio is not None and ratio > 1.4),
                                        ("tým je outsider (poměr střel < 0,7)", ratio is not None and ratio < 0.7),
-                                       ("vyrovnaný zápas (0,85–1,15)", ratio is not None and 0.85 <= ratio <= 1.15)):
+                                       ("vyrovnaný zápas (0,85–1,15)", ratio is not None and 0.85 <= ratio <= 1.15),
+                                       ("únava: od minulého startu ≤ 3 dny", rest is not None and rest <= 3),
+                                       ("odpočatý: od minulého startu ≥ 6 dní", rest is not None and rest >= 6),
+                                       ("v posl. 3 startech střídán před 60. min", early3),
+                                       ("safe filtr + 70 % startů 75+ min + nestřídán brzy", safe and full70 and not early3 and cur >= 0.75),
+                                       ("safe filtr a 12+ startů a model ≥ 75 %", safe and n >= 12 and cur >= 0.75)):
                         if cond:
                             f_ = feat[(mk, name)]
                             f_[0] += 1; f_[1] += hit; f_[2] += cur

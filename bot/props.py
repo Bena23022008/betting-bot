@@ -21,7 +21,7 @@ from .scorers import _strict
 SAFE_ODDS = (1.01, 1.60)
 VALUE_ODDS = (1.80, 3.00)
 MIN_STARTS = 5        # value tip
-MIN_STARTS_SAFE = 8   # safe tip
+MIN_STARTS_SAFE = 12  # safe tip (uživatel 21. 12.: jistota až od 12+ zápasů, při méně model přestřeluje)
 PER_FAMILY = 2        # max. tipů stejného druhu (např. fauly) v jednom zápase
 RECENT = 5
 
@@ -184,6 +184,9 @@ def _opp_factor(db, opp_key, avg):
 
 
 MIN_FULL_RATE = 0.6  # podíl startů, kdy hráč odehrál 75+ minut
+SAFE_FULL_RATE = 0.7  # u jistoty přísněji (21. 12.: van Hooijdonk 1 střela)
+EARLY_SUB_MIN = 60    # ve 3 posledních startech odešel dřív → rotace / návrat po zranění
+EARLY_SUB_PEN = 0.04
 
 
 def _starters(team, lineup_ids, gk=()):
@@ -239,6 +242,7 @@ def analyse(m, db, up, avg, prices=None):
             full_rate = sum(1 for g in starts if g["min"] >= 75) / n
             if full_rate < MIN_FULL_RATE:
                 continue
+            early = any(g["min"] < EARLY_SUB_MIN for g in starts[:3])
             for name, fn, k, fk, cap in MARKETS:
                 vals = [fn(g) for g in starts]
                 if any(v is None for v in vals):
@@ -253,15 +257,18 @@ def analyse(m, db, up, avg, prices=None):
                     p = selfcalib.adjust(p, selfcalib.PROPS_CAT[name])
                 p = min(cap, p)
                 p = small_sample_cap(p, ok, n)
+                if early:
+                    p -= EARLY_SUB_PEN
                 if p <= 0.05:
                     continue
                 real = _price(prices, d["name"], name)
                 cands.append({"side": side, "player": d["name"], "market": name, "fam": _fam(name), "p": p, "ok": ok, "n": n,
                               "ok5": ok5, "n5": len(last), "last2": len(last) >= 2 and not last[0] and not last[1],
                               "vals": vals[:RECENT], "real": real, "o": real or 1 / p, "fac": fac.get(fk) if fk else None,
-                              "opp_sh": opp_sh, "opp_so": opp_so, "from_lineup": from_lineup, "k": k, "fk": fk})
+                              "opp_sh": opp_sh, "opp_so": opp_so, "from_lineup": from_lineup, "k": k, "fk": fk,
+                              "full": full_rate, "early": early})
     safe = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 4 and c["n"] >= MIN_STARTS_SAFE
-            and not c["last2"] and (not c["real"] or c["p"] * c["real"] >= 0.97)]
+            and c["full"] >= SAFE_FULL_RATE and not c["early"] and not c["last2"] and (not c["real"] or c["p"] * c["real"] >= 0.97)]
     value = [c for c in cands if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 2
              and not c["last2"] and (not c["real"] or 1.05 <= c["p"] * c["real"] <= 1.40)]
     tips = []
