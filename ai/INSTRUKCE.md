@@ -393,3 +393,13 @@ Tipařské weby (docsports, betclan apod.) ber jen jako názor, nikdy jako fakt.
 Zranění nebo absence platí až po potvrzení ve 2 zdrojích. Co jsi z rozborů vzal, napiš 1 řádkem k noze („proč“).
 6. **X (Twitter), vyhledávání podle klubu** (uživatel 21. 12.): před každým zápasem ve vestavěném prohlížeči (uživatel je tam přihlášený) zadej do vyhledávání X název klubu, případně „<klub> lineup“ / „<klub> injury“, karta Nejnovější. Přečti jen první desítky příspěvků, ručně, jedno hledání na tým. Hledej: oficiální sestavy, zranění, nemoci, rotaci a novinky od trenéra. Příspěvek z X je jen tip: platí, až když ho potvrdí oficiální klubový účet nebo jiný zdroj z tohoto seznamu. Když prohlížeč není dostupný, napiš to a pokračuj ostatními zdroji.
    Hlavně ale hledej i **rozbory a tipy známých lidí** (uživatel 21. 12.): „<domácí> <hosté> prediction“, „<klub> tip“, „<domácí> vs <hosté>“, karta **Top** (populární příspěvky účtů s hodně sledujícími). Zapiš si, co tvrdí (např. „Betis je dnes v krizi, hraje bez 5 hráčů“) a proč. Jejich názor porovnej s našimi čísly: když souhlasí, je to plus; když říkají opak, napiš to uživateli i s jejich důvodem a rozhodni podle čísel. Názor sám o sobě nikdy nezvyšuje šanci nad naše statistiky.
+   **Novináři a analytici** (uživatel 21. 12.: chce články a rozbory od novinářů a expertů, ne tipaře se záznamem tipů). Před zápasem hledej na X `from:<účet> <klub>` u účtů pro danou ligu (karta Nejnovější), čti jejich postřehy a odkazy na články:
+   - Anglie: @David_Ornstein, @Matt_Law_DT, @sistoney67, @SamLee (City), @lauriewhitwell (United), @_pauljoyce (Liverpool), @charles_watts (Arsenal), @JackPittBrooke (Spurs), @AdamCrafton_, @RorySmith, @oilysailor
+   - Zranění a sestavy Anglie: @BenDinnery, @PremierInjuries, @FFScout
+   - Španělsko: @sidlowe, @GuillemBalague, @BumperGraham, @relevo
+   - Itálie: @JamesHorncastle, @NickyBandini, @footballitalia, @DiMarzio, @Marcotti
+   - Německo: @honigstein, @Plettigoal, @iMiaSanMia (Bayern), @Bundesliga_EN
+   - Francie: @LaurensJulien, @GFFN, @LEquipe
+   - Taktika a data: @Zonal_Marking, @jonawils, @MC_of_A, @Caley_graphics, @11tegen11, @OptaAnalyst, @OptaJoe, @StatsBomb, @TifoFootball_
+   - Obecně: @TheAthleticFC, @SportsMole, @FabrizioRomano (jen přestupy a novinky z klubů)
+   Platí stejné pravidlo: zpráva o zranění nebo sestavě platí po potvrzení druhým zdrojem, rozbor je názor a šanci nad naše čísla nezvyšuje.
