@@ -67,3 +67,5 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Večer vyšlo všechno: střelci v základu (Krstović 2, McTominay 5, Mbappé 3 SnB + gól, Bellingham 2), Real −1 (0:3), rohy nad 8,5, Santa Clara 1X a pod 2,5.
 - Vlna 17:30 (Fernandes, Madueke, Asllani, Hložek 1+ střela) by vyšla celá, ale Betano ten trh nenabízí – příště 1+ na bránu nebo 2+ střely.
 - Data: PitchAPI občas zdvojí karty (14 místo 7) – opraveno, divná čísla ověřit ve 2. zdroji.
+
+- 20. 12. NHL: 4× „tým 2+ trestů“ → 3/4 (Colorado 0 trestů). Max. 3 trestové nohy na tiket, disciplinované týmy vynechat.
