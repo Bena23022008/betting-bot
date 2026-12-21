@@ -37,6 +37,12 @@ class Moneyline(unittest.TestCase):
         self.assertEqual([x["tip"] for x in t], ["Neprohra Bayern"])
         self.assertFalse(t[0]["real"])
 
+    def test_jen_jeden_tip_kdyz_favorit_hoste(self):
+        h = hist(1, [(1, 2)] * 10)
+        a = hist(2, [(3, 0)] * 10)
+        t = sheet.result_tips("Rio Ave", "Benfica", h, a, 1, 2, pr(15.0, 8.0, 1.12))
+        self.assertEqual([x["tip"] for x in t], ["Výhra Benfica"])
+
     def test_bez_kurzu(self):
         self.assertEqual(sheet.result_tips("A", "B", [], [], 1, 2, {}), [])
 

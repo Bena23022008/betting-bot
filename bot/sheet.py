@@ -167,7 +167,12 @@ def result_tips(H, A, hist_h, hist_a, hid, aid, prices):
                         "why": f"Trh dává {name} šanci {p[side]:.0%} na výhru (remíza {p['x']:.0%}); "
                                f"{name} vyhrál {wins}/{n}, neprohrál {unbeaten}/{n}, posl. 5: {w5} výher. "
                                f"Šance po srážce {pp:.0%}."})
-    return out
+    # z jedné rodiny jen nejsilnější tip: výhra > neprohra > bez remízy (21. 12. Rio Ave–Benfica měla obojí)
+    for pref in ("Výhra", "Neprohra"):
+        best = [o for o in out if o["tip"].startswith(pref)]
+        if best:
+            return best[:1]
+    return out[:1]
 
 
 def _situ_delta(kind, text, fav):
