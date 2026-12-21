@@ -388,6 +388,7 @@ Až když selže všechno, napiš, co jsi zkusil. Divná čísla (např. 14 kare
 - Hráčské čáry (např. 2,5+ / 3,5+ střel) jsou ~50 %: do jistých tiketů NE, jen jako value singly, když p × kurz > 1,03.
 - Kanadský bod: model přestřeluje o 4–5 pb. Gól hráče jen value (kurz 2,5+). Moneyline a góly zápasu nehrát.
 - Kandidáti jsou v `data/<den>/hokej.json` → `candidates` (druh „Tresty“, „Střely“). Kurz vždy přečti na Betanu.
+- Poučení 20. 12.: tiket 4× „tým 2+ trestů“ vyšel 3/4 (Colorado 0 trestů v prodloužení). 4 nohy po ~88 % = jen ~60 %. Max. 3 trestové nohy na tiket; nejvíc věř týmům s vysokým průměrem trestů (tabulka `data/backtest/nhl_tymy.json`), ne disciplinovaným (Colorado).
 
 ## Rozbory zápasů z webu (uživatel 21. 12. 2026)
 Před každým tiketem přečti u každého zápasu ručně (jednotlivé stránky, žádné hromadné stahování) aspoň 2–3 z těchto zdrojů:
