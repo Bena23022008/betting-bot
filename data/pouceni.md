@@ -69,3 +69,11 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Data: PitchAPI občas zdvojí karty (14 místo 7) – opraveno, divná čísla ověřit ve 2. zdroji.
 
 - 20. 12. NHL: 4× „tým 2+ trestů“ → 3/4 (Colorado 0 trestů). Max. 3 trestové nohy na tiket, disciplinované týmy vynechat.
+
+## 20. 12. – ranní kontrola 21. 12. (každá noha zvlášť, 23/25 vyšlo)
+- ❌ Getafe – Levante méně než 6,5 karty (7) → shodil „Týmový“ a „Na koukání“. ❌ Van Hooijdonk 2+ střely (1).
+- ✅ Všechno ostatní: rohy (USG–Brugge 9, Schalke 14, Real 10), karty méně (Schalke, Atalanta, Janov, USG, Westerlo), střelci v základu (Krstović, McTominay, Mbappé SnB + gól, Bellingham, Fernandes, Madueke, Asllani, Hložek), Real −1, Santa Clara.
+- Vyšly: Bet builder večer, Večerní střelci, Riskantní večer, Bet builder Real, Velký tiket z bet builderů, Na nervy. Nevyšly: Týmový, Na koukání (obě jen kvůli Getafe).
+- Nové pravidlo: „méně karet“ jen když vzájemné ⌀ i ⌀ obou týmů jsou aspoň o 1 kartu pod čárou; Getafe doma (3,2 ŽK) = do tiketů karty méně nebrat.
+- Nové pravidlo: útočník outsidera/hostů 2+ střely jen při ⌀ ≥ 3 střel (van Hooijdonk nestačil); jinak 1+ SnB, když ho Betano nabízí.
+- Data: Schalke karty settle 0 vs živě 4 – zkontrolovat ve 2. zdroji (výsledek nohy se nemění).
