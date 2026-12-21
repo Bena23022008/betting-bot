@@ -101,14 +101,33 @@ def decide(leg, val):
     return "win" if (val > line) == (side == "over") else "loss"
 
 
+def _score(txt):
+    """„3:2“ → (3, 2); jinak None."""
+    try:
+        h, a = str(txt or "").split(":")
+        return int(h), int(a)
+    except ValueError:
+        return None
+
+
 def _live_final(data, leg):
     """Konečný počet karet/rohů z živého sledování (live_matches, minuta „konec“), jinak None."""
     mk = leg.get("market") or ""
-    if mk not in ("total_cards", "total_corners"):
+    if mk not in ("total_cards", "total_corners", "total_goals", "team_goals", "team_goal_diff"):
         return None
     lm = (data.get("live_matches") or {}).get(leg.get("match")) or {}
     if lm.get("minute") != "konec":
         return None
+    if "goals" in mk or mk == "team_goal_diff":
+        # 21. 12.: góly z hráčských statistik neznají vlastní góly → konečné skóre z živých dat je přesnější
+        sc = _score(lm.get("score"))
+        if not sc:
+            return None
+        if mk == "total_goals":
+            return sc[0] + sc[1]
+        home = bool(match_team(leg.get("team") or "", [leg.get("home") or ""]))
+        mine, theirs = (sc[0], sc[1]) if home else (sc[1], sc[0])
+        return mine if mk == "team_goals" else mine - theirs
     v = lm.get("cards" if mk == "total_cards" else "corners")
     if isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v):
         return v[0] + v[1]
