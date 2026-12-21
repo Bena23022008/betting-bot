@@ -77,3 +77,9 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Nové pravidlo: „méně karet“ jen když vzájemné ⌀ i ⌀ obou týmů jsou aspoň o 1 kartu pod čárou; Getafe doma (3,2 ŽK) = do tiketů karty méně nebrat.
 - Nové pravidlo: útočník outsidera/hostů 2+ střely jen při ⌀ ≥ 3 střel (van Hooijdonk nestačil); jinak 1+ SnB, když ho Betano nabízí.
 - Data: Schalke karty settle 0 vs živě 4 – zkontrolovat ve 2. zdroji (výsledek nohy se nemění).
+
+## 21. 12. 2026
+- Athletic – Betis builder (karty pod 6,5, Betis 3+ SnB, Betis pod 2,5 gólu) ✅ – Athletic s 10 hráči, přesto karty pod.
+- Famalicão – Porto: 4:3 pro Porto, 7 gólů. „Neprohra“ favorita prošla jen těsně; karty pod 6,5 na hraně (6 v 77'). Divoké zápasy se spoustou gólů = víc karet → karty pod u favorita venku na hraně, příště brát spíš 7,5.
+- Benfica „nesázet“ chybně – četl jsem jen 3 výchozí řádky Betana. Vždy ZOBRAZIT VŠE.
+- Web padal od 21:30 kvůli ručnímu zápisu logu – po ruční úpravě tikety.json vždy zkontrolovat běh tikety.yml.
