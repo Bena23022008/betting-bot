@@ -70,6 +70,8 @@ jobs:
           BOT_DAY: ${{ inputs.day || 'today' }}
           PLAYER_ONLY: ${{ inputs.team && '0' || '1' }}
         run: python -m bot.main
+      - name: Procenta ke všem trhům (rozbor.html)
+        run: python -m bot.trhy site/tips.json || echo "trhy se nepodařily"
       - name: Náhled pro kontrolu (jen test)
         if: ${{ inputs.test }}
         run: |

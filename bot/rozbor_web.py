@@ -170,7 +170,7 @@ def _match_html(m, r):
 {f"<p class=zaver>📋 {e(str(zaver))}</p>" if zaver else "<p class=muted>Rešerše (sestavy, X, weby) se doplní před výkopem.</p>"}
 {bhtml}
 <h3>🎯 Kandidáti sázek</h3>{_tips_table(m)}
-{_trhy(r.get("trhy"))}
+{_trhy(r.get("trhy") or m.get("trhy"))}
 {_list("📰 Zprávy (sestavy, zranění, nemoci)", r.get("zpravy"))}
 {_analyzy(r.get("analyzy"))}
 {_list("✅ Shody (potvrzení)", r.get("shody"), "good")}
