@@ -185,8 +185,19 @@ def _opp_factor(db, opp_key, avg):
 
 MIN_FULL_RATE = 0.6  # podíl startů, kdy hráč odehrál 75+ minut
 SAFE_FULL_RATE = 0.7  # u jistoty přísněji (21. 12.: van Hooijdonk 1 střela)
-EARLY_SUB_MIN = 60    # ve 3 posledních startech odešel dřív → rotace / návrat po zranění
-EARLY_SUB_PEN = 0.04
+# Zpětný test 21. 12. (backtest_fotbal.md): brzké střídání v posl. 3 startech šanci NEsnižuje (1+ střela +3,8 b.),
+# proto se netrestá. Únava (≤ 3 dny od minulého zápasu týmu) ubírá ~1,5–2 b. navíc u všech hráčských trhů.
+TIRED_DAYS = 3
+TIRED_PEN = 0.02
+
+
+def _rest_days(team, day):
+    """Dny od posledního zápasu týmu před `day` (podle team["conc"] = [(datum, střely, sot) soupeře]), nebo None."""
+    day = str(day or "")[:10]
+    past = [str(c[0])[:10] for c in team.get("conc", []) if c and c[0] and str(c[0])[:10] < day]
+    if not day or not past:
+        return None
+    return _d(day) - _d(max(past))
 
 
 def _starters(team, lineup_ids, gk=()):
@@ -218,6 +229,8 @@ def analyse(m, db, up, avg, prices=None):
         team = db.get(key) or {}
         pids, from_lineup = _starters(team, lineup, set((u or {}).get("gk") or []))
         fac, opp_sh, opp_so = _opp_factor(db, okey, avg)
+        rest = _rest_days(team, m.get("date"))
+        tired = rest is not None and rest <= TIRED_DAYS
         for pid in pids:
             d = team["players"].get(pid)
             if not d:
@@ -242,7 +255,6 @@ def analyse(m, db, up, avg, prices=None):
             full_rate = sum(1 for g in starts if g["min"] >= 75) / n
             if full_rate < MIN_FULL_RATE:
                 continue
-            early = any(g["min"] < EARLY_SUB_MIN for g in starts[:3])
             for name, fn, k, fk, cap in MARKETS:
                 vals = [fn(g) for g in starts]
                 if any(v is None for v in vals):
@@ -257,8 +269,8 @@ def analyse(m, db, up, avg, prices=None):
                     p = selfcalib.adjust(p, selfcalib.PROPS_CAT[name])
                 p = min(cap, p)
                 p = small_sample_cap(p, ok, n)
-                if early:
-                    p -= EARLY_SUB_PEN
+                if tired:
+                    p -= TIRED_PEN
                 if p <= 0.05:
                     continue
                 real = _price(prices, d["name"], name)
@@ -266,9 +278,9 @@ def analyse(m, db, up, avg, prices=None):
                               "ok5": ok5, "n5": len(last), "last2": len(last) >= 2 and not last[0] and not last[1],
                               "vals": vals[:RECENT], "real": real, "o": real or 1 / p, "fac": fac.get(fk) if fk else None,
                               "opp_sh": opp_sh, "opp_so": opp_so, "from_lineup": from_lineup, "k": k, "fk": fk,
-                              "full": full_rate, "early": early})
+                              "full": full_rate, "tired": tired})
     safe = [c for c in cands if SAFE_ODDS[0] <= c["o"] <= SAFE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 4 and c["n"] >= MIN_STARTS_SAFE
-            and c["full"] >= SAFE_FULL_RATE and not c["early"] and not c["last2"] and (not c["real"] or c["p"] * c["real"] >= 0.97)]
+            and c["full"] >= SAFE_FULL_RATE and not c["last2"] and (not c["real"] or c["p"] * c["real"] >= 0.97)]
     value = [c for c in cands if VALUE_ODDS[0] <= c["o"] <= VALUE_ODDS[1] and c["n5"] >= RECENT and c["ok5"] >= 2
              and not c["last2"] and (not c["real"] or 1.05 <= c["p"] * c["real"] <= 1.40)]
     tips = []
