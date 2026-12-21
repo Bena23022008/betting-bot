@@ -36,3 +36,16 @@ class Trhy(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Backtest(unittest.TestCase):
+    def test_outcome_and_run(self):
+        from bot import backtest_trhy
+        g = {"g": (2, 0), "sot": (7, 2), "c": (8, 2), "y": (1, 2), "f": (10, 12)}
+        self.assertTrue(trhy.outcome(["sot", "a", "pod", 2.5], g))
+        self.assertTrue(trhy.outcome(["res", "1"], g))
+        self.assertFalse(trhy.outcome(["c", "t", "nad", 10.5], g))
+        stats = backtest_trhy.run(HIST + [_row("2026-12-20", "Rio Ave", "Benfica", 0, 2, 2, 6, 3, 6)])
+        md, calib = backtest_trhy.report(stats)
+        self.assertIn("Všechny trhy", md)
+        self.assertTrue(any(k[0] == "vše" for k in stats))

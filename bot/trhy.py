@@ -44,6 +44,17 @@ def _view(hist, team, home):
     return out
 
 
+def outcome(key, g):
+    """Vyšla sázka? g = řádek ve tvaru _view (z pohledu domácích): {"sot": (h, a), ...}."""
+    if key[0] == "res":
+        hg, ag = g["g"]
+        return {"1": hg > ag, "2": ag > hg, "1x": hg >= ag, "x2": ag >= hg,
+                "btts_no": min(hg, ag) == 0, "btts_yes": min(hg, ag) > 0}[key[1]]
+    q, who, side, ln = key
+    v = {"h": g[q][0], "a": g[q][1], "t": g[q][0] + g[q][1]}[who]
+    return v > ln if side == "nad" else v < ln
+
+
 def compute(hist, home, away):
     """Seznam {"sazka", "p", "detail"} pro zápas home – away (jména jako ve football-data.co.uk)."""
     Hall, Hh, Aall, Aa = _view(hist, home, None), _view(hist, home, True), _view(hist, away, None), _view(hist, away, False)
@@ -52,7 +63,7 @@ def compute(hist, home, away):
     avg = lambda xs: sum(xs) / len(xs)
     out = []
 
-    def fam(label, fh, fa):
+    def fam(label, fh, fa, key=None):
         hs = [[fh(x) for x in s] for s in (Hall, Hh)]
         as_ = [[fa(x) for x in s] for s in (Aall, Aa)]
         lam = (avg(hs[0]) + avg(hs[1]) + avg(as_[0]) + avg(as_[1])) / 4
@@ -69,27 +80,27 @@ def compute(hist, home, away):
             for ln, p, pm, em in cands:
                 if ln in picked:
                     out.append({"sazka": f"{label} {'více' if side == 'nad' else 'méně'} než {ln:g}".replace(".", ","),
-                                "p": round(p, 3),
+                                "p": round(p, 3), "key": [*(key or []), side, ln],
                                 "detail": f"model {pm * 100:.0f} % · {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
                                           f"{away} vš {em[2][0]}/{em[2][1]}, venku {em[3][0]}/{em[3][1]} · čekáme ⌀ {lam:.1f}"})
 
     for q, n in NAMES.items():
-        fam(f"{home} – {n}", lambda x, q=q: x[q][0], lambda x, q=q: x[q][1])
-        fam(f"{away} – {n}", lambda x, q=q: x[q][1], lambda x, q=q: x[q][0])
-        fam(f"Celkem {n}", lambda x, q=q: x[q][0] + x[q][1], lambda x, q=q: x[q][0] + x[q][1])
+        fam(f"{home} – {n}", lambda x, q=q: x[q][0], lambda x, q=q: x[q][1], [q, "h"])
+        fam(f"{away} – {n}", lambda x, q=q: x[q][1], lambda x, q=q: x[q][0], [q, "a"])
+        fam(f"Celkem {n}", lambda x, q=q: x[q][0] + x[q][1], lambda x, q=q: x[q][0] + x[q][1], [q, "t"])
 
-    def res(label, fh, fa):
+    def res(label, fh, fa, key=None):
         em = [(sum(1 for x in s if f(x)), len(s)) for s, f in ((Hall, fh), (Hh, fh), (Aall, fa), (Aa, fa))]
-        out.append({"sazka": label, "p": round(sum(a for a, _ in em) / sum(b for _, b in em), 3),
+        out.append({"sazka": label, "p": round(sum(a for a, _ in em) / sum(b for _, b in em), 3), "key": ["res", key],
                     "detail": f"jen ze zápasů (bez kurzu): {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
                               f"{away} vš {em[2][0]}/{em[2][1]}, venku {em[3][0]}/{em[3][1]}"})
 
-    res(f"Výhra {home}", lambda x: x["g"][0] > x["g"][1], lambda x: x["g"][0] < x["g"][1])
-    res(f"Výhra {away}", lambda x: x["g"][0] < x["g"][1], lambda x: x["g"][0] > x["g"][1])
-    res(f"Neprohra {home}", lambda x: x["g"][0] >= x["g"][1], lambda x: x["g"][0] <= x["g"][1])
-    res(f"Neprohra {away}", lambda x: x["g"][0] <= x["g"][1], lambda x: x["g"][0] >= x["g"][1])
-    res("Oba týmy dají gól – ne", lambda x: min(x["g"]) == 0, lambda x: min(x["g"]) == 0)
-    res("Oba týmy dají gól – ano", lambda x: min(x["g"]) > 0, lambda x: min(x["g"]) > 0)
+    res(f"Výhra {home}", lambda x: x["g"][0] > x["g"][1], lambda x: x["g"][0] < x["g"][1], "1")
+    res(f"Výhra {away}", lambda x: x["g"][0] < x["g"][1], lambda x: x["g"][0] > x["g"][1], "2")
+    res(f"Neprohra {home}", lambda x: x["g"][0] >= x["g"][1], lambda x: x["g"][0] <= x["g"][1], "1x")
+    res(f"Neprohra {away}", lambda x: x["g"][0] <= x["g"][1], lambda x: x["g"][0] >= x["g"][1], "x2")
+    res("Oba týmy dají gól – ne", lambda x: min(x["g"]) == 0, lambda x: min(x["g"]) == 0, "btts_no")
+    res("Oba týmy dají gól – ano", lambda x: min(x["g"]) > 0, lambda x: min(x["g"]) > 0, "btts_yes")
     return out
 
 
