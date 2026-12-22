@@ -83,3 +83,12 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Famalicão – Porto: 4:3 pro Porto, 7 gólů. „Neprohra“ favorita prošla jen těsně; karty pod 6,5 na hraně (6 v 77'). Divoké zápasy se spoustou gólů = víc karet → karty pod u favorita venku na hraně, příště brát spíš 7,5.
 - Benfica „nesázet“ chybně – četl jsem jen 3 výchozí řádky Betana. Vždy ZOBRAZIT VŠE.
 - Web padal od 21:30 kvůli ručnímu zápisu logu – po ruční úpravě tikety.json vždy zkontrolovat běh tikety.yml.
+
+## 21. 12. – ranní kontrola 22. 12. (každá noha zvlášť, 5/6 vyšlo, buildery 1/2)
+- ✅ Athletic – Betis 2:1: karty méně než 6,5 (6, jen o jednu), Betis 3+ SnB (4), Betis méně než 2,5 gólu (1).
+- ❌ Famalicão – Porto 3:4: karty méně než 6,5 (10 ŽK, ověřeno ve 2 zdrojích, 4 z nich od 80. minuty) → shodily builder. ✅ Neprohra Porta, ✅ Porto 3+ SnB (9).
+- vyber.md za 21. 12. neexistuje, hodnoceno podle tikety.json.
+- Proč padly karty: v odůvodnění byl jen průměr Porta (1,6 ŽK), chyběla čísla Famalicãa. Nové pravidlo: „méně karet“ jen s čísly OBOU týmů a s kalibrovanou šancí ≥ 80 % (zpětný test: karty pod 80 %+ čekají 87 %, reálně 84 %).
+- Oprava včerejší poznámky „divoké zápasy = víc karet“: zpětný test vliv čekaných gólů na karty pod nepotvrdil, není to pravidlo.
+- Kurz proti šanci: Porto 0,87 × 0,86 × 0,84 ≈ 63 %, ale kurz 1,42 potřebuje 70 %. Betis ≈ 57 %, kurz 1,67 potřebuje 60 %. (Prostý součin, společná šance z joint.py může být vyšší.) Nové pravidlo: před odesláním napsat společnou šanci × kurz; když vyjde pod 1, spíš „nesázet“.
+- Vynechané zápasy: Trabzonspor 0:1 a Chelsea – Villa 0:0 vynechány správně. Rio Ave – Benfica 2:5: výhra Benfiky ✅, Pavlidis 2+ střely ✅ (4), ale Prestianni 2+ střely ❌ (1), takže plánovaný builder s ním by nevyšel. Hráč s nohou 80–81 % na hraně do builderu nepatří jen proto, že doplní počet.
