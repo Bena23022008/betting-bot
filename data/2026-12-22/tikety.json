@@ -62,7 +62,7 @@
    "actual": null,
    "overeno": "21:12",
    "live": 1,
-   "live_min": 40
+   "live_min": 43
   },
   "L2": {
    "home": "Sporting CP",
@@ -77,11 +77,12 @@
    "side": "over",
    "odds": null,
    "p": 0.89,
-   "result": null,
-   "actual": null,
+   "result": "win",
+   "actual": 3,
    "overeno": "21:12",
-   "live": 2,
-   "live_min": 40
+   "live": 3,
+   "live_min": 43,
+   "result_src": "živě"
   },
   "L3": {
    "home": "SC Braga",
@@ -216,7 +217,7 @@
    "result": null,
    "actual": null,
    "live": 1,
-   "live_min": 40
+   "live_min": 43
   },
   "L10": {
    "home": "Sporting CP",
@@ -232,10 +233,11 @@
    "side": "over",
    "odds": null,
    "p": 0.89,
-   "result": null,
-   "actual": null,
-   "live": 2,
-   "live_min": 40
+   "result": "win",
+   "actual": 3,
+   "live": 3,
+   "live_min": 43,
+   "result_src": "živě"
   },
   "L11": {
    "home": "Sporting CP",
@@ -254,7 +256,7 @@
    "result": null,
    "actual": null,
    "live": 3,
-   "live_min": 40
+   "live_min": 43
   },
   "L12": {
    "home": "Sporting CP",
@@ -273,7 +275,7 @@
    "result": null,
    "actual": null,
    "live": 3,
-   "live_min": 40
+   "live_min": 43
   }
  },
  "log": [
@@ -304,6 +306,14 @@
   {
    "t": "21:12",
    "text": "Builder Sporting – Estoril po sestavách (Record)"
+  },
+  {
+   "t": "22:34",
+   "text": "✅ Sporting CP více než 2,5 rohu – už vyšlo (3, Sporting CP – Estoril, 43. min)"
+  },
+  {
+   "t": "22:34",
+   "text": "✅ Sporting CP více než 2,5 rohu – už vyšlo (3, Sporting CP – Estoril, 43. min)"
   }
  ],
  "match_ids": {
@@ -346,16 +356,16 @@
   },
   "Sporting CP – Estoril": {
    "score": "0:1",
-   "minute": "40'",
+   "minute": "43'",
    "corners": [
-    2,
+    3,
     2
    ],
    "cards": [
     1,
     2
    ],
-   "at": "2026-12-22T21:31:14+00:00"
+   "at": "2026-12-22T21:34:17+00:00"
   }
  }
 }
