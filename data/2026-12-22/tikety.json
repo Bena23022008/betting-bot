@@ -14,6 +14,20 @@
     "L3",
     "L4"
    ]
+  },
+  {
+   "id": "T2",
+   "name": "Bet builder Braga – Viseu (19:45)",
+   "wave": "19:45",
+   "stake": 100,
+   "placed": null,
+   "odds": null,
+   "legs": [
+    "L5",
+    "L6",
+    "L7",
+    "L8"
+   ]
   }
  ],
  "legs": {
@@ -80,12 +94,84 @@
    "p": 0.86,
    "result": null,
    "actual": null
+  },
+  "L5": {
+   "home": "SC Braga",
+   "away": "Academico Viseu",
+   "match": "SC Braga – Academico Viseu",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-22T18:45:00Z",
+   "book": "Betano",
+   "overeno": "19:12",
+   "market": "team_sot",
+   "team": "SC Braga",
+   "line": 2.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.87,
+   "result": null,
+   "actual": null
+  },
+  "L6": {
+   "home": "SC Braga",
+   "away": "Academico Viseu",
+   "match": "SC Braga – Academico Viseu",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-22T18:45:00Z",
+   "book": "Betano",
+   "overeno": "19:12",
+   "market": "team_corners",
+   "team": "SC Braga",
+   "line": 2.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.86,
+   "result": null,
+   "actual": null
+  },
+  "L7": {
+   "home": "SC Braga",
+   "away": "Academico Viseu",
+   "match": "SC Braga – Academico Viseu",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-22T18:45:00Z",
+   "book": "Betano",
+   "overeno": "19:12",
+   "market": "team_sot",
+   "team": "Academico Viseu",
+   "line": 6.5,
+   "side": "under",
+   "odds": null,
+   "p": 0.92,
+   "result": null,
+   "actual": null
+  },
+  "L8": {
+   "home": "SC Braga",
+   "away": "Academico Viseu",
+   "match": "SC Braga – Academico Viseu",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-22T18:45:00Z",
+   "book": "Betano",
+   "overeno": "19:12",
+   "market": "total_cards",
+   "team": null,
+   "line": 8.5,
+   "side": "under",
+   "odds": null,
+   "p": 0.88,
+   "result": null,
+   "actual": null
   }
  },
  "log": [
   {
    "t": "16:50",
    "text": "Týmový builder přes oba zápasy (na přání uživatele), kurzy z Betana doplním"
+  },
+  {
+   "t": "19:12",
+   "text": "Builder Braga – Viseu po sestavách (A Bola)"
   }
  ],
  "match_ids": {
