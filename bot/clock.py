@@ -142,7 +142,7 @@ def main():
                 dispatch_tips()
         elif hm == (7, 10):
             dispatch("vyhodnoceni", (prague.date() - timedelta(days=1)).isoformat())
-        elif prague.minute % 3 == 1 and any(k - timedelta(minutes=5) <= now <= k + timedelta(minutes=130) for k in ko_cache):
+        elif prague.minute % 3 == 1 and any(k - timedelta(minutes=5) <= now <= k + timedelta(minutes=150) for k in ko_cache):
             dispatch("live", day)
         # počkat na další celou minutu
         time.sleep(max(1, 60 - datetime.now(timezone.utc).second))
