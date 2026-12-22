@@ -49,6 +49,16 @@ def relaunch(hours="5.8"):
         return False
 
 
+def catch_up(prague):
+    """Které dny vyhodnotit hned po startu hodin: dnešek po 22:15, včerejšek do 12:00."""
+    out = []
+    if (prague.hour, prague.minute) >= (22, 15):
+        out.append((prague.date().isoformat(), "po 22:15"))
+    if prague.hour < 12:
+        out.append(((prague.date() - timedelta(days=1)).isoformat(), "včerejšek"))
+    return out
+
+
 def kickoffs(day):
     try:
         d = json.loads(_req("GET", f"/repos/{REPO}/contents/data/{day}/tikety.json?ref=data", raw=True))
@@ -85,6 +95,7 @@ def main():
     end = datetime.now(timezone.utc) + timedelta(hours=hours)
     ko_cache, ko_at = [], None
     chain = os.environ.get("CLOCK_CHAIN", "1") != "0"
+    first = True
     while datetime.now(timezone.utc) < end:
         now = datetime.now(timezone.utc)
         if chain and end - now <= timedelta(minutes=5):
@@ -95,12 +106,20 @@ def main():
             ko_cache, ko_at = sorted(set(kickoffs(day)) | set(tip_kickoffs(day))), now
             print(f"{now:%H:%M} výkopy dnes: {[k.strftime('%H:%M') for k in ko_cache]}", flush=True)
         hm = (prague.hour, prague.minute)
+        if first:
+            first = False
+            # 21. 12.: hodiny začaly 0:13 a vyhodnocení 23:50 se nespustilo → po startu dohnat
+            for d, why in catch_up(prague):
+                print(f"  doháním vyhodnocení {d} ({why})", flush=True)
+                dispatch("vyhodnoceni", d)
         if prague.minute % 30 == 0 and 14 <= prague.hour <= 22:
             dispatch("sestavy", day)
         elif hm == (17, 20):
             dispatch("kurzy", day)
         elif hm in ((22, 15), (23, 50)):
             dispatch("vyhodnoceni", day)
+        elif hm == (7, 10):
+            dispatch("vyhodnoceni", (prague.date() - timedelta(days=1)).isoformat())
         elif prague.minute % 3 == 1 and any(k - timedelta(minutes=5) <= now <= k + timedelta(minutes=130) for k in ko_cache):
             dispatch("live", day)
         # počkat na další celou minutu
