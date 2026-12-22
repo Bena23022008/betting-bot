@@ -76,11 +76,12 @@
    "side": "over",
    "odds": null,
    "p": 0.87,
-   "result": null,
-   "actual": null,
+   "result": "win",
+   "actual": 3,
    "overeno": "19:12",
-   "live": 2,
-   "live_min": 38
+   "live": 3,
+   "live_min": 41,
+   "result_src": "živě"
   },
   "L4": {
    "home": "SC Braga",
@@ -98,8 +99,8 @@
    "result": "win",
    "actual": 3,
    "overeno": "19:12",
-   "live": 4,
-   "live_min": 38,
+   "live": 5,
+   "live_min": 41,
    "result_src": "živě"
   },
   "L5": {
@@ -116,10 +117,11 @@
    "side": "over",
    "odds": null,
    "p": 0.87,
-   "result": null,
-   "actual": null,
-   "live": 2,
-   "live_min": 38
+   "result": "win",
+   "actual": 3,
+   "live": 3,
+   "live_min": 41,
+   "result_src": "živě"
   },
   "L6": {
    "home": "SC Braga",
@@ -137,8 +139,8 @@
    "p": 0.86,
    "result": "win",
    "actual": 3,
-   "live": 4,
-   "live_min": 38,
+   "live": 5,
+   "live_min": 41,
    "result_src": "živě"
   },
   "L7": {
@@ -158,7 +160,7 @@
    "result": null,
    "actual": null,
    "live": 0,
-   "live_min": 38
+   "live_min": 41
   },
   "L8": {
    "home": "SC Braga",
@@ -177,7 +179,7 @@
    "result": null,
    "actual": null,
    "live": 0,
-   "live_min": 38
+   "live_min": 41
   }
  },
  "log": [
@@ -196,6 +198,14 @@
   {
    "t": "20:07",
    "text": "✅ SC Braga více než 2,5 rohu – už vyšlo (3, SC Braga – Academico Viseu, 23. min)"
+  },
+  {
+   "t": "20:25",
+   "text": "✅ SC Braga více než 2,5 střely na bránu – už vyšlo (3, SC Braga – Academico Viseu, 41. min)"
+  },
+  {
+   "t": "20:25",
+   "text": "✅ SC Braga více než 2,5 střely na bránu – už vyšlo (3, SC Braga – Academico Viseu, 41. min)"
   }
  ],
  "match_ids": {
@@ -225,16 +235,16 @@
  "live_matches": {
   "SC Braga – Academico Viseu": {
    "score": "0:0",
-   "minute": "38'",
+   "minute": "41'",
    "corners": [
-    4,
+    5,
     0
    ],
    "cards": [
     0,
     0
    ],
-   "at": "2026-12-22T19:22:15+00:00"
+   "at": "2026-12-22T19:25:15+00:00"
   }
  }
 }
