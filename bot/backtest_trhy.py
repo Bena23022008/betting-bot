@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 
 from . import trhy
 
+GOALS_HI = 3.0  # čekané góly v zápase, od kterých bereme zápas jako „divoký“
 BUCKETS = [(0.0, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.85), (0.85, 0.9), (0.9, 1.01)]
 
 
@@ -27,6 +28,7 @@ def run(hist):
         if not g:
             continue
         g = g[0]
+        glam = next((r.get("lam") for r in rows if (r.get("key") or [])[:2] == ["g", "t"] and r.get("lam") is not None), None)
         for r in rows:
             k = r.get("key")
             if not k:
@@ -36,6 +38,12 @@ def run(hist):
             hit = trhy.outcome(k, g)
             for q in (k[0], "vše"):
                 s = stats.setdefault((q, b), [0, 0, 0.0])
+                s[0] += 1
+                s[1] += hit
+                s[2] += p
+            # 22. 12. Famalicão–Porto 3:4, 10 karet: drží „karty pod“ i v zápasech s čekanými góly ≥ 3?
+            if k[0] == "y" and k[2] == "pod" and p >= 0.8 and glam is not None:
+                s = stats.setdefault(("ypod", "hi" if glam >= GOALS_HI else "lo"), [0, 0, 0.0])
                 s[0] += 1
                 s[1] += hit
                 s[2] += p
@@ -57,6 +65,15 @@ def report(stats):
             lines.append(f"| {lo * 100:.0f}–{min(hi, 1) * 100:.0f} % | {n} | {sp / n * 100:.1f} % | {h / n * 100:.1f} % |")
             calib.setdefault(q, {})[f"{lo:.2f}"] = {"n": n, "p": round(sp / n, 4), "real": round(h / n, 4)}
         lines.append("")
+    lines += ["## Žluté pod (80 %+) podle čekaných gólů", "",
+              f"Laťka předem: když zápasy s ⌀ gólů ≥ {GOALS_HI:g} vyjdou o 4+ b. pod odhadem na ≥ 200 sázkách → srážka.", "",
+              "| Zápasy | Sázek | Čekáno | Vyšlo |", "|---|---|---|---|"]
+    for gk, name in (("lo", f"⌀ gólů < {GOALS_HI:g}"), ("hi", f"⌀ gólů ≥ {GOALS_HI:g}")):
+        s = stats.get(("ypod", gk))
+        if s and s[0]:
+            lines.append(f"| {name} | {s[0]} | {s[2] / s[0] * 100:.1f} % | {s[1] / s[0] * 100:.1f} % |")
+            calib.setdefault("ypod_goly", {})[gk] = {"n": s[0], "p": round(s[2] / s[0], 4), "real": round(s[1] / s[0], 4)}
+    lines.append("")
     hi = [stats.get(("vše", b)) for b in (3, 4, 5)]
     n = sum(s[0] for s in hi if s)
     if n:
