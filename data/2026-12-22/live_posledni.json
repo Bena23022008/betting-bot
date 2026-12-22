@@ -1,6 +1,6 @@
 {
  "SC Braga – Academico Viseu": {
-  "minute": 85,
+  "minute": 88,
   "status": "started",
   "data": {
    "match_id": "m_4LWU5f",
@@ -8,10 +8,10 @@
    "live": true,
    "clock": {
     "period": "2H",
-    "minute": 85,
+    "minute": 88,
     "added": 0,
-    "display": "85'",
-    "elapsed_seconds": 5128
+    "display": "88'",
+    "elapsed_seconds": 5312
    },
    "score_home": 2,
    "score_away": 1,
@@ -611,7 +611,7 @@
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
          "value": 44,
-         "total": 46
+         "total": 47
         },
         {
          "key": "chances_created",
@@ -623,7 +623,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 66
+         "value": 69
         },
         {
          "key": "touches_opp_box",
@@ -635,14 +635,14 @@
          "key": "passes_into_final_third",
          "title": "Passes into final third",
          "type": "integer",
-         "value": 4
+         "value": 5
         },
         {
          "key": "long_balls_accurate",
          "title": "Accurate long balls",
          "type": "fractionWithPercentage",
          "value": 3,
-         "total": 3
+         "total": 4
         },
         {
          "key": "accurate_crosses",
@@ -679,7 +679,7 @@
          "key": "recoveries",
          "title": "Recoveries",
          "type": "integer",
-         "value": 3
+         "value": 4
         },
         {
          "key": "defensive_actions",
@@ -733,8 +733,8 @@
        "shirt_number": "8",
        "position_id": 64,
        "is_captain": false,
-       "status": "on_pitch",
-       "subbed_off_minute": null,
+       "status": "subbed_off",
+       "subbed_off_minute": 89,
        "subbed_on_minute": null,
        "red_card_minute": null,
        "stats": [
@@ -1254,7 +1254,7 @@
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
          "value": 25,
-         "total": 35
+         "total": 36
         },
         {
          "key": "chances_created",
@@ -1266,7 +1266,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 56
+         "value": 57
         },
         {
          "key": "touches_opp_box",
@@ -1755,7 +1755,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 5
+         "value": 6
         },
         {
          "key": "touches_opp_box",
@@ -1824,19 +1824,19 @@
          "key": "expected_goals",
          "title": "Expected goals (xG)",
          "type": "double",
-         "value": 0.03
+         "value": 0.02
         },
         {
          "key": "expected_goals_non_penalty",
          "title": "xG Non-penalty",
          "type": "double",
-         "value": 0.03
+         "value": 0.02
         },
         {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.03
+         "value": 0.02
         },
         {
          "key": "total_shots",
@@ -1904,19 +1904,19 @@
          "key": "expected_goals",
          "title": "Expected goals (xG)",
          "type": "double",
-         "value": 0.14
+         "value": 0.26
         },
         {
          "key": "expected_goals_non_penalty",
          "title": "xG Non-penalty",
          "type": "double",
-         "value": 0.14
+         "value": 0.26
         },
         {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.14
+         "value": 0.26
         },
         {
          "key": "total_shots",
@@ -1994,6 +1994,17 @@
        "red_card_minute": null
       },
       {
+       "player_id": "p_1LOTAx",
+       "name": "Demir Tıknaz",
+       "shirt_number": "34",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": 89,
+       "red_card_minute": null
+      },
+      {
        "player_id": "p_0Fhwgt",
        "name": "João Carvalho",
        "shirt_number": "78",
@@ -2042,17 +2053,6 @@
        "name": "Carvalho",
        "shirt_number": "6",
        "position_id": 1,
-       "is_captain": false,
-       "status": "bench",
-       "subbed_off_minute": null,
-       "subbed_on_minute": null,
-       "red_card_minute": null
-      },
-      {
-       "player_id": "p_1LOTAx",
-       "name": "Demir Tıknaz",
-       "shirt_number": "34",
-       "position_id": 2,
        "is_captain": false,
        "status": "bench",
        "subbed_off_minute": null,
@@ -2202,8 +2202,8 @@
        "shirt_number": "21",
        "position_id": 32,
        "is_captain": false,
-       "status": "on_pitch",
-       "subbed_off_minute": null,
+       "status": "subbed_off",
+       "subbed_off_minute": 88,
        "subbed_on_minute": null,
        "red_card_minute": null,
        "stats": [
@@ -2254,14 +2254,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 38,
-         "total": 46
+         "value": 39,
+         "total": 47
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 65
+         "value": 66
         },
         {
          "key": "passes_into_final_third",
@@ -2349,14 +2349,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 54,
-         "total": 59
+         "value": 56,
+         "total": 61
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 65
+         "value": 68
         },
         {
          "key": "passes_into_final_third",
@@ -2368,14 +2368,14 @@
          "key": "long_balls_accurate",
          "title": "Accurate long balls",
          "type": "fractionWithPercentage",
-         "value": 11,
-         "total": 13
+         "value": 12,
+         "total": 14
         },
         {
          "key": "clearances",
          "title": "Clearances",
          "type": "integer",
-         "value": 5
+         "value": 6
         },
         {
          "key": "headed_clearance",
@@ -2387,7 +2387,7 @@
          "key": "defensive_actions",
          "title": "Defensive actions",
          "type": "integer",
-         "value": 5
+         "value": 6
         },
         {
          "key": "duel_won",
@@ -2437,14 +2437,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 47,
-         "total": 54
+         "value": 48,
+         "total": 55
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 67
+         "value": 68
         },
         {
          "key": "passes_into_final_third",
@@ -2574,14 +2574,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 40,
-         "total": 49
+         "value": 39,
+         "total": 48
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 74
+         "value": 73
         },
         {
          "key": "touches_opp_box",
@@ -2863,14 +2863,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 20,
-         "total": 26
+         "value": 24,
+         "total": 30
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 42
+         "value": 46
         },
         {
          "key": "touches_opp_box",
@@ -3006,14 +3006,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 15,
-         "total": 18
+         "value": 16,
+         "total": 19
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 30
+         "value": 31
         },
         {
          "key": "touches_opp_box",
@@ -3132,14 +3132,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 16,
-         "total": 23
+         "value": 17,
+         "total": 25
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 33
+         "value": 35
         },
         {
          "key": "touches_opp_box",
@@ -3151,14 +3151,14 @@
          "key": "passes_into_final_third",
          "title": "Passes into final third",
          "type": "integer",
-         "value": 3
+         "value": 4
         },
         {
          "key": "long_balls_accurate",
          "title": "Accurate long balls",
          "type": "fractionWithPercentage",
          "value": 0,
-         "total": 2
+         "total": 3
         },
         {
          "key": "accurate_crosses",
@@ -3372,14 +3372,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 8,
-         "total": 10
+         "value": 7,
+         "total": 9
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 16
+         "value": 15
         },
         {
          "key": "touches_opp_box",
@@ -3531,7 +3531,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 19
+         "value": 20
         },
         {
          "key": "touches_opp_box",
@@ -3657,6 +3657,17 @@
        ]
       },
       {
+       "player_id": "p_0vUDCy",
+       "name": "Paulinho",
+       "shirt_number": "77",
+       "position_id": 3,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": 88,
+       "red_card_minute": null
+      },
+      {
        "player_id": "p_3v84yW",
        "name": "Juan Soriano",
        "shirt_number": "12",
@@ -3743,17 +3754,6 @@
        "subbed_off_minute": null,
        "subbed_on_minute": null,
        "red_card_minute": null
-      },
-      {
-       "player_id": "p_0vUDCy",
-       "name": "Paulinho",
-       "shirt_number": "77",
-       "position_id": 3,
-       "is_captain": false,
-       "status": "bench",
-       "subbed_off_minute": null,
-       "subbed_on_minute": null,
-       "red_card_minute": null
       }
      ]
     }
@@ -3816,14 +3816,14 @@
       "red_card_minute": null
      },
      {
-      "player_id": "p_0yfJIo",
-      "name": "João Moutinho",
-      "shirt_number": "8",
-      "position_id": 64,
+      "player_id": "p_1LOTAx",
+      "name": "Demir Tıknaz",
+      "shirt_number": "34",
+      "position_id": 2,
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
-      "subbed_on_minute": null,
+      "subbed_on_minute": 89,
       "red_card_minute": null
      },
      {
@@ -3895,14 +3895,14 @@
       "red_card_minute": null
      },
      {
-      "player_id": "p_25QPz2",
-      "name": "Tomás Domingos",
-      "shirt_number": "21",
-      "position_id": 32,
+      "player_id": "p_0vUDCy",
+      "name": "Paulinho",
+      "shirt_number": "77",
+      "position_id": 3,
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
-      "subbed_on_minute": null,
+      "subbed_on_minute": 88,
       "red_card_minute": null
      },
      {
@@ -4138,6 +4138,22 @@
      "detail": null
     },
     {
+     "type": "yellow_card",
+     "minute": 74,
+     "added": 0,
+     "team_id": "t_4gF23N",
+     "player": {
+      "player_id": "p_0WwWTs",
+      "name": "Ewerton"
+     },
+     "assist": null,
+     "player_in": null,
+     "player_out": null,
+     "score_home": null,
+     "score_away": null,
+     "detail": null
+    },
+    {
      "type": "goal",
      "minute": 76,
      "added": 0,
@@ -4152,22 +4168,6 @@
      "score_home": 2,
      "score_away": 1,
      "detail": "penalty"
-    },
-    {
-     "type": "yellow_card",
-     "minute": 76,
-     "added": 0,
-     "team_id": "t_4gF23N",
-     "player": {
-      "player_id": "p_0WwWTs",
-      "name": "Ewerton"
-     },
-     "assist": null,
-     "player_in": null,
-     "player_out": null,
-     "score_home": null,
-     "score_away": null,
-     "detail": null
     },
     {
      "type": "substitution",
@@ -4225,6 +4225,44 @@
      "score_home": null,
      "score_away": null,
      "detail": null
+    },
+    {
+     "type": "substitution",
+     "minute": 88,
+     "added": 0,
+     "team_id": "t_4gF23N",
+     "player": null,
+     "assist": null,
+     "player_in": {
+      "player_id": "p_0vUDCy",
+      "name": "Paulinho"
+     },
+     "player_out": {
+      "player_id": "p_25QPz2",
+      "name": "Tomás Domingos"
+     },
+     "score_home": null,
+     "score_away": null,
+     "detail": null
+    },
+    {
+     "type": "substitution",
+     "minute": 89,
+     "added": 0,
+     "team_id": "t_2kXart",
+     "player": null,
+     "assist": null,
+     "player_in": {
+      "player_id": "p_1LOTAx",
+      "name": "Demir Tıknaz"
+     },
+     "player_out": {
+      "player_id": "p_0yfJIo",
+      "name": "João Moutinho"
+     },
+     "score_home": null,
+     "score_away": null,
+     "detail": null
     }
    ],
    "stats": [
@@ -4232,15 +4270,15 @@
      "group": "Top stats",
      "key": "BallPossesion",
      "title": "Ball possession",
-     "home": "57",
-     "away": "43",
+     "home": "56",
+     "away": "44",
      "format_type": "integer"
     },
     {
      "group": "Top stats",
      "key": "expected_goals",
      "title": "Expected goals (xG)",
-     "home": "2.10",
+     "home": "2.23",
      "away": "0.20",
      "format_type": "double"
     },
@@ -4288,8 +4326,8 @@
      "group": "Top stats",
      "key": "accurate_passes",
      "title": "Accurate passes",
-     "home": "426 (90%)",
-     "away": "312 (83%)",
+     "home": "426 (89%)",
+     "away": "320 (84%)",
      "format_type": "integerWithPercentage"
     },
     {
@@ -4328,8 +4366,8 @@
      "group": "Passes",
      "key": "passes",
      "title": "Passes",
-     "home": "474",
-     "away": "374",
+     "home": "476",
+     "away": "383",
      "format_type": "integer"
     },
     {
@@ -4337,7 +4375,7 @@
      "key": "own_half_passes",
      "title": "Own half",
      "home": "154",
-     "away": "220",
+     "away": "228",
      "format_type": "integer"
     },
     {
@@ -4360,15 +4398,15 @@
      "group": "Passes",
      "key": "long_balls_accurate",
      "title": "Accurate long balls",
-     "home": "24 (65%)",
-     "away": "34 (53%)",
+     "home": "24 (63%)",
+     "away": "35 (53%)",
      "format_type": "integerWithPercentage"
     },
     {
      "group": "Passes",
      "key": "player_throws",
      "title": "Throws",
-     "home": "25",
+     "home": "27",
      "away": "16",
      "format_type": "integer"
     },
@@ -4417,7 +4455,7 @@
      "key": "clearances",
      "title": "Clearances",
      "home": "24",
-     "away": "32",
+     "away": "33",
      "format_type": "integer"
     },
     {
@@ -4749,15 +4787,15 @@
       "group": "Top stats",
       "key": "BallPossesion",
       "title": "Ball possession",
-      "home": "49",
-      "away": "51",
+      "home": "48",
+      "away": "52",
       "format_type": "integer"
      },
      {
       "group": "Top stats",
       "key": "expected_goals",
       "title": "Expected goals (xG)",
-      "home": "1.34",
+      "home": "1.47",
       "away": "0.15",
       "format_type": "double"
      },
@@ -4805,8 +4843,8 @@
       "group": "Top stats",
       "key": "accurate_passes",
       "title": "Accurate passes",
-      "home": "158 (90%)",
-      "away": "163 (86%)",
+      "home": "158 (89%)",
+      "away": "171 (86%)",
       "format_type": "integerWithPercentage"
      },
      {
@@ -4845,8 +4883,8 @@
       "group": "Passes",
       "key": "passes",
       "title": "Passes",
-      "home": "176",
-      "away": "190",
+      "home": "178",
+      "away": "199",
       "format_type": "integer"
      },
      {
@@ -4854,7 +4892,7 @@
       "key": "own_half_passes",
       "title": "Own half",
       "home": "47",
-      "away": "111",
+      "away": "119",
       "format_type": "integer"
      },
      {
@@ -4877,15 +4915,15 @@
       "group": "Passes",
       "key": "long_balls_accurate",
       "title": "Accurate long balls",
-      "home": "12 (80%)",
-      "away": "16 (57%)",
+      "home": "12 (75%)",
+      "away": "17 (57%)",
       "format_type": "integerWithPercentage"
      },
      {
       "group": "Passes",
       "key": "player_throws",
       "title": "Throws",
-      "home": "7",
+      "home": "9",
       "away": "10",
       "format_type": "integer"
      },
@@ -4934,7 +4972,7 @@
       "key": "clearances",
       "title": "Clearances",
       "home": "12",
-      "away": "7",
+      "away": "8",
       "format_type": "integer"
      },
      {
@@ -5003,8 +5041,8 @@
      }
     ]
    },
-   "fetched_at": "2026-12-22T20:28:09Z",
-   "age_seconds": 8,
+   "fetched_at": "2026-12-22T20:31:09Z",
+   "age_seconds": 7,
    "stale": false
   }
  }
