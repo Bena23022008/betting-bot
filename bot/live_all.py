@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 from . import live_parse, pitch
 from .tickets import load, save
 
-RUN_MIN = 125          # jak dlouho po výkopu zápas sledujeme
+RUN_MIN = 150          # jak dlouho po výkopu zápas sledujeme
 SHOW_DONE_MIN = 150    # dohrané zápasy necháme na stránce ještě chvíli (konečný stav)
 
 

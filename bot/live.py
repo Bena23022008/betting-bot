@@ -20,7 +20,12 @@ LIVE_MARKETS = ("player_sot", "player_shots", "player_goal", "player_fouls", "te
                 "total_goals", "total_fouls", "team_corners", "total_corners")
 
 
-def _running(legs):
+LIVE_WINDOW = 150   # min od výkopu; 22. 12. Sporting skončil po 127 min a živá data zamrzla na 90+2'
+LIVE_WINDOW_MAX = 180  # zápas bez „konec“ sledujeme ještě déle (dlouhá nastavení, přerušení)
+
+
+def _running(legs, live_matches=None):
+    live_matches = live_matches or {}
     now = datetime.fromisoformat(os.environ["LIVE_NOW"]) if os.environ.get("LIVE_NOW") else datetime.now(timezone.utc)
     out = {}
     for leg in legs.values():
@@ -28,7 +33,9 @@ def _running(legs):
             ko = datetime.fromisoformat(str(leg.get("kickoff")).replace("Z", "+00:00"))
         except ValueError:
             continue
-        if ko <= now <= ko + timedelta(minutes=125):
+        lm = live_matches.get(leg.get("match")) or {}
+        limit = LIVE_WINDOW_MAX if lm and lm.get("minute") != "konec" else LIVE_WINDOW
+        if ko <= now <= ko + timedelta(minutes=limit):
             out[leg["match"]] = (leg.get("home") or "", leg.get("away") or "", ko)
     return out
 
@@ -65,7 +72,7 @@ def run(root, day, send=True):
         print(f"{day}: žádné tikety.json")
         return []
     legs = data["legs"]
-    want = _running(legs)
+    want = _running(legs, data.get("live_matches"))
     if not want:
         print("Teď neběží žádný zápas z tiketů.")
         return []
