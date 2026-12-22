@@ -49,6 +49,24 @@ def relaunch(hours="5.8"):
         return False
 
 
+def tips_ran_today(now):
+    """Běžel dnes (UTC) už tips.yml? Při chybě API raději ano (nespouštět dvakrát)."""
+    try:
+        runs = json.loads(_req("GET", f"/repos/{REPO}/actions/workflows/tips.yml/runs?per_page=5") or b"{}")
+        return any(str(r.get("created_at", ""))[:10] == now.date().isoformat() for r in runs.get("workflow_runs") or [])
+    except Exception as e:  # noqa: BLE001
+        print(f"  ! tips runs: {e}", flush=True)
+        return True
+
+
+def dispatch_tips():
+    try:
+        _req("POST", f"/repos/{REPO}/actions/workflows/tips.yml/dispatches", {"ref": "main", "inputs": {"day": "today"}})
+        print("  → tips.yml spuštěn (cron nevyběhl)", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"  ! tips.yml: {e}", flush=True)
+
+
 def catch_up(prague):
     """Které dny vyhodnotit hned po startu hodin: dnešek po 22:15, včerejšek do 12:00."""
     out = []
@@ -118,6 +136,10 @@ def main():
             dispatch("kurzy", day)
         elif hm in ((22, 15), (23, 50)):
             dispatch("vyhodnoceni", day)
+        elif hm == (12, 5):
+            # 22. 12.: cron tips.yml (12:00) nevyběhl → bez dat dne nejsou rozbory ani buildery
+            if not tips_ran_today(now):
+                dispatch_tips()
         elif hm == (7, 10):
             dispatch("vyhodnoceni", (prague.date() - timedelta(days=1)).isoformat())
         elif prague.minute % 3 == 1 and any(k - timedelta(minutes=5) <= now <= k + timedelta(minutes=130) for k in ko_cache):
