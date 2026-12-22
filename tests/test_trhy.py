@@ -49,7 +49,8 @@ class Trhy(unittest.TestCase):
         self.assertTrue(trhy.on_betano(["res", "1x"]))
         self.assertFalse(trhy.on_betano(["f", "h", "nad", 8.5]))
         self.assertFalse(trhy.on_betano(["c", "a", "pod", 6.5]))
-        self.assertFalse(trhy.on_betano(["sot", "a", "pod", 7.5]))
+        self.assertFalse(trhy.on_betano(["sot", "a", "pod", 8.5]))
+        self.assertTrue(trhy.on_betano(["y", "t", "pod", 8.5]))
         out = trhy.compute(HIST, "Rio Ave", "Benfica")
         b = trhy.suggest(HIST, "Rio Ave", "Benfica", out)
         if b:

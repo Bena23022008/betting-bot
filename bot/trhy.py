@@ -21,10 +21,11 @@ _CALIB = None
 
 # Hranice, které Betano u zápasu opravdu nabízí (přečteno ručně 21. 12. na Trabzonspor – Kocaelispor,
 # záložka „Vše“): (trh, kdo) → (strany, nejnižší, nejvyšší hranice). Fauly Betano nenabízí.
+# 21. 12. večer: po „ZOBRAZIT VŠE“ je žebříček delší – karty celkem 1,5–9,5, SnB týmu 1,5–7,5 (Betis, Porto, Benfica).
 # Karty u Betana = všechny karty (i červené), u nás žluté → hranice bereme stejně, šance je mírně nadsazená.
 BETANO = {("c", "t"): (("nad", "pod"), 6.5, 12.5), ("c", "h"): (("nad",), 1.5, 6.5), ("c", "a"): (("nad",), 1.5, 6.5),
-          ("y", "t"): (("nad", "pod"), 2.5, 6.5),
-          ("sot", "h"): (("nad", "pod"), 1.5, 6.5), ("sot", "a"): (("nad", "pod"), 1.5, 6.5), ("sot", "t"): (("nad", "pod"), 5.5, 11.5),
+          ("y", "t"): (("nad", "pod"), 1.5, 9.5),
+          ("sot", "h"): (("nad", "pod"), 1.5, 7.5), ("sot", "a"): (("nad", "pod"), 1.5, 7.5), ("sot", "t"): (("nad", "pod"), 5.5, 11.5),
           ("g", "t"): (("nad", "pod"), 0.5, 4.5), ("g", "h"): (("nad", "pod"), 0.5, 2.5), ("g", "a"): (("nad", "pod"), 0.5, 2.5)}
 
 
