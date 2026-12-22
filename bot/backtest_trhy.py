@@ -36,7 +36,8 @@ def run(hist):
             p = r["p"]
             b = next(j for j, (lo, hi) in enumerate(BUCKETS) if lo <= p < hi)
             hit = trhy.outcome(k, g)
-            for q in (k[0], "vše"):
+            qs = (k[0], "vše") + ((f"{k[0]}_{k[2]}",) if k[0] != "res" else ())
+            for q in qs:
                 s = stats.setdefault((q, b), [0, 0, 0.0])
                 s[0] += 1
                 s[1] += hit
@@ -74,6 +75,20 @@ def report(stats):
             lines.append(f"| {name} | {s[0]} | {s[2] / s[0] * 100:.1f} % | {s[1] / s[0] * 100:.1f} % |")
             calib.setdefault("ypod_goly", {})[gk] = {"n": s[0], "p": round(s[2] / s[0], 4), "real": round(s[1] / s[0], 4)}
     lines.append("")
+    for q in sorted({q for q, _ in stats if isinstance(q, str) and "_" in q and q != "ypod"}):
+        for b, (lo, hi_) in enumerate(BUCKETS):
+            st = stats.get((q, b))
+            if st and st[0]:
+                calib.setdefault(q, {})[f"{lo:.2f}"] = {"n": st[0], "p": round(st[2] / st[0], 4), "real": round(st[1] / st[0], 4)}
+    side_rows = [(q, b) for q in ("y_pod", "y_nad", "c_pod", "c_nad", "sot_pod", "sot_nad", "f_pod", "f_nad", "g_pod", "g_nad")
+                 for b in (3, 4, 5) if stats.get((q, b))]
+    if side_rows:
+        lines += ["## 80 %+ podle strany (nad / pod)", "", "| Trh | Sázek | Čekáno | Vyšlo |", "|---|---|---|---|"]
+        for q in dict.fromkeys(q for q, _ in side_rows):
+            ss = [stats[(q, b)] for b in (3, 4, 5) if stats.get((q, b))]
+            n = sum(x[0] for x in ss)
+            lines.append(f"| {q} | {n} | {sum(x[2] for x in ss) / n * 100:.1f} % | {sum(x[1] for x in ss) / n * 100:.1f} % |")
+        lines.append("")
     hi = [stats.get(("vše", b)) for b in (3, 4, 5)]
     n = sum(s[0] for s in hi if s)
     if n:
