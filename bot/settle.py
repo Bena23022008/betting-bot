@@ -113,7 +113,8 @@ def _score(txt):
 def _live_final(data, leg):
     """Konečný počet karet/rohů z živého sledování (live_matches, minuta „konec“), jinak None."""
     mk = leg.get("market") or ""
-    if mk not in ("total_cards", "total_corners", "total_goals", "team_goals", "team_goal_diff"):
+    if mk not in ("total_cards", "total_corners", "team_corners", "team_cards",
+                  "total_goals", "team_goals", "team_goal_diff"):
         return None
     lm = (data.get("live_matches") or {}).get(leg.get("match")) or {}
     if lm.get("minute") != "konec":
@@ -128,8 +129,12 @@ def _live_final(data, leg):
         home = bool(match_team(leg.get("team") or "", [leg.get("home") or ""]))
         mine, theirs = (sc[0], sc[1]) if home else (sc[1], sc[0])
         return mine if mk == "team_goals" else mine - theirs
-    v = lm.get("cards" if mk == "total_cards" else "corners")
+    v = lm.get("cards" if mk.endswith("_cards") else "corners")
     if isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v):
+        if mk.startswith("team_"):
+            # 22. 12.: týmové rohy zůstaly na hodnotě z chvíle splnění (Braga 3 místo 10)
+            home = bool(match_team(leg.get("team") or "", [leg.get("home") or ""]))
+            return v[0] if home else v[1]
         return v[0] + v[1]
     return None
 
