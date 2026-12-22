@@ -1,18 +1,12 @@
 {
  "SC Braga – Academico Viseu": {
-  "minute": 90,
-  "status": "started",
+  "minute": 0,
+  "status": "finished",
   "data": {
    "match_id": "m_4LWU5f",
-   "status": "started",
-   "live": true,
-   "clock": {
-    "period": "2H",
-    "minute": 90,
-    "added": 5,
-    "display": "90+5'",
-    "elapsed_seconds": 5688
-   },
+   "status": "finished",
+   "live": false,
+   "clock": null,
    "score_home": 3,
    "score_away": 2,
    "home_team": {
@@ -49,7 +43,7 @@
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
          "value": 25,
-         "total": 29
+         "total": 30
         },
         {
          "key": "saves",
@@ -61,7 +55,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 32
+         "value": 33
         },
         {
          "key": "passes_into_final_third",
@@ -74,7 +68,7 @@
          "title": "Accurate long balls",
          "type": "fractionWithPercentage",
          "value": 0,
-         "total": 4
+         "total": 5
         },
         {
          "key": "recoveries",
@@ -142,7 +136,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 69
+         "value": 70
         },
         {
          "key": "touches_opp_box",
@@ -623,7 +617,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 69
+         "value": 70
         },
         {
          "key": "touches_opp_box",
@@ -667,13 +661,13 @@
          "key": "clearances",
          "title": "Clearances",
          "type": "integer",
-         "value": 3
+         "value": 4
         },
         {
          "key": "headed_clearance",
          "title": "Headed clearance",
          "type": "integer",
-         "value": 2
+         "value": 3
         },
         {
          "key": "recoveries",
@@ -685,7 +679,7 @@
          "key": "defensive_actions",
          "title": "Defensive actions",
          "type": "integer",
-         "value": 4
+         "value": 5
         },
         {
          "key": "duel_won",
@@ -2092,7 +2086,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 3
+         "value": 4
         },
         {
          "key": "matchstats.headers.tackles",
@@ -2101,10 +2095,16 @@
          "value": 1
         },
         {
+         "key": "clearances",
+         "title": "Clearances",
+         "type": "integer",
+         "value": 1
+        },
+        {
          "key": "defensive_actions",
          "title": "Defensive actions",
          "type": "integer",
-         "value": 1
+         "value": 2
         },
         {
          "key": "duel_won",
@@ -2230,7 +2230,7 @@
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
          "value": 22,
-         "total": 30
+         "total": 31
         },
         {
          "key": "saves",
@@ -2242,20 +2242,20 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 38
+         "value": 39
         },
         {
          "key": "passes_into_final_third",
          "title": "Passes into final third",
          "type": "integer",
-         "value": 3
+         "value": 4
         },
         {
          "key": "long_balls_accurate",
          "title": "Accurate long balls",
          "type": "fractionWithPercentage",
          "value": 7,
-         "total": 14
+         "total": 15
         },
         {
          "key": "recoveries",
@@ -3716,8 +3716,8 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 15,
-         "total": 19
+         "value": 16,
+         "total": 21
         },
         {
          "key": "chances_created",
@@ -3729,7 +3729,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 21
+         "value": 23
         },
         {
          "key": "touches_opp_box",
@@ -3892,8 +3892,8 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 2,
-         "total": 2
+         "value": 3,
+         "total": 3
         },
         {
          "key": "chances_created",
@@ -3905,11 +3905,17 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 3
+         "value": 5
         },
         {
          "key": "touches_opp_box",
          "title": "Touches in opposition box",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "passes_into_final_third",
+         "title": "Passes into final third",
          "type": "integer",
          "value": 1
         },
@@ -3949,14 +3955,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 1,
-         "total": 1
+         "value": 2,
+         "total": 2
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 1
+         "value": 2
         }
        ]
       },
@@ -4400,12 +4406,12 @@
      "player": null,
      "assist": null,
      "player_in": {
-      "player_id": "p_2zYXlE",
-      "name": "Valery Fernández"
+      "player_id": "p_0U48XN",
+      "name": "Alejandro Mestanza"
      },
      "player_out": {
-      "player_id": "p_2KFi8S",
-      "name": "João Guilherme"
+      "player_id": "p_4LNCOU",
+      "name": "Cihan Kahraman"
      },
      "score_home": null,
      "score_away": null,
@@ -4419,12 +4425,12 @@
      "player": null,
      "assist": null,
      "player_in": {
-      "player_id": "p_0U48XN",
-      "name": "Alejandro Mestanza"
+      "player_id": "p_2zYXlE",
+      "name": "Valery Fernández"
      },
      "player_out": {
-      "player_id": "p_4LNCOU",
-      "name": "Cihan Kahraman"
+      "player_id": "p_2KFi8S",
+      "name": "João Guilherme"
      },
      "score_home": null,
      "score_away": null,
@@ -4470,12 +4476,12 @@
      "player": null,
      "assist": null,
      "player_in": {
-      "player_id": "p_0V3q29",
-      "name": "Diego Rodrigues"
+      "player_id": "p_18N5nH",
+      "name": "Jovan Milošević"
      },
      "player_out": {
-      "player_id": "p_2DAzs2",
-      "name": "Jean-Baptiste Gorby"
+      "player_id": "p_4HO1W0",
+      "name": "Fran Navarro"
      },
      "score_home": null,
      "score_away": null,
@@ -4508,12 +4514,12 @@
      "player": null,
      "assist": null,
      "player_in": {
-      "player_id": "p_18N5nH",
-      "name": "Jovan Milošević"
+      "player_id": "p_0V3q29",
+      "name": "Diego Rodrigues"
      },
      "player_out": {
-      "player_id": "p_4HO1W0",
-      "name": "Fran Navarro"
+      "player_id": "p_2DAzs2",
+      "name": "Jean-Baptiste Gorby"
      },
      "score_home": null,
      "score_away": null,
@@ -4527,12 +4533,12 @@
      "player": null,
      "assist": null,
      "player_in": {
-      "player_id": "p_24WXFE",
-      "name": "Robinho"
+      "player_id": "p_0vUDCy",
+      "name": "Paulinho"
      },
      "player_out": {
-      "player_id": "p_2cqvik",
-      "name": "Anthony Correia"
+      "player_id": "p_25QPz2",
+      "name": "Tomás Domingos"
      },
      "score_home": null,
      "score_away": null,
@@ -4565,12 +4571,12 @@
      "player": null,
      "assist": null,
      "player_in": {
-      "player_id": "p_0vUDCy",
-      "name": "Paulinho"
+      "player_id": "p_24WXFE",
+      "name": "Robinho"
      },
      "player_out": {
-      "player_id": "p_25QPz2",
-      "name": "Tomás Domingos"
+      "player_id": "p_2cqvik",
+      "name": "Anthony Correia"
      },
      "score_home": null,
      "score_away": null,
@@ -4690,7 +4696,7 @@
      "key": "accurate_passes",
      "title": "Accurate passes",
      "home": "433 (89%)",
-     "away": "328 (83%)",
+     "away": "331 (83%)",
      "format_type": "integerWithPercentage"
     },
     {
@@ -4729,8 +4735,8 @@
      "group": "Passes",
      "key": "passes",
      "title": "Passes",
-     "home": "485",
-     "away": "395",
+     "home": "486",
+     "away": "400",
      "format_type": "integer"
     },
     {
@@ -4738,7 +4744,7 @@
      "key": "own_half_passes",
      "title": "Own half",
      "home": "158",
-     "away": "229",
+     "away": "230",
      "format_type": "integer"
     },
     {
@@ -4746,7 +4752,7 @@
      "key": "opposition_half_passes",
      "title": "Opposition half",
      "home": "275",
-     "away": "99",
+     "away": "101",
      "format_type": "integer"
     },
     {
@@ -4761,7 +4767,7 @@
      "group": "Passes",
      "key": "long_balls_accurate",
      "title": "Accurate long balls",
-     "home": "24 (62%)",
+     "home": "24 (60%)",
      "away": "34 (49%)",
      "format_type": "integerWithPercentage"
     },
@@ -4817,7 +4823,7 @@
      "group": "Defence",
      "key": "clearances",
      "title": "Clearances",
-     "home": "24",
+     "home": "26",
      "away": "34",
      "format_type": "integer"
     },
@@ -5207,7 +5213,7 @@
       "key": "accurate_passes",
       "title": "Accurate passes",
       "home": "165 (88%)",
-      "away": "180 (85%)",
+      "away": "183 (84%)",
       "format_type": "integerWithPercentage"
      },
      {
@@ -5246,8 +5252,8 @@
       "group": "Passes",
       "key": "passes",
       "title": "Passes",
-      "home": "187",
-      "away": "212",
+      "home": "188",
+      "away": "217",
       "format_type": "integer"
      },
      {
@@ -5255,7 +5261,7 @@
       "key": "own_half_passes",
       "title": "Own half",
       "home": "51",
-      "away": "121",
+      "away": "122",
       "format_type": "integer"
      },
      {
@@ -5263,7 +5269,7 @@
       "key": "opposition_half_passes",
       "title": "Opposition half",
       "home": "114",
-      "away": "59",
+      "away": "61",
       "format_type": "integer"
      },
      {
@@ -5278,8 +5284,8 @@
       "group": "Passes",
       "key": "long_balls_accurate",
       "title": "Accurate long balls",
-      "home": "12 (71%)",
-      "away": "17 (50%)",
+      "home": "12 (67%)",
+      "away": "17 (49%)",
       "format_type": "integerWithPercentage"
      },
      {
@@ -5334,7 +5340,7 @@
       "group": "Defence",
       "key": "clearances",
       "title": "Clearances",
-      "home": "12",
+      "home": "14",
       "away": "9",
       "format_type": "integer"
      },
@@ -5404,8 +5410,8 @@
      }
     ]
    },
-   "fetched_at": "2026-12-22T20:37:28Z",
-   "age_seconds": 6,
+   "fetched_at": "2026-12-22T20:38:47Z",
+   "age_seconds": 91,
    "stale": false
   }
  }
