@@ -74,4 +74,13 @@ Laťka předem: koš 80 %+ musí vyjít aspoň 78 % a max. 2 b. pod odhadem, na 
 | 85–90 % | 24 | 87.4 % | 83.3 % |
 | 90–100 % | 6 | 91.7 % | 100.0 % |
 
+## Žluté pod (80 %+) podle čekaných gólů
+
+Laťka předem: když zápasy s ⌀ gólů ≥ 3 vyjdou o 4+ b. pod odhadem na ≥ 200 sázkách → srážka.
+
+| Zápasy | Sázek | Čekáno | Vyšlo |
+|---|---|---|---|
+| ⌀ gólů < 3 | 1103 | 86.8 % | 84.0 % |
+| ⌀ gólů ≥ 3 | 1474 | 87.1 % | 84.3 % |
+
 **Koš 80 %+: 23942 sázek, čekáno 86.2 %, vyšlo 87.9 % → PROŠLO laťkou.**
