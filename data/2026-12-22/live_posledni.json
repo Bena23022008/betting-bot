@@ -1,17 +1,17 @@
 {
  "SC Braga – Academico Viseu": {
-  "minute": 45,
+  "minute": 46,
   "status": "started",
   "data": {
    "match_id": "m_4LWU5f",
    "status": "started",
    "live": true,
    "clock": {
-    "period": "HT",
-    "minute": 45,
+    "period": "2H",
+    "minute": 46,
     "added": 0,
-    "display": "HT",
-    "elapsed_seconds": 2700
+    "display": "46'",
+    "elapsed_seconds": 2791
    },
    "score_home": 1,
    "score_away": 0,
@@ -487,13 +487,13 @@
          "key": "expected_assists",
          "title": "Expected assists (xA)",
          "type": "double",
-         "value": 0.01
+         "value": 0.02
         },
         {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.07
+         "value": 0.08
         },
         {
          "key": "total_shots",
@@ -1837,7 +1837,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 33
+         "value": 34
         },
         {
          "key": "passes_into_final_third",
@@ -1851,6 +1851,12 @@
          "type": "fractionWithPercentage",
          "value": 5,
          "total": 9
+        },
+        {
+         "key": "shot_blocks",
+         "title": "Blocks",
+         "type": "integer",
+         "value": 1
         },
         {
          "key": "clearances",
@@ -1874,7 +1880,7 @@
          "key": "defensive_actions",
          "title": "Defensive actions",
          "type": "integer",
-         "value": 5
+         "value": 6
         },
         {
          "key": "duel_won",
@@ -1942,14 +1948,14 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 15,
+         "value": 16,
          "total": 19
         },
         {
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 32
+         "value": 31
         },
         {
          "key": "passes_into_final_third",
@@ -2163,7 +2169,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 31
+         "value": 30
         },
         {
          "key": "touches_opp_box",
@@ -2197,12 +2203,6 @@
          "value": 1
         },
         {
-         "key": "shot_blocks",
-         "title": "Blocks",
-         "type": "integer",
-         "value": 1
-        },
-        {
          "key": "clearances",
          "title": "Clearances",
          "type": "integer",
@@ -2224,7 +2224,7 @@
          "key": "defensive_actions",
          "title": "Defensive actions",
          "type": "integer",
-         "value": 9
+         "value": 8
         },
         {
          "key": "duel_won",
@@ -2516,7 +2516,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 22
+         "value": 23
         },
         {
          "key": "accurate_crosses",
@@ -3145,7 +3145,7 @@
      "key": "accurate_passes",
      "title": "Accurate passes",
      "home": "268 (90%)",
-     "away": "147 (80%)",
+     "away": "148 (80%)",
      "format_type": "integerWithPercentage"
     },
     {
@@ -3193,7 +3193,7 @@
      "key": "own_half_passes",
      "title": "Own half",
      "home": "107",
-     "away": "107",
+     "away": "108",
      "format_type": "integer"
     },
     {
@@ -3404,7 +3404,7 @@
       "key": "accurate_passes",
       "title": "Accurate passes",
       "home": "268 (90%)",
-      "away": "147 (80%)",
+      "away": "148 (80%)",
       "format_type": "integerWithPercentage"
      },
      {
@@ -3452,7 +3452,7 @@
       "key": "own_half_passes",
       "title": "Own half",
       "home": "107",
-      "away": "107",
+      "away": "108",
       "format_type": "integer"
      },
      {
@@ -3601,9 +3601,9 @@
      }
     ]
    },
-   "fetched_at": "2026-12-22T19:45:26Z",
-   "age_seconds": 52,
-   "stale": false
+   "fetched_at": "2026-12-22T19:49:07Z",
+   "age_seconds": 10,
+   "stale": true
   }
  }
 }
