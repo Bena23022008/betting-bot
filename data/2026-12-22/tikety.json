@@ -28,6 +28,20 @@
     "L7",
     "L8"
    ]
+  },
+  {
+   "id": "T3",
+   "name": "Bet builder Sporting – Estoril (21:45)",
+   "wave": "21:45",
+   "stake": 100,
+   "placed": null,
+   "odds": null,
+   "legs": [
+    "L9",
+    "L10",
+    "L11",
+    "L12"
+   ]
   }
  ],
  "legs": {
@@ -180,6 +194,74 @@
    "actual": null,
    "live": 1,
    "live_min": 67
+  },
+  "L9": {
+   "home": "Sporting CP",
+   "away": "Estoril",
+   "match": "Sporting CP – Estoril",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-22T20:45:00Z",
+   "book": "Betano",
+   "overeno": "21:12",
+   "market": "team_sot",
+   "team": "Sporting CP",
+   "line": 2.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.92,
+   "result": null,
+   "actual": null
+  },
+  "L10": {
+   "home": "Sporting CP",
+   "away": "Estoril",
+   "match": "Sporting CP – Estoril",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-22T20:45:00Z",
+   "book": "Betano",
+   "overeno": "21:12",
+   "market": "team_corners",
+   "team": "Sporting CP",
+   "line": 2.5,
+   "side": "over",
+   "odds": null,
+   "p": 0.89,
+   "result": null,
+   "actual": null
+  },
+  "L11": {
+   "home": "Sporting CP",
+   "away": "Estoril",
+   "match": "Sporting CP – Estoril",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-22T20:45:00Z",
+   "book": "Betano",
+   "overeno": "21:12",
+   "market": "team_sot",
+   "team": "Estoril",
+   "line": 6.5,
+   "side": "under",
+   "odds": null,
+   "p": 0.91,
+   "result": null,
+   "actual": null
+  },
+  "L12": {
+   "home": "Sporting CP",
+   "away": "Estoril",
+   "match": "Sporting CP – Estoril",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-22T20:45:00Z",
+   "book": "Betano",
+   "overeno": "21:12",
+   "market": "total_cards",
+   "team": null,
+   "line": 8.5,
+   "side": "under",
+   "odds": null,
+   "p": 0.9,
+   "result": null,
+   "actual": null
   }
  },
  "log": [
@@ -206,6 +288,10 @@
   {
    "t": "20:25",
    "text": "✅ SC Braga více než 2,5 střely na bránu – už vyšlo (3, SC Braga – Academico Viseu, 41. min)"
+  },
+  {
+   "t": "21:12",
+   "text": "Builder Sporting – Estoril po sestavách (Record)"
   }
  ],
  "match_ids": {
