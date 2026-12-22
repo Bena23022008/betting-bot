@@ -126,6 +126,7 @@ def compute(hist, home, away):
                 if ln in picked or (p >= 0.75 and on_betano([*(key or []), side, ln])):
                     out.append({"sazka": f"{label} {'více' if side == 'nad' else 'méně'} než {ln:g}".replace(".", ","),
                                 "p": round(p, 3), "key": [*(key or []), side, ln], "betano": on_betano([*(key or []), side, ln]),
+                                "lam": round(lam, 2),
                                 "detail": f"model {pm * 100:.0f} % · {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
                                           f"{away} vš {em[2][0]}/{em[2][1]}, venku {em[3][0]}/{em[3][1]} · čekáme ⌀ {lam:.1f}"})
 
