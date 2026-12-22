@@ -49,9 +49,11 @@ def _calib():
     return _CALIB
 
 
-def calibrate(p, q):
-    """Posun odhadu podle zpětného testu (koš → skutečnost − čekáno), jen koše s ≥ 300 sázkami, max ±6 b."""
-    table = _calib().get(q) or {}
+def calibrate(p, q, side=None):
+    """Posun odhadu podle zpětného testu (koš → skutečnost − čekáno), jen koše s ≥ 300 sázkami, max ±6 b.
+    22. 12.: nad a pod se chovají jinak (žluté pod 87 → 84 %) → nejdřív tabulka „<trh>_<strana>“, jinak celý trh."""
+    c = _calib()
+    table = (c.get(f"{q}_{side}") if side else None) or c.get(q) or {}
     lo = max((float(k) for k in table if float(k) <= p), default=None)
     if lo is None:
         return p
@@ -118,7 +120,7 @@ def compute(hist, home, away):
                 ln = k + 0.5
                 pm = _nb_over(lam, ln) if side == "nad" else 1 - _nb_over(lam, ln)
                 em = [(sum(1 for v in s if (v > ln if side == "nad" else v < ln)), len(s)) for s in hs + as_]
-                p = calibrate(0.5 * pm + 0.5 * sum(a for a, _ in em) / sum(b for _, b in em), (key or ["?"])[0])
+                p = calibrate(0.5 * pm + 0.5 * sum(a for a, _ in em) / sum(b for _, b in em), (key or ["?"])[0], side)
                 if 0.6 <= p <= 0.95:
                     cands.append((ln, p, pm, em))
             picked = {min(cands, key=lambda c: abs(c[1] - t))[0] for t in (0.85, 0.70)} if cands else set()
