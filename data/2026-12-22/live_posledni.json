@@ -5653,7 +5653,7 @@
   }
  },
  "Sporting CP – Estoril": {
-  "minute": 86,
+  "minute": 88,
   "status": "started",
   "data": {
    "match_id": "m_3DNHoi",
@@ -5661,10 +5661,10 @@
    "live": true,
    "clock": {
     "period": "2H",
-    "minute": 86,
+    "minute": 88,
     "added": 0,
-    "display": "86'",
-    "elapsed_seconds": 5197
+    "display": "88'",
+    "elapsed_seconds": 5338
    },
    "score_home": 3,
    "score_away": 1,
@@ -7680,10 +7680,16 @@
          "value": 0.03
         },
         {
+         "key": "expected_assists",
+         "title": "Expected assists (xA)",
+         "type": "double",
+         "value": 0.01
+        },
+        {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.03
+         "value": 0.04
         },
         {
          "key": "total_shots",
@@ -11226,9 +11232,9 @@
      }
     ]
    },
-   "fetched_at": "2026-12-22T22:43:42Z",
-   "age_seconds": 5,
-   "stale": false
+   "fetched_at": "2026-12-22T22:46:07Z",
+   "age_seconds": 11,
+   "stale": true
   }
  }
 }
