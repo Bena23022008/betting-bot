@@ -1,6 +1,6 @@
 {
  "SC Braga – Academico Viseu": {
-  "minute": 26,
+  "minute": 29,
   "status": "started",
   "data": {
    "match_id": "m_4LWU5f",
@@ -8,10 +8,10 @@
    "live": true,
    "clock": {
     "period": "1H",
-    "minute": 26,
+    "minute": 29,
     "added": 0,
-    "display": "26'",
-    "elapsed_seconds": 1597
+    "display": "29'",
+    "elapsed_seconds": 1758
    },
    "score_home": 0,
    "score_away": 0,
@@ -1137,13 +1137,13 @@
          "key": "expected_goals",
          "title": "Expected goals (xG)",
          "type": "double",
-         "value": 0.08
+         "value": 0.14
         },
         {
          "key": "expected_goals_non_penalty",
          "title": "xG Non-penalty",
          "type": "double",
-         "value": 0.08
+         "value": 0.14
         },
         {
          "key": "expected_assists",
@@ -1155,7 +1155,7 @@
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.09
+         "value": 0.15
         },
         {
          "key": "total_shots",
@@ -1997,6 +1997,18 @@
        "red_card_minute": null,
        "stats": [
         {
+         "key": "expected_assists",
+         "title": "Expected assists (xA)",
+         "type": "double",
+         "value": 0.01
+        },
+        {
+         "key": "xg_and_xa",
+         "title": "xG + xA",
+         "type": "double",
+         "value": 0.01
+        },
+        {
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
@@ -2102,19 +2114,19 @@
          "key": "expected_goals",
          "title": "Expected goals (xG)",
          "type": "double",
-         "value": 0.02
+         "value": 0.01
         },
         {
          "key": "expected_goals_non_penalty",
          "title": "xG Non-penalty",
          "type": "double",
-         "value": 0.02
+         "value": 0.01
         },
         {
          "key": "xg_and_xa",
          "title": "xG + xA",
          "type": "double",
-         "value": 0.02
+         "value": 0.01
         },
         {
          "key": "total_shots",
@@ -2777,8 +2789,8 @@
      "group": "Top stats",
      "key": "expected_goals",
      "title": "Expected goals (xG)",
-     "home": "0.31",
-     "away": "0.06",
+     "home": "0.45",
+     "away": "0.05",
      "format_type": "double"
     },
     {
@@ -3036,8 +3048,8 @@
       "group": "Top stats",
       "key": "expected_goals",
       "title": "Expected goals (xG)",
-      "home": "0.31",
-      "away": "0.06",
+      "home": "0.45",
+      "away": "0.05",
       "format_type": "double"
      },
      {
@@ -3282,8 +3294,8 @@
      }
     ]
    },
-   "fetched_at": "2026-12-22T19:10:31Z",
-   "age_seconds": 6,
+   "fetched_at": "2026-12-22T19:13:11Z",
+   "age_seconds": 8,
    "stale": false
   }
  }
