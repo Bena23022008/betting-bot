@@ -92,3 +92,8 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Oprava včerejší poznámky „divoké zápasy = víc karet“: zpětný test vliv čekaných gólů na karty pod nepotvrdil, není to pravidlo.
 - Kurz proti šanci: Porto 0,87 × 0,86 × 0,84 ≈ 63 %, ale kurz 1,42 potřebuje 70 %. Betis ≈ 57 %, kurz 1,67 potřebuje 60 %. (Prostý součin, společná šance z joint.py může být vyšší.) Nové pravidlo: před odesláním napsat společnou šanci × kurz; když vyjde pod 1, spíš „nesázet“.
 - Vynechané zápasy: Trabzonspor 0:1 a Chelsea – Villa 0:0 vynechány správně. Rio Ave – Benfica 2:5: výhra Benfiky ✅, Pavlidis 2+ střely ✅ (4), ale Prestianni 2+ střely ❌ (1), takže plánovaný builder s ním by nevyšel. Hráč s nohou 80–81 % na hraně do builderu nepatří jen proto, že doplní počet.
+
+## 22. 12. 2026
+- Všechny 3 buildery ✅ (Braga – Viseu 3:2, Sporting – Estoril 3:1, týmový builder), ale nevsazeno.
+- Týmové SnB a rohy favorita doma (Braga, Sporting) drží; karty pod 8,5 vyšly jen těsně (Sporting 7–8 karet) → u karet pod raději vyšší hranice.
+- Hokej: týmové tresty 2+ Betano u většiny týmů nenabízí (od 3+) → nabídku ověřit dřív, než tiket navrhnu.
