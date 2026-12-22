@@ -19,6 +19,11 @@ MARKETS = {"player_sot", "player_shots", "player_goal", "player_fouls", "team_so
            "team_goals", "team_goal_diff"}  # 21. 12.: Betis pod 2,5 gólu; neprohra = rozdíl gólů > −0,5
 
 
+# Tikety od 23. 12. 2026 (uživatel 22. 12.: „nech všechny pravidla, jenom uprav, že to bude kurz 5+“)
+NEW_RULE_DAY = "2026-12-23"
+MIN_TOTAL = 5.0
+MIN_LEG_P = 0.80
+
 def _ko(leg):
     try:
         return datetime.fromisoformat(str(leg.get("kickoff")).replace("Z", "+00:00"))
@@ -119,9 +124,29 @@ def check(d):
                 warns.append(f"Tiket {name}: zadaný kurz {t['odds']} je {r:.0%} součinu noh ({prod:.2f}) – překlep, nebo se kurzy hodně pohnuly?")
         if t.get("stake") is not None and float(t["stake"]) <= 0:
             errs.append(f"Tiket {name}: vklad musí být kladný.")
-    # od 21. 12. 12:06 (uživatel): sázíme po zápasech – 1 bet builder = 1 zápas, 3–5 noh ≥ 80 %, 100 Kč
+    # od 23. 12. (uživatel 22. 12. 23:18): celkový kurz 5+, buildery z víc zápasů smí být v jednom tiketu, nohy dál ≥ 80 %
+    new_rule = str(d.get("day") or "") >= NEW_RULE_DAY
     for t in d["tickets"]:
-        if not t.get("wave"):
+        if not t.get("wave") or not new_rule:
+            continue
+        nm = t.get("name") or t.get("id")
+        if (t.get("stake") or 100) != 100:
+            warns.append(f"Tiket {nm}: vklad {t.get('stake')} Kč – pravidlo je 100 Kč.")
+        odds = [(legs.get(i) or {}).get("odds") for i in t.get("legs") or []]
+        tot = t.get("odds")
+        if tot is None and odds and all(isinstance(o, (int, float)) for o in odds):
+            tot = 1.0
+            for o in odds:
+                tot *= o
+        if tot is not None and float(tot) < MIN_TOTAL:
+            warns.append(f"Tiket {nm}: celkový kurz {float(tot):.2f} – od 23. 12. má být aspoň {MIN_TOTAL:g}.")
+        for i in t.get("legs") or []:
+            p = (legs.get(i) or {}).get("p")
+            if isinstance(p, (int, float)) and p < MIN_LEG_P:
+                warns.append(f"Tiket {nm}: noha {i} má jen {p * 100:.0f} % – nejméně {MIN_LEG_P * 100:.0f} %.")
+    # 21.–22. 12. (uživatel 21. 12. 12:06): sázíme po zápasech – 1 bet builder = 1 zápas, 3–5 noh ≥ 80 %, 100 Kč
+    for t in d["tickets"]:
+        if not t.get("wave") or new_rule:
             continue
         nm = t.get("name") or t.get("id")
         zap = {(legs.get(i) or {}).get("match") for i in t.get("legs") or []} - {None}
@@ -167,7 +192,7 @@ def check(d):
             m = (legs.get(i) or {}).get("match")
             per[m] = per.get(m, 0) + 1
         for m, n in per.items():
-            if m and n > 3 and len(per) > 1:  # builder na jeden zápas (od 21. 12.) má nohy jen z něj
+            if m and n > 3 and len(per) > 1 and not (new_rule and t.get("wave")):  # builder na jeden zápas (od 21. 12.) má nohy jen z něj
                 warns.append(f"Tiket {t.get('name') or t.get('id')}: {n} nohou ze zápasu {m} – jeden špatný zápas shodí celý tiket.")
     now = datetime.now(timezone.utc)
     for key, m in (d.get("live_matches") or {}).items():

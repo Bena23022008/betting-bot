@@ -286,6 +286,15 @@ Zpětný test 21. 12.: únava (≤ 3 dny od minulého zápasu týmu) −2 b. u h
 ## Výsledek zápasu: výhra / neprohra / bez remízy favorita (uživatel 21. 12. 2026)
 Uživatel: „klidně už začínej dávat na fakt ty favority… Money line, pokud to není vyrovnaný zápas“. Bot (`sheet.result_tips`) dává „Výhra X“ jen když trh (kurz 1X2 bez marže) − 2 b. ≥ 80 % (kurz zhruba ≤ 1,22); jinak „Neprohra X“ nebo „Bez remízy“, pokud ≥ 80 %. Vyrovnané zápasy nikdy. Před tiketem ověř sestavy (rotace favorita před pohárem!). Max. 1 výsledková noha na zápas.
 
+## Tiket s kurzem 5+ (od 23. 12. 2026, uživatel 22. 12. 23:18, MÁ PŘEDNOST před bodem „Žádné tikety přes víc zápasů“ níže)
+Uživatel: „nech všechny pravidla, ale jenom uprav to, že to bude kurz 5+“.
+1. Všechno ostatní platí: celá analýza (čísla + %, X, web), oficiální sestavy ze 2 zdrojů, nová kontrola X, každá noha ≥ 80 %, jen trhy Betana, vklad 100 Kč, nic dopředu.
+2. Celkový kurz tiketu **aspoň 5**. Jeden zápas na to s nohami ≥ 80 % skoro nikdy nestačí (5 noh ≈ 2–3), proto **smíš do jednoho tiketu spojit buildery z více zápasů** (3–5 noh na zápas, max. 3 zápasy).
+3. Tiket pošli 15 min před výkopem **prvního** zápasu v něm. U pozdějších zápasů jen týmové nohy (ne hráči) a napiš „sestavy ještě nejsou venku“. Zápasy se stejným výkopem jsou ideální.
+4. Ke každému tiketu napiš: nohy (sázka · kurz · %), celkový kurz, **šanci, že vyjde celý** (součin % nebo `trhy.joint`), Žádná záruka. Když Betano nejde přečíst, napiš, že kurz je odhad.
+5. Když nohy ≥ 80 % na kurz 5 nestačí, tiket neposílej: „Dnes nesázet – nohy ≥ 80 % dají jen kurz X“ a vypiš nejlepší nohy.
+6. `bot/kontrola.py` od 23. 12. hlídá: kurz ≥ 5, nohy ≥ 80 %, vklad 100 (víc zápasů v tiketu s polem „wave“ už nevaruje).
+
 ## Bet builder na zápas 15 min před výkopem (uživatel 21. 12. 2026 12:06, MÁ PŘEDNOST před vším o tiketech níže)
 Uživatel: „Už nikdy mi neposílej tikety, pokud jsi neudělal všechno… sázet po zápasech, bet buildery na určitý zápas 15 minut do výkopu za stovku.“
 1. **Nic neposílej dopředu.** Celá analýza předem: čísla a % (tips.json), výtažek z KAŽDÉ analýzy (weby + X novináři/analytici, bod 6), shody = potvrzení, rozpory = noha ven. Ukládej do `data/<den>/rozbor.json` → web **rozbor.html** (analýza ke každému zápasu, klik na zápas vede sem).
