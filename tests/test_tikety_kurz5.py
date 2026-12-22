@@ -1,0 +1,35 @@
+import unittest
+
+from bot import kontrola
+
+
+def leg(m, p, o):
+    return {"match": m, "market": "team_cards", "p": p, "odds": o, "kickoff": "2026-12-23T20:00:00+00:00"}
+
+
+class TiketyKurz5(unittest.TestCase):
+    def check(self, legs, t):
+        _, w = kontrola.check({"day": "2026-12-23", "legs": legs, "tickets": [t]})
+        return " ".join(w)
+
+    def test_vic_zapasu_v_rozsahu_ok(self):
+        legs = {"a": leg("A – B", .8, 1.6), "b": leg("A – B", .8, 1.5), "c": leg("C – D", .8, 1.7), "d": leg("C – D", .8, 1.5)}
+        w = self.check(legs, {"id": 1, "name": "Tiket", "wave": "20:45", "stake": 100, "legs": list("abcd")})
+        self.assertNotIn("jeden zápas", w)
+        self.assertNotIn("celkový kurz", w)
+
+    def test_mimo_rozsah_a_slaba_noha(self):
+        legs = {"a": leg("A – B", .7, 1.2), "b": leg("A – B", .9, 1.2), "c": leg("A – B", .9, 1.2)}
+        w = self.check(legs, {"id": 1, "name": "Tiket", "wave": "20:45", "stake": 100, "legs": list("abc")})
+        self.assertIn("celkový kurz", w)
+        self.assertIn("jen 70 %", w)
+
+    def test_stare_dny_beze_zmeny(self):
+        legs = {"a": leg("A – B", .85, 1.3), "b": leg("C – D", .85, 1.3), "c": leg("A – B", .85, 1.3)}
+        _, w = kontrola.check({"day": "2026-12-22", "legs": legs,
+                               "tickets": [{"id": 1, "name": "B", "wave": "1", "stake": 100, "legs": list("abc")}]})
+        self.assertIn("jeden builder = jeden zápas", " ".join(w))
+
+
+if __name__ == "__main__":
+    unittest.main()
