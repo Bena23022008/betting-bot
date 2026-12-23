@@ -21,6 +21,7 @@ import sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from .kontrola import is_top5
 from .nav import match_slug, nav_html
 
 PRAHA = ZoneInfo("Europe/Prague")
@@ -177,12 +178,12 @@ def _match_html(m, r):
     elif b.get("stav"):
         bhtml = f"<div class=builder><b>🧩 Bet builder:</b> {e(str(b['stav']))}</div>"
     return f"""<section class=t id="{slug}">
-<header><b>{e(str(m.get('match')))}</b> <span class=muted>{e(str(m.get('competition') or ''))} · {_when(m.get('kickoff'))}</span></header>
+<header><b>{e(str(m.get('match')))}</b> <span class=muted>{e(str(m.get('competition') or ''))} · {_when(m.get('kickoff'))}</span>{"" if not m.get("competition") or is_top5(m.get("competition")) else " <span class=warnl>⚠️ mimo top 5 lig – na tiket ne</span>"}</header>
 {f"<p class=zaver>📋 {e(str(zaver))}</p>" if zaver else "<p class=muted>Rešerše (sestavy, X, weby) se doplní před výkopem.</p>"}
 {bhtml}
 <h3>🎯 Kandidáti sázek</h3>{_tips_table(m)}
 {_trhy(r.get("trhy") or m.get("trhy"))}
-{_navrh(m.get("trhy_builder"))}
+{_navrh(m.get("trhy_builder")) if not m.get("competition") or is_top5(m.get("competition")) else ""}
 {_list("📰 Zprávy (sestavy, zranění, nemoci)", r.get("zpravy"))}
 {_analyzy(r.get("analyzy"))}
 {_list("✅ Shody (potvrzení)", r.get("shody"), "good")}
