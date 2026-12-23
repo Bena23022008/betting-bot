@@ -106,7 +106,17 @@ def _navrh(b):
     return ("<div class=builder><b>🤖 Návrh builderu z čísel</b> · všechny nohy naráz vyšly v "
             f"{b['joint'] * 100:.0f} % zápasů (n={b.get('n')}, součin {b.get('soucin', 0) * 100:.0f} %)<ul>"
             + "".join(f"<li>{e(str(x))}</li>" for x in b["legs"])
-            + "</ul><span class=muted>Jen čísla – před sázkou ještě sestavy, X a nabídka Betana.</span></div>")
+            + "</ul>" + _fer(b.get("joint"))
+            + "<span class=muted>Jen čísla – před sázkou ještě sestavy, X a nabídka Betana.</span></div>")
+
+
+def _fer(j):
+    """Férový kurz builderu = 1 / společná šance; tiket musí mít kurz 5+ (uživatel 22. 12.)."""
+    if not isinstance(j, (int, float)) or j <= 0:
+        return ""
+    f = 1 / j
+    hint = "sám stačí na 5+" if f >= 5 else "na 5+ spojit s dalším zápasem (max. 3)"
+    return f"<p class=muted>Férový kurz ~{f:.2f} · {hint}. Betano dává obvykle o kus méně.</p>"
 
 
 def _tips_table(m):
