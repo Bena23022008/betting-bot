@@ -97,3 +97,12 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Všechny 3 buildery ✅ (Braga – Viseu 3:2, Sporting – Estoril 3:1, týmový builder), ale nevsazeno.
 - Týmové SnB a rohy favorita doma (Braga, Sporting) drží; karty pod 8,5 vyšly jen těsně (Sporting 7–8 karet) → u karet pod raději vyšší hranice.
 - Hokej: týmové tresty 2+ Betano u většiny týmů nenabízí (od 3+) → nabídku ověřit dřív, než tiket navrhnu.
+
+## 22. 12. – ranní kontrola 23. 12. (každá noha zvlášť, 8/8 různých noh, buildery 3/3, nevsazeno)
+- ✅ Braga – Viseu 3:2: Braga 3+ SnB (8), Braga 3+ rohy (10), Viseu méně než 6,5 SnB (3), karty méně než 8,5 (4).
+- ✅ Sporting – Estoril 3:1: Sporting 3+ SnB (7), Sporting 3+ rohy (6), Estoril méně než 6,5 SnB (4), karty méně než 8,5 (7).
+- Týmový builder měl stejné 4 nohy jako zápasové buildery, proto 8 různých noh, ne 12. Do úspěšnosti stejnou nohu nepočítat dvakrát.
+- Karty Sportingu 7 × 8: hráči dostali 7 ŽK (2 + 5), osmou živá data počítají trenérovi Fonsecovi (35. min). Nové pravidlo: u „méně karet“ ověřit, jestli Betano počítá karty lavičky, a nechat si rezervu 1 karty.
+- Rohy Sportingu jsou v tikety.json jako 3, konečný počet je 6: noha „více“ se uloží ve chvíli, kdy vyjde. Do statistik brát konečné číslo z live_matches.
+- Kurzy chybí (odds null), takže nejde říct, jestli by se tikety vyplatily. Nové pravidlo: bez zapsaného kurzu z Betana builder neposílat a do úspěšnosti v korunách nepočítat.
+- vyber.md za 22. 12. neexistuje, hodnoceno podle tikety.json; Sporting ověřen ve 2. zdroji (apostaganha.com, Sky Sports), Braga jen z našich dat.
