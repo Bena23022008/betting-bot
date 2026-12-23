@@ -23,6 +23,7 @@ MARKETS = {"player_sot", "player_shots", "player_goal", "player_fouls", "team_so
 NEW_RULE_DAY = "2026-12-23"
 MIN_TOTAL = 5.0
 MIN_LEG_P = 0.80
+MAX_MATCHES = 3
 
 def _ko(leg):
     try:
@@ -132,6 +133,9 @@ def check(d):
         nm = t.get("name") or t.get("id")
         if (t.get("stake") or 100) != 100:
             warns.append(f"Tiket {nm}: vklad {t.get('stake')} Kč – pravidlo je 100 Kč.")
+        zap = {(legs.get(i) or {}).get("match") for i in t.get("legs") or []} - {None}
+        if len(zap) > MAX_MATCHES:
+            warns.append(f"Tiket {nm}: {len(zap)} zápasů – max. {MAX_MATCHES} (INSTRUKCE „Tiket s kurzem 5+“).")
         odds = [(legs.get(i) or {}).get("odds") for i in t.get("legs") or []]
         tot = t.get("odds")
         if tot is None and odds and all(isinstance(o, (int, float)) for o in odds):

@@ -31,5 +31,13 @@ class TiketyKurz5(unittest.TestCase):
         self.assertIn("jeden builder = jeden zápas", " ".join(w))
 
 
+class MaxZapasu(unittest.TestCase):
+    def test_ctyri_zapasy_varuje(self):
+        legs = {k: leg(m, .85, 1.6) for k, m in zip("abcd", ["A – B", "C – D", "E – F", "G – H"])}
+        _, w = kontrola.check({"day": "2026-12-23", "legs": legs,
+                               "tickets": [{"id": 1, "name": "T", "wave": "20:45", "stake": 100, "legs": list("abcd")}]})
+        self.assertIn("4 zápasů", " ".join(w))
+
+
 if __name__ == "__main__":
     unittest.main()
