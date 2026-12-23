@@ -286,7 +286,14 @@ Zpětný test 21. 12.: únava (≤ 3 dny od minulého zápasu týmu) −2 b. u h
 ## Výsledek zápasu: výhra / neprohra / bez remízy favorita (uživatel 21. 12. 2026)
 Uživatel: „klidně už začínej dávat na fakt ty favority… Money line, pokud to není vyrovnaný zápas“. Bot (`sheet.result_tips`) dává „Výhra X“ jen když trh (kurz 1X2 bez marže) − 2 b. ≥ 80 % (kurz zhruba ≤ 1,22); jinak „Neprohra X“ nebo „Bez remízy“, pokud ≥ 80 %. Vyrovnané zápasy nikdy. Před tiketem ověř sestavy (rotace favorita před pohárem!). Max. 1 výsledková noha na zápas.
 
-## Tiket s kurzem 5+ (od 23. 12. 2026, uživatel 22. 12. 23:18, MÁ PŘEDNOST před bodem „Žádné tikety přes víc zápasů“ níže)
+## Tiket jistot (od 24. 12. 2026, uživatel 23. 12. 23:34, MÁ PŘEDNOST před „Tiket s kurzem 5+“)
+„Pojď fakt sázet jistoty, vykašli se na pravidla co máme a prostě mi dávej ty top top tiket“ + „kurz neřeš, prostě ty top sázky vyber“.
+1. Jeden tiket za 100 Kč z NEJJISTĚJŠÍCH noh dne (cca ≥ 86 %, 3–5 noh), z jednoho i více zápasů.
+2. Celkový kurz se neřeší (žádné minimum).
+3. Jen trhy, které Betano nabízí; top ligy (hlavně top 5).
+4. Pořád až po sestavách a zprávách, 15 min před výkopem prvního zápasu. Když nejsou nohy kolem 85 %+, „dnes nesázet“.
+
+## Tiket s kurzem 5+ (23. 12. 2026, NAHRAZENO „Tiket jistot“ od 24. 12.; od 23. 12. 2026, uživatel 22. 12. 23:18, MÁ PŘEDNOST před bodem „Žádné tikety přes víc zápasů“ níže)
 Uživatel: „nech všechny pravidla, ale jenom uprav to, že to bude kurz 5+“.
 1. Všechno ostatní platí: celá analýza (čísla + %, X, web), oficiální sestavy ze 2 zdrojů, nová kontrola X, každá noha ≥ 80 %, jen trhy Betana, vklad 100 Kč, nic dopředu.
 2. Celkový kurz tiketu **aspoň 5**. Jeden zápas na to s nohami ≥ 80 % skoro nikdy nestačí (5 noh ≈ 2–3), proto **smíš do jednoho tiketu spojit buildery z více zápasů** (3–5 noh na zápas, max. 3 zápasy).

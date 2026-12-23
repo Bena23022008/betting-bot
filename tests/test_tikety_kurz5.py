@@ -49,6 +49,16 @@ class Top5(unittest.TestCase):
         self.assertNotIn("noha b nemá", w)
 
 
+class Jistoty(unittest.TestCase):
+    def test_nizky_kurz_od_24_ok(self):
+        legs = {k: leg("A – B", .9, 1.2) for k in "abc"}
+        for k in legs:
+            legs[k]["league"] = "Premier League"
+        _, w = kontrola.check({"day": "2026-12-26", "legs": legs,
+                               "tickets": [{"id": 1, "name": "T", "wave": "15:45", "stake": 100, "legs": list("abc")}]})
+        self.assertNotIn("aspoň 5", " ".join(w))
+
+
 class MaxZapasu(unittest.TestCase):
     def test_ctyri_zapasy_varuje(self):
         legs = {k: leg(m, .85, 1.6) for k, m in zip("abcd", ["A – B", "C – D", "E – F", "G – H"])}

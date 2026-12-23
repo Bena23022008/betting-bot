@@ -22,6 +22,8 @@ MARKETS = {"player_sot", "player_shots", "player_goal", "player_fouls", "team_so
 # Tikety od 23. 12. 2026 (uživatel 22. 12.: „nech všechny pravidla, jenom uprav, že to bude kurz 5+“)
 NEW_RULE_DAY = "2026-12-23"
 MIN_TOTAL = 5.0
+# od 24. 12. (uživatel 23. 12. 23:34 „sázet jistoty“, „kurz neřeš“): kurz 5+ neplatí
+JISTOTY_DAY = "2026-12-24"
 MIN_LEG_P = 0.80
 MAX_MATCHES = 3
 # od 23. 12. 18:03 (uživatel: „pojď se soustředit na top 5 lig“)
@@ -161,7 +163,7 @@ def check(d):
             tot = 1.0
             for o in odds:
                 tot *= o
-        if tot is not None and float(tot) < MIN_TOTAL:
+        if tot is not None and float(tot) < MIN_TOTAL and str(d.get("day") or "") < JISTOTY_DAY:
             warns.append(f"Tiket {nm}: celkový kurz {float(tot):.2f} – od 23. 12. má být aspoň {MIN_TOTAL:g}.")
         for i in t.get("legs") or []:
             p = (legs.get(i) or {}).get("p")
