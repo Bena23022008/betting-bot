@@ -40,6 +40,14 @@ class Top5(unittest.TestCase):
         self.assertIn("Liga Portugal", w)
         self.assertNotIn("Premier League –", w)
 
+    def test_chybi_liga_varuje(self):
+        legs = {"a": leg("A – B", .85, 2.5), "b": dict(leg("A – B", .85, 2.5), league="Serie A")}
+        _, w = kontrola.check({"day": "2026-12-26", "legs": legs,
+                               "tickets": [{"id": 1, "name": "T", "wave": "15:45", "stake": 100, "legs": ["a", "b"]}]})
+        w = " ".join(w)
+        self.assertIn("noha a nemá vyplněnou ligu", w)
+        self.assertNotIn("noha b nemá", w)
+
 
 class MaxZapasu(unittest.TestCase):
     def test_ctyri_zapasy_varuje(self):
