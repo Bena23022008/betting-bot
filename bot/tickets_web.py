@@ -134,10 +134,18 @@ def _day_html(d, title):
         done = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("result") in ("win", "void"))
         ver = sum(1 for l in t.get("legs") or [] if (legs.get(l) or {}).get("overeno") or (legs.get(l) or {}).get("result"))
         nl = len(t.get("legs") or [])
+        ps = [(legs.get(l) or {}).get("p") for l in t.get("legs") or []]
+        chance = ""
+        if ps and all(isinstance(x, (int, float)) for x in ps):
+            j = 1.0
+            for x in ps:
+                j *= x
+            # 23. 12. (pravidlo kurz 5+): u každého tiketu poctivě šance, že vyjde celý
+            chance = f" · šance celého tiketu ~{j * 100:.0f} %"
         if not res and not t.get("placed"):
             badge += (" <span class='badge win'>✅ vše ověřeno po sestavách – můžeš vsadit</span>" if nl and ver == nl
                       else f" <span class='badge open'>⏳ sestavy {ver}/{nl} – zatím nesázet</span>")
-        out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz {str(o).replace(".", ",")} <small class=muted>({src})</small> · {stake} Kč{placed}{maybe}{win}{link} {badge}"
+        out.append(f"<section class=t data-tid='{e(str(t.get('id')))}'><header>{emoji} <b>{e(t.get('name') or t.get('id'))}</b> · kurz {str(o).replace(".", ",")} <small class=muted>({src})</small> · {stake} Kč{chance}{placed}{maybe}{win}{link} {badge}"
                    f"<small class='muted donecnt'> · {done}/{len(t.get('legs') or [])} noh hotovo</small></header><div class=cashhint></div><ul>{rows}</ul></section>")
     return "".join(out)
 
