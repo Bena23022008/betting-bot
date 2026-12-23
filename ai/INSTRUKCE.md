@@ -293,6 +293,7 @@ Uživatel: „nech všechny pravidla, ale jenom uprav to, že to bude kurz 5+“
 3. Tiket pošli 15 min před výkopem **prvního** zápasu v něm. U pozdějších zápasů jen týmové nohy (ne hráči) a napiš „sestavy ještě nejsou venku“. Zápasy se stejným výkopem jsou ideální.
 4. Ke každému tiketu napiš: nohy (sázka · kurz · %), celkový kurz, **šanci, že vyjde celý** (součin % nebo `trhy.joint`), Žádná záruka. Když Betano nejde přečíst, napiš, že kurz je odhad.
 5. Když nohy ≥ 80 % na kurz 5 nestačí, tiket neposílej: „Dnes nesázet – nohy ≥ 80 % dají jen kurz X“ a vypiš nejlepší nohy.
+7. **Jen top 5 lig** (uživatel 23. 12. 18:03: „pojď se soustředit na top 5 lig“): Anglie (Premier League), Španělsko (LaLiga), Německo (Bundesliga), Itálie (Serie A), Francie (Ligue 1). Jiné ligy a poháry do tiketu ne; kontrola od 24. 12. varuje.
 6. `bot/kontrola.py` od 23. 12. hlídá: kurz ≥ 5, nohy ≥ 80 %, vklad 100 (víc zápasů v tiketu s polem „wave“ už nevaruje).
 
 ## Bet builder na zápas 15 min před výkopem (uživatel 21. 12. 2026 12:06, MÁ PŘEDNOST před vším o tiketech níže)

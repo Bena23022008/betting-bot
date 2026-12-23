@@ -31,6 +31,16 @@ class TiketyKurz5(unittest.TestCase):
         self.assertIn("jeden builder = jeden zápas", " ".join(w))
 
 
+class Top5(unittest.TestCase):
+    def test_jina_liga_varuje(self):
+        legs = {"a": dict(leg("A – B", .85, 2.5), league="Liga Portugal"), "b": dict(leg("C – D", .85, 2.5), league="Premier League")}
+        _, w = kontrola.check({"day": "2026-12-26", "legs": legs,
+                               "tickets": [{"id": 1, "name": "T", "wave": "15:45", "stake": 100, "legs": ["a", "b"]}]})
+        w = " ".join(w)
+        self.assertIn("Liga Portugal", w)
+        self.assertNotIn("Premier League –", w)
+
+
 class MaxZapasu(unittest.TestCase):
     def test_ctyri_zapasy_varuje(self):
         legs = {k: leg(m, .85, 1.6) for k, m in zip("abcd", ["A – B", "C – D", "E – F", "G – H"])}
