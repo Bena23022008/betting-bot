@@ -1,11 +1,11 @@
 {
- "avg_odds": 4.03,
- "n_tickets": 16,
+ "avg_odds": 4.14,
+ "n_tickets": 17,
  "wins": 10,
- "stake": 2200.0,
+ "stake": 2300.0,
  "return": 2389.0,
- "profit": 189.0,
- "roi": 0.086,
+ "profit": 89.0,
+ "roi": 0.039,
  "curve": [
   [
    "2026-12-18",
@@ -22,6 +22,10 @@
   [
    "2026-12-21",
    189.0
+  ],
+  [
+   "2026-12-23",
+   89.0
   ]
  ],
  "by_league": {
@@ -68,6 +72,10 @@
   "Primeira Liga": {
    "n": 3,
    "hits": 2
+  },
+  "Řecký pohár": {
+   "n": 1,
+   "hits": 0
   }
  },
  "by_ticket": {
@@ -132,6 +140,11 @@
    "profit": 67.0
   },
   "Bet builder Famalicão – Porto (21:30)": {
+   "n": 1,
+   "wins": 0,
+   "profit": -100.0
+  },
+  "Tiket 5+ (řecké zápasy)": {
    "n": 1,
    "wins": 0,
    "profit": -100.0
@@ -302,7 +315,7 @@
    "day": "2026-12-23",
    "name": "Tiket 5+ (řecké zápasy)",
    "odds": 5.88,
-   "result": null,
+   "result": "loss",
    "stake": 100.0,
    "placed": null
   }
