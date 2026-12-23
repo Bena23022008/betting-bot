@@ -24,6 +24,9 @@ NEW_RULE_DAY = "2026-12-23"
 MIN_TOTAL = 5.0
 MIN_LEG_P = 0.80
 MAX_MATCHES = 3
+# od 23. 12. 18:03 (uživatel: „pojď se soustředit na top 5 lig“)
+TOP5_DAY = "2026-12-24"
+TOP5 = ("premier league", "la liga", "laliga", "bundesliga", "serie a", "ligue 1")
 
 def _ko(leg):
     try:
@@ -133,6 +136,11 @@ def check(d):
         nm = t.get("name") or t.get("id")
         if (t.get("stake") or 100) != 100:
             warns.append(f"Tiket {nm}: vklad {t.get('stake')} Kč – pravidlo je 100 Kč.")
+        if str(d.get("day") or "") >= TOP5_DAY:
+            for i in t.get("legs") or []:
+                lg = str((legs.get(i) or {}).get("league") or "")
+                if lg and not any(x in lg.lower() for x in TOP5):
+                    warns.append(f"Tiket {nm}: noha {i} je z ligy {lg} – od 24. 12. jen top 5 lig.")
         zap = {(legs.get(i) or {}).get("match") for i in t.get("legs") or []} - {None}
         if len(zap) > MAX_MATCHES:
             warns.append(f"Tiket {nm}: {len(zap)} zápasů – max. {MAX_MATCHES} (INSTRUKCE „Tiket s kurzem 5+“).")
