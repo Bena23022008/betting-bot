@@ -148,7 +148,9 @@ def check(d):
         if str(d.get("day") or "") >= TOP5_DAY:
             for i in t.get("legs") or []:
                 lg = str((legs.get(i) or {}).get("league") or "")
-                if lg and not is_top5(lg):
+                if not lg:
+                    warns.append(f"Tiket {nm}: noha {i} nemá vyplněnou ligu (\"league\") – nejde ověřit top 5.")
+                elif not is_top5(lg):
                     warns.append(f"Tiket {nm}: noha {i} je z ligy {lg} – od 24. 12. jen top 5 lig.")
         zap = {(legs.get(i) or {}).get("match") for i in t.get("legs") or []} - {None}
         if len(zap) > MAX_MATCHES:
