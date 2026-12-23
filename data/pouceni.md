@@ -106,3 +106,7 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Rohy Sportingu jsou v tikety.json jako 3, konečný počet je 6: noha „více“ se uloží ve chvíli, kdy vyjde. Do statistik brát konečné číslo z live_matches.
 - Kurzy chybí (odds null), takže nejde říct, jestli by se tikety vyplatily. Nové pravidlo: bez zapsaného kurzu z Betana builder neposílat a do úspěšnosti v korunách nepočítat.
 - vyber.md za 22. 12. neexistuje, hodnoceno podle tikety.json; Sporting ověřen ve 2. zdroji (apostaganha.com, Sky Sports), Braga jen z našich dat.
+
+## 23. 12. 2026 (řecký pohár, tiket 5+)
+- Tiket ❌: OFI Kréta – Asteras 0:3, noha „OFI dá gól“ nevyšla. Ostatní nohy (Kifisia, Olympiakos–AEK) se dohledají ručně – PitchAPI řecký pohár nemá.
+- Poučení: u slabších lig jsou týmové góly domácího outsidera v poháru riskantní; od 24. 12. jen top 5 lig (uživatel).
