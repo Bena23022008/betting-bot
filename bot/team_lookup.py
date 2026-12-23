@@ -15,6 +15,10 @@ def main():
     teams = [t.strip() for t in os.environ.get("BOT_TEAMS", "").split(",") if t.strip()]
     if not teams:
         return
+    for t in teams:  # ruční dotaz smí i na ligu mimo web (např. G1 Řecko); denní běh zůstává beze změny
+        if ":" in t:
+            code = t.split(":")[0]
+            fduk.LEAGUES.setdefault(code, code)
     hist = fduk.history(datetime.now(timezone.utc))
     for t in teams:
         tid = t if ":" in t else None
