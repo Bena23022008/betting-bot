@@ -191,6 +191,7 @@ def _match_html(m, r):
 <header><b>{e(str(m.get('match')))}</b> <span class=muted>{e(str(m.get('competition') or ''))} · {_when(m.get('kickoff'))}</span>{"" if not m.get("competition") or is_top5(m.get("competition")) else " <span class=warnl>⚠️ mimo top 5 lig – na tiket ne</span>"}</header>
 {f"<p class=zaver>📋 {e(str(zaver))}</p>" if zaver else "<p class=muted>Rešerše (sestavy, X, weby) se doplní před výkopem.</p>"}
 {bhtml}
+{_cekame(m)}
 <h3>🎯 Kandidáti sázek</h3>{_tips_table(m)}
 {_trhy(r.get("trhy") or m.get("trhy"))}
 {_navrh(m.get("trhy_builder")) if not m.get("competition") or is_top5(m.get("competition")) else ""}
@@ -203,9 +204,29 @@ def _match_html(m, r):
 </section>"""
 
 
+CEKAME = [("c", "Rohy"), ("y", "Žluté"), ("sot", "Střely na branku"), ("off", "Střely mimo"), ("s", "Střely celkem"),
+          ("f", "Fauly"), ("g", "Góly")]
+
+
+def _cekame(m):
+    """Tabulka čekaných čísel z nového modelu (match["cisla"]), počítaná BEZ kurzů (pravidlo 24. 12.)."""
+    c = m.get("cisla") or {}
+    rows = []
+    for k, n in CEKAME:
+        v = c.get(k)
+        if isinstance(v, dict) and v.get("h") is not None:
+            rows.append(f"<tr><td>{n}</td><td>{v['h']:.1f}</td><td>{v.get('a', 0):.1f}</td><td>{v.get('t', 0):.1f}</td></tr>")
+    if not rows:
+        return ""
+    e = html.escape
+    home, away = (str(m.get("match", "")).split(" – ") + [""])[:2]
+    return (f"<h3>🔢 Čekáme (model, bez kurzů)</h3><table class=tab><tr><th></th><th>{e(home)}</th><th>{e(away)}</th><th>Celkem</th></tr>"
+            + "".join(rows).replace(".", ",") + "</table>")
+
+
 def _jistoty(ms):
-    """Tiket jistot z čísel: 4 nejsilnější nohy dne (≥ 85 %, jen Betano), každá z jiného zápasu top 5 lig.
-    Backtest tiketů 24. 12. (bot/backtest_tikety.py): test 28/30 = 93 %."""
+    """Tiket jistot z čísel: 3 nejsilnější nohy dne (≥ 85 %, jen Betano), každá z jiného zápasu top 5 lig.
+    Backtest nového modelu 24. 12. (trénink 2025/26, test 2026/27): 3 nohy test 37/40 = 92 %."""
     e = html.escape
     legs = []
     for m in ms:
@@ -220,7 +241,7 @@ def _jistoty(ms):
             continue
         seen.add(zap)
         pick.append((p, zap, ko, sz))
-        if len(pick) == 4:
+        if len(pick) == 3:
             break
     if len(pick) < 2:
         return ""
@@ -229,7 +250,7 @@ def _jistoty(ms):
         ch *= p
     rows = "".join(f"<li>{e(ko)} {e(zap)}: <b>{e(str(sz))}</b> · {p * 100:.0f} %</li>" for p, zap, ko, sz in pick)
     return (f"<div class=builder><b>🤖 Tiket jistot z čísel</b> · {len(pick)} nohy, každá z jiného zápasu · šance celého ~{ch * 100:.0f} %"
-            f"<ul>{rows}</ul><span class=muted>Backtest: 4 nohy 85 %+ vyšly 28 z 30 dní. Před sázkou ještě sestavy, X a kurzy Betana.</span></div>")
+            f"<ul>{rows}</ul><span class=muted>Backtest nového modelu: 3 nohy 85 %+ vyšly 37 ze 40 dní. Jen test, nesází se. Před výkopem ještě sestavy, X a kurzy Betana.</span></div>")
 
 
 def render(root, day):
