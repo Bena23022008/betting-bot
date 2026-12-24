@@ -442,3 +442,13 @@ Zranění nebo absence platí až po potvrzení ve 2 zdrojích. Co jsi z rozbor�
    - Taktika a data: @Zonal_Marking, @jonawils, @MC_of_A, @Caley_graphics, @11tegen11, @OptaAnalyst, @OptaJoe, @StatsBomb, @TifoFootball_
    - Obecně: @TheAthleticFC, @SportsMole, @FabrizioRomano (jen přestupy a novinky z klubů)
    Platí stejné pravidlo: zpráva o zranění nebo sestavě platí po potvrzení druhým zdrojem, rozbor je názor a šanci nad naše čísla nezvyšuje.
+
+## Tenis nanečisto (od 24. 12. 2026)
+
+Uživatel 24. 12.: „sám se nauč sázet na tenis, najdi nejlepší strategii, a za 2 týdny chci vidět výsledky“ + „najdi 80% úspěšnost v sázení, je jedno, jestli tiket o 5 nohou nebo 10“. Bez peněz, fotbalu se netýká.
+
+- Workflow `tenis.yml` (denně v 17:07 v Praze spustí úloha Claude, záloha 18:10): přepočítá odhady, vybere tikety na příštích 26 h s kurzy Betana a vyhodnotí hotové. Výsledky: větev data, `data/tenis/<den>.json`, `data/tenis/bilance.md`, zpětný test `data/backtest/backtest_tenis.md`.
+- Hotový denní výběr se zpětně nemění. Strategii neměň podle pár dní výsledků, jen podle zpětného testu (výběr 2021–2024, ověření 2025+).
+- Chybějící výsledky (seznam na konci bilance.md) ověř na webu a doplň do `data/tenis/vysledky.json`: `[{"w": "vítěz", "l": "poražený", "score": "6-4 6-3", "date": "2027-01-02"}]`; skóre z pohledu vítěze, skreč = „RET“ na konci (sázka se počítá jako vrácená). Zdroj výsledků se jinak obnovuje jen v pondělí.
+- Zjištění 24. 12.: odhady sedí (sázky 80–95 % vychází v ověření podle odhadu). Tiket s úspěšností 80 % jde složit (4 nejjistější sázky na gemy: 83 %), ale musel by mít kurz aspoň 1,20. Betano za jisté sázky platí asi o 6–7 % méně, než odpovídá jejich šanci, a s každou další nohou se ztráta násobí. Proto radši méně noh.
+- Úspěšnost vždy uváděj spolu se ziskem. O sázení za peníze rozhoduje uživatel.

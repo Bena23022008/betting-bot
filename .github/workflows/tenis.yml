@@ -1,0 +1,43 @@
+name: Tenis nanečisto (učení, tikety, vyhodnocení)
+on:
+  workflow_dispatch:   # spouští denní úloha Claude (17:07 v Praze), aby šly kurzy vždy před nočními zápasy v Austrálii
+  schedule:
+    - cron: "10 17 * * *"   # záloha 18:10 v Praze; když už dnešní výběr je, jen vyhodnotí
+permissions:
+  contents: write
+concurrency:
+  group: tenis
+  cancel-in-progress: false
+jobs:
+  tenis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache (sdílená s fotbalem kvůli limitu OddsPapi)
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: af-${{ github.run_id }}
+          restore-keys: af-
+      - name: Učení a zpětný test
+        run: python -m bot.backtest_tenis > /dev/null && tail -n +1 site/backtest_tenis.md | head -45
+      - name: Dosavadní tikety z větve data
+        run: |
+          mkdir -p tenis
+          if git fetch -q --depth 1 origin data; then
+            for f in $(git ls-tree --name-only FETCH_HEAD data/tenis/); do git show "FETCH_HEAD:$f" > "tenis/$(basename "$f")"; done
+          fi
+      - name: Dnešní tikety a vyhodnocení
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+        run: python -m bot.tenis_tipy tenis
+      - name: Uložit (větev data)
+        run: |
+          rm -f tenis/vysledky.json   # ručně doplňované výsledky se nesmí přepsat
+          scripts/save_data.sh backtest site/backtest_tenis.md site/calib_tenis.json
+          git worktree remove --force /tmp/datawt || true
+          scripts/save_data.sh tenis tenis/*
