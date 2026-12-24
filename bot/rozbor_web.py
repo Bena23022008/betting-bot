@@ -203,6 +203,35 @@ def _match_html(m, r):
 </section>"""
 
 
+def _jistoty(ms):
+    """Tiket jistot z čísel: 4 nejsilnější nohy dne (≥ 85 %, jen Betano), každá z jiného zápasu top 5 lig.
+    Backtest tiketů 24. 12. (bot/backtest_tikety.py): test 28/30 = 93 %."""
+    e = html.escape
+    legs = []
+    for m in ms:
+        if m.get("competition") and not is_top5(m.get("competition")):
+            continue
+        for t in m.get("trhy") or []:
+            if t.get("p", 0) >= 0.85 and t.get("betano", True):
+                legs.append((t["p"], str(m.get("match")), str(m.get("kickoff", ""))[11:16], t.get("sazka")))
+    seen, pick = set(), []
+    for p, zap, ko, sz in sorted(legs, key=lambda x: -x[0]):
+        if zap in seen:
+            continue
+        seen.add(zap)
+        pick.append((p, zap, ko, sz))
+        if len(pick) == 4:
+            break
+    if len(pick) < 2:
+        return ""
+    ch = 1.0
+    for p, *_ in pick:
+        ch *= p
+    rows = "".join(f"<li>{e(ko)} {e(zap)}: <b>{e(str(sz))}</b> · {p * 100:.0f} %</li>" for p, zap, ko, sz in pick)
+    return (f"<div class=builder><b>🤖 Tiket jistot z čísel</b> · {len(pick)} nohy, každá z jiného zápasu · šance celého ~{ch * 100:.0f} %"
+            f"<ul>{rows}</ul><span class=muted>Backtest: 4 nohy 85 %+ vyšly 28 z 30 dní. Před sázkou ještě sestavy, X a kurzy Betana.</span></div>")
+
+
 def render(root, day):
     e = html.escape
     tips = _load(os.path.join(root, "data", day, "final.json")) or _load(os.path.join(root, "data", day, "tips.json")) or {}
@@ -212,7 +241,7 @@ def render(root, day):
     if ms:
         links = "".join(f"<a class=chipm href='#{match_slug(m.get('match'))}'>{e(str(m.get('kickoff', ''))[11:16])} {e(str(m.get('match')))}</a>"
                         for m in ms)
-        body = f"<div class=chips id=nahoru>{links}</div>" + "".join(_match_html(m, _find(rozbor, m.get("match"))) for m in ms)
+        body = f"<div class=chips id=nahoru>{links}</div>" + _jistoty(ms) + "".join(_match_html(m, _find(rozbor, m.get("match"))) for m in ms)
     else:
         body = "<p class=muted id=nahoru>Na dnešek zatím žádné rozbory.</p>"
     upd = rozbor.get("aktualizace")
