@@ -286,6 +286,12 @@ Zpětný test 21. 12.: únava (≤ 3 dny od minulého zápasu týmu) −2 b. u h
 ## Výsledek zápasu: výhra / neprohra / bez remízy favorita (uživatel 21. 12. 2026)
 Uživatel: „klidně už začínej dávat na fakt ty favority… Money line, pokud to není vyrovnaný zápas“. Bot (`sheet.result_tips`) dává „Výhra X“ jen když trh (kurz 1X2 bez marže) − 2 b. ≥ 80 % (kurz zhruba ≤ 1,22); jinak „Neprohra X“ nebo „Bez remízy“, pokud ≥ 80 %. Vyrovnané zápasy nikdy. Před tiketem ověř sestavy (rotace favorita před pohárem!). Max. 1 výsledková noha na zápas.
 
+## Nejdřív čísla, pak kurz (od 26. 12. 2026, uživatel 24. 12. 17:10 – PLATÍ PRO KAŽDÝ TIKET)
+1. Pro každý zápas NEJDŘÍV bez kurzů spočítej čísla pro každý tým: rohy, žluté karty, střely na branku, střely mimo (když jsou data), fauly, góly – „Barcelona čekáme 6,1 rohu, Real 4,8…“ (statistiky doma/venku, soupeř, forma, sestavy). Nástroj: `python3 /mnt/project-files/analyzy/predikce.py "<domácí>" "<hosté>" <log>` (čekané číslo + linka, kterou to podrží na ≥ 85 %).
+2. Čísla napiš uživateli / do rozboru u každého zápasu.
+3. Teprve POTOM hledej linku na Betanu. Když Betano nabízí jen těžší linku než naše (např. my „víc než 7,5 rohu“, Betano jen 8,5+), sázku ŠKRTNI. NIKDY neposouvej čísla ke kurzu („tak možná 9“ = zakázáno).
+4. Na tiket jen sázky, které sedí na čísla + analýzu. Co je mimo čísla, škrtnout a jít dál.
+
 ## Tiket jistot (od 24. 12. 2026, uživatel 23. 12. 23:34, MÁ PŘEDNOST před „Tiket s kurzem 5+“)
 „Pojď fakt sázet jistoty, vykašli se na pravidla co máme a prostě mi dávej ty top top tiket“ + „kurz neřeš, prostě ty top sázky vyber“.
 1. Jeden tiket za 100 Kč: 4 NEJJISTĚJŠÍ nohy dne (každá ≥ 85 %), KAŽDÁ Z JINÉHO ZÁPASU. Backtest tiketů 24. 12. (trénink 2 sezóny, test 2026/27): 4 nohy max. 1 na zápas → 28/30 (93 %); 6+ noh pod 80 %. Méně noh (1–3) jen když 4 silné nejsou.
