@@ -19,7 +19,8 @@ from . import trhy
 
 TOP5_DIV = ("E0", "SP1", "D1", "I1", "F1")
 KS = (1, 2, 3, 4, 5, 6, 8, 10)
-MINP = (0.80, 0.85, 0.88, 0.90, 0.92)
+MINP = (0.85, 0.90)
+PER_MATCH = (1, 2)  # max. noh z jednoho zápasu (2 = malý builder)
 MARZE = 0.92  # Betano u vedlejších trhů bere zhruba 8 %
 TRAIN = 0.6
 BAR_WIN, BAR_N = 0.80, 30
@@ -48,24 +49,24 @@ def legs_by_day(hist):
     return out
 
 
-def ticket(legs, k, minp):
-    """k nejsilnějších noh ≥ minp, max. 1 na zápas; None když jich není dost."""
-    seen, pick = set(), []
+def ticket(legs, k, minp, per_match=1):
+    """k nejsilnějších noh ≥ minp, max. per_match na zápas; None když jich není dost."""
+    seen, pick = {}, []
     for p, hit, zap, s in sorted(legs, key=lambda x: -x[0]):
-        if p < minp or zap in seen:
+        if p < minp or seen.get(zap, 0) >= per_match:
             continue
-        seen.add(zap)
+        seen[zap] = seen.get(zap, 0) + 1
         pick.append((p, hit))
         if len(pick) == k:
             return pick
     return None
 
 
-def evaluate(days, by_day, k, minp):
+def evaluate(days, by_day, k, minp, per_match=1):
     n = won = 0
     profit = 0.0
     for d in days:
-        t = ticket(by_day[d], k, minp)
+        t = ticket(by_day[d], k, minp, per_match)
         if not t:
             continue
         n += 1
@@ -95,10 +96,11 @@ def run(hist, old=None):
         cut = int(len(days) * TRAIN)
         train, test = days[:cut], days[cut:]
     res = []
-    for k in KS:
-        for mp in MINP:
-            tr, te = evaluate(train, by_day, k, mp), evaluate(test, by_day, k, mp)
-            res.append({"k": k, "minp": mp, "train": tr, "test": te})
+    for pm in PER_MATCH:
+        for k in KS:
+            for mp in MINP:
+                tr, te = evaluate(train, by_day, k, mp, pm), evaluate(test, by_day, k, mp, pm)
+                res.append({"k": k, "minp": mp, "pm": pm, "train": tr, "test": te})
     return res, train, test
 
 
@@ -108,20 +110,20 @@ def report(res, train, test):
              f"test: {test[0] if test else '–'} až {test[-1] if test else '–'} ({len(test)} dní). 1 tiket na den, top 5 lig, jen trhy Betana.", "",
              f"Laťka předem: na testu ≥ {BAR_WIN * 100:.0f} % vyhraných tiketů na ≥ {BAR_N} tiketech. ROI je odhad (kurz = {MARZE} / p).", "",
              "„Kurz na nulu“ = jaký celkový kurz by tiket musel mít, aby se při téhle úspěšnosti nic neprodělalo.", "",
-             "| Noh | Min. % | Trénink tiketů | Trénink vyhráno | Test tiketů | Test vyhráno | Kurz na nulu | Test ROI (odhad) |",
-             "|---|---|---|---|---|---|---|---|"]
+             "| Na zápas | Noh | Min. % | Trénink tiketů | Trénink vyhráno | Test tiketů | Test vyhráno | Kurz na nulu | Test ROI (odhad) |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for r in res:
         tr, te = r["train"], r["test"]
         if not tr["n"]:
             continue
-        lines.append(f"| {r['k']} | {r['minp'] * 100:.0f} % | {tr['n']} | {tr['rate'] * 100:.0f} % | {te['n']} | {te['rate'] * 100:.0f} % | {(1 / te['rate']) if te['rate'] else 0:.2f} | {te['roi'] * 100:+.0f} % |")
+        lines.append(f"| {r.get('pm', 1)} | {r['k']} | {r['minp'] * 100:.0f} % | {tr['n']} | {tr['rate'] * 100:.0f} % | {te['n']} | {te['rate'] * 100:.0f} % | {(1 / te['rate']) if te['rate'] else 0:.2f} | {te['roi'] * 100:+.0f} % |")
     ok_train = [r for r in res if r["train"]["n"] >= BAR_N and r["train"]["rate"] >= BAR_WIN]
     best = max(ok_train, key=lambda r: (r["k"], r["train"]["roi"]), default=None)
     lines.append("")
     if best:
         te = best["test"]
         passed = te["n"] >= BAR_N and te["rate"] >= BAR_WIN
-        lines.append(f"**Vybráno na tréninku: {best['k']} noh, min. {best['minp'] * 100:.0f} % → test {te['won']}/{te['n']} "
+        lines.append(f"**Vybráno na tréninku: {best['k']} noh (max. {best.get('pm', 1)} na zápas), min. {best['minp'] * 100:.0f} % → test {te['won']}/{te['n']} "
                      f"({te['rate'] * 100:.0f} %), ROI ~{te['roi'] * 100:+.0f} % → {'PROŠLO' if passed else 'NEPROŠLO'} laťkou.**")
     else:
         lines.append("**Žádná strategie nedala na tréninku 80 % – laťka nesplněna.**")
@@ -131,7 +133,7 @@ def report(res, train, test):
 def main():
     from . import fduk
     now = datetime.now(timezone.utc)
-    old = [fduk.history(now, back=b) for b in (1, 2)]
+    old = [fduk.history(now, back=b) for b in (1, 2, 3)]
     res, train, test = run(fduk.history(now), [h for h in old if h])
     md, best = report(res, train, test)
     os.makedirs("site", exist_ok=True)

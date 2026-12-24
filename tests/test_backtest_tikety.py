@@ -9,6 +9,10 @@ class Tikety(unittest.TestCase):
         t = bt.ticket(legs, 2, 0.8)
         self.assertEqual([p for p, _ in t], [0.95, 0.9])
 
+    def test_dve_na_zapas(self):
+        legs = [(0.95, True, "A – B", "x"), (0.94, True, "A – B", "y"), (0.9, False, "C – D", "z")]
+        self.assertEqual([p for p, _ in bt.ticket(legs, 2, 0.8, per_match=2)], [0.95, 0.94])
+
     def test_malo_noh(self):
         self.assertIsNone(bt.ticket([(0.95, True, "A – B", "x")], 2, 0.8))
 
