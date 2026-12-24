@@ -6,7 +6,7 @@ Použití:
   python -m bot.cisla SP1 Barcelona Betis Jesus Gil Manzano   … i s rozhodčím (zpřesní karty a fauly)
 Výstup: site/cisla.json (pro agenty a web) a site/cisla.md. Tvar jednoho zápasu:
   {"div","den","domaci","hoste","rozhodci","cekame": {stat: {"h","a","t"}}, "vysledek": {"1","x","2","btts"},
-   "sestavy": "oficiální" | "obvyklé" | "neznámé", u oficiálních i "pred_sestavou": čísla bez dnešních sestav,
+   "sestavy": "oficiální" | "oficiální jen u jednoho týmu" (druhý nemá dost známých hráčů) | "obvyklé" | "neznámé", u oficiálních i "pred_sestavou": čísla bez dnešních sestav,
    "sance_nad": {stat: {"h"|"a"|"t": {"2.5": 0.71, …}}}}      stat: g, s, sot, off, c, f, y
 """
 import json
@@ -74,8 +74,9 @@ class Cisla:
         g = {"div": div, "season": self.codes[-1], "h": home, "a": away, "ref": ref, "y": {}, "day": day or date.today().isoformat()}
         xi = self.sestavy.get((div, home, away)) if lineups else None
         players = self.hraci.features(g, xi) if self.hraci else None
-        known = bool(players and xi and self.hraci.xi(xi[0], g["day"]) and self.hraci.xi(xi[1], g["day"]))
-        return {**predict(self.engine, g, self.params, players), "sestavy": "oficiální" if known else "obvyklé" if players else "neznámé"}
+        known = sum(bool(self.hraci.xi(x, g["day"])) for x in xi[:2]) if players and xi else 0
+        label = ("obvyklé", "oficiální jen u jednoho týmu", "oficiální")[known] if players else "neznámé"
+        return {**predict(self.engine, g, self.params, players), "sestavy": label}
 
 
 def zpetne(sezony, games=None, params=None):
@@ -146,7 +147,7 @@ def main(args):
             print(f"  ! neznámý tým: {r['Div']} {r['HomeTeam']} – {r['AwayTeam']}")
             continue
         z = zaznam(p, div=r["Div"], den=day, domaci=r["HomeTeam"], hoste=r["AwayTeam"], rozhodci=ref)
-        if p["sestavy"] == "oficiální":
+        if p["sestavy"].startswith("oficiální"):
             z["pred_sestavou"] = cekame(c.zapas(r["Div"], r["HomeTeam"], r["AwayTeam"], ref, day, lineups=False))
         out.append(z)
     os.makedirs("site", exist_ok=True)

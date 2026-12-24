@@ -96,7 +96,7 @@ def brzy(key):
     from . import cisla
     cisla.main([])
     with open("site/cisla.json", encoding="utf-8") as f:
-        nove = [z for z in json.load(f) if z["sestavy"] == "oficiální"]
+        nove = [z for z in json.load(f) if z["sestavy"].startswith("oficiální")]
     for den in {z["den"] for z in nove}:
         try:
             with urllib.request.urlopen(modul.URL.replace("sestavy.json", f"cisla-{den}.json"), timeout=60) as r:
