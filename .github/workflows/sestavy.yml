@@ -1,0 +1,31 @@
+name: Sestavy pro model (PitchAPI)
+on:
+  schedule:
+    - cron: "15 6 * * *"      # 7:15 v Praze: včerejší zápasy
+  workflow_dispatch:
+  push:
+    paths: [bot/sestavy.py, .github/workflows/sestavy.yml]
+permissions:
+  contents: write
+concurrency:
+  group: sestavy
+jobs:
+  sestavy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4   # jen čte cache z tips.yml / backtest.yml
+        with:
+          path: cache
+          key: af-${{ github.run_id }}
+          restore-keys: af-
+      - run: python -m bot.sestavy
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          PITCH_MAX_REQ: "600"
+      - name: Uložit (větev data)
+        run: scripts/save_data.sh sestavy site/sestavy.json
