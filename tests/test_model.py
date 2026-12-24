@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from bot import model, trhy
 from bot.cisla import Cisla, zaznam
-from bot.model_data import by_day
+from bot.model_data import add_referees, by_day
 
 
 def games(n_rounds=12, season="2627"):
@@ -77,6 +77,33 @@ class TestModel(unittest.TestCase):
         one = next(r for r in rows if r["key"] == ["res", "1"])
         self.assertAlmostEqual(one["p"], p["vysledek"]["1"], places=3)
         self.assertTrue(trhy.compute(hist, "A", "D"))  # bez modelu dál jede starý výpočet
+
+    def test_jmena_rozhodcich(self):
+        self.assertEqual(model.ref_key("Michael Oliver"), model.ref_key("M Oliver"))
+        self.assertEqual(model.ref_key("Clément Turpin"), "c turpin")
+        self.assertEqual(model.ref_key("De Burgos Bengoetxea"), model.ref_key("Ricardo de Burgos"))
+        self.assertEqual(model.ref_key(""), "")
+
+    def test_prisny_rozhodci_vic_karet(self):
+        c = self.cisla()
+        c.engine.ref["y"].d[("E0", "p prisny")] = (120.0, 80.0)
+        self.assertGreater(c.zapas("E0", "B", "C", "Petr Přísný")["y"]["t"], c.zapas("E0", "B", "C", "")["y"]["t"])
+
+    def test_stare_sezony_nemeni_hotovy_stav_rozhodcich(self):
+        e = model.Engine(ref_state={"do_sezony": "2526", "stav": {"y": {"E0": {"a b": [10, 9]}}}})
+        g = {**games()[0], "ref": "A B"}
+        e.update({**g, "season": "2526"})
+        self.assertEqual(e.ref["y"].d[("E0", "a b")], (10, 9))
+        e.update(g)
+        self.assertNotEqual(e.ref["y"].d[("E0", "a b")], (10, 9))
+
+    def test_doplneni_rozhodcich_podle_skore(self):
+        g = games()
+        num = {"A": 1, "B": 2, "C": 3, "D": 4}
+        rows = [("E0", x["day"], num[x["h"]], num[x["a"]], *x["y"]["g"], "Jan Novák") for x in g]
+        ids = add_referees(g, rows)
+        self.assertEqual(ids[("E0", "A")], 1)
+        self.assertTrue(all(x["ref"] == "Jan Novák" for x in g))
 
     def test_zaznam_pro_agenty(self):
         z = zaznam(self.cisla().zapas("E0", "A", "D"), domaci="A")

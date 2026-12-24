@@ -12,6 +12,7 @@ Jen standardní knihovna.
 import json
 import math
 import os
+import unicodedata
 
 STATS = ("g", "s", "sot", "off", "c", "f", "y")
 NAMES = {"g": "góly", "s": "střely", "sot": "střely na branku", "off": "střely mimo branku (i zblokované)",
@@ -25,6 +26,7 @@ KF = {"p0": 0.05, "q": 0.0005, "qs": 0.01, "rho": 0.8, "ph": 0.002, "r": 20.0, "
 START = {"g": (1.5, 1.2), "s": (13.5, 11.0), "sot": (4.7, 3.9), "off": (8.8, 7.1), "c": (5.4, 4.5),
          "f": (12.0, 12.4), "y": (1.9, 2.2)}
 MAX_K = 60
+REF_PATH = os.path.join(os.path.dirname(__file__), "model_rozhodci.json")
 
 
 def num(v):
@@ -126,22 +128,36 @@ class Ratings:
         a.n += 1
 
 
-class Referees:
-    """Jak přísný je rozhodčí proti předpovědi (jen kde ho data mají), stažené k průměru."""
+REF = {"y": (30.0, 0.97), "f": (60.0, 0.97)}  # stažení k průměru, zapomínání za zápas
 
-    def __init__(self, stat, prior=60.0):
-        self.stat, self.prior, self.d = stat, prior, {}
+
+REF_ALIAS = {"d bengoetxea": "r burgos", "i escuderos": "i mera"}  # španělští rozhodčí s vynechaným příjmením
+
+
+def ref_key(name):
+    """„Michael Oliver“ i „M Oliver“ → „m oliver“ (zdroje píšou jména různě)."""
+    t = "".join(c for c in unicodedata.normalize("NFKD", name or "") if not unicodedata.combining(c)).lower().replace(".", " ").split()
+    k = f"{t[0][0]} {t[-1]}" if t else ""
+    return REF_ALIAS.get(k, k)
+
+
+class Referees:
+    """Jak přísný je rozhodčí proti předpovědi (když ho známe), stažené k průměru."""
+
+    def __init__(self, stat, prior, decay):
+        self.stat, self.prior, self.decay, self.d = stat, prior, decay, {}
 
     def get(self, g):
-        a, b = self.d.get((g["div"], g["ref"]), (0.0, 0.0)) if g["ref"] else (0.0, 0.0)
+        a, b = self.d.get((g["div"], ref_key(g["ref"])), (0.0, 0.0)) if g["ref"] else (0.0, 0.0)
         return math.log((a + self.prior) / (b + self.prior))
 
     def update(self, g, mu):
         y = g["y"].get(self.stat)
         if y is None or not g["ref"]:
             return
-        a, b = self.d.get((g["div"], g["ref"]), (0.0, 0.0))
-        self.d[(g["div"], g["ref"])] = (a * 0.98 + sum(y), b * 0.98 + sum(mu))
+        k = (g["div"], ref_key(g["ref"]))
+        a, b = self.d.get(k, (0.0, 0.0))
+        self.d[k] = (a * self.decay + sum(y), b * self.decay + sum(mu))
 
 
 FEATURES = ["1", "doma"] + [f"{s}_pro" for s in STATS] + [f"{s}_proti" for s in STATS] + ["rozhodci_y", "rozhodci_f", "zacatek"]
@@ -150,10 +166,14 @@ FEATURES = ["1", "doma"] + [f"{s}_pro" for s in STATS] + [f"{s}_proti" for s in 
 class Engine:
     """Projde zápasy po datu a drží stav všech statistik."""
 
-    def __init__(self, kf=None):
-        kf = kf or {}
+    def __init__(self, kf=None, ref=None, ref_state=None):
+        kf, ref = kf or {}, {**REF, **(ref or {})}
         self.r = {s: Ratings(s, kf.get(s)) for s in STATS}
-        self.ref = {"y": Referees("y"), "f": Referees("f")}
+        self.ref = {s: Referees(s, *ref[s]) for s in ("y", "f")}
+        # hotová přísnost rozhodčích ze starých sezón (load_ref_state), aby se nemusela stahovat jejich databáze
+        self.ref_until = ref_state["do_sezony"] if ref_state else ""
+        for s, divs in (ref_state or {}).get("stav", {}).items():
+            self.ref[s].d = {(div, k): tuple(v) for div, d in divs.items() for k, v in d.items()}
 
     def features(self, g):
         """(vstupy pro domácí, vstupy pro hosty, čekaná čísla z kroku 1)"""
@@ -165,8 +185,9 @@ class Engine:
         return out[0], out[1], mu
 
     def update(self, g):
-        for s, ref in self.ref.items():
-            ref.update(g, self.r[s].predict(g))
+        if g["season"] > self.ref_until:
+            for s, ref in self.ref.items():
+                ref.update(g, self.r[s].predict(g))
         for s in STATS:
             self.r[s].update(g)
 
@@ -205,6 +226,11 @@ def results(mh, ma, rho=0.0, n=12):
 
 
 def load_params(path=PARAMS_PATH):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_ref_state(path=REF_PATH):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
