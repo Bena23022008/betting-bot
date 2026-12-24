@@ -13,10 +13,12 @@ Míra: RPS = průměrná kvadratická chyba šancí přes všechny hranice (nad 
 LAŤKA PŘEDEM: statistika přejde na nový model, jen když je RPS na testu nižší než „dnes“ u týmů i celkem
 a celý 95% interval rozdílu (bootstrap po hracích dnech) je pod nulou.
 Učí se na 17 ligách, měří se na devíti předpovídaných. Potřebuje numpy, na učení i lightgbm (ostrý provoz nic z toho).
+Sestavy: do 2025/26 transfermarkt-datasets (stáhne asi 200 MB do cache/tm), letošek větev data.
 Použití: python -m bot.backtest_model [learn] [ladit]  → site/backtest_model.md, .json
-  learn = znovu naučí váhy a stromy a uloží stav týmů (model_params.json, model_stromy.json, model_stav.json)
+  learn = znovu naučí váhy a stromy a uloží stav týmů a hráčů (soubory bot/model_*)
   ladit = předtím znovu hledá i nastavení filtru (pomalé, 24. 12. 2026 na víc datech nepomohlo)
 """
+import gzip
 import json
 import math
 import os
@@ -26,7 +28,9 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from .fduk import LEAGUES
-from .model import DIVS, FEATURES, KF, MAX_K, NAMES, PARAMS_PATH, START, STATE_PATH, STATS, TREES_PATH, Engine, Ratings, load_params, nb_pmf, results
+from . import hraci
+from .model import (DIVS, FEATURES, KF, MAX_K, NAMES, PARAMS_PATH, PLAYER_TREES_PATH, START, STATE_PATH, STATS, TREES_PATH, Engine, Ratings,
+                    load_params, nb_pmf, results, vector)
 from .model_data import add_referees, by_day, load, referees_now, referees_old
 
 TUNE = ("1920", "2021", "2122", "2223", "2324")
@@ -95,6 +99,67 @@ def matrix(games, kf):
         for g in day:
             e.update(g)
     return np.array(X)
+
+
+# ---------- hráči ----------
+def player_inputs(games):
+    """Vstupy sestav všech zápasů: ({klíč zápasu: vstupy}, stav pro ostrý provoz). Do 2025/26 z transfermarkt, letošek z PitchAPI."""
+    from .hraci_uceni import projdi
+    out, stav = projdi(games)
+    now = [g for g in games if g["season"] == games[-1]["season"]]
+    data = hraci.stahni()
+    h, days, _ = hraci.letos(now, data, stav)
+    teams, ids = hraci.teams_by_days(now, data["zapasy"], data["tymy"]), hraci.match_players(data, stav["hraci"])
+    xi = {(teams[a], day): [ids.get(r[0], r[0]) for r in rows if r[5]] for day, th, ta, rh, ra in data["zapasy"] for a, rows in ((th, rh), (ta, ra)) if a in teams}
+    for day in sorted(set(days) | {g["day"] for g in now}):
+        for g in now:
+            if g["day"] == day and g["div"] in LEAGUES:
+                pair = tuple(xi.get(((g["div"], g[s]), day)) for s in "ha")
+                f = h.features(g, pair) if all(pair) else None
+                if f:
+                    out[(g["div"], day, g["h"], g["a"])] = f
+        for team, rows, div in days.get(day, []):
+            h.update(day, team, rows, div)
+    return out, stav
+
+
+def with_players(games, X, inputs, scale):
+    """Připojí vstupy sestav; kde chybí (druhé ligy), jsou nuly. known = zápasy, kde sestavy známe."""
+    zero = ([0.0] * (2 * len(scale)),) * 2
+    f = [inputs.get((g["div"], g["day"], g["h"], g["a"])) for g in games]
+    return np.concatenate([X, np.array([vector(x, scale) if x else zero for x in f])], 2), np.array([x is not None for x in f])
+
+
+def compare(games, X, XP, known, params):
+    """Model se sestavou proti modelu bez ní na testu: {(stat, kdo): (n, rozdíl %, od, do)}"""
+    test, out, both = np.array([g["season"] > LEARN[-1] for g in games]) & known, {}, {}
+    for s in STATS:
+        y = ys(games, s)
+        ix = np.nonzero(test & ~np.isnan(y[:, 0]))[0]
+        gm, P = [games[i] for i in ix], params["hraci"]
+        a, b, days = mus(gm, XP[ix], P, s), mus(gm, X[ix], params, s), np.array([g["day"] for g in gm])
+        for who, fn in (("tym", lambda m, v: [(m[0], v[0]), (m[1], v[1])]), ("celkem", lambda m, v: [(m.sum(), v.sum())])):
+            r = [params["r"][s][who == "celkem"], P["r"][s][who == "celkem"]]
+            base = np.array([np.mean([rps(nb_table(m, r[0]), v) for m, v in fn(b[k], y[i])]) for k, i in enumerate(ix)])
+            new = np.array([np.mean([rps(nb_table(m, r[1]), v) for m, v in fn(a[k], y[i])]) for k, i in enumerate(ix)])
+            d = 100 * (new - base) / base.mean()
+            out[(s, who)] = (len(d), float(d.mean()), *boot(d, days))
+            for i, x in zip(ix, d):
+                both.setdefault((who, i), []).append(x)
+    for who in ("tym", "celkem"):
+        k = [(i, np.mean(v)) for (w, i), v in both.items() if w == who and len(v) == len(STATS)]
+        out[("vše", who)] = (len(k), float(np.mean([v for _, v in k])), *boot(np.array([v for _, v in k]), np.array([games[i]["day"] for i, _ in k])))
+    return out
+
+
+def compare_report(c):
+    cz = lambda x: f"{x:+.2f}".replace(".", ",")
+    L = ["", "## Co přidají sestavy (test od léta 2025, chyba proti modelu bez hráčů)", "",
+         "| Statistika | Zápasů | Tým | Celkem |", "|---|---|---|---|"]
+    for s in ("vše",) + STATS:
+        t = [f"{cz(c[(s, w)][1])} % ({cz(c[(s, w)][2])} až {cz(c[(s, w)][3])})" for w in ("tym", "celkem")]
+        L.append(f"| {NAMES.get(s, '**Vše dohromady**')} | {c[(s, 'tym')][0]} | {t[0]} | {t[1]} |")
+    return "\n".join(L) + "\n"
 
 
 # ---------- krok 3: stromy ----------
@@ -449,13 +514,24 @@ def main(do_learn, do_tune=False):
                 print(f"  {s}: {best} {loss:.5f}")
                 kf[s] = best
     X = matrix(games, kf)
+    inputs, stav = player_inputs(games)
     if do_learn:
         params = learn(games, X, kf)
+        rows = [x for k, f in inputs.items() if k[1] < "2025-07-01" for x in f]
+        scale = [round(float(x), 5) for x in np.sqrt(np.mean(np.square(rows), 0))]
+        XP, known = with_players(games, X, inputs, scale)
+        params["hraci"] = {**{k: v for k, v in learn(games, XP, kf).items() if k in ("w", "r", "rho", "stromy")}, "scale": scale}
         save_state(games, kf, max(g["season"] for g in games if g["season"] < cur))
-        save(PARAMS_PATH, {k: v for k, v in params.items() if k != "stromy"}, indent=1)
         save(TREES_PATH, params["stromy"], separators=(",", ":"))
+        save(PLAYER_TREES_PATH, params["hraci"]["stromy"], separators=(",", ":"))
+        bare = {k: v for k, v in params.items() if k != "stromy"}
+        save(PARAMS_PATH, {**bare, "hraci": {k: v for k, v in params["hraci"].items() if k != "stromy"}}, indent=1)
+        with gzip.GzipFile(hraci.PATH, "wb", mtime=0) as f:
+            f.write(json.dumps(stav, ensure_ascii=False, separators=(",", ":")).encode())
     ev, cal, mk = evaluate(games, X, params)
+    XP, known = with_players(games, X, inputs, params["hraci"]["scale"])
     md = report(ev, calib_table(cal), mk, params, max(e["n"] for k, e in ev.items() if k.endswith("celkem")))
+    md += compare_report(compare(games, X, XP, known, params))
     os.makedirs("site", exist_ok=True)
     with open("site/backtest_model.md", "w", encoding="utf-8") as f:
         f.write(md)
