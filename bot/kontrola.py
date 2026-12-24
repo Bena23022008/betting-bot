@@ -157,6 +157,9 @@ def check(d):
                 elif not is_top5(lg):
                     warns.append(f"Tiket {nm}: noha {i} je z ligy {lg} – od 24. 12. jen top 5 lig.")
         zap = {(legs.get(i) or {}).get("match") for i in t.get("legs") or []} - {None}
+        zl = [(legs.get(i) or {}).get("match") for i in t.get("legs") or []]
+        if str(d.get("day") or "") >= JISTOTY_DAY and len([z for z in zl if z]) > len(zap):
+            warns.append(f"Tiket {nm}: víc noh z jednoho zápasu – tiket jistot má max. 1 nohu na zápas (backtest 24. 12.).")
         if len(zap) > MAX_MATCHES:
             warns.append(f"Tiket {nm}: {len(zap)} zápasů – max. {MAX_MATCHES} (INSTRUKCE „Tiket s kurzem 5+“).")
         odds = [(legs.get(i) or {}).get("odds") for i in t.get("legs") or []]
