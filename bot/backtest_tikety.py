@@ -26,8 +26,9 @@ TRAIN = 0.6
 BAR_WIN, BAR_N = 0.80, 30
 
 
-def legs_by_day(hist):
-    """{den: [(p, hit, zápas, sázka)]} – nohy každého zápasu, spočítané jen z dřívějších zápasů."""
+def legs_by_day(hist, preds=None):
+    """{den: [(p, hit, zápas, sázka)]} – nohy každého zápasu, spočítané jen z dřívějších zápasů.
+    preds = bot.cisla.zpetne(): předpověď nového modelu jen z dat před dnem zápasu (bez preds starý výpočet)."""
     trhy._CALIB = {}
     hist = sorted(hist, key=lambda m: m["date"])
     out = {}
@@ -36,7 +37,12 @@ def legs_by_day(hist):
             continue
         day = m["date"][:10]
         prior = [x for x in hist[:i] if x["date"][:10] < day]
-        rows = trhy.compute(prior, m["home"], m["away"])
+        pred = None
+        if preds is not None:
+            pred = preds.get((str(m.get("home_id", "")).split(":")[0], day, m["home"], m["away"]))
+            if pred is None:
+                continue
+        rows = trhy.compute(prior, m["home"], m["away"], pred)
         g = trhy._view([m], m["home"], True)
         if not rows or not g:
             continue
@@ -99,14 +105,14 @@ def evaluate(days, by_day, k, minp, per_match=1):
     return {"n": n, "won": won, "rate": won / n if n else 0.0, "roi": profit / n if n else 0.0}
 
 
-def run(hist, old=None):
+def run(hist, old=None, preds=None):
     """old = zápasy minulých sezón → trénink na nich, test na celé aktuální sezóně (čistě mimo výběr).
     Bez old: trénink prvních 60 % dní aktuální sezóny, test zbytek."""
-    by_day = legs_by_day(hist)
+    by_day = legs_by_day(hist, preds)
     if old:
         old_days = {}
         for h in old:
-            old_days.update(legs_by_day(h))
+            old_days.update(legs_by_day(h, preds))
         train, test = sorted(old_days), sorted(by_day)
         by_day = {**old_days, **by_day}
     else:
@@ -165,6 +171,21 @@ def main():
     with open("site/backtest_tikety.json", "w", encoding="utf-8") as f:
         json.dump({"best": best, "all": res, "trhy": ts}, f, ensure_ascii=False, indent=1)
     print(md)
+    # Nový model (24. 12.): učil se do 2024/25 → poctivě jen trénink 2025/26, test 2026/27.
+    try:
+        from .cisla import zpetne
+        preds = zpetne(("2526", "2627"))
+    except Exception as e:
+        print(f"! nový model nejde: {e!r}")
+        return
+    res2, tr2, te2, ts2 = run(fduk.history(now), [old[0]] if old[0] else [], preds)
+    md2, best2 = report(res2, tr2, te2, ts2)
+    md2 = md2.replace("# Zpětný test tiketů – hledání 80% strategie", "# Zpětný test tiketů – NOVÝ MODEL (trénink 2025/26, test 2026/27)", 1)
+    with open("site/backtest_tikety_model.md", "w", encoding="utf-8") as f:
+        f.write(md2)
+    with open("site/backtest_tikety_model.json", "w", encoding="utf-8") as f:
+        json.dump({"best": best2, "all": res2, "trhy": ts2}, f, ensure_ascii=False, indent=1)
+    print(md2)
 
 
 if __name__ == "__main__":

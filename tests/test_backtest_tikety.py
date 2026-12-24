@@ -41,3 +41,9 @@ class PoTrzich(unittest.TestCase):
         self.assertEqual(st, {"corners": [1, 1], "cards": [1, 0]})
         md, _ = bt.report([], [], [], st)
         self.assertIn("| cards | 1 | 0 % |", md)
+
+
+class NovyModel(unittest.TestCase):
+    def test_bez_pred_preskoci(self):
+        hist = [{"id": "E0-1", "date": "2026-09-01", "home": "A", "away": "B", "home_id": "E0:A"}]
+        self.assertEqual(bt.legs_by_day(hist, preds={}), {})
