@@ -2,7 +2,13 @@ name: Sestavy pro model (PitchAPI)
 on:
   schedule:
     - cron: "15 6 * * *"      # 7:15 v Praze: včerejší zápasy
+    - cron: "7-59/15 10-20 * * *"   # 11:07–21:52 v Praze: oficiální sestavy před výkopem a přepočet čísel
   workflow_dispatch:
+    inputs:
+      brzy:
+        description: "Jen sestavy zápasů, které brzy začínají"
+        type: boolean
+        default: false
   push:
     paths: [bot/sestavy.py, .github/workflows/sestavy.yml]
 permissions:
@@ -18,14 +24,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - id: m
+        run: echo "arg=${{ (github.event.schedule == '7-59/15 10-20 * * *' || inputs.brzy) && 'brzy' || '' }}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4   # jen čte cache z tips.yml / backtest.yml
+        if: steps.m.outputs.arg == ''
         with:
           path: cache
           key: af-${{ github.run_id }}
           restore-keys: af-
-      - run: python -m bot.sestavy
+      - run: python -m bot.sestavy ${{ steps.m.outputs.arg }}
         env:
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
           PITCH_MAX_REQ: "600"
       - name: Uložit (větev data)
-        run: scripts/save_data.sh sestavy site/sestavy.json
+        run: |
+          shopt -s nullglob
+          files=(site/sestavy.json site/cisla-*.json)
+          for f in "${files[@]}"; do [ -e "$f" ] || { echo "nic nového"; exit 0; }; done
+          scripts/save_data.sh sestavy "${files[@]}"

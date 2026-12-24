@@ -9,6 +9,7 @@
    faulů a převahy…): nejdřív regresí (váhy v model_params.json), pak rozhodovacími stromy (model_stromy.json), které
    najdou i vztahy, co nejsou přímka. Obojí učí bot/backtest_model.py na starých sezónách.
 3) Rozdělení: negativně binomické, takže z čekaného čísla jde spočítat šance na každou hranici.
+Když známe hráče (bot/hraci.py), použije se druhá sada vah naučená i se silou sestavy.
 Jen standardní knihovna.
 """
 import json
@@ -33,6 +34,7 @@ DIVS = ("B1", "D1", "D2", "E0", "E1", "E2", "F1", "F2", "G1", "I1", "I2", "N1", 
 COUNTRY = {"E0": "E", "E1": "E", "E2": "E", "D1": "D", "D2": "D", "I1": "I", "I2": "I", "SP1": "SP", "SP2": "SP", "F1": "F", "F2": "F"}
 MAX_K = 60
 TREES_PATH = os.path.join(os.path.dirname(__file__), "model_stromy.json")
+PLAYER_TREES_PATH = os.path.join(os.path.dirname(__file__), "model_stromy_hraci.json")
 STATE_PATH = os.path.join(os.path.dirname(__file__), "model_stav.json")
 
 
@@ -290,7 +292,11 @@ def results(mh, ma, rho=0.0, n=12):
 
 def load_params(path=PARAMS_PATH):
     with open(path, encoding="utf-8") as f:
-        return {**json.load(f), "stromy": load_trees()}
+        p = json.load(f)
+    p["stromy"] = load_trees()
+    if "hraci" in p:
+        p["hraci"]["stromy"] = load_trees(PLAYER_TREES_PATH)
+    return p
 
 
 def load_state(path=STATE_PATH):
@@ -301,6 +307,12 @@ def load_state(path=STATE_PATH):
 def load_trees(path=TREES_PATH):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def vector(pair, scale):
+    """Vstupy sestav (domácí, hosté) k připojení za vstupy modelu: své a pak soupeřovy, ve stejném měřítku jako ostatní."""
+    z = [[max(-4.0, min(4.0, x / s)) * 0.1 for x, s in zip(row, scale)] for row in pair]
+    return z[0] + z[1], z[1] + z[0]
 
 
 def tree_sum(trees, x):
@@ -320,9 +332,14 @@ def combine(fh, fa, stat, params, div):
     return tuple(START[stat][i] * math.exp(sum(a * b for a, b in zip(w, f)) + tree_sum(trees, f + league)) for i, f in enumerate((fh, fa)))
 
 
-def predict(engine, g, params):
-    """Předpověď zápasu: {stat: {"h", "a", "t": čekané číslo, "pmf": {"h", "a", "t"}}} + "vysledek"."""
+def predict(engine, g, params, players=None):
+    """Předpověď zápasu: {stat: {"h", "a", "t": čekané číslo, "pmf": {"h", "a", "t"}}} + "vysledek".
+    players = vstupy sestav z bot/hraci.py (pak platí váhy naučené s nimi), None = bez hráčů."""
     fh, fa, _ = engine.features(g)
+    if players and "hraci" in params:
+        params = params["hraci"]
+        eh, ea = vector(players, params["scale"])
+        fh, fa = fh + eh, fa + ea
     out = {}
     for s in STATS:
         mh, ma = combine(fh, fa, s, params, g["div"])

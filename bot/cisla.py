@@ -6,6 +6,7 @@ Použití:
   python -m bot.cisla SP1 Barcelona Betis Jesus Gil Manzano   … i s rozhodčím (zpřesní karty a fauly)
 Výstup: site/cisla.json (pro agenty a web) a site/cisla.md. Tvar jednoho zápasu:
   {"div","den","domaci","hoste","rozhodci","cekame": {stat: {"h","a","t"}}, "vysledek": {"1","x","2","btts"},
+   "sestavy": "oficiální" | "obvyklé" | "neznámé", u oficiálních i "pred_sestavou": čísla bez dnešních sestav,
    "sance_nad": {stat: {"h"|"a"|"t": {"2.5": 0.71, …}}}}      stat: g, s, sot, off, c, f, y
 """
 import json
@@ -13,7 +14,7 @@ import os
 import sys
 from datetime import date
 
-from . import fduk
+from . import fduk, hraci
 from .model import NAMES, STATS, Engine, load_params, load_state, over, predict
 from .model_data import add_referees, by_day, load, referees_now, referees_old, seasons
 
@@ -32,6 +33,23 @@ class Cisla:
         for day in by_day(games):
             for g in day:
                 self.engine.update(g)
+        self.hraci, self.sestavy = None, {}
+        if self.engine.until:
+            self._players([g for g in games if g["season"] == self.codes[-1]])
+
+    def _players(self, current):
+        """Hráči a sestavy z větve data; bez nich model počítá dál s vahami bez hráčů."""
+        try:
+            stav = hraci.nacti_stav()
+            if stav["zacatek"][2:4] != self.codes[-1][:2]:
+                raise ValueError("hodnoty hráčů jsou z minulé sezóny, je potřeba backtest_model learn")
+            h, days, self.sestavy = hraci.letos(current, hraci.stahni(), stav)
+            for day in sorted(days):
+                for team, rows, div in days[day]:
+                    h.update(day, team, rows, div)
+            self.hraci = h
+        except Exception as e:
+            print(f"  ! sestavy: {e!r}")
 
     def _referees(self, current):
         """Rozhodčí: odehrané zápasy z football-data.org, nadcházející odtud a z fixtures.csv (hlavně Premier League)."""
@@ -48,16 +66,20 @@ class Cisla:
         except Exception as e:  # bez rozhodčích model počítá dál, jen karty a fauly míň přesně
             print(f"  ! rozhodčí: {e!r}")
 
-    def zapas(self, div, home, away, ref=None):
-        """Předpověď zápasu, nebo None, když tým v aktuální sezóně ligy neznáme."""
+    def zapas(self, div, home, away, ref=None, day=None, lineups=True):
+        """Předpověď zápasu, nebo None, když tým v aktuální sezóně ligy neznáme. pred["sestavy"] říká, s jakými sestavami počítá."""
         if (div, home) not in self.known or (div, away) not in self.known:
             return None
         ref = ref if ref is not None else self.refs.get((div, home, away), "")
-        return predict(self.engine, {"div": div, "season": self.codes[-1], "h": home, "a": away, "ref": ref, "y": {}}, self.params)
+        g = {"div": div, "season": self.codes[-1], "h": home, "a": away, "ref": ref, "y": {}, "day": day or date.today().isoformat()}
+        xi = self.sestavy.get((div, home, away)) if lineups else None
+        players = self.hraci.features(g, xi) if self.hraci else None
+        known = bool(players and xi and self.hraci.xi(xi[0], g["day"]) and self.hraci.xi(xi[1], g["day"]))
+        return {**predict(self.engine, g, self.params, players), "sestavy": "oficiální" if known else "obvyklé" if players else "neznámé"}
 
 
 def zpetne(sezony, games=None, params=None):
-    """Předpovědi už odehraných zápasů, každá jen z dat PŘED daným dnem (pro zpětné testy).
+    """Předpovědi už odehraných zápasů, každá jen z dat PŘED daným dnem (pro zpětné testy), bez sestav.
 
     Vrací {(div, "YYYY-MM-DD", domácí, hosté): pred}, pred je stejný jako z Cisla.zapas() a jde rovnou do trhy.compute.
     POZOR: váhy se učily na sezónách v params["learn"] (do 2425). Poctivý test je jen na novějších: ("2526", "2627")."""
@@ -93,7 +115,7 @@ def cekame(pred):
 def zaznam(pred, **info):
     lines = {s: {k: {f"{i + 0.5}": round(over(pred[s]["pmf"][k], i + 0.5), 3) for i in range(45)
                      if 0.03 <= over(pred[s]["pmf"][k], i + 0.5) <= 0.97} for k in "hat"} for s in STATS}
-    return {**info, "cekame": cekame(pred), "vysledek": {k: round(v, 3) for k, v in pred["vysledek"].items()}, "sance_nad": lines}
+    return {**info, "sestavy": pred.get("sestavy", "neznámé"), "cekame": cekame(pred), "vysledek": {k: round(v, 3) for k, v in pred["vysledek"].items()}, "sance_nad": lines}
 
 
 def tabulka(z):
@@ -101,7 +123,7 @@ def tabulka(z):
     v = z["vysledek"]
     L = [f"## {z['domaci']} – {z['hoste']} ({z['den']}{', rozhodčí ' + z['rozhodci'] if z['rozhodci'] else ''})", "",
          f"Výhra {z['domaci']} {v['1'] * 100:.0f} %, remíza {v['x'] * 100:.0f} %, výhra {z['hoste']} {v['2'] * 100:.0f} %, oba dají gól {v['btts'] * 100:.0f} %", "",
-         f"| Čekáme | {z['domaci']} | {z['hoste']} | Celkem |", "|---|---|---|---|"]
+         f"Sestavy: {z['sestavy']}", "", f"| Čekáme | {z['domaci']} | {z['hoste']} | Celkem |", "|---|---|---|---|"]
     for s in STATS:
         c = z["cekame"][s]
         L.append(f"| {NAMES[s]} | {cz(c['h'])} | {cz(c['a'])} | {cz(c['t'])} |")
@@ -117,13 +139,16 @@ def main(args):
     out = []
     for r in rows:
         ref = (r.get("Referee") or "").strip() or c.refs.get((r["Div"], r["HomeTeam"], r["AwayTeam"]), "")
-        p = c.zapas(r["Div"], r["HomeTeam"], r["AwayTeam"], ref)
+        dt = fduk._dt(r)
+        day = dt.date().isoformat() if dt else date.today().isoformat()
+        p = c.zapas(r["Div"], r["HomeTeam"], r["AwayTeam"], ref, day)
         if not p:
             print(f"  ! neznámý tým: {r['Div']} {r['HomeTeam']} – {r['AwayTeam']}")
             continue
-        dt = fduk._dt(r)
-        out.append(zaznam(p, div=r["Div"], den=dt.date().isoformat() if dt else date.today().isoformat(),
-                          domaci=r["HomeTeam"], hoste=r["AwayTeam"], rozhodci=ref))
+        z = zaznam(p, div=r["Div"], den=day, domaci=r["HomeTeam"], hoste=r["AwayTeam"], rozhodci=ref)
+        if p["sestavy"] == "oficiální":
+            z["pred_sestavou"] = cekame(c.zapas(r["Div"], r["HomeTeam"], r["AwayTeam"], ref, day, lineups=False))
+        out.append(z)
     os.makedirs("site", exist_ok=True)
     with open("site/cisla.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

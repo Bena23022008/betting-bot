@@ -6,13 +6,19 @@ Ukládá site/sestavy.json (workflow sestavy.yml ho dá do větve data jako data
    "tymy": {id: jméno},
    "dalsi": [[výkop UTC, id domácích, id hostů, [pid domácích], [pid hostů], potvrzená 1/0]]}
 Odehrané zápasy bere z cache, kterou plní backtest.yml; chybějící dotáhne pitch.sync.
-Použití: python -m bot.sestavy
+Použití: python -m bot.sestavy        všechno (ráno)
+         python -m bot.sestavy brzy   jen když do 80 minut začíná zápas, který ještě nemá potvrzenou sestavu: stáhne ji a přepočítá
+                                      čísla → site/cisla-<den>.json (všechny zápasy dne spočítané s oficiální sestavou, jak postupně vycházely)
 """
 import glob
 import json
 import os
-from datetime import datetime, timezone
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
 
+from . import hraci as modul
 from . import pitch
 
 
@@ -55,19 +61,65 @@ def nadchazejici(key, hraci, tymy, days=2):
     return out
 
 
-def main():
+def brzy_zacina(dalsi, now):
+    """Zápasy bez potvrzené sestavy s výkopem do 80 minut (nebo právě začaly)."""
+    t = [datetime.fromisoformat(z[0].replace("Z", "+00:00")) for z in dalsi if not z[5]]
+    return sum(now - timedelta(minutes=10) <= x <= now + timedelta(minutes=80) for x in t)
+
+
+def slouc(stare, nove):
+    """Záznamy dne: nový zápas přidá, už zapsaný nechá, aby čísla zůstala taková, jaká byla před výkopem."""
+    k = lambda z: (z["div"], z["domaci"], z["hoste"])
+    mam = {k(z) for z in stare}
+    return stare + [z for z in nove if k(z) not in mam]
+
+
+def uloz(name, data):
+    os.makedirs("site", exist_ok=True)
+    with open(f"site/{name}", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def brzy(key):
+    data, now = modul.z_vetve(), datetime.now(timezone.utc)
+    n = brzy_zacina(data["dalsi"], now)
+    if not n:
+        print("do 80 minut nezačíná nic, co by čekalo na sestavu")
+        return
+    data["dalsi"] = nadchazejici(key, data["hraci"], data["tymy"])
+    data["cas"] = now.isoformat(timespec="minutes")
+    uloz("sestavy.json", data)
+    ok = sum(z[5] for z in data["dalsi"])
+    print(f"čekalo {n} zápasů, potvrzených sestav teď {ok}")
+    if not ok:
+        return
+    from . import cisla
+    cisla.main([])
+    with open("site/cisla.json", encoding="utf-8") as f:
+        nove = [z for z in json.load(f) if z["sestavy"] == "oficiální"]
+    for den in {z["den"] for z in nove}:
+        try:
+            with urllib.request.urlopen(modul.URL.replace("sestavy.json", f"cisla-{den}.json"), timeout=60) as r:
+                stare = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            stare = []
+        uloz(f"cisla-{den}.json", slouc(stare, [z for z in nove if z["den"] == den]))
+
+
+def main(args=()):
     key = os.environ.get("PITCHAPI_KEY", "")
     if not key:
         raise SystemExit("Chybí PITCHAPI_KEY")
+    if "brzy" in args:
+        return brzy(key)
     pitch.sync(key)
     zapasy, hraci, tymy = odehrane()
     dalsi = nadchazejici(key, hraci, tymy)
-    os.makedirs("site", exist_ok=True)
-    with open("site/sestavy.json", "w", encoding="utf-8") as f:
-        json.dump({"cas": datetime.now(timezone.utc).isoformat(timespec="minutes"), "hraci": hraci, "tymy": tymy, "zapasy": zapasy, "dalsi": dalsi},
-                  f, ensure_ascii=False, separators=(",", ":"))
+    uloz("sestavy.json", {"cas": datetime.now(timezone.utc).isoformat(timespec="minutes"), "hraci": hraci, "tymy": tymy, "zapasy": zapasy, "dalsi": dalsi})
     print(f"sestavy: {len(zapasy)} odehraných, {len(hraci)} hráčů, {len(dalsi)} nadcházejících ({sum(z[5] for z in dalsi)} potvrzených)")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
