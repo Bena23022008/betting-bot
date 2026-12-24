@@ -1,9 +1,10 @@
 """Naučí bot/model.py a změří, jak přesné jsou předpovědi (rohy, karty, střely, fauly, góly, výsledek).
 
 Rozdělení daná předem (24. 12. 2026), aby se model nechválil na zápasech, ze kterých se učil:
-  1819        rozjezd (jen se plní síla týmů)
+  1516–1819   rozjezd (jen se plní síla týmů)
   1920–2324   výběr nastavení filtru
-  1920–2425   učení vah spojení a rozptylu
+  2223–2425   výběr podoby modelu (další ligy, forma, stromy), vždy učený jen na dřívějších sezónách
+  1920–2425   učení vah, stromů a rozptylu
   2425        dorovnání procent dnešního výpočtu (stejně, jak si je opravuje web)
   2526, 2627  TEST: tyto sezóny nerozhodují o ničem, jen se na nich měří
 Proti čemu: „dnes“ = výpočet z bot/trhy.py na stejných zápasech i s jeho opravou procent (trhy.calibrate), „liga“ = průměr ligy, „kurzy“ = šance z průměrného
@@ -11,7 +12,10 @@ kurzu trhu bez marže (1X2 a góly 2,5; jen k porovnání, model kurzy nikdy nev
 Míra: RPS = průměrná kvadratická chyba šancí přes všechny hranice (nad 0,5; nad 1,5; …). Menší = lepší.
 LAŤKA PŘEDEM: statistika přejde na nový model, jen když je RPS na testu nižší než „dnes“ u týmů i celkem
 a celý 95% interval rozdílu (bootstrap po hracích dnech) je pod nulou.
-Potřebuje numpy. Použití: python -m bot.backtest_model [learn]  → site/backtest_model.md, .json, s „learn“ i model_params.json
+Učí se na 17 ligách, měří se na devíti předpovídaných. Potřebuje numpy, na učení i lightgbm (ostrý provoz nic z toho).
+Použití: python -m bot.backtest_model [learn] [ladit]  → site/backtest_model.md, .json
+  learn = znovu naučí váhy a stromy a uloží stav týmů (model_params.json, model_stromy.json, model_stav.json)
+  ladit = předtím znovu hledá i nastavení filtru (pomalé, 24. 12. 2026 na víc datech nepomohlo)
 """
 import json
 import math
@@ -21,7 +25,8 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from .model import FEATURES, KF, MAX_K, NAMES, PARAMS_PATH, START, STATS, Engine, REF_PATH, Ratings, nb_pmf, results
+from .fduk import LEAGUES
+from .model import DIVS, FEATURES, KF, MAX_K, NAMES, PARAMS_PATH, START, STATE_PATH, STATS, TREES_PATH, Engine, Ratings, load_params, nb_pmf, results
 from .model_data import add_referees, by_day, load, referees_now, referees_old
 
 TUNE = ("1920", "2021", "2122", "2223", "2324")
@@ -66,18 +71,18 @@ def tune(args):
 
 
 # ---------- krok 2: spojení statistik ----------
-def save_ref_state(games, kf, last):
-    """Přísnost rozhodčích po sezóně last pro ostrý provoz (bot/cisla.py)."""
+def save(path, data, **kw):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, **kw)
+
+
+def save_state(games, kf, last):
+    """Síla týmů a přísnost rozhodčích po sezóně last pro ostrý provoz (bot/cisla.py)."""
     e = Engine(kf)
     for day in by_day([g for g in games if g["season"] <= last]):
         for g in day:
             e.update(g)
-    st = {}
-    for s, r in e.ref.items():
-        for (div, k), (a, b) in sorted(r.d.items()):
-            st.setdefault(s, {}).setdefault(div, {})[k] = [round(a, 1), round(b, 2)]
-    with open(REF_PATH, "w", encoding="utf-8") as f:
-        json.dump({"do_sezony": last, "stav": st}, f, ensure_ascii=False, separators=(",", ":"))
+    save(STATE_PATH, e.dump(last), separators=(",", ":"))
 
 
 def matrix(games, kf):
@@ -90,6 +95,54 @@ def matrix(games, kf):
         for g in day:
             e.update(g)
     return np.array(X)
+
+
+# ---------- krok 3: stromy ----------
+def with_league(games, X):
+    """Vstupy stromů = vstupy regrese + číslo ligy."""
+    div = np.array([DIVS.index(g["div"]) for g in games], dtype=float)
+    return np.concatenate([X, np.repeat(div[:, None, None], 2, 1)], 2)
+
+
+def export(node):
+    """Strom z LightGBM → [vstup, hranice, vlevo, vpravo, listy] pro model.tree_sum."""
+    out = [[], [], [], [], []]
+
+    def walk(n):
+        if "split_index" not in n:
+            out[4].append(float(f"{n['leaf_value']:.5g}"))
+            return ~(len(out[4]) - 1)
+        k = len(out[0])
+        for col, v in zip(out[:4], (n["split_feature"], float(f"{n['threshold']:.7g}"), 0, 0)):
+            col.append(v)
+        out[2][k] = walk(n["left_child"])
+        out[3][k] = walk(n["right_child"])
+        return k
+    walk(node)
+    return out
+
+
+def fit_trees(A, y, mu):
+    """Stromy opravují čekaná čísla z regrese. Nastavení vybráno na sezónách 2223–2425 (učení vždy jen na dřívějších)."""
+    import lightgbm as lgb
+    par = {"objective": "poisson", "learning_rate": 0.03, "num_leaves": 8, "min_data_in_leaf": 500, "feature_fraction": 0.5, "bagging_fraction": 0.7,
+           "bagging_freq": 1, "lambda_l2": 50, "verbose": -1, "num_threads": 1, "seed": 1, "deterministic": True}
+    m = lgb.train(par, lgb.Dataset(A, y, init_score=np.log(mu)), 300)
+    return [export(t["tree_structure"]) for t in m.dump_model()["tree_info"]]
+
+
+def trees_sum(trees, A):
+    """model.tree_sum pro celou tabulku najednou."""
+    tot, rows = np.zeros(len(A)), np.arange(len(A))
+    for feat, thr, left, right, leaf in trees:
+        f, t, lo, hi = np.array(feat), np.array(thr), np.array(left), np.array(right)
+        n = np.zeros(len(A), dtype=int) if feat else np.full(len(A), -1)
+        while (n >= 0).any():
+            i = rows[n >= 0]
+            k = n[i]
+            n[i] = np.where(A[i, f[k]] <= t[k], lo[k], hi[k])
+        tot += np.array(leaf)[~n]
+    return tot
 
 
 def ys(games, stat):
@@ -142,31 +195,44 @@ def fit_rho(gm, mus):
     return best[1]
 
 
+def learn_stat(args):
+    """Váhy, stromy a rozptyl jedné statistiky. Vrací i čekaná čísla učených zápasů (na opravu nízkých výsledků)."""
+    s, A, T, y = args
+    A, T, yy, off = A.reshape(-1, A.shape[2]), T.reshape(-1, T.shape[2]), y.reshape(-1), np.tile(base_off(s), len(y))
+    prior = np.zeros(A.shape[1])
+    prior[FEATURES.index(f"{s}_pro")] = 1.0
+    r = 20.0
+    for _ in range(2):
+        w = fit_glm({"X": A, "prior": prior}, yy, off, r)
+        mu = np.exp(A @ w + off)
+        r = fit_r(yy, mu)
+    w = np.round(w, 5)
+    mu = np.exp(A @ w + off)
+    trees = fit_trees(T, yy, mu)
+    m2 = (mu * np.exp(trees_sum(trees, T))).reshape(-1, 2)
+    # rozptyl týmů z regrese: stromy učeným zápasům sedí o chlup líp než novým
+    return s, [float(x) for x in w], trees, [r, fit_r(y.sum(1), m2.sum(1))], m2
+
+
 def learn(games, X, kf, seasons_=LEARN):
     mask = np.array([g["season"] in seasons_ for g in games])
-    p = {"kf": kf, "w": {}, "r": {}, "features": FEATURES, "learn": list(seasons_), "learn_games": int(mask.sum())}
+    p = {"kf": kf, "w": {}, "r": {}, "features": FEATURES, "learn": list(seasons_), "learn_games": int(mask.sum()), "stromy": {}}
+    T, jobs, oks = with_league(games, X), [], {}
     for s in STATS:
         y = ys(games, s)
-        ok = mask & ~np.isnan(y[:, 0])
-        A, yy = X[ok].reshape(-1, X.shape[2]), y[ok].reshape(-1)
-        off = np.tile(base_off(s), ok.sum())
-        prior = np.zeros(A.shape[1])
-        prior[FEATURES.index(f"{s}_pro")] = 1.0
-        r = 20.0
-        for _ in range(2):
-            w = fit_glm({"X": A, "prior": prior}, yy, off, r)
-            mu = np.exp(A @ w + off)
-            r = fit_r(yy, mu)
-        m2 = mu.reshape(-1, 2)
-        p["w"][s] = [round(float(x), 5) for x in w]
-        p["r"][s] = [r, fit_r(yy.reshape(-1, 2).sum(1), m2.sum(1))]
-        if s == "g":
-            p["rho"] = fit_rho([g for g, o in zip(games, ok) if o], m2)
+        ok = oks[s] = mask & ~np.isnan(y[:, 0])
+        jobs.append((s, X[ok], T[ok], y[ok]))
+    with ProcessPoolExecutor() as ex:
+        for s, w, trees, r, m2 in ex.map(learn_stat, jobs):
+            p["w"][s], p["stromy"][s], p["r"][s] = w, trees, r
+            if s == "g":
+                p["rho"] = fit_rho([g for g, o in zip(games, oks[s]) if o], m2)
     return p
 
 
-def mus(X, params, stat):
-    return np.exp(X @ np.array(params["w"][stat]) + base_off(stat))
+def mus(games, X, params, stat):
+    A = with_league(games, X)
+    return np.exp(X @ np.array(params["w"][stat]) + base_off(stat) + trees_sum(params["stromy"][stat], A.reshape(-1, A.shape[2])).reshape(-1, 2))
 
 
 # ---------- dnešní výpočet a průměr ligy ----------
@@ -222,7 +288,7 @@ BUCKETS = (0.5, 0.6, 0.7, 0.8, 0.85, 0.9)
 def learn_today(games):
     """Oprava procent jako trhy.calibrate: koš → skutečnost − čekáno, zvlášť nad/pod, max ±6 b., aspoň 300 sázek."""
     acc = {}
-    for i, o in baselines(games, [g["season"] == LEARN[-1] for g in games]).items():
+    for i, o in baselines(games, [g["season"] == LEARN[-1] and g["div"] in LEAGUES for g in games]).items():
         for s in STATS:
             if s not in o:
                 continue
@@ -265,11 +331,11 @@ def boot(diff, days, n=2000, seed=1):
 
 
 def evaluate(games, X, params):
-    test = np.array([g["season"] not in LEARN and g["season"] != "1819" for g in games])
+    test = np.array([g["season"] > LEARN[-1] and g["div"] in LEAGUES for g in games])
     base, fix = baselines(games, test), learn_today(games)
     out, calib = {}, {"model": [], "dnes": []}
     for s in STATS:
-        mu = mus(X, params, s)
+        mu = mus(games, X, params, s)
         r, rt = params["r"][s]
         for who in ("tym", "celkem"):
             rec = {"dnes": [], "liga": [], "model": []}
@@ -306,7 +372,7 @@ def evaluate(games, X, params):
 
 def market(games, X, params, base):
     """Výsledek a góly 2,5 proti kurzům trhu (log loss)."""
-    mu, rt = mus(X, params, "g"), params["r"]["g"][1]
+    mu, rt = mus(games, X, params, "g"), params["r"]["g"][1]
     R = {"1X2": [], "góly 2,5": []}
     days = {"1X2": [], "góly 2,5": []}
     ll = lambda p: -math.log(max(1e-3, p))
@@ -348,7 +414,7 @@ def calib_table(calib):
 def report(ev, cal, mk, params, n_test):
     cz = lambda x: f"{x}".replace(".", ",")
     L = ["# Jak přesný je model na analýzu zápasů", "",
-         f"Učení: {params['learn_games']} zápasů (sezóny 2019/20 až 2024/25). Test: {n_test} zápasů od léta 2025, které model neviděl.",
+         f"Učení: {params['learn_games']} zápasů ze 17 lig (sezóny 2019/20 až 2024/25). Test: {n_test} zápasů od léta 2025, které model neviděl.",
          "RPS = chyba šancí přes všechny hranice, ⌀ odchylka = o kolik se čekané číslo liší od skutečného. Menší je lepší.", "",
          "| Statistika | RPS dnes | RPS nový | Zlepšení | 95% interval rozdílu | ⌀ odchylka dnes | nový | průměr ligy | Verdikt |", "|---|---|---|---|---|---|---|---|---|"]
     for s in STATS:
@@ -368,29 +434,26 @@ def report(ev, cal, mk, params, n_test):
     return "\n".join(L) + "\n"
 
 
-def main(do_learn):
+def main(do_learn, do_tune=False):
     games = load()
     cur = games[-1]["season"]
     add_referees([g for g in games if g["season"] < cur], referees_old())
     add_referees([g for g in games if g["season"] == cur], referees_now())
     print(f"{len(games)} zápasů, s rozhodčím {sum(1 for g in games if g['ref'])}")
-    if do_learn:
+    params = load_params()
+    kf = params["kf"]
+    if do_tune:
         old = [g for g in games if g["season"] <= TUNE[-1]]
         with ProcessPoolExecutor() as ex:
-            kf = {}
             for s, best, loss in ex.map(tune, [(old, s) for s in STATS]):
                 print(f"  {s}: {best} {loss:.5f}")
                 kf[s] = best
-    else:
-        with open(PARAMS_PATH, encoding="utf-8") as f:
-            params = json.load(f)
-        kf = params["kf"]
     X = matrix(games, kf)
     if do_learn:
         params = learn(games, X, kf)
-        save_ref_state(games, kf, max(g["season"] for g in games if g["season"] < cur))
-        with open(PARAMS_PATH, "w", encoding="utf-8") as f:
-            json.dump(params, f, ensure_ascii=False, indent=1)
+        save_state(games, kf, max(g["season"] for g in games if g["season"] < cur))
+        save(PARAMS_PATH, {k: v for k, v in params.items() if k != "stromy"}, indent=1)
+        save(TREES_PATH, params["stromy"], separators=(",", ":"))
     ev, cal, mk = evaluate(games, X, params)
     md = report(ev, calib_table(cal), mk, params, max(e["n"] for k, e in ev.items() if k.endswith("celkem")))
     os.makedirs("site", exist_ok=True)
@@ -402,4 +465,4 @@ def main(do_learn):
 
 
 if __name__ == "__main__":
-    main("learn" in sys.argv[1:])
+    main("learn" in sys.argv[1:], "ladit" in sys.argv[1:])

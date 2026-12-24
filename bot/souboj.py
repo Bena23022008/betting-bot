@@ -19,6 +19,7 @@ import os
 import random
 import sys
 
+from .fduk import LEAGUES
 from .model import NAMES, STATS, Engine, load_params, predict, ref_key
 from .model_data import add_referees, by_day, load, referees_now, referees_old
 
@@ -49,7 +50,7 @@ def vyber(games, davka, n):
     seen, ok = {}, []
     for g in games:
         kh, ka = (g["season"], g["div"], g["h"]), (g["season"], g["div"], g["a"])
-        if g["season"] in TEST and g["day"] <= "2026-12-20" and min(seen.get(kh, 0), seen.get(ka, 0)) >= MIN_GAMES and all(s in g["y"] for s in STATS):
+        if g["div"] in LEAGUES and g["season"] in TEST and g["day"] <= "2026-12-20" and min(seen.get(kh, 0), seen.get(ka, 0)) >= MIN_GAMES and all(s in g["y"] for s in STATS):
             ok.append(key(g))
         for k in (kh, ka):
             seen[k] = seen.get(k, 0) + 1
@@ -101,7 +102,7 @@ def _projdi(games, want):
             hist.setdefault((g["div"], g["h"]), []).append((g["season"], True, g["y"]))
             hist.setdefault((g["div"], g["a"]), []).append((g["season"], False, {s: (v[1], v[0]) for s, v in g["y"].items()}))
             ligy.setdefault(g["div"], []).append(g["y"])
-            if g["ref"] and "y" in g["y"] and "f" in g["y"]:
+            if g["ref"] and "y" in g["y"] and "f" in g["y"] and g["season"] >= "1819":  # podklady stejné ve všech dávkách
                 refs.setdefault((g["div"], ref_key(g["ref"])), []).append((sum(g["y"]["y"]), sum(g["y"]["f"])))
     return out, txt
 
@@ -215,7 +216,7 @@ def report(rows, res, live=False):
 
 def vyhodnot(live=False):
     rows = []
-    done = {key(g): g["y"] for g in load(["2627"]) if all(s in g["y"] for s in STATS)} if live else {}
+    done = {key(g): g["y"] for g in load(["2627"], LEAGUES) if all(s in g["y"] for s in STATS)} if live else {}
     for p in sorted(glob.glob(os.path.join(LIVE if live else DIR, "*.json"))):
         with open(p, encoding="utf-8") as f:
             for r in json.load(f).values():

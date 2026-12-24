@@ -1,4 +1,4 @@
-"""Zápasy pro bot/model.py: 9 lig z football-data.co.uk, staré sezóny z mezipaměti, seřazené po dnech.
+"""Zápasy pro bot/model.py z football-data.co.uk: 9 předpovídaných lig + druhé a další ligy pro učení, staré sezóny z mezipaměti.
 
 Rozhodčí: Premier League je má v CSV. Letošek 7 lig je z football-data.org (bot/rozhodci.py, větev data),
 starší sezóny všech lig z volné databáze transfermarkt-datasets (CC0, jen pro učení, končí 7/2026).
@@ -10,13 +10,14 @@ import json
 import os
 import urllib.request
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from itertools import groupby
 
 from . import fduk
-from .model import game, num
+from .model import DIVS, game, num
 
-FIRST = 2018
+FIRST = 2015
 CACHE = os.path.join("cache", "fduk")
 REF_NOW = "https://raw.githubusercontent.com/bena23022008/betting-bot/data/data/rozhodci/rozhodci.json"
 REF_OLD = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/games.csv.gz"
@@ -50,11 +51,25 @@ def _implied(row, keys):
     return [1 / x / s for x in o]
 
 
-def load(codes=None):
+def _try_rows(job):
+    """Bez jedné z pomocných lig model počítá dál (jen o chlup hůř odhadne nováčky), bez předpovídané ne."""
+    code, div, current = job
+    try:
+        return _rows(code, div, current)
+    except OSError as e:
+        if div in fduk.LEAGUES:
+            raise
+        print(f"  ! {div} {code}: {e!r}")
+        return []
+
+
+def load(codes=None, divs=DIVS):
+    """Zápasy po dnech. Model potřebuje všechny ligy (divs), vyhodnocení si vybere fduk.LEAGUES."""
     out, codes = [], codes or seasons()
-    for code in codes:
-        for div in fduk.LEAGUES:
-            for r in _rows(code, div, code == codes[-1]):
+    jobs = [(code, div, code == codes[-1]) for code in codes for div in divs]
+    with ThreadPoolExecutor(4) as ex:
+        for (code, div, _), rows in zip(jobs, ex.map(_try_rows, jobs)):
+            for r in rows:
                 dt = fduk._dt(r)
                 if not dt or num(r.get("FTHG")) is None:
                     continue

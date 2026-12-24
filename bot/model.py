@@ -3,9 +3,11 @@
 1) Síla týmů: každý tým má pro každou statistiku „kolik jich dělá“ a „kolik jich dovolí soupeři“.
    Po každém zápase se obojí posune podle toho, o kolik se skutečnost lišila od předpovědi
    (rozšířený Kalmanův filtr na logaritmu průměru). Čím víc toho o týmu víme, tím menší posun.
-   Mezi sezónami se síla přenáší, nováček začíná na síle dřívějších nováčků.
+   Mezi sezónami se síla přenáší, i při postupu a sestupu (druhé ligy se počítají taky), úplný nováček začíná na
+   síle dřívějších nováčků. Druhý, rychlejší filtr sleduje formu, další dva poločasové góly a červené karty.
 2) Spojení: čekané číslo každé statistiky se zpřesní i podle ostatních (rohy podle střel, karty podle
-   faulů a převahy…). Váhy jsou v model_params.json, učí je bot/backtest_model.py na starých sezónách.
+   faulů a převahy…): nejdřív regresí (váhy v model_params.json), pak rozhodovacími stromy (model_stromy.json), které
+   najdou i vztahy, co nejsou přímka. Obojí učí bot/backtest_model.py na starých sezónách.
 3) Rozdělení: negativně binomické, takže z čekaného čísla jde spočítat šance na každou hranici.
 Jen standardní knihovna.
 """
@@ -18,15 +20,20 @@ STATS = ("g", "s", "sot", "off", "c", "f", "y")
 NAMES = {"g": "góly", "s": "střely", "sot": "střely na branku", "off": "střely mimo branku (i zblokované)",
          "c": "rohy", "f": "fauly", "y": "žluté"}
 COLS = {"g": ("FTHG", "FTAG"), "s": ("HS", "AS"), "sot": ("HST", "AST"), "c": ("HC", "AC"),
-        "f": ("HF", "AF"), "y": ("HY", "AY")}
+        "f": ("HF", "AF"), "y": ("HY", "AY"), "ht": ("HTHG", "HTAG"), "red": ("HR", "AR")}
+EXTRA = ("ht", "red")  # jen pomocné vstupy: góly do poločasu a červené karty
 PARAMS_PATH = os.path.join(os.path.dirname(__file__), "model_params.json")
 # p0 = nejistota nového týmu, q = kolik se síla mění každý zápas, qs = nejistota navíc po létě,
 # rho = kolik ze síly zůstane do další sezóny, ph = nejistota domácí výhody týmu, r = rozptyl, base = rychlost průměru ligy
 KF = {"p0": 0.05, "q": 0.0005, "qs": 0.01, "rho": 0.8, "ph": 0.002, "r": 20.0, "base": 0.01}
 START = {"g": (1.5, 1.2), "s": (13.5, 11.0), "sot": (4.7, 3.9), "off": (8.8, 7.1), "c": (5.4, 4.5),
-         "f": (12.0, 12.4), "y": (1.9, 2.2)}
+         "f": (12.0, 12.4), "y": (1.9, 2.2), "ht": (0.68, 0.53), "red": (0.1, 0.12)}
+# ligy, ze kterých se model učí; předpovídá jen devět prvních (fduk.LEAGUES)
+DIVS = ("B1", "D1", "D2", "E0", "E1", "E2", "F1", "F2", "G1", "I1", "I2", "N1", "P1", "SC0", "SP1", "SP2", "T1")
+COUNTRY = {"E0": "E", "E1": "E", "E2": "E", "D1": "D", "D2": "D", "I1": "I", "I2": "I", "SP1": "SP", "SP2": "SP", "F1": "F", "F2": "F"}
 MAX_K = 60
-REF_PATH = os.path.join(os.path.dirname(__file__), "model_rozhodci.json")
+TREES_PATH = os.path.join(os.path.dirname(__file__), "model_stromy.json")
+STATE_PATH = os.path.join(os.path.dirname(__file__), "model_stav.json")
 
 
 def num(v):
@@ -52,7 +59,7 @@ def game(row, div, season, dt):
 
 
 class Team:
-    __slots__ = ("season", "att", "dfn", "home", "pa", "pd", "ph", "n", "new")
+    __slots__ = ("season", "att", "dfn", "home", "pa", "pd", "ph", "n", "div", "start")
 
 
 class Ratings:
@@ -61,37 +68,52 @@ class Ratings:
     def __init__(self, stat, kf=None):
         self.stat, self.k = stat, {**KF, **(kf or {})}
         self.teams, self.base = {}, {}
-        self.newcomers = [0.0, 0.0, 0]  # součet att, dfn a počet dřívějších nováčků na konci jejich sezóny
+        self.moves = {}  # "postup" | "sestup" | "nováček <liga>" → [součet změn att, dfn, počet]
 
     def _base(self, div):
         if div not in self.base:
             self.base[div] = [math.log(x) for x in START[self.stat]] + [0]
         return self.base[div]
 
+    def _close(self, t):
+        """Konec sezóny týmu, který v ní začínal v nové lize: poučení, s jakou silou takové týmy končí."""
+        if t.start and t.n >= 10:
+            c = self.moves.setdefault(t.start[0], [0.0, 0.0, 0])
+            c[0] += t.att - t.start[1]
+            c[1] += t.dfn - t.start[2]
+            c[2] += 1
+
+    def _move(self, kind):
+        c = self.moves.get(kind, (0.0, 0.0, 0))
+        return c[0] / (c[2] + 5.0), c[1] / (c[2] + 5.0)
+
     def _team(self, div, name, season):
-        """Stav týmu pro danou sezónu (nová sezóna = přenos síly, chybějící minulá sezóna = nováček)."""
-        t, k = self.teams.get((div, name)), self.k
-        if t and t.season == season:
+        """Stav týmu pro danou sezónu: přenos síly z minulé (i při postupu a sestupu), jinak síla dřívějších nováčků."""
+        key = (COUNTRY.get(div, div), name)
+        t, k = self.teams.get(key), self.k
+        if t and t.season == season and t.div == div:
             return t
-        if t and t.new and t.n >= 10:
-            self.newcomers[0] += t.att
-            self.newcomers[1] += t.dfn
-            self.newcomers[2] += 1
-            t.new = False
+        if t:
+            self._close(t)
         n = Team()
-        n.season, n.n = season, 0
+        n.season, n.div, n.n, n.start = season, div, 0, None
         if t and int(season[:2]) - int(t.season[:2]) == 1:
-            n.att, n.dfn, n.home, n.new = t.att * k["rho"], t.dfn * k["rho"], t.home * k["rho"], False
+            n.att, n.dfn, n.home = t.att * k["rho"], t.dfn * k["rho"], t.home * k["rho"]
             n.pa, n.pd = min(k["p0"], t.pa + k["qs"]), min(k["p0"], t.pd + k["qs"])
             n.ph = min(k["ph"], t.ph + k["ph"] / 5)
+            if t.div != div:
+                kind = "postup" if div[-1] < t.div[-1] else "sestup"
+                n.start = (kind, n.att, n.dfn)
+                da, dd = self._move(kind)
+                n.att, n.dfn = n.att + da, n.dfn + dd
+                n.pa = n.pd = max(n.pa, k["p0"] / 2)
         else:
-            c = self.newcomers[2]
-            w = c / (c + 5.0)
-            first = self._base(div)[2] < 60  # úplně první sezóna ligy: nikdo není nováček
-            n.att = 0.0 if first or not c else w * self.newcomers[0] / c
-            n.dfn = 0.0 if first or not c else w * self.newcomers[1] / c
-            n.home, n.pa, n.pd, n.ph, n.new = 0.0, k["p0"], k["p0"], k["ph"], not first
-        self.teams[(div, name)] = n
+            n.att, n.dfn = 0.0, 0.0
+            if self._base(div)[2] >= 60:  # v úplně první sezóně ligy není nikdo nováček
+                n.start = ("nováček " + div, 0.0, 0.0)
+                n.att, n.dfn = self._move(n.start[0])
+            n.home, n.pa, n.pd, n.ph = 0.0, k["p0"], k["p0"], k["ph"]
+        self.teams[key] = n
         return n
 
     def _state(self, g):
@@ -160,36 +182,77 @@ class Referees:
         self.d[k] = (a * self.decay + sum(y), b * self.decay + sum(mu))
 
 
-FEATURES = ["1", "doma"] + [f"{s}_pro" for s in STATS] + [f"{s}_proti" for s in STATS] + ["rozhodci_y", "rozhodci_f", "zacatek"]
+FEATURES = (["1", "doma"] + [f"{s}_pro" for s in STATS] + [f"{s}_proti" for s in STATS] + ["rozhodci_y", "rozhodci_f", "zacatek"]
+            + [f"{s}_{k}" for k in ("pro", "proti") for s in [f"forma_{x}" for x in STATS] + list(EXTRA)])
+
+
+def fast(kf):
+    """Nastavení druhého, rychlého odhadu síly (forma): stejný filtr, ale týmu dovolí měnit se 8× rychleji."""
+    return {**kf, "q": max(kf["q"], 0.0002) * 8, "p0": kf["p0"] * 2}
 
 
 class Engine:
-    """Projde zápasy po datu a drží stav všech statistik."""
+    """Projde zápasy po datu a drží stav všech statistik: dlouhodobou sílu, formu, poločasy, červené a rozhodčí."""
 
-    def __init__(self, kf=None, ref=None, ref_state=None):
+    def __init__(self, kf=None, ref=None, stav=None):
         kf, ref = kf or {}, {**REF, **(ref or {})}
         self.r = {s: Ratings(s, kf.get(s)) for s in STATS}
+        for s in STATS:
+            self.r["forma_" + s] = Ratings(s, fast({**KF, **kf.get(s, {})}))
+        self.r["ht"] = Ratings("ht", {**KF, **kf.get("g", {}), "p0": 0.01})
+        self.r["red"] = Ratings("red", {**KF, **kf.get("y", {}), "p0": 0.02, "q": 0.0001})
         self.ref = {s: Referees(s, *ref[s]) for s in ("y", "f")}
-        # hotová přísnost rozhodčích ze starých sezón (load_ref_state), aby se nemusela stahovat jejich databáze
-        self.ref_until = ref_state["do_sezony"] if ref_state else ""
-        for s, divs in (ref_state or {}).get("stav", {}).items():
+        self.until = ""  # sezóny do téhle včetně už jsou ve stavu
+        if stav:
+            self._load(stav)
+
+    def _load(self, stav):
+        self.until = stav["do_sezony"]
+        for name, r in self.r.items():
+            d = stav["sila"][name]
+            r.base = {div: list(v) for div, v in d["base"].items()}
+            r.moves = {k: list(v) for k, v in d["moves"].items()}
+            for country, teams in d["teams"].items():
+                for team, v in teams.items():
+                    n = r.teams[(country, team)] = Team()
+                    n.season, n.div, n.n, start, n.att, n.dfn, n.home, n.pa, n.pd, n.ph = v
+                    n.start = tuple(start) if start else None
+        for s, divs in stav["rozhodci"].items():
             self.ref[s].d = {(div, k): tuple(v) for div, d in divs.items() for k, v in d.items()}
+
+    def dump(self, until):
+        """Stav po sezóně until pro ostrý provoz, aby se nemusela pokaždé počítat celá historie."""
+        rd = lambda x: float(f"{x:.6g}")
+        out = {"do_sezony": until, "sila": {}, "rozhodci": {}}
+        for name, r in self.r.items():
+            d = out["sila"][name] = {"base": {k: [rd(x) for x in v] for k, v in r.base.items()},
+                                     "moves": {k: [rd(x) for x in v] for k, v in r.moves.items()}, "teams": {}}
+            for (country, team), n in sorted(r.teams.items()):
+                start = [n.start[0], rd(n.start[1]), rd(n.start[2])] if n.start else None
+                d["teams"].setdefault(country, {})[team] = [n.season, n.div, n.n, start] + [rd(x) for x in (n.att, n.dfn, n.home, n.pa, n.pd, n.ph)]
+        for s, r in self.ref.items():
+            for (div, k), (a, b) in sorted(r.d.items()):
+                out["rozhodci"].setdefault(s, {}).setdefault(div, {})[k] = [rd(a), rd(b)]
+        return out
 
     def features(self, g):
         """(vstupy pro domácí, vstupy pro hosty, čekaná čísla z kroku 1)"""
-        mu = {s: self.r[s].predict(g) for s in STATS}
-        lg = {s: [math.log(x) - math.log(START[s][i]) for i, x in enumerate(mu[s])] for s in STATS}
+        mu = {s: r.predict(g) for s, r in self.r.items()}
+        lg = {s: [math.log(x / START[self.r[s].stat][i]) for i, x in enumerate(m)] for s, m in mu.items()}
         ry, rf = self.ref["y"].get(g), self.ref["f"].get(g)
         early = 1.0 / (1 + min(self.r["g"].games(g)))
-        out = [[1.0, 1.0 - i] + [lg[s][i] for s in STATS] + [lg[s][1 - i] for s in STATS] + [ry, rf, early] for i in (0, 1)]
+        slow = [[lg[s][i] for s in STATS] for i in (0, 1)]
+        more = [[lg["forma_" + s][i] - lg[s][i] for s in STATS] + [lg[s][i] for s in EXTRA] for i in (0, 1)]
+        out = [[1.0, 1.0 - i] + slow[i] + slow[1 - i] + [ry, rf, early] + more[i] + more[1 - i] for i in (0, 1)]
         return out[0], out[1], mu
 
     def update(self, g):
-        if g["season"] > self.ref_until:
-            for s, ref in self.ref.items():
-                ref.update(g, self.r[s].predict(g))
-        for s in STATS:
-            self.r[s].update(g)
+        if g["season"] <= self.until:
+            return
+        for s, ref in self.ref.items():
+            ref.update(g, self.r[s].predict(g))
+        for r in self.r.values():
+            r.update(g)
 
 
 def nb_pmf(mu, r, n=MAX_K):
@@ -227,18 +290,34 @@ def results(mh, ma, rho=0.0, n=12):
 
 def load_params(path=PARAMS_PATH):
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        return {**json.load(f), "stromy": load_trees()}
 
 
-def load_ref_state(path=REF_PATH):
+def load_state(path=STATE_PATH):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
-def combine(fh, fa, stat, params):
-    """Krok 2: čekaná čísla (domácí, hosté) po spojení všech statistik."""
-    w = params["w"][stat]
-    return tuple(START[stat][i] * math.exp(sum(a * b for a, b in zip(w, f))) for i, f in enumerate((fh, fa)))
+def load_trees(path=TREES_PATH):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def tree_sum(trees, x):
+    """Součet stromů. Strom = [vstup, hranice, vlevo, vpravo, listy]; záporný odkaz ~k = list k; x <= hranice jde vlevo."""
+    tot = 0.0
+    for feat, thr, left, right, leaf in trees:
+        n = 0 if feat else -1
+        while n >= 0:
+            n = left[n] if x[feat[n]] <= thr[n] else right[n]
+        tot += leaf[~n]
+    return tot
+
+
+def combine(fh, fa, stat, params, div):
+    """Krok 2: čekaná čísla (domácí, hosté) po spojení všech statistik regresí a stromy."""
+    w, trees, league = params["w"][stat], params.get("stromy", {}).get(stat, []), [float(DIVS.index(div))]
+    return tuple(START[stat][i] * math.exp(sum(a * b for a, b in zip(w, f)) + tree_sum(trees, f + league)) for i, f in enumerate((fh, fa)))
 
 
 def predict(engine, g, params):
@@ -246,7 +325,7 @@ def predict(engine, g, params):
     fh, fa, _ = engine.features(g)
     out = {}
     for s in STATS:
-        mh, ma = combine(fh, fa, s, params)
+        mh, ma = combine(fh, fa, s, params, g["div"])
         r, rt = params["r"][s]
         out[s] = {"h": mh, "a": ma, "t": mh + ma,
                   "pmf": {"h": nb_pmf(mh, r), "a": nb_pmf(ma, r), "t": nb_pmf(mh + ma, rt)}}
