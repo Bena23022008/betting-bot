@@ -1,0 +1,102 @@
+"""Čísla k zápasům z bot/model.py: kolik rohů, karet, střel, faulů a gólů čekáme pro každý tým. Bez kurzů.
+
+Použití:
+  python -m bot.cisla                        všechny zápasy z fixtures.csv (vychází v úterý a v pátek)
+  python -m bot.cisla E0 Everton Sunderland  jeden zápas (jména jako ve football-data.co.uk) [+ rozhodčí]
+Výstup: site/cisla.json (pro agenty a web) a site/cisla.md. Tvar jednoho zápasu:
+  {"div","den","domaci","hoste","rozhodci","cekame": {stat: {"h","a","t"}}, "vysledek": {"1","x","2","btts"},
+   "sance_nad": {stat: {"h"|"a"|"t": {"2.5": 0.71, …}}}}      stat: g, s, sot, off, c, f, y
+"""
+import json
+import os
+import sys
+from datetime import date
+
+from . import fduk
+from .model import NAMES, STATS, Engine, load_params, over, predict
+from .model_data import by_day, load, seasons
+
+
+class Cisla:
+    def __init__(self, games=None, params=None, today=None):
+        self.params = params or load_params()
+        self.codes = seasons(today)  # celá historie jako v backtest_model; s 5 sezónami vycházely góly až o 8 % jinak
+        self.engine = Engine(self.params["kf"])
+        games = load(self.codes) if games is None else games
+        self.known = {(g["div"], t) for g in games if g["season"] == self.codes[-1] for t in (g["h"], g["a"])}
+        for day in by_day(games):
+            for g in day:
+                self.engine.update(g)
+        self.refs = {}
+
+    def load_referees(self):
+        """Rozhodčí z fixtures.csv, kde je známý (hlavně Premier League)."""
+        for r in fixtures():
+            self.refs[(r["Div"], r["HomeTeam"], r["AwayTeam"])] = (r.get("Referee") or "").strip()
+
+    def zapas(self, div, home, away, ref=None):
+        """Předpověď zápasu, nebo None, když tým v aktuální sezóně ligy neznáme."""
+        if (div, home) not in self.known or (div, away) not in self.known:
+            return None
+        ref = ref if ref is not None else self.refs.get((div, home, away), "")
+        return predict(self.engine, {"div": div, "season": self.codes[-1], "h": home, "a": away, "ref": ref, "y": {}}, self.params)
+
+
+def fixtures():
+    out = []
+    for r in fduk._csv(f"{fduk.BASE}/fixtures.csv"):
+        r["Div"] = r.get("Div") or r.get("\ufeffDiv") or r.get("ï»¿Div")
+        if r["Div"] in fduk.LEAGUES:
+            out.append(r)
+    return out
+
+
+def cekame(pred):
+    return {s: {k: round(pred[s][k], 2) for k in "hat"} for s in STATS}
+
+
+def zaznam(pred, **info):
+    lines = {s: {k: {f"{i + 0.5}": round(over(pred[s]["pmf"][k], i + 0.5), 3) for i in range(45)
+                     if 0.03 <= over(pred[s]["pmf"][k], i + 0.5) <= 0.97} for k in "hat"} for s in STATS}
+    return {**info, "cekame": cekame(pred), "vysledek": {k: round(v, 3) for k, v in pred["vysledek"].items()}, "sance_nad": lines}
+
+
+def tabulka(z):
+    cz = lambda x, n=1: f"{x:.{n}f}".replace(".", ",")
+    v = z["vysledek"]
+    L = [f"## {z['domaci']} – {z['hoste']} ({z['den']}{', rozhodčí ' + z['rozhodci'] if z['rozhodci'] else ''})", "",
+         f"Výhra {z['domaci']} {v['1'] * 100:.0f} %, remíza {v['x'] * 100:.0f} %, výhra {z['hoste']} {v['2'] * 100:.0f} %, oba dají gól {v['btts'] * 100:.0f} %", "",
+         f"| Čekáme | {z['domaci']} | {z['hoste']} | Celkem |", "|---|---|---|---|"]
+    for s in STATS:
+        c = z["cekame"][s]
+        L.append(f"| {NAMES[s]} | {cz(c['h'])} | {cz(c['a'])} | {cz(c['t'])} |")
+    return "\n".join(L) + "\n"
+
+
+def main(args):
+    c = Cisla()
+    if args:
+        rows = [{"Div": args[0], "HomeTeam": args[1], "AwayTeam": args[2], "Referee": " ".join(args[3:]), "Date": ""}]
+    else:
+        rows = fixtures()
+    out = []
+    for r in rows:
+        ref = (r.get("Referee") or "").strip()
+        p = c.zapas(r["Div"], r["HomeTeam"], r["AwayTeam"], ref)
+        if not p:
+            print(f"  ! neznámý tým: {r['Div']} {r['HomeTeam']} – {r['AwayTeam']}")
+            continue
+        dt = fduk._dt(r)
+        out.append(zaznam(p, div=r["Div"], den=dt.date().isoformat() if dt else date.today().isoformat(),
+                          domaci=r["HomeTeam"], hoste=r["AwayTeam"], rozhodci=ref))
+    os.makedirs("site", exist_ok=True)
+    with open("site/cisla.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    md = "# Čísla k zápasům (bez kurzů)\n\n" + "\n".join(tabulka(z) for z in out)
+    with open("site/cisla.md", "w", encoding="utf-8") as f:
+        f.write(md)
+    print(md)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

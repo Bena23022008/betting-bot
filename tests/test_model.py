@@ -1,0 +1,89 @@
+import unittest
+from datetime import datetime, timedelta
+
+from bot import model, trhy
+from bot.cisla import Cisla, zaznam
+from bot.model_data import by_day
+
+
+def games(n_rounds=12, season="2627"):
+    """4 týmy, A je silné (hodně všeho), D slabé."""
+    power = {"A": 2.0, "B": 1.2, "C": 1.0, "D": 0.5}
+    out, day = [], datetime(2026, 8, 1)
+    for r in range(n_rounds):
+        for h, a in (("A", "D"), ("B", "C")) if r % 2 else (("D", "A"), ("C", "B")):
+            f, u = power[h], power[a]
+            row = {"HomeTeam": h, "AwayTeam": a, "FTHG": round(1.5 * f), "FTAG": round(1.2 * u), "HS": round(13 * f), "AS": round(11 * u),
+                   "HST": round(5 * f), "AST": round(4 * u), "HC": round(5 * f), "AC": round(4 * u), "HF": 12, "AF": 12, "HY": 2, "AY": 2}
+            g = model.game(row, "E0", season, day)
+            g["day"] = day.date().isoformat()
+            out.append(g)
+        day += timedelta(days=7)
+    return out
+
+
+class TestModel(unittest.TestCase):
+    def cisla(self):
+        c = Cisla(games=games(), today=datetime(2026, 12, 24).date())
+        return c
+
+    def test_rozdeleni(self):
+        p = model.nb_pmf(5.0, 12.0)
+        self.assertAlmostEqual(sum(p), 1.0, places=6)
+        self.assertAlmostEqual(sum(i * x for i, x in enumerate(p)), 5.0, places=4)
+        self.assertAlmostEqual(model.over(p, 2.5), 1 - sum(p[:3]))
+        r = model.results(2.0, 1.0, -0.06)
+        self.assertAlmostEqual(r["1"] + r["x"] + r["2"], 1.0)
+        self.assertGreater(r["1"], r["2"])
+
+    def test_silnejsi_tym_ma_vic(self):
+        c = self.cisla()
+        p = c.zapas("E0", "A", "D")
+        for s in ("g", "s", "sot", "c"):
+            self.assertGreater(p[s]["h"], p[s]["a"], s)
+            self.assertAlmostEqual(p[s]["h"] + p[s]["a"], p[s]["t"])
+        self.assertIsNone(c.zapas("E0", "A", "Neznámý"))
+
+    def test_predpoved_nevidi_vysledek(self):
+        """Předpověď před zápasem nezávisí na tom, jak ten zápas dopadne."""
+        g = games()
+        e1, e2 = model.Engine(), model.Engine()
+        for day in by_day(g[:-2]):
+            for x in day:
+                e1.update(x)
+                e2.update(x)
+        other = {**g[-1], "y": {k: (99, 99) for k in g[-1]["y"]}}
+        self.assertEqual(e1.features(g[-1]), e2.features(other))
+
+    def test_strely_mimo(self):
+        self.assertEqual(games()[0]["y"]["off"], (games()[0]["y"]["s"][0] - games()[0]["y"]["sot"][0],
+                                                  games()[0]["y"]["s"][1] - games()[0]["y"]["sot"][1]))
+
+    def test_trhy_berou_sance_z_modelu(self):
+        c = self.cisla()
+        p = c.zapas("E0", "A", "D")
+        hist = [{"home": g["h"], "away": g["a"], "home_id": "E0:" + g["h"], "away_id": "E0:" + g["a"],
+                 "home_score": g["y"]["g"][0], "away_score": g["y"]["g"][1],
+                 "stats": {"E0:" + g[t]: {"sot": g["y"]["sot"][i], "corners": g["y"]["c"][i], "yellow": g["y"]["y"][i], "fouls": g["y"]["f"][i]}
+                           for i, t in enumerate("ha")}} for g in games()]
+        rows = trhy.compute(hist, "A", "D", p)
+        self.assertTrue(rows)
+        for r in rows:
+            k = r["key"]
+            if k[0] == "res":
+                continue
+            up = model.over(p[k[0]]["pmf"][k[1]], k[3])
+            self.assertAlmostEqual(r["p"], up if k[2] == "nad" else 1 - up, places=3)
+        one = next(r for r in rows if r["key"] == ["res", "1"])
+        self.assertAlmostEqual(one["p"], p["vysledek"]["1"], places=3)
+        self.assertTrue(trhy.compute(hist, "A", "D"))  # bez modelu dál jede starý výpočet
+
+    def test_zaznam_pro_agenty(self):
+        z = zaznam(self.cisla().zapas("E0", "A", "D"), domaci="A")
+        self.assertEqual(set(z["cekame"]), set(model.STATS))
+        v = list(z["sance_nad"]["c"]["h"].values())
+        self.assertEqual(v, sorted(v, reverse=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

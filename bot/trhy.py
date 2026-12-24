@@ -1,7 +1,8 @@
 """Procenta ke každé sázce zápasu (uživatel 21. 12.: „udělej analýzu na každou věc, co jde vsadit“).
 
 Z ligových zápasů aktuální sezóny (football-data.co.uk) spočítá pro domácí doma + hosty venku
-střely na branku, rohy, žluté, fauly a góly (tým / soupeř / celkem) a výsledky. Šance = půl
+střely na branku, rohy, žluté, fauly a góly (tým / soupeř / celkem) a výsledky. Šance bere z modelu
+bot/model.py (od 24. 12.); když model není k dispozici, šance = půl
 modelu (negativně binomické, r = 8, ⌀ útoku a obrany soupeře) a půl skutečných zásahů.
 U každého trhu a strany vybere 2 hranice (šance ~85 % a ~70 %). Výsledek jde do tips.json
 jako match["trhy"] → web rozbor.html (tabulka „Všechny trhy“).
@@ -12,6 +13,8 @@ import json
 import math
 import sys
 from datetime import datetime, timezone
+
+from .model import over
 
 NAMES = {"sot": "střel na branku", "c": "rohů", "y": "žlutých", "f": "faulů", "g": "gólů"}
 RES_PEN = 0.06
@@ -103,8 +106,11 @@ def outcome(key, g):
     return v > ln if side == "nad" else v < ln
 
 
-def compute(hist, home, away):
-    """Seznam {"sazka", "p", "detail"} pro zápas home – away (jména jako ve football-data.co.uk)."""
+def compute(hist, home, away, pred=None):
+    """Seznam {"sazka", "p", "detail"} pro zápas home – away (jména jako ve football-data.co.uk).
+
+    pred = předpověď z bot/model.py (24. 12.: na 3 241 neviděných zápasech přesnější u všech statistik,
+    viz bot/backtest_model.py). Šance pak bere z ní a bez dodatečné opravy; bez pred platí starý výpočet z průměrů."""
     Hall, Hh, Aall, Aa = _view(hist, home, None), _view(hist, home, True), _view(hist, away, None), _view(hist, away, False)
     if min(len(Hh), len(Aa)) < 3:
         return []
@@ -114,14 +120,17 @@ def compute(hist, home, away):
     def fam(label, fh, fa, key=None):
         hs = [[fh(x) for x in s] for s in (Hall, Hh)]
         as_ = [[fa(x) for x in s] for s in (Aall, Aa)]
-        lam = (avg(hs[0]) + avg(hs[1]) + avg(as_[0]) + avg(as_[1])) / 4
+        old = (avg(hs[0]) + avg(hs[1]) + avg(as_[0]) + avg(as_[1])) / 4
+        new = pred[key[0]] if pred and key else None
+        lam = new[key[1]] if new else old
         for side in ("nad", "pod"):
             cands = []
             for k in range(40):
                 ln = k + 0.5
-                pm = _nb_over(lam, ln) if side == "nad" else 1 - _nb_over(lam, ln)
+                up = over(new["pmf"][key[1]], ln) if new else _nb_over(lam, ln)
+                pm = up if side == "nad" else 1 - up
                 em = [(sum(1 for v in s if (v > ln if side == "nad" else v < ln)), len(s)) for s in hs + as_]
-                p = calibrate(0.5 * pm + 0.5 * sum(a for a, _ in em) / sum(b for _, b in em), (key or ["?"])[0], side)
+                p = pm if new else calibrate(0.5 * pm + 0.5 * sum(a for a, _ in em) / sum(b for _, b in em), (key or ["?"])[0], side)
                 if 0.6 <= p <= 0.95:
                     cands.append((ln, p, pm, em))
             picked = {min(cands, key=lambda c: abs(c[1] - t))[0] for t in (0.85, 0.70)} if cands else set()
@@ -142,8 +151,14 @@ def compute(hist, home, away):
         em = [(sum(1 for x in s if f(x)), len(s)) for s, f in ((Hall, fh), (Hh, fh), (Aall, fa), (Aa, fa))]
         # zpětný test 21. 12. (backtest_trhy.md): výsledky jen ze zápasů přestřelují o 5–8 b. → −6 b.
         p = max(0.0, sum(a for a, _ in em) / sum(b for _, b in em) - RES_PEN)
+        how = "jen ze zápasů, −6 b. dle zpětného testu"
+        if pred:
+            v = pred["vysledek"]
+            p = {"1": v["1"], "2": v["2"], "1x": v["1"] + v["x"], "x2": v["2"] + v["x"],
+                 "btts_yes": v["btts"], "btts_no": 1 - v["btts"]}[key]
+            how = f"model {p * 100:.0f} %"
         out.append({"sazka": label, "p": round(p, 3), "key": ["res", key], "betano": True,
-                    "detail": f"jen ze zápasů, −6 b. dle zpětného testu: {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
+                    "detail": f"{how}: {home} vš {em[0][0]}/{em[0][1]}, doma {em[1][0]}/{em[1][1]} · "
                               f"{away} vš {em[2][0]}/{em[2][1]}, venku {em[3][0]}/{em[3][1]}"})
 
     res(f"Výhra {home}", lambda x: x["g"][0] > x["g"][1], lambda x: x["g"][0] < x["g"][1], "1")
@@ -220,12 +235,18 @@ def find_team(name, hist):
     return by_full.get(hit) if hit else None
 
 
-def enrich(payload, hist):
+def enrich(payload, hist, cisla=None):
+    """cisla = bot.cisla.Cisla; čekaná čísla zápasu jdou do match["cisla"] ({stat: {"h", "a", "t"}})."""
+    from .cisla import cekame
+    ids = {m["home"]: m["home_id"].split(":")[0] for m in hist}
     n = 0
     for m in payload.get("matches") or []:
         h, a = find_team(m.get("home") or "", hist), find_team(m.get("away") or "", hist)
         if h and a and h != a:
-            m["trhy"] = compute(hist, h, a)
+            pred = cisla.zapas(ids.get(h), h, a) if cisla and ids.get(h) == ids.get(a) else None
+            m["trhy"] = compute(hist, h, a, pred)
+            if pred:
+                m["cisla"] = {**cekame(pred), "vysledek": {k: round(v, 3) for k, v in pred["vysledek"].items()}}
             m["trhy_builder"] = suggest(hist, h, a, m["trhy"])
             n += bool(m["trhy"])
     return n
@@ -236,7 +257,14 @@ def main(path):
     with open(path, encoding="utf-8") as f:
         payload = json.load(f)
     hist = fduk.history(datetime.now(timezone.utc))
-    n = enrich(payload, hist)
+    cisla = None
+    try:
+        from .cisla import Cisla
+        cisla = Cisla()
+        cisla.load_referees()
+    except Exception as e:  # bez modelu radši starý výpočet než žádná čísla
+        print(f"  ! model čísel nejde, počítám postaru: {e!r}")
+    n = enrich(payload, hist, cisla)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
     print(f"Trhy s procenty: {n} zápasů")
