@@ -125,6 +125,8 @@ def outcomes(sets, bo):
     fs, ds = sum(a > b for a, b in sets), sum(b > a for a, b in sets)
     o = {"fav_set": fs >= 1, "dog_set": ds >= 1, "set1_fav": sets[0][0] > sets[0][1],
          "tiebreak": any({a, b} == {6, 7} for a, b in sets)}
+    if bo == 3:
+        o["sety_nad_2.5"] = fs + ds > 2.5
     if bo == 5:
         o.update({"fav_2sety": fs >= 2, "dog_2sety": ds >= 2, "sety_nad_3.5": fs + ds > 3.5, "sety_nad_4.5": fs + ds > 4.5})
     for ln in GAME_LINES[bo]:

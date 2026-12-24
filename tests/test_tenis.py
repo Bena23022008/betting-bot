@@ -2,7 +2,7 @@ import random
 import unittest
 from datetime import date, timedelta
 
-from bot import backtest_tenis, tenis as T
+from bot import backtest_tenis, tenis as T, tenis_tipy as TT
 from bot.tenis_data import norm, parse, parse_score
 
 HEAD = "tourney_name,tourney_level,tourney_date,surface,round,best_of,winner_name,loser_name,score,winner_rank,loser_rank,winner_rank_points,loser_rank_points\n"
@@ -57,6 +57,50 @@ class Tenis(unittest.TestCase):
     def test_spojeni_s_kurzem(self):
         self.assertEqual(T.blend(None, .7, .9), .7)
         self.assertTrue(.6 < T.blend(.6, .8, .9) < .8)
+
+
+class Tipy(unittest.TestCase):
+    LEG = {"id": "x", "p1": "jannik sinner", "p2": "taylor fritz", "fav": "jannik sinner", "start": "2027-01-02T03:00:00.000Z", "bo": 3, "kurz": 1.2, "p": .85}
+
+    def test_jmena(self):
+        known = {"jannik sinner": 1, "felix auger aliassime": 1, "karolina pliskova": 1, "kristyna pliskova": 1}
+        self.assertEqual(TT.find_player("Sinner, Jannik", known), "jannik sinner")
+        self.assertEqual(TT.find_player("Auger-Aliassime, Felix", known), "felix auger aliassime")
+        self.assertEqual(TT.find_player("Pliskova, Karolina", known), "karolina pliskova")
+        self.assertIsNone(TT.find_player("Pliskova, K", known))
+
+    def test_preklad_trhu(self):
+        t = lambda typ, h, side, fav1=True, per="result": TT.translate((typ, per, h, side), fav1, 3)
+        self.assertEqual(t("moneyline", 0.0, "2", fav1=False), ("win", True))
+        self.assertEqual(t("moneyline", 0.0, "2", per="p1"), ("set1_fav", False))
+        self.assertEqual(t("spreads-games", -3.5, "1"), ("fav_-3.5", True))
+        self.assertEqual(t("spreads-games", -3.5, "2"), ("fav_-3.5", False))
+        self.assertEqual(t("spreads-games", 5.5, "1", fav1=False), ("fav_-5.5", False))
+        self.assertEqual(t("spreads", -1.5, "1"), ("dog_set", False))
+        self.assertEqual(t("spreads", -1.5, "2"), ("dog_set", True))
+        self.assertEqual(t("winaset-team2", 0.0, "yes"), ("dog_set", True))
+        self.assertEqual(t("teamtotals-games-team1", 9.5, "over", fav1=False), ("dog_gemy_nad_9.5", True))
+        self.assertEqual(t("totals", 2.5, "under"), ("sety_nad_2.5", False))
+        self.assertIsNone(t("totals-games", 9.5, "over", per="p2"))
+
+    def test_vyhodnoceni(self):
+        res = lambda score, w="jannik sinner", l="taylor fritz": {frozenset((w, l)): [(w, l, date(2027, 1, 2), score)]}
+        leg = {**self.LEG, "key": "dog_set", "over": False}
+        self.assertEqual(TT.settle_leg(leg, res("6-4 6-3")), "ano")
+        self.assertEqual(TT.settle_leg(leg, res("6-4 3-6 6-3")), "ne")
+        self.assertEqual(TT.settle_leg(leg, res("6-4 1-0 RET")), "vraceno")
+        self.assertIsNone(TT.settle_leg(leg, {}))
+        self.assertEqual(TT.settle_leg({**self.LEG, "key": "fav_set", "over": True}, res("6-4 3-6 6-3", "taylor fritz", "jannik sinner")), "ano")
+
+    def test_tikety(self):
+        legs = [{**self.LEG, "id": str(i), "key": "win", "over": True, "p": .92, "kurz": 1.10} for i in range(6)]
+        t = {x["strategie"]: x for x in TT.make_tickets(legs)}
+        self.assertGreaterEqual(t["jistota80"]["sance"], .82)
+        self.assertEqual(len(t["nejjistejsi5"]["nohy"]), 5)
+        day = {"sazky": [], "tikety": [TT.ticket("favorite2", [{**legs[0], "vysledek": "ano"}, {**legs[1], "vysledek": "vraceno"}])]}
+        TT.settle(day, {})
+        self.assertEqual((day["tikety"][0]["vysledek"], day["tikety"][0]["vyplata"]), ("ano", 110.0))
+        self.assertIn("favorite2", TT.report([day]))
 
 
 if __name__ == "__main__":
