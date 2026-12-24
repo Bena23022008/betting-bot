@@ -1,0 +1,387 @@
+"""Naučí bot/model.py a změří, jak přesné jsou předpovědi (rohy, karty, střely, fauly, góly, výsledek).
+
+Rozdělení daná předem (24. 12. 2026), aby se model nechválil na zápasech, ze kterých se učil:
+  1819        rozjezd (jen se plní síla týmů)
+  1920–2324   výběr nastavení filtru
+  1920–2425   učení vah spojení a rozptylu
+  2425        dorovnání procent dnešního výpočtu (stejně, jak si je opravuje web)
+  2526, 2627  TEST: tyto sezóny nerozhodují o ničem, jen se na nich měří
+Proti čemu: „dnes“ = výpočet z bot/trhy.py na stejných zápasech i s jeho opravou procent (trhy.calibrate), „liga“ = průměr ligy, „kurzy“ = šance z průměrného
+kurzu trhu bez marže (1X2 a góly 2,5; jen k porovnání, model kurzy nikdy nevidí).
+Míra: RPS = průměrná kvadratická chyba šancí přes všechny hranice (nad 0,5; nad 1,5; …). Menší = lepší.
+LAŤKA PŘEDEM: statistika přejde na nový model, jen když je RPS na testu nižší než „dnes“ u týmů i celkem
+a celý 95% interval rozdílu (bootstrap po hracích dnech) je pod nulou.
+Potřebuje numpy. Použití: python -m bot.backtest_model [learn]  → site/backtest_model.md, .json, s „learn“ i model_params.json
+"""
+import json
+import math
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+
+from .model import FEATURES, KF, MAX_K, NAMES, PARAMS_PATH, START, STATS, Engine, Ratings, nb_pmf, results
+from .model_data import by_day, load
+
+TUNE = ("1920", "2021", "2122", "2223", "2324")
+LEARN = TUNE + ("2425",)
+GRID = {"p0": (0.003, 0.006, 0.01, 0.02, 0.05, 0.1), "q": (0.0, 0.0002, 0.0005, 0.001, 0.002), "qs": (0.0, 0.001, 0.003, 0.01, 0.03), "rho": (0.6, 0.7, 0.8, 0.9, 1.0),
+        "ph": (0.0, 0.0005, 0.002, 0.006), "r": (3.0, 8.0, 20.0, 60.0), "base": (0.0005, 0.001, 0.002, 0.005, 0.01, 0.02)}
+RIDGE = 20.0
+
+
+# ---------- krok 1: nastavení filtru ----------
+def kf_loss(games, stat, kf, seasons_=TUNE):
+    m, tot, n = Ratings(stat, kf), 0.0, 0
+    r = 1e4 if stat == "g" else 20.0
+    for day in by_day(games):
+        for g in day:
+            y = g["y"].get(stat)
+            if y is not None and g["season"] in seasons_:
+                for yy, mu in zip(y, m.predict(g)):
+                    tot -= yy * math.log(mu / (r + mu)) + r * math.log(r / (r + mu))
+                    n += 1
+        for g in day:
+            m.update(g)
+    return tot / n
+
+
+def tune(args):
+    """Postupné hledání po jednom parametru, dokud se chyba zmenšuje."""
+    games, stat = args
+    best = dict(KF)
+    loss = kf_loss(games, stat, best)
+    for _ in range(3):
+        start = loss
+        for k, vals in GRID.items():
+            for v in vals:
+                if v != best[k]:
+                    x = kf_loss(games, stat, {**best, k: v})
+                    if x < loss:
+                        loss, best = x, {**best, k: v}
+        if start - loss < 1e-6:
+            break
+    return stat, best, loss
+
+
+# ---------- krok 2: spojení statistik ----------
+def matrix(games, kf):
+    """Vstupy každého zápasu PŘED výkopem: X[zápas, strana, vstup]."""
+    e, X = Engine(kf), []
+    for day in by_day(games):
+        for g in day:
+            fh, fa, _ = e.features(g)
+            X.append((fh, fa))
+        for g in day:
+            e.update(g)
+    return np.array(X)
+
+
+def ys(games, stat):
+    return np.array([g["y"].get(stat, (np.nan, np.nan)) for g in games], dtype=float)
+
+
+def base_off(stat):
+    return np.log(np.array(START[stat]))
+
+
+def fit_glm(X, y, off, r):
+    """Regrese s negativně binomickým rozptylem, stažená ke kroku 1 (váha 1 u vlastní statistiky)."""
+    prior = X["prior"]
+    A = X["X"]
+    w = prior.copy()
+    pen = np.full(A.shape[1], RIDGE)
+    pen[:2] = 1.0
+    for _ in range(12):
+        mu = np.exp(np.clip(A @ w + off, -4, 5))
+        W = mu / (1 + mu / r)
+        grad = A.T @ ((y - mu) / (1 + mu / r)) - pen * (w - prior)
+        step = np.linalg.solve((A * W[:, None]).T @ A + np.diag(pen), grad)
+        w += step
+        if np.abs(step).max() < 1e-7:
+            break
+    return w
+
+
+def nb_loglik(y, mu, r):
+    y = y.astype(int)
+    lg = np.array([math.lgamma(k + r) - math.lgamma(r) - math.lgamma(k + 1) for k in range(y.max() + 1)])
+    return (lg[y] + r * np.log(r / (r + mu)) + y * np.log(mu / (r + mu))).sum()
+
+
+def fit_r(y, mu):
+    grid = [1.5 * 1.18 ** i for i in range(45)]
+    return round(max(grid, key=lambda r: nb_loglik(y, mu, r)), 2)
+
+
+def fit_rho(gm, mus):
+    best = None
+    for rho in np.arange(-0.12, 0.121, 0.02):
+        ll = 0.0
+        for g, (mh, ma) in zip(gm, mus):
+            y = g["y"]["g"]
+            t = {(0, 0): 1 - mh * ma * rho, (0, 1): 1 + mh * rho, (1, 0): 1 + ma * rho, (1, 1): 1 - rho}.get(y, 1.0)
+            ll += math.log(max(1e-6, t))
+        if best is None or ll > best[0]:
+            best = (ll, round(float(rho), 2))
+    return best[1]
+
+
+def learn(games, X, kf, seasons_=LEARN):
+    mask = np.array([g["season"] in seasons_ for g in games])
+    p = {"kf": kf, "w": {}, "r": {}, "features": FEATURES, "learn": list(seasons_), "learn_games": int(mask.sum())}
+    for s in STATS:
+        y = ys(games, s)
+        ok = mask & ~np.isnan(y[:, 0])
+        A, yy = X[ok].reshape(-1, X.shape[2]), y[ok].reshape(-1)
+        off = np.tile(base_off(s), ok.sum())
+        prior = np.zeros(A.shape[1])
+        prior[FEATURES.index(f"{s}_pro")] = 1.0
+        r = 20.0
+        for _ in range(2):
+            w = fit_glm({"X": A, "prior": prior}, yy, off, r)
+            mu = np.exp(A @ w + off)
+            r = fit_r(yy, mu)
+        m2 = mu.reshape(-1, 2)
+        p["w"][s] = [round(float(x), 5) for x in w]
+        p["r"][s] = [r, fit_r(yy.reshape(-1, 2).sum(1), m2.sum(1))]
+        if s == "g":
+            p["rho"] = fit_rho([g for g, o in zip(games, ok) if o], m2)
+    return p
+
+
+def mus(X, params, stat):
+    return np.exp(X @ np.array(params["w"][stat]) + base_off(stat))
+
+
+# ---------- dnešní výpočet a průměr ligy ----------
+def nb_table(mu, r):
+    """P(X > k) pro k = 0..MAX_K-1"""
+    return 1 - np.cumsum(nb_pmf(mu, r))
+
+
+def today_table(sets):
+    """bot/trhy.py: půl negativně binomické r = 8, půl skutečné zásahy; sets = 4 seznamy hodnot (vše/doma, vše/venku)."""
+    lam = sum(sum(s) / len(s) for s in sets) / 4
+    v = np.concatenate(sets)
+    emp = 1 - np.cumsum(np.bincount(v.astype(int), minlength=MAX_K)[:MAX_K]) / len(v)
+    return lam, 0.5 * nb_table(lam, 8) + 0.5 * emp
+
+
+def baselines(games, test):
+    """„dnes“ a „liga“ pro testované zápasy: {i: {stat: {strana: (čekané, tabulka)}}}"""
+    hist, league, out = {}, {}, {}
+    i = 0
+    for day in by_day(games):
+        for g in day:
+            if test[i]:
+                H, A = hist.get((g["season"], g["div"], g["h"]), []), hist.get((g["season"], g["div"], g["a"]), [])
+                Hh, Aa = [x for x in H if x[0]], [x for x in A if not x[0]]
+                if min(len(Hh), len(Aa)) >= 3:
+                    res = {"1": np.mean([x[1]["g"][0] > x[1]["g"][1] for x in H + Hh] + [x[1]["g"][0] < x[1]["g"][1] for x in A + Aa]),
+                           "2": np.mean([x[1]["g"][0] < x[1]["g"][1] for x in H + Hh] + [x[1]["g"][0] > x[1]["g"][1] for x in A + Aa])}
+                    o = {"res": res}
+                    for s in STATS:
+                        if s not in g["y"] or any(s not in x[1] for x in H + A):
+                            continue
+                        f = lambda rows, fn: np.array([fn(x[1][s]) for x in rows])
+                        own, opp, tot = (lambda v: v[0]), (lambda v: v[1]), (lambda v: v[0] + v[1])
+                        lg = league[(g["div"], s)][-400:]
+                        lh, la = np.mean([v[0] for v in lg]), np.mean([v[1] for v in lg])
+                        o[s] = {"h": today_table([f(H, own), f(Hh, own), f(A, opp), f(Aa, opp)]),
+                                "a": today_table([f(H, opp), f(Hh, opp), f(A, own), f(Aa, own)]),
+                                "t": today_table([f(H, tot), f(Hh, tot), f(A, tot), f(Aa, tot)]), "liga": (lh, la)}
+                    out[i] = o
+            i += 1
+        for g in day:
+            for s, v in g["y"].items():
+                league.setdefault((g["div"], s), []).append(v)
+            hist.setdefault((g["season"], g["div"], g["h"]), []).append((True, g["y"]))
+            hist.setdefault((g["season"], g["div"], g["a"]), []).append((False, {k: (v[1], v[0]) for k, v in g["y"].items()}))
+    return out
+
+
+BUCKETS = (0.5, 0.6, 0.7, 0.8, 0.85, 0.9)
+
+
+def learn_today(games):
+    """Oprava procent jako trhy.calibrate: koš → skutečnost − čekáno, zvlášť nad/pod, max ±6 b., aspoň 300 sázek."""
+    acc = {}
+    for i, o in baselines(games, [g["season"] == LEARN[-1] for g in games]).items():
+        for s in STATS:
+            if s not in o:
+                continue
+            y = games[i]["y"][s]
+            for side, yy in (("h", y[0]), ("a", y[1]), ("t", sum(y))):
+                p = o[s][side][1]
+                hit = yy > np.arange(MAX_K)
+                for name, pp, hh in (("nad", p, hit), ("pod", 1 - p, ~hit)):
+                    b = np.searchsorted(BUCKETS, pp, "right") - 1
+                    for k in np.nonzero((pp >= 0.5) & (pp < 0.97))[0]:
+                        e = acc.setdefault((s, name, int(b[k])), [0, 0.0])
+                        e[0] += 1
+                        e[1] += hh[k] - pp[k]
+    return {k: max(-0.06, min(0.06, d / n)) for k, (n, d) in acc.items() if n >= 300}
+
+
+def fix_today(table, s, fix):
+    """Opravená tabulka P(X > k); extrémy nad 97 % se nechávají být."""
+    out = table.copy()
+    for k, p in enumerate(table):
+        q, name = (p, "nad") if p >= 0.5 else (1 - p, "pod")
+        if q < 0.97:
+            q = min(0.99, q + fix.get((s, name, int(np.searchsorted(BUCKETS, q, "right")) - 1), 0.0))
+            out[k] = q if name == "nad" else 1 - q
+    return out
+
+
+# ---------- měření ----------
+def rps(table, y):
+    return float(((table - (y > np.arange(MAX_K))) ** 2).sum())
+
+
+def boot(diff, days, n=2000, seed=1):
+    """95% interval průměrného rozdílu, losují se celé hrací dny."""
+    u, inv = np.unique(days, return_inverse=True)
+    s, c = np.bincount(inv, diff), np.bincount(inv).astype(float)
+    k = np.random.default_rng(seed).integers(0, len(u), (n, len(u)))
+    m = s[k].sum(1) / c[k].sum(1)
+    return float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
+
+
+def evaluate(games, X, params):
+    test = np.array([g["season"] not in LEARN and g["season"] != "1819" for g in games])
+    base, fix = baselines(games, test), learn_today(games)
+    out, calib = {}, {"model": [], "dnes": []}
+    for s in STATS:
+        mu = mus(X, params, s)
+        r, rt = params["r"][s]
+        for who in ("tym", "celkem"):
+            rec = {"dnes": [], "liga": [], "model": []}
+            err = {"dnes": [], "liga": [], "model": []}
+            days = []
+            for i, o in base.items():
+                if s not in o:
+                    continue
+                y, m, lg = games[i]["y"][s], mu[i], o[s]["liga"]
+                parts = ((y[0], m[0], lg[0], "h"), (y[1], m[1], lg[1], "a")) if who == "tym" else ((sum(y), m.sum(), sum(lg), "t"),)
+                for yy, mm, ll, side in parts:
+                    lam, tab = o[s][side]
+                    tab = fix_today(tab, s, fix)
+                    rr = r if who == "tym" else rt
+                    new = nb_table(mm, rr)
+                    for name, tb, c in (("dnes", tab, lam), ("liga", nb_table(ll, rr), ll), ("model", new, mm)):
+                        rec[name].append(rps(tb, yy))
+                        err[name].append(abs(c - yy))
+                    days.append(games[i]["day"])
+                    hit = yy > np.arange(MAX_K)
+                    for name, tb in (("dnes", tab), ("model", new)):
+                        both = np.concatenate([tb, 1 - tb])
+                        h2 = np.concatenate([hit, ~hit])
+                        sel = (both >= 0.6) & (both < 0.97)
+                        calib[name].append((s, both[sel], h2[sel]))
+            a = {k: np.array(v) for k, v in rec.items()}
+            d = a["model"] - a["dnes"]
+            lo, hi = boot(d, np.array(days))
+            out[f"{s}_{who}"] = {"n": len(d), **{f"rps_{k}": round(float(v.mean()), 4) for k, v in a.items()},
+                                 **{f"mae_{k}": round(float(np.mean(v)), 3) for k, v in err.items()},
+                                 "rozdil": [round(lo, 4), round(hi, 4)], "lepsi": hi < 0}
+    return out, calib, market(games, X, params, base)
+
+
+def market(games, X, params, base):
+    """Výsledek a góly 2,5 proti kurzům trhu (log loss)."""
+    mu, rt = mus(X, params, "g"), params["r"]["g"][1]
+    R = {"1X2": [], "góly 2,5": []}
+    days = {"1X2": [], "góly 2,5": []}
+    ll = lambda p: -math.log(max(1e-3, p))
+    for i, o in base.items():
+        g, (mh, ma) = games[i], mu[i]
+        yh, ya = g["y"]["g"]
+        res = results(mh, ma, params["rho"])
+        k = 0 if yh > ya else 1 if yh == ya else 2
+        if g["p1x2"]:
+            now = [o["res"]["1"], max(0.02, 1 - o["res"]["1"] - o["res"]["2"]), o["res"]["2"]]
+            R["1X2"].append((ll([res["1"], res["x"], res["2"]][k]), ll(now[k] / sum(now)), ll(g["p1x2"][k])))
+            days["1X2"].append(g["day"])
+        if g["pou"]:
+            ov = yh + ya > 2.5
+            ps = (float(nb_table(mh + ma, rt)[2]), float(o["g"]["t"][1][2]), g["pou"])
+            R["góly 2,5"].append(tuple(ll(p if ov else 1 - p) for p in ps))
+            days["góly 2,5"].append(g["day"])
+    out = {}
+    for k, v in R.items():
+        v, d = np.array(v), np.array(days[k])
+        out[k] = {"n": len(v), "model": round(v[:, 0].mean(), 4), "dnes": round(v[:, 1].mean(), 4), "kurzy": round(v[:, 2].mean(), 4),
+                  "proti_dnes": [round(x, 4) for x in boot(v[:, 0] - v[:, 1], d)],
+                  "proti_kurzum": [round(x, 4) for x in boot(v[:, 0] - v[:, 2], d)]}
+    return out
+
+
+def calib_table(calib):
+    out = {}
+    for name, rows in calib.items():
+        for s in STATS:
+            p, h = (np.concatenate([r[k] for r in rows if r[0] == s]) for k in (1, 2))
+            for lo, hi in ((0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 0.97)):
+                m = (p >= lo) & (p < hi)
+                if m.sum():
+                    out.setdefault(s, {}).setdefault(f"{lo * 100:.0f}–{hi * 100:.0f} %", {})[name] = (int(m.sum()), round(float(p[m].mean()) * 100, 1), round(float(h[m].mean()) * 100, 1))
+    return out
+
+
+def report(ev, cal, mk, params, n_test):
+    cz = lambda x: f"{x}".replace(".", ",")
+    L = ["# Jak přesný je model na analýzu zápasů", "",
+         f"Učení: {params['learn_games']} zápasů (sezóny 2019/20 až 2024/25). Test: {n_test} zápasů od léta 2025, které model neviděl.",
+         "RPS = chyba šancí přes všechny hranice, ⌀ odchylka = o kolik se čekané číslo liší od skutečného. Menší je lepší.", "",
+         "| Statistika | RPS dnes | RPS nový | Zlepšení | 95% interval rozdílu | ⌀ odchylka dnes | nový | průměr ligy | Verdikt |", "|---|---|---|---|---|---|---|---|---|"]
+    for s in STATS:
+        for w in ("tym", "celkem"):
+            e = ev[f"{s}_{w}"]
+            L.append(f"| {NAMES[s]}, {'tým' if w == 'tym' else 'celkem'} | {cz(e['rps_dnes'])} | {cz(e['rps_model'])} | "
+                     f"{cz(round((1 - e['rps_model'] / e['rps_dnes']) * 100, 1))} % | {cz(e['rozdil'][0])} až {cz(e['rozdil'][1])} | "
+                     f"{cz(e['mae_dnes'])} | {cz(e['mae_model'])} | {cz(e['mae_liga'])} | {'lepší' if e['lepsi'] else 'neprokázáno'} |")
+    L += ["", "## Proti kurzům (log loss, menší je lepší)", "", "| Co | Zápasů | Nový | Dnes | Kurzy trhu | Nový − dnes | Nový − kurzy |", "|---|---|---|---|---|---|---|"]
+    for k, v in mk.items():
+        L.append(f"| {k} | {v['n']} | {cz(v['model'])} | {cz(v['dnes'])} | {cz(v['kurzy'])} | {cz(v['proti_dnes'][0])} až {cz(v['proti_dnes'][1])} | {cz(v['proti_kurzum'][0])} až {cz(v['proti_kurzum'][1])} |")
+    L += ["", "## Sedí procenta? (čekáno → vyšlo)", "", "| Statistika | Koš | Nový | Dnes |", "|---|---|---|---|"]
+    for s in STATS:
+        for b, d in cal[s].items():
+            t = lambda x: f"{cz(x[1])} → {cz(x[2])}" if x else "–"
+            L.append(f"| {NAMES[s]} | {b} | {t(d.get('model'))} | {t(d.get('dnes'))} |")
+    return "\n".join(L) + "\n"
+
+
+def main(do_learn):
+    games = load()
+    print(f"{len(games)} zápasů")
+    if do_learn:
+        old = [g for g in games if g["season"] <= TUNE[-1]]
+        with ProcessPoolExecutor() as ex:
+            kf = {}
+            for s, best, loss in ex.map(tune, [(old, s) for s in STATS]):
+                print(f"  {s}: {best} {loss:.5f}")
+                kf[s] = best
+    else:
+        with open(PARAMS_PATH, encoding="utf-8") as f:
+            params = json.load(f)
+        kf = params["kf"]
+    X = matrix(games, kf)
+    if do_learn:
+        params = learn(games, X, kf)
+        with open(PARAMS_PATH, "w", encoding="utf-8") as f:
+            json.dump(params, f, ensure_ascii=False, indent=1)
+    ev, cal, mk = evaluate(games, X, params)
+    md = report(ev, calib_table(cal), mk, params, max(e["n"] for k, e in ev.items() if k.endswith("celkem")))
+    os.makedirs("site", exist_ok=True)
+    with open("site/backtest_model.md", "w", encoding="utf-8") as f:
+        f.write(md)
+    with open("site/backtest_model.json", "w", encoding="utf-8") as f:
+        json.dump({"test": ev, "kurzy": mk}, f, ensure_ascii=False, indent=1)
+    print(md)
+
+
+if __name__ == "__main__":
+    main("learn" in sys.argv[1:])
