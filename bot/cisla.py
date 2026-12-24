@@ -14,18 +14,19 @@ import sys
 from datetime import date
 
 from . import fduk
-from .model import NAMES, STATS, Engine, load_params, load_ref_state, over, predict
+from .model import NAMES, STATS, Engine, load_params, load_state, over, predict
 from .model_data import add_referees, by_day, load, referees_now, referees_old, seasons
 
 
 class Cisla:
     def __init__(self, games=None, params=None, today=None):
         self.params = params or load_params()
-        self.codes = seasons(today)  # celá historie jako v backtest_model; s 5 sezónami vycházely góly až o 8 % jinak
-        self.engine = Engine(self.params["kf"], ref_state=load_ref_state())
+        self.codes = seasons(today)
+        # síla týmů po poslední celé sezóně je hotová v model_stav.json, stahují se jen sezóny po ní
+        self.engine = Engine(self.params["kf"], stav=load_state() if games is None else None)
         self.refs = {}  # rozhodčí nadcházejících zápasů: (div, domácí, hosté) → jméno
         if games is None:
-            games = load(self.codes)
+            games = load([c for c in self.codes if c > self.engine.until])
             self._referees([g for g in games if g["season"] == self.codes[-1]])
         self.known = {(g["div"], t) for g in games if g["season"] == self.codes[-1] for t in (g["h"], g["a"])}
         for day in by_day(games):
@@ -69,7 +70,7 @@ def zpetne(sezony, games=None, params=None):
     e, out = Engine(params["kf"]), {}
     for day in by_day(games):
         for g in day:
-            if g["season"] in sezony:
+            if g["season"] in sezony and g["div"] in fduk.LEAGUES:
                 out[(g["div"], g["day"], g["h"], g["a"])] = predict(e, g, params)
         for g in day:
             e.update(g)

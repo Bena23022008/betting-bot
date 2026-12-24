@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import datetime, timedelta
 
@@ -97,13 +98,40 @@ class TestModel(unittest.TestCase):
         c.engine.ref["y"].d[("E0", "p prisny")] = (120.0, 80.0)
         self.assertGreater(c.zapas("E0", "B", "C", "Petr Přísný")["y"]["t"], c.zapas("E0", "B", "C", "")["y"]["t"])
 
-    def test_stare_sezony_nemeni_hotovy_stav_rozhodcich(self):
-        e = model.Engine(ref_state={"do_sezony": "2526", "stav": {"y": {"E0": {"a b": [10, 9]}}}})
-        g = {**games()[0], "ref": "A B"}
-        e.update({**g, "season": "2526"})
-        self.assertEqual(e.ref["y"].d[("E0", "a b")], (10, 9))
-        e.update(g)
-        self.assertNotEqual(e.ref["y"].d[("E0", "a b")], (10, 9))
+    def test_hotovy_stav_da_stejna_cisla(self):
+        """Ostrý provoz (stav po minulé sezóně + letošek) = celá historie najednou."""
+        old, new = games(season="2526"), games()
+        for g in old:
+            g["day"] = g["day"].replace("2026", "2025")
+        full, first = model.Engine(), model.Engine()
+        for g in old:
+            full.update(g)
+            first.update(g)
+        cut = model.Engine(stav=json.loads(json.dumps(first.dump("2526"))))
+        for g in old + new[:-1]:  # sezóny ze stavu se podruhé nepočítají
+            cut.update(g)
+        for g in new[:-1]:
+            full.update(g)
+        for a, b in zip(full.features(new[-1])[:2], cut.features(new[-1])[:2]):
+            for x, y in zip(a, b):
+                self.assertAlmostEqual(x, y, places=4)
+
+    def test_postup_prenasi_silu(self):
+        r = model.Ratings("s")
+        for g in games(season="2526"):
+            r.update({**g, "div": "E1"})
+        strong, weak = r.predict({"div": "E0", "season": "2627", "h": "A", "a": "B"}), r.predict({"div": "E0", "season": "2627", "h": "D", "a": "B"})
+        self.assertGreater(strong[0], weak[0])
+        self.assertEqual(r.teams[("E", "A")].start[0], "postup")
+
+    def test_stromy(self):
+        tree = [[0, 1], [1.0, 5.0], [-1, -2], [1, -3], [10.0, 20.0, 30.0]]  # x0 <= 1 → 10, jinak x1 <= 5 → 20, jinak 30
+        self.assertEqual([model.tree_sum([tree], x) for x in ([1, 9], [2, 5], [2, 6])], [10.0, 20.0, 30.0])
+        self.assertEqual(model.tree_sum([[[], [], [], [], [0.5]]], [1]), 0.5)
+        for trees in model.load_trees().values():
+            for feat, _, left, right, leaf in trees:
+                self.assertEqual(len(leaf), len(feat) + 1)
+                self.assertTrue(all(0 <= f <= len(model.FEATURES) for f in feat))
 
     def test_doplneni_rozhodcich_podle_skore(self):
         g = games()

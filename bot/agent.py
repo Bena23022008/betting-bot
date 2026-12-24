@@ -91,12 +91,13 @@ def shrnuti(rows, n_boot=2000):
 
 
 def vyhodnot():
+    from .fduk import LEAGUES
     from .model_data import load, seasons
     files = []
     for p in sorted(glob.glob(os.path.join(DIR, "*.json"))):
         with open(p, encoding="utf-8") as f:
             files.append(json.load(f))
-    rows = rozdily(files, {(g["div"], g["day"], g["h"], g["a"]): g["y"] for g in load(seasons()[-1:])})
+    rows = rozdily(files, {(g["div"], g["day"], g["h"], g["a"]): g["y"] for g in load(seasons()[-1:], LEAGUES)})
     r = shrnuti(rows)
     if not r:
         print("Zatím žádný odehraný zápas s odhadem agenta.")
