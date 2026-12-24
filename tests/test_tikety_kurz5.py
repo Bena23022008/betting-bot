@@ -58,6 +58,12 @@ class Jistoty(unittest.TestCase):
                                "tickets": [{"id": 1, "name": "T", "wave": "15:45", "stake": 100, "legs": list("abc")}]})
         self.assertNotIn("aspoň 5", " ".join(w))
 
+    def test_noha_pod_85_varuje(self):
+        legs = {"a": dict(leg("A – B", .82, 1.3), league="Serie A")}
+        _, w = kontrola.check({"day": "2026-12-26", "legs": legs,
+                               "tickets": [{"id": 1, "name": "T", "wave": "15:45", "stake": 100, "legs": ["a"]}]})
+        self.assertIn("nejméně 85 %", " ".join(w))
+
 
 class MaxZapasu(unittest.TestCase):
     def test_ctyri_zapasy_varuje(self):

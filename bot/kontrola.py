@@ -25,6 +25,8 @@ MIN_TOTAL = 5.0
 # od 24. 12. (uživatel 23. 12. 23:34 „sázet jistoty“, „kurz neřeš“): kurz 5+ neplatí
 JISTOTY_DAY = "2026-12-24"
 MIN_LEG_P = 0.80
+# tiket jistot (od 24. 12.): nohy kolem 85 %+ (backtest_trhy: koš 85–90 % čekáno 87,1, vyšlo 89,0 %)
+JISTOTY_LEG_P = 0.85
 MAX_MATCHES = 3
 # od 23. 12. 18:03 (uživatel: „pojď se soustředit na top 5 lig“)
 TOP5_DAY = "2026-12-24"
@@ -167,8 +169,9 @@ def check(d):
             warns.append(f"Tiket {nm}: celkový kurz {float(tot):.2f} – od 23. 12. má být aspoň {MIN_TOTAL:g}.")
         for i in t.get("legs") or []:
             p = (legs.get(i) or {}).get("p")
-            if isinstance(p, (int, float)) and p < MIN_LEG_P:
-                warns.append(f"Tiket {nm}: noha {i} má jen {p * 100:.0f} % – nejméně {MIN_LEG_P * 100:.0f} %.")
+            lim = JISTOTY_LEG_P if str(d.get("day") or "") >= JISTOTY_DAY else MIN_LEG_P
+            if isinstance(p, (int, float)) and p < lim:
+                warns.append(f"Tiket {nm}: noha {i} má jen {p * 100:.0f} % – nejméně {lim * 100:.0f} %.")
     # 21.–22. 12. (uživatel 21. 12. 12:06): sázíme po zápasech – 1 bet builder = 1 zápas, 3–5 noh ≥ 80 %, 100 Kč
     for t in d["tickets"]:
         if not t.get("wave") or new_rule:
