@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timedelta
 
 from bot import model, trhy
-from bot.cisla import Cisla, zaznam
+from bot.cisla import Cisla, zaznam, zpetne
 from bot.model_data import add_referees, by_day
 
 
@@ -54,6 +54,14 @@ class TestModel(unittest.TestCase):
                 e2.update(x)
         other = {**g[-1], "y": {k: (99, 99) for k in g[-1]["y"]}}
         self.assertEqual(e1.features(g[-1]), e2.features(other))
+
+    def test_zpetne_nevidi_vysledek_dne(self):
+        g = games()
+        k = (g[-1]["div"], g[-1]["day"], g[-1]["h"], g[-1]["a"])
+        other = g[:-1] + [{**g[-1], "y": {s: (30, 30) for s in g[-1]["y"]}}]
+        a, b = zpetne(("2627",), games=g), zpetne(("2627",), games=other)
+        self.assertEqual(len(a), len(g))
+        self.assertEqual(a[k], b[k])
 
     def test_strely_mimo(self):
         self.assertEqual(games()[0]["y"]["off"], (games()[0]["y"]["s"][0] - games()[0]["y"]["sot"][0],
