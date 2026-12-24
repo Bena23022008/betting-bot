@@ -110,3 +110,13 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 ## 23. 12. 2026 (řecký pohár, tiket 5+)
 - Tiket ❌: OFI Kréta – Asteras 0:3, noha „OFI dá gól“ nevyšla. Ostatní nohy (Kifisia, Olympiakos–AEK) se dohledají ručně – PitchAPI řecký pohár nemá.
 - Poučení: u slabších lig jsou týmové góly domácího outsidera v poháru riskantní; od 24. 12. jen top 5 lig (uživatel).
+
+## 23. 12. – ranní kontrola 24. 12. (každá noha zvlášť, 5/9 vyšlo, tiket 5+ ❌)
+- Kifisia – Kalamata 0:1: ❌ Kifisia dá gól (0, od 67. min v deseti), ✅ víc než 6,5 rohů (11), ✅ méně než 8,5 karet (4 žluté, 1 červená).
+- OFI – Asteras 0:3: ❌ OFI dá gól (0, od 45. min v deseti), ❌ víc než 6,5 rohů (6), ✅ méně než 7,5 karet (3 žluté, 2 červené).
+- Olympiakos – AEK 1:1: ✅ Olympiakos nejvýš 2 góly (1), ✅ AEK 2+ rohy (5), ❌ méně než 7,5 karet (9 žlutých: 4 + 5, tři z nich po 90. minutě).
+- Tiket nezabila jen OFI: padly 4 nohy ve všech 3 zápasech. Čekali jsme průměrně 87 % na nohu (asi 8 z 9), vyšlo 5. Je to jeden den, ale čísla z řeckých týmů nebyla ověřená zpětným testem → bez zpětného testu dané ligy nohu na tiket nedávat.
+- Karty v derby: v návrhu chybělo ⌀ karet ze vzájemných zápasů, přestože ho pravidlo z 20. 12. chce. Nové pravidlo: „méně karet“ v derby nebo zápase o špici nebrat vůbec; jinde bez zapsaného vzájemného ⌀ nohu neposlat.
+- „Domácí dá gól“ (81 a 85 %) padlo 2× v pohárových zápasech, kde byl tým oslabený a dostal červenou. Nové pravidlo: gól týmu v poháru jen u jasného favorita a po oficiální sestavě.
+- Chyba ve zprávách: Tiknizyan byl 23. 12. zapsaný jako „mimo ✅ 2×“, ale hrál (žlutá v 9. min). Třetí zdroj ho měl v sestavě. Nové pravidlo: když si zdroje odporují, psát ⚠️, ne ✅ 2×.
+- Zdroje: sdna.gr (góly, karty), Fox Sports a aek365.org (Olympiakos – AEK), footboom1.com (rohy obou pohárových zápasů, jen 1 zdroj). vyber.md za 23. 12. neexistuje, hodnoceno podle tikety.json.
