@@ -21,8 +21,8 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from .model import FEATURES, KF, MAX_K, NAMES, PARAMS_PATH, START, STATS, Engine, Ratings, nb_pmf, results
-from .model_data import by_day, load
+from .model import FEATURES, KF, MAX_K, NAMES, PARAMS_PATH, START, STATS, Engine, REF_PATH, Ratings, nb_pmf, results
+from .model_data import add_referees, by_day, load, referees_now, referees_old
 
 TUNE = ("1920", "2021", "2122", "2223", "2324")
 LEARN = TUNE + ("2425",)
@@ -66,6 +66,20 @@ def tune(args):
 
 
 # ---------- krok 2: spojení statistik ----------
+def save_ref_state(games, kf, last):
+    """Přísnost rozhodčích po sezóně last pro ostrý provoz (bot/cisla.py)."""
+    e = Engine(kf)
+    for day in by_day([g for g in games if g["season"] <= last]):
+        for g in day:
+            e.update(g)
+    st = {}
+    for s, r in e.ref.items():
+        for (div, k), (a, b) in sorted(r.d.items()):
+            st.setdefault(s, {}).setdefault(div, {})[k] = [round(a, 1), round(b, 2)]
+    with open(REF_PATH, "w", encoding="utf-8") as f:
+        json.dump({"do_sezony": last, "stav": st}, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def matrix(games, kf):
     """Vstupy každého zápasu PŘED výkopem: X[zápas, strana, vstup]."""
     e, X = Engine(kf), []
@@ -356,7 +370,10 @@ def report(ev, cal, mk, params, n_test):
 
 def main(do_learn):
     games = load()
-    print(f"{len(games)} zápasů")
+    cur = games[-1]["season"]
+    add_referees([g for g in games if g["season"] < cur], referees_old())
+    add_referees([g for g in games if g["season"] == cur], referees_now())
+    print(f"{len(games)} zápasů, s rozhodčím {sum(1 for g in games if g['ref'])}")
     if do_learn:
         old = [g for g in games if g["season"] <= TUNE[-1]]
         with ProcessPoolExecutor() as ex:
@@ -371,6 +388,7 @@ def main(do_learn):
     X = matrix(games, kf)
     if do_learn:
         params = learn(games, X, kf)
+        save_ref_state(games, kf, max(g["season"] for g in games if g["season"] < cur))
         with open(PARAMS_PATH, "w", encoding="utf-8") as f:
             json.dump(params, f, ensure_ascii=False, indent=1)
     ev, cal, mk = evaluate(games, X, params)

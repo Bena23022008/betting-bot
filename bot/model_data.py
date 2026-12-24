@@ -1,6 +1,15 @@
-"""Zápasy pro bot/model.py: 9 lig z football-data.co.uk, staré sezóny z mezipaměti, seřazené po dnech."""
+"""Zápasy pro bot/model.py: 9 lig z football-data.co.uk, staré sezóny z mezipaměti, seřazené po dnech.
+
+Rozhodčí: Premier League je má v CSV. Letošek 7 lig je z football-data.org (bot/rozhodci.py, větev data),
+starší sezóny všech lig z volné databáze transfermarkt-datasets (CC0, jen pro učení, končí 7/2026).
+"""
+import csv
+import gzip
+import io
 import json
 import os
+import urllib.request
+from collections import Counter, defaultdict
 from datetime import date
 from itertools import groupby
 
@@ -9,6 +18,9 @@ from .model import game, num
 
 FIRST = 2018
 CACHE = os.path.join("cache", "fduk")
+REF_NOW = "https://raw.githubusercontent.com/bena23022008/betting-bot/data/data/rozhodci/rozhodci.json"
+REF_OLD = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/games.csv.gz"
+TM_DIV = {"GB1": "E0", "IT1": "I1", "ES1": "SP1", "L1": "D1", "FR1": "F1", "NL1": "N1", "PO1": "P1", "BE1": "B1", "TR1": "T1"}
 
 
 def seasons(today=None):
@@ -60,3 +72,48 @@ def by_day(games):
     """Zápasy jednoho dne se předpoví všechny, teprve pak se z nich model učí."""
     for _, d in groupby(games, key=lambda g: g["day"]):
         yield list(d)
+
+
+def _get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "betting-bot (personal use)"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def referees_now():
+    """Letošní zápasy s rozhodčím: [(div, den, id domácích, id hostů, góly d., góly h., rozhodčí)]; góly None = nehráno."""
+    return [(div, *r) for div, rows in json.loads(_get(REF_NOW)).items() for r in rows]
+
+
+def referees_old():
+    """Totéž pro starší sezóny (jen učení modelu)."""
+    path = os.path.join("cache", "tm", "games.csv.gz")
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(_get(REF_OLD))
+    with gzip.open(path) as f:
+        rows = csv.DictReader(io.TextIOWrapper(f, "utf-8"))
+        return [(TM_DIV[r["competition_id"]], r["date"], r["home_club_id"], r["away_club_id"], num(r["home_club_goals"]),
+                 num(r["away_club_goals"]), r["referee"]) for r in rows if r["competition_id"] in TM_DIV and r["date"] >= f"{FIRST}-07-01"]
+
+
+def add_referees(games, rows):
+    """Doplní rozhodčí do zápasů, které ho nemají. Kluby páruje hlasováním podle dne a skóre.
+    Vrací {(div, klub v CSV): id klubu ve zdroji}."""
+    by_score, by_teams = defaultdict(list), {}
+    for div, day, h, a, gh, ga, ref in rows:
+        if gh is not None:
+            by_score[(div, day, gh, ga)].append((h, a))
+        by_teams[(div, day, h, a)] = ref
+    votes = defaultdict(Counter)
+    for g in games:
+        c = by_score.get((g["div"], g["day"], *g["y"]["g"]), [])
+        for h, a in c:
+            votes[(g["div"], g["h"])][h] += 1 / len(c)
+            votes[(g["div"], g["a"])][a] += 1 / len(c)
+    ids = {k: v.most_common(1)[0][0] for k, v in votes.items()}
+    for g in games:
+        if not g["ref"]:
+            g["ref"] = by_teams.get((g["div"], g["day"], ids.get((g["div"], g["h"])), ids.get((g["div"], g["a"])))) or ""
+    return ids

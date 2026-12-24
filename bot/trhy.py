@@ -261,7 +261,6 @@ def main(path):
     try:
         from .cisla import Cisla
         cisla = Cisla()
-        cisla.load_referees()
     except Exception as e:  # bez modelu radši starý výpočet než žádná čísla
         print(f"  ! model čísel nejde, počítám postaru: {e!r}")
     n = enrich(payload, hist, cisla)

@@ -2,7 +2,8 @@
 
 Použití:
   python -m bot.cisla                        všechny zápasy z fixtures.csv (vychází v úterý a v pátek)
-  python -m bot.cisla E0 Everton Sunderland  jeden zápas (jména jako ve football-data.co.uk) [+ rozhodčí]
+  python -m bot.cisla E0 Everton Sunderland  jeden zápas (jména jako ve football-data.co.uk)
+  python -m bot.cisla SP1 Barcelona Betis Jesus Gil Manzano   … i s rozhodčím (zpřesní karty a fauly)
 Výstup: site/cisla.json (pro agenty a web) a site/cisla.md. Tvar jednoho zápasu:
   {"div","den","domaci","hoste","rozhodci","cekame": {stat: {"h","a","t"}}, "vysledek": {"1","x","2","btts"},
    "sance_nad": {stat: {"h"|"a"|"t": {"2.5": 0.71, …}}}}      stat: g, s, sot, off, c, f, y
@@ -13,26 +14,38 @@ import sys
 from datetime import date
 
 from . import fduk
-from .model import NAMES, STATS, Engine, load_params, over, predict
-from .model_data import by_day, load, seasons
+from .model import NAMES, STATS, Engine, load_params, load_ref_state, over, predict
+from .model_data import add_referees, by_day, load, referees_now, seasons
 
 
 class Cisla:
     def __init__(self, games=None, params=None, today=None):
         self.params = params or load_params()
         self.codes = seasons(today)  # celá historie jako v backtest_model; s 5 sezónami vycházely góly až o 8 % jinak
-        self.engine = Engine(self.params["kf"])
-        games = load(self.codes) if games is None else games
+        self.engine = Engine(self.params["kf"], ref_state=load_ref_state())
+        self.refs = {}  # rozhodčí nadcházejících zápasů: (div, domácí, hosté) → jméno
+        if games is None:
+            games = load(self.codes)
+            self._referees([g for g in games if g["season"] == self.codes[-1]])
         self.known = {(g["div"], t) for g in games if g["season"] == self.codes[-1] for t in (g["h"], g["a"])}
         for day in by_day(games):
             for g in day:
                 self.engine.update(g)
-        self.refs = {}
 
-    def load_referees(self):
-        """Rozhodčí z fixtures.csv, kde je známý (hlavně Premier League)."""
-        for r in fixtures():
-            self.refs[(r["Div"], r["HomeTeam"], r["AwayTeam"])] = (r.get("Referee") or "").strip()
+    def _referees(self, current):
+        """Rozhodčí: odehrané zápasy z football-data.org, nadcházející odtud a z fixtures.csv (hlavně Premier League)."""
+        try:
+            rows = referees_now()
+            names = {(k[0], v): k[1] for k, v in add_referees(current, rows).items()}
+            today = date.today().isoformat()
+            for div, day, h, a, gh, _, ref in rows:
+                if gh is None and ref and day >= today and (div, h) in names and (div, a) in names:
+                    self.refs[(div, names[(div, h)], names[(div, a)])] = ref
+            for r in fixtures():
+                if (r.get("Referee") or "").strip():
+                    self.refs[(r["Div"], r["HomeTeam"], r["AwayTeam"])] = r["Referee"].strip()
+        except Exception as e:  # bez rozhodčích model počítá dál, jen karty a fauly míň přesně
+            print(f"  ! rozhodčí: {e!r}")
 
     def zapas(self, div, home, away, ref=None):
         """Předpověď zápasu, nebo None, když tým v aktuální sezóně ligy neznáme."""
@@ -81,7 +94,7 @@ def main(args):
         rows = fixtures()
     out = []
     for r in rows:
-        ref = (r.get("Referee") or "").strip()
+        ref = (r.get("Referee") or "").strip() or c.refs.get((r["Div"], r["HomeTeam"], r["AwayTeam"]), "")
         p = c.zapas(r["Div"], r["HomeTeam"], r["AwayTeam"], ref)
         if not p:
             print(f"  ! neznámý tým: {r['Div']} {r['HomeTeam']} – {r['AwayTeam']}")
