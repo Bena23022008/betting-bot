@@ -56,10 +56,10 @@ def season_code(today):
     return f"{y % 100:02d}{(y + 1) % 100:02d}"
 
 
-def history(today):
-    """Odehrané zápasy aktuální sezóny všech lig, ve formátu pro pravidla."""
+def history(today, back=0):
+    """Odehrané zápasy aktuální sezóny všech lig (back=1 → předchozí sezóna…), ve formátu pro pravidla."""
     out = []
-    code = season_code(today)
+    code = season_code(today.replace(year=today.year - back, day=min(today.day, 28)))
     for div in LEAGUES:
         try:
             rows = _csv(f"{BASE}/mmz4281/{code}/{div}.csv")

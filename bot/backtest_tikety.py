@@ -80,11 +80,20 @@ def evaluate(days, by_day, k, minp):
     return {"n": n, "won": won, "rate": won / n if n else 0.0, "roi": profit / n if n else 0.0}
 
 
-def run(hist):
+def run(hist, old=None):
+    """old = zápasy minulých sezón → trénink na nich, test na celé aktuální sezóně (čistě mimo výběr).
+    Bez old: trénink prvních 60 % dní aktuální sezóny, test zbytek."""
     by_day = legs_by_day(hist)
-    days = sorted(by_day)
-    cut = int(len(days) * TRAIN)
-    train, test = days[:cut], days[cut:]
+    if old:
+        old_days = {}
+        for h in old:
+            old_days.update(legs_by_day(h))
+        train, test = sorted(old_days), sorted(by_day)
+        by_day = {**old_days, **by_day}
+    else:
+        days = sorted(by_day)
+        cut = int(len(days) * TRAIN)
+        train, test = days[:cut], days[cut:]
     res = []
     for k in KS:
         for mp in MINP:
@@ -98,13 +107,14 @@ def report(res, train, test):
              f"Trénink: {train[0] if train else '–'} až {train[-1] if train else '–'} ({len(train)} dní), "
              f"test: {test[0] if test else '–'} až {test[-1] if test else '–'} ({len(test)} dní). 1 tiket na den, top 5 lig, jen trhy Betana.", "",
              f"Laťka předem: na testu ≥ {BAR_WIN * 100:.0f} % vyhraných tiketů na ≥ {BAR_N} tiketech. ROI je odhad (kurz = {MARZE} / p).", "",
-             "| Noh | Min. % | Trénink tiketů | Trénink vyhráno | Test tiketů | Test vyhráno | Test ROI (odhad) |",
-             "|---|---|---|---|---|---|---|"]
+             "„Kurz na nulu“ = jaký celkový kurz by tiket musel mít, aby se při téhle úspěšnosti nic neprodělalo.", "",
+             "| Noh | Min. % | Trénink tiketů | Trénink vyhráno | Test tiketů | Test vyhráno | Kurz na nulu | Test ROI (odhad) |",
+             "|---|---|---|---|---|---|---|---|"]
     for r in res:
         tr, te = r["train"], r["test"]
         if not tr["n"]:
             continue
-        lines.append(f"| {r['k']} | {r['minp'] * 100:.0f} % | {tr['n']} | {tr['rate'] * 100:.0f} % | {te['n']} | {te['rate'] * 100:.0f} % | {te['roi'] * 100:+.0f} % |")
+        lines.append(f"| {r['k']} | {r['minp'] * 100:.0f} % | {tr['n']} | {tr['rate'] * 100:.0f} % | {te['n']} | {te['rate'] * 100:.0f} % | {(1 / te['rate']) if te['rate'] else 0:.2f} | {te['roi'] * 100:+.0f} % |")
     ok_train = [r for r in res if r["train"]["n"] >= BAR_N and r["train"]["rate"] >= BAR_WIN]
     best = max(ok_train, key=lambda r: (r["k"], r["train"]["roi"]), default=None)
     lines.append("")
@@ -120,7 +130,9 @@ def report(res, train, test):
 
 def main():
     from . import fduk
-    res, train, test = run(fduk.history(datetime.now(timezone.utc)))
+    now = datetime.now(timezone.utc)
+    old = [fduk.history(now, back=b) for b in (1, 2)]
+    res, train, test = run(fduk.history(now), [h for h in old if h])
     md, best = report(res, train, test)
     os.makedirs("site", exist_ok=True)
     with open("site/backtest_tikety.md", "w", encoding="utf-8") as f:
