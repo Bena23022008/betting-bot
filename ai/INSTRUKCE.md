@@ -286,6 +286,12 @@ Zpětný test 21. 12.: únava (≤ 3 dny od minulého zápasu týmu) −2 b. u h
 ## Výsledek zápasu: výhra / neprohra / bez remízy favorita (uživatel 21. 12. 2026)
 Uživatel: „klidně už začínej dávat na fakt ty favority… Money line, pokud to není vyrovnaný zápas“. Bot (`sheet.result_tips`) dává „Výhra X“ jen když trh (kurz 1X2 bez marže) − 2 b. ≥ 80 % (kurz zhruba ≤ 1,22); jinak „Neprohra X“ nebo „Bez remízy“, pokud ≥ 80 %. Vyrovnané zápasy nikdy. Před tiketem ověř sestavy (rotace favorita před pohárem!). Max. 1 výsledková noha na zápas.
 
+## Jen předpovědi, žádné tikety (od 24. 12. 2026 23:36, uživatel: „nechci tikety, chci abys čistě předpovídal, jak ty predikce na různé věci vyjdou nebo ne“ – MÁ PŘEDNOST před vším o tiketech níže)
+1. Žádné tikety, nohy, sázky ani výzvy k sázení. Nic nového do tikety.json.
+2. Před výkopem: čísla z modelu (přednost data/sestavy/cisla-<den>.json se sestavou), pak `python -m bot.predikce zapis <cisla.json> data/predikce/<den>.json /mnt/project-files/predikce/<den>.md` – všechna pásma 55–95 % (nad i pod), v md jedna linka na trh nejblíž 80 %.
+3. Po zápasech: `python -m bot.predikce vyhodnot data/predikce/<den>.json /mnt/project-files/predikce/<den>.md` (skutečná čísla z football-data.co.uk, vychází út/pá; dřív ručně z eval.yml). Hlavní měřítko = kalibrace: v pásmu „75–85 %“ má vyjít ~80 %.
+4. Kurzy jen pro porovnání (šance z kurzu), nikdy nemění naše čísla.
+
 ## Nejdřív čísla, pak kurz (od 26. 12. 2026, uživatel 24. 12. 17:10 – PLATÍ PRO KAŽDÝ TIKET)
 1. Pro každý zápas NEJDŘÍV bez kurzů spočítej čísla pro každý tým: rohy, žluté karty, střely na branku, střely mimo (když jsou data), fauly, góly – „Barcelona čekáme 6,1 rohu, Real 4,8…“ (statistiky doma/venku, soupeř, forma, sestavy). Nástroj: `python3 /mnt/project-files/analyzy/predikce.py "<domácí>" "<hosté>" <log>` (čekané číslo + linka, kterou to podrží na ≥ 85 %).
 2. Čísla napiš uživateli / do rozboru u každého zápasu.

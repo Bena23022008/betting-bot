@@ -1,0 +1,172 @@
+"""Čisté předpovědi bez tiketů (uživatel 24. 12. 2026 23:36: „chci abys čistě předpovídal,
+jak ty predikce na různé věci vyjdou nebo ne“).
+
+Z čísel modelu (cisla-<den>.json: záznamy s "sance_nad") vybere pro každý zápas, statistiku a stranu
+linky v pásmech 55–65, 65–75, 75–85 a 85–95 % (nad i pod), po zápasech je vyhodnotí ze skutečných
+čísel football-data.co.uk a spočítá kalibraci (čekaná vs. skutečná úspěšnost po pásmech a trzích).
+
+  python -m bot.predikce zapis <cisla.json> <predikce.json> [predikce.md]
+  python -m bot.predikce vyhodnot <predikce.json> [predikce.md]
+"""
+import json
+import sys
+
+PASMA = [(0.55, 0.65), (0.65, 0.75), (0.75, 0.85), (0.85, 0.95)]
+NAZEV = {"g": "góly", "s": "střely", "sot": "střely na branku", "off": "střely mimo",
+         "c": "rohy", "f": "fauly", "y": "žluté karty"}
+STRANA = {"h": "domácí", "a": "hosté", "t": "celkem"}
+# sloupce football-data.co.uk (domácí, hosté)
+SLOUPCE = {"g": ("FTHG", "FTAG"), "s": ("HS", "AS"), "sot": ("HST", "AST"), "c": ("HC", "AC"),
+           "f": ("HF", "AF"), "y": ("HY", "AY")}
+
+
+def _pasmo(p):
+    for lo, hi in PASMA:
+        if lo <= p < hi:
+            return f"{round(lo * 100)}–{round(hi * 100)} %"
+    return None
+
+
+def vyber(rec):
+    """Předpovědi jednoho zápasu: v každém pásmu nejvýš 1 linka na (statistiku, stranu, směr)."""
+    out = []
+    for stat, strany in (rec.get("sance_nad") or {}).items():
+        for side, linky in (strany or {}).items():
+            for smer in ("nad", "pod"):
+                best = {}
+                for line, p_nad in linky.items():
+                    p = p_nad if smer == "nad" else 1 - p_nad
+                    b = _pasmo(p)
+                    if not b:
+                        continue
+                    lo, hi = next(x for x in PASMA if _pasmo(x[0]) == b)
+                    d = abs(p - (lo + hi) / 2)
+                    if b not in best or d < best[b][0]:
+                        best[b] = (d, float(line), round(p, 3))
+                for b, (_, line, p) in sorted(best.items()):
+                    out.append({"div": rec.get("div"), "den": rec.get("den"), "domaci": rec.get("domaci"),
+                                "hoste": rec.get("hoste"), "stat": stat, "strana": side, "smer": smer,
+                                "linka": line, "p": p, "pasmo": b})
+    return out
+
+
+def popis(x):
+    tym = {"h": x["domaci"], "a": x["hoste"], "t": "zápas"}[x["strana"]]
+    slovo = "víc než" if x["smer"] == "nad" else "méně než"
+    return f"{tym}: {slovo} {str(x['linka']).replace('.', ',')} {NAZEV.get(x['stat'], x['stat'])}"
+
+
+def skutecnost(stat, side, row):
+    """Skutečné číslo z řádku football-data.co.uk (nebo None)."""
+    def f(k):
+        try:
+            return float(row.get(k))
+        except (TypeError, ValueError):
+            return None
+    if stat == "off":
+        s, sot = skutecnost("s", side, row), skutecnost("sot", side, row)
+        return None if s is None or sot is None else s - sot
+    cols = SLOUPCE.get(stat)
+    if not cols:
+        return None
+    h, a = f(cols[0]), f(cols[1])
+    if side == "h":
+        return h
+    if side == "a":
+        return a
+    return None if h is None or a is None else h + a
+
+
+def vyhodnot(preds, rows):
+    """Doplní "skutecne" a "vyslo" podle řádků football-data.co.uk {(div, domácí, hosté): řádek}."""
+    for x in preds:
+        row = rows.get((x["div"], x["domaci"], x["hoste"]))
+        if not row:
+            continue
+        v = skutecnost(x["stat"], x["strana"], row)
+        if v is None:
+            continue
+        x["skutecne"] = v
+        x["vyslo"] = (v > x["linka"]) if x["smer"] == "nad" else (v < x["linka"])
+    return preds
+
+
+def souhrn(preds):
+    """Kalibrace: {"pasma": {pásmo: (n, čekaná, skutečná)}, "trhy": {stat: (n, čekaná, skutečná)}}."""
+    def agg(key):
+        g = {}
+        for x in preds:
+            if "vyslo" not in x:
+                continue
+            k = key(x)
+            n, e, w = g.get(k, (0, 0.0, 0))
+            g[k] = (n + 1, e + x["p"], w + bool(x["vyslo"]))
+        return {k: (n, round(e / n, 3), round(w / n, 3)) for k, (n, e, w) in sorted(g.items())}
+    return {"pasma": agg(lambda x: x["pasmo"]), "trhy": agg(lambda x: x["stat"])}
+
+
+def hlavni(preds):
+    """Pro čtení: na (zápas, statistiku, stranu) jen 1 linka nejblíž 80 % (celý seznam zůstává v json)."""
+    best = {}
+    for x in preds:
+        k = (x["domaci"], x["stat"], x["strana"])
+        if k not in best or abs(x["p"] - 0.8) < abs(best[k]["p"] - 0.8):
+            best[k] = x
+    return list(best.values())
+
+
+def md(preds):
+    lines = ["# Předpovědi (bez tiketů, jen test přesnosti) – Žádná záruka", "",
+             f"Celkem {len(preds)} předpovědí (všechna pásma 55–95 % v json); níže na každý trh jedna linka nejblíž 80 %."]
+    zapas = None
+    for x in sorted(hlavni(preds), key=lambda x: (x["domaci"], -x["p"])):
+        if x["domaci"] != zapas:
+            zapas = x["domaci"]
+            lines += ["", f"## {x['domaci']} – {x['hoste']}", ""]
+        stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({x['skutecne']:g})"
+        lines.append(f"- {popis(x)} – {round(x['p'] * 100)} %{stav}")
+    s = souhrn(preds)
+    if s["pasma"]:
+        lines += ["", "## Kalibrace", "", "| pásmo | počet | čekali jsme | vyšlo |", "|---|---|---|---|"]
+        lines += [f"| {k} | {n} | {e:.0%} | {w:.0%} |" for k, (n, e, w) in s["pasma"].items()]
+        lines += ["", "| trh | počet | čekali jsme | vyšlo |", "|---|---|---|---|"]
+        lines += [f"| {NAZEV.get(k, k)} | {n} | {e:.0%} | {w:.0%} |" for k, (n, e, w) in s["trhy"].items()]
+    return "\n".join(lines) + "\n"
+
+
+def _fduk_rows(divs, den):
+    from datetime import date
+    from . import fduk
+    code = fduk.season_code(date.fromisoformat(den))
+    out = {}
+    for div in divs:
+        try:
+            for r in fduk._csv(f"{fduk.BASE}/mmz4281/{code}/{div}.csv"):
+                out[(div, r["HomeTeam"], r["AwayTeam"])] = r
+        except Exception as e:
+            print(f"  ! {div}: {e}")
+    return out
+
+
+def main(argv):
+    if len(argv) >= 3 and argv[0] == "zapis":
+        recs = json.load(open(argv[1]))
+        preds = [x for r in recs for x in vyber(r)]
+        json.dump(preds, open(argv[2], "w"), ensure_ascii=False, indent=1)
+        if len(argv) > 3:
+            open(argv[3], "w").write(md(preds))
+        print(f"{len(preds)} předpovědí z {len(recs)} zápasů")
+    elif len(argv) >= 2 and argv[0] == "vyhodnot":
+        preds = json.load(open(argv[1]))
+        if preds:
+            vyhodnot(preds, _fduk_rows({x["div"] for x in preds}, preds[0]["den"]))
+        json.dump(preds, open(argv[1], "w"), ensure_ascii=False, indent=1)
+        if len(argv) > 2:
+            open(argv[2], "w").write(md(preds))
+        print(json.dumps(souhrn(preds), ensure_ascii=False))
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
