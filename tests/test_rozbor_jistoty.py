@@ -18,6 +18,12 @@ class Jistoty(unittest.TestCase):
         self.assertNotIn("<b>w</b>", h)
         self.assertIn("2 nohy", h)
 
+    def test_cekame(self):
+        from bot.rozbor_web import _cekame
+        h = _cekame({"match": "A – B", "cisla": {"c": {"h": 5.5, "a": 4.0, "t": 9.5}}})
+        self.assertIn("5,5", h)
+        self.assertEqual(_cekame({"match": "A – B"}), "")
+
     def test_malo(self):
         self.assertEqual(_jistoty([m("A – B", "Serie A", [("x", .95)])]), "")
 
