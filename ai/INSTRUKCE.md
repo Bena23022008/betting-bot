@@ -291,6 +291,8 @@ Uživatel: „klidně už začínej dávat na fakt ty favority… Money line, po
 2. Čísla napiš uživateli / do rozboru u každého zápasu.
 3. Teprve POTOM hledej linku na Betanu. Když Betano nabízí jen těžší linku než naše (např. my „víc než 7,5 rohu“, Betano jen 8,5+), sázku ŠKRTNI. NIKDY neposouvej čísla ke kurzu („tak možná 9“ = zakázáno).
 4. Na tiket jen sázky, které sedí na čísla + analýzu. Co je mimo čísla, škrtnout a jít dál.
+5. PŘEHLED K VÝBĚRU (uživatel 24. 12. 17:15): u každého zápasu vypiš sázky s naší šancí ≥ 80 % a kurzem Betana 1,20–1,40 (sázka · naše % · kurz · % na nulu = 1/kurz). Uživatel si vybírá sám. Když je naše % pod nulou kurzu (např. 80 % u 1,20 – na nulu 83 %), napiš „dlouhodobě ztrátové“. Soubor /mnt/project-files/analyzy/prehled/<den>-*.md, po sestavách přepočítat.
+6. Po zápasech vyhodnoť KAŽDÝ řádek přehledu (i nevsazené) a porovnej, jestli byla blíž naše %, nebo šance podle kurzu.
 
 ## Tiket jistot (od 24. 12. 2026, uživatel 23. 12. 23:34, MÁ PŘEDNOST před „Tiket s kurzem 5+“)
 „Pojď fakt sázet jistoty, vykašli se na pravidla co máme a prostě mi dávej ty top top tiket“ + „kurz neřeš, prostě ty top sázky vyber“.
