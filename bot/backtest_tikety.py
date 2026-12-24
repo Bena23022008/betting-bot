@@ -45,14 +45,14 @@ def legs_by_day(hist):
             k = r.get("key")
             if not k or not trhy.on_betano(k):
                 continue
-            out.setdefault(day, []).append((r["p"], bool(trhy.outcome(k, g[0])), zap, r["sazka"]))
+            out.setdefault(day, []).append((r["p"], bool(trhy.outcome(k, g[0])), zap, r["sazka"], str(k[0])))
     return out
 
 
 def ticket(legs, k, minp, per_match=1):
     """k nejsilnějších noh ≥ minp, max. per_match na zápas; None když jich není dost."""
     seen, pick = {}, []
-    for p, hit, zap, s in sorted(legs, key=lambda x: -x[0]):
+    for p, hit, zap, s, *_ in sorted(legs, key=lambda x: -x[0]):
         if p < minp or seen.get(zap, 0) >= per_match:
             continue
         seen[zap] = seen.get(zap, 0) + 1
@@ -60,6 +60,24 @@ def ticket(legs, k, minp, per_match=1):
         if len(pick) == k:
             return pick
     return None
+
+
+def by_market(days, by_day, k=4, minp=0.85, per_match=1):
+    """Které druhy trhů se do tiketů dostávají a jak často padnou: {trh: [vybráno, vyšlo]}."""
+    out = {}
+    for d in days:
+        seen, n = {}, 0
+        for p, hit, zap, s, *rest in sorted(by_day[d], key=lambda x: -x[0]):
+            if p < minp or seen.get(zap, 0) >= per_match:
+                continue
+            seen[zap] = seen.get(zap, 0) + 1
+            c = out.setdefault(rest[0] if rest else "?", [0, 0])
+            c[0] += 1
+            c[1] += bool(hit)
+            n += 1
+            if n == k:
+                break
+    return out
 
 
 def evaluate(days, by_day, k, minp, per_match=1):
@@ -101,10 +119,10 @@ def run(hist, old=None):
             for mp in MINP:
                 tr, te = evaluate(train, by_day, k, mp, pm), evaluate(test, by_day, k, mp, pm)
                 res.append({"k": k, "minp": mp, "pm": pm, "train": tr, "test": te})
-    return res, train, test
+    return res, train, test, by_market(train + test, by_day)
 
 
-def report(res, train, test):
+def report(res, train, test, trhy_stat=None):
     lines = ["# Zpětný test tiketů – hledání 80% strategie", "",
              f"Trénink: {train[0] if train else '–'} až {train[-1] if train else '–'} ({len(train)} dní), "
              f"test: {test[0] if test else '–'} až {test[-1] if test else '–'} ({len(test)} dní). 1 tiket na den, top 5 lig, jen trhy Betana.", "",
@@ -127,6 +145,11 @@ def report(res, train, test):
                      f"({te['rate'] * 100:.0f} %), ROI ~{te['roi'] * 100:+.0f} % → {'PROŠLO' if passed else 'NEPROŠLO'} laťkou.**")
     else:
         lines.append("**Žádná strategie nedala na tréninku 80 % – laťka nesplněna.**")
+    if trhy_stat:
+        lines += ["", "## Druhy trhů v tiketu jistot (4 nohy ≥ 85 %, 1 na zápas, trénink + test)", "",
+                  "| Trh | Vybráno | Vyšlo |", "|---|---|---|"]
+        for t, (n, h) in sorted(trhy_stat.items(), key=lambda x: x[1][1] / x[1][0] if x[1][0] else 0):
+            lines.append(f"| {t} | {n} | {h / n * 100:.0f} % |")
     return "\n".join(lines), best
 
 
@@ -134,13 +157,13 @@ def main():
     from . import fduk
     now = datetime.now(timezone.utc)
     old = [fduk.history(now, back=b) for b in (1, 2, 3)]
-    res, train, test = run(fduk.history(now), [h for h in old if h])
-    md, best = report(res, train, test)
+    res, train, test, ts = run(fduk.history(now), [h for h in old if h])
+    md, best = report(res, train, test, ts)
     os.makedirs("site", exist_ok=True)
     with open("site/backtest_tikety.md", "w", encoding="utf-8") as f:
         f.write(md)
     with open("site/backtest_tikety.json", "w", encoding="utf-8") as f:
-        json.dump({"best": best, "all": res}, f, ensure_ascii=False, indent=1)
+        json.dump({"best": best, "all": res, "trhy": ts}, f, ensure_ascii=False, indent=1)
     print(md)
 
 
