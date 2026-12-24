@@ -1,7 +1,5 @@
 name: Tenis nanečisto (učení, tikety, vyhodnocení)
 on:
-  pull_request:
-    paths: ["bot/tenis_tipy.py"]
   workflow_dispatch:   # spouští denní úloha Claude (17:07 v Praze), aby šly kurzy vždy před nočními zápasy v Austrálii
   schedule:
     - cron: "10 17 * * *"   # záloha 18:10 v Praze; když už dnešní výběr je, jen vyhodnotí
@@ -36,10 +34,8 @@ jobs:
       - name: Dnešní tikety a vyhodnocení
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
-          TENIS_HODIN: "300"
-        run: python -m bot.tenis_tipy tenis && cat tenis/2026-12-24.json
+        run: python -m bot.tenis_tipy tenis
       - name: Uložit (větev data)
-        if: github.event_name != 'pull_request'
         run: |
           rm -f tenis/vysledky.json   # ručně doplňované výsledky se nesmí přepsat
           scripts/save_data.sh backtest site/backtest_tenis.md site/calib_tenis.json
