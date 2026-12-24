@@ -1,0 +1,35 @@
+import unittest
+
+from bot import predikce
+
+
+REC = {"div": "E0", "den": "2026-12-26", "domaci": "Everton", "hoste": "Sunderland",
+       "sance_nad": {"c": {"h": {"3.5": 0.9, "4.5": 0.78, "5.5": 0.6, "6.5": 0.4, "7.5": 0.2}}}}
+
+
+class Predikce(unittest.TestCase):
+    def test_vyber_pasma(self):
+        p = predikce.vyber(REC)
+        nad = {x["pasmo"]: x["linka"] for x in p if x["smer"] == "nad"}
+        self.assertEqual(nad["75–85 %"], 4.5)
+        self.assertEqual(nad["85–95 %"], 3.5)
+        pod = {x["pasmo"]: x["linka"] for x in p if x["smer"] == "pod"}
+        self.assertEqual(pod["75–85 %"], 7.5)
+        self.assertIn("Everton: víc než 4,5 rohy", [predikce.popis(x) for x in p])
+
+    def test_vyhodnot_a_souhrn(self):
+        p = predikce.vyber(REC)
+        rows = {("E0", "Everton", "Sunderland"): {"HC": "5", "AC": "2"}}
+        predikce.vyhodnot(p, rows)
+        x = next(x for x in p if x["smer"] == "nad" and x["linka"] == 4.5)
+        self.assertTrue(x["vyslo"])
+        s = predikce.souhrn(p)
+        self.assertIn("75–85 %", s["pasma"])
+        self.assertIn("Kalibrace", predikce.md(p))
+
+    def test_strely_mimo(self):
+        self.assertEqual(predikce.skutecnost("off", "t", {"HS": "10", "HST": "4", "AS": "6", "AST": "2"}), 10)
+
+
+if __name__ == "__main__":
+    unittest.main()
