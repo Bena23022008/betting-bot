@@ -1,0 +1,30 @@
+import unittest
+
+from bot import backtest_tikety as bt
+
+
+class Tikety(unittest.TestCase):
+    def test_ticket_jedna_noha_na_zapas(self):
+        legs = [(0.95, True, "A – B", "x"), (0.94, True, "A – B", "y"), (0.9, False, "C – D", "z")]
+        t = bt.ticket(legs, 2, 0.8)
+        self.assertEqual([p for p, _ in t], [0.95, 0.9])
+
+    def test_malo_noh(self):
+        self.assertIsNone(bt.ticket([(0.95, True, "A – B", "x")], 2, 0.8))
+
+    def test_evaluate(self):
+        by = {"d1": [(0.9, True, "A", "x"), (0.9, True, "B", "y")], "d2": [(0.9, True, "A", "x"), (0.9, False, "B", "y")]}
+        r = bt.evaluate(["d1", "d2"], by, 2, 0.8)
+        self.assertEqual((r["n"], r["won"]), (2, 1))
+        self.assertAlmostEqual(r["rate"], 0.5)
+
+    def test_report(self):
+        res = [{"k": 2, "minp": 0.9, "train": {"n": 40, "won": 34, "rate": 0.85, "roi": 0.02},
+                "test": {"n": 30, "won": 25, "rate": 25 / 30, "roi": 0.01}}]
+        md, best = bt.report(res, ["2026-08-01"], ["2026-11-01"])
+        self.assertIn("PROŠLO", md)
+        self.assertEqual(best["k"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

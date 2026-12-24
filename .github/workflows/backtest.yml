@@ -40,6 +40,9 @@ jobs:
       - name: Všechny trhy (rozbor.html)
         if: always()
         run: python -m bot.backtest_trhy
+      - name: Celé tikety (hledání 80% strategie, uživatel 24. 12.)
+        if: always()
+        run: python -m bot.backtest_tikety
       - name: Uložit (větev data)
         if: always()
-        run: scripts/save_data.sh backtest site/backtest_*.md site/calib_*.json site/nhl_tymy.json
+        run: scripts/save_data.sh backtest site/backtest_*.md site/calib_*.json site/nhl_tymy.json site/backtest_tikety.json
