@@ -296,7 +296,7 @@ Uživatel: „klidně už začínej dávat na fakt ty favority… Money line, po
 
 ## Tiket jistot (od 24. 12. 2026, uživatel 23. 12. 23:34, MÁ PŘEDNOST před „Tiket s kurzem 5+“)
 „Pojď fakt sázet jistoty, vykašli se na pravidla co máme a prostě mi dávej ty top top tiket“ + „kurz neřeš, prostě ty top sázky vyber“.
-1. Jeden tiket za 100 Kč: 4 NEJJISTĚJŠÍ nohy dne (každá ≥ 85 %), KAŽDÁ Z JINÉHO ZÁPASU. Backtest tiketů 24. 12. (trénink 2 sezóny, test 2026/27): 4 nohy max. 1 na zápas → 28/30 (93 %); 6+ noh pod 80 %. Méně noh (1–3) jen když 4 silné nejsou.
+1. Jeden tiket za 100 Kč (od 24. 12. 17:26 jen test, uživatel nesází → "placed": false): 3 NEJJISTĚJŠÍ nohy dne (každá ≥ 85 %), KAŽDÁ Z JINÉHO ZÁPASU. Backtest s NOVÝM modelem (24. 12., trénink 2025/26, test 2026/27, data/backtest/backtest_tikety_model.md): 3 nohy → trénink 82 %, test 37/40 (92 %); 4 nohy trénink jen 78 % (pod laťkou 80 %), test 83 %; 5+ noh pod 80 %. Starý výpočet měl u 4 noh 28/30. Méně noh (1–2) jen když 3 silné nejsou.
 2. Celkový kurz se neřeší (žádné minimum).
 3. Jen trhy, které Betano nabízí; top ligy (hlavně top 5).
 4. Pořád až po sestavách a zprávách, 15 min před výkopem prvního zápasu. Když nejsou nohy kolem 85 %+, „dnes nesázet“.
