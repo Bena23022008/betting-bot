@@ -32,3 +32,12 @@ class Tikety(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PoTrzich(unittest.TestCase):
+    def test_by_market(self):
+        by_day = {"d": [(0.95, True, "A", "x", "corners"), (0.9, False, "B", "y", "cards"), (0.92, True, "A", "z", "cards")]}
+        st = bt.by_market(["d"], by_day)
+        self.assertEqual(st, {"corners": [1, 1], "cards": [1, 0]})
+        md, _ = bt.report([], [], [], st)
+        self.assertIn("| cards | 1 | 0 % |", md)
