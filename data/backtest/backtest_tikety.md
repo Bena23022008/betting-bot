@@ -42,3 +42,12 @@ Laťka předem: na testu ≥ 80 % vyhraných tiketů na ≥ 30 tiketech. ROI je 
 | 2 | 10 | 90 % | 243 | 63 % | 25 | 68 % | 1.47 | -47 % |
 
 **Vybráno na tréninku: 5 noh (max. 2 na zápas), min. 85 % → test 35/40 (88 %), ROI ~-23 % → PROŠLO laťkou.**
+
+## Druhy trhů v tiketu jistot (4 nohy ≥ 85 %, 1 na zápas, trénink + test)
+
+| Trh | Vybráno | Vyšlo |
+|---|---|---|
+| g | 294 | 94 % |
+| y | 628 | 95 % |
+| c | 298 | 97 % |
+| sot | 518 | 97 % |
