@@ -15,7 +15,7 @@ from datetime import date
 
 from . import fduk
 from .model import NAMES, STATS, Engine, load_params, load_ref_state, over, predict
-from .model_data import add_referees, by_day, load, referees_now, seasons
+from .model_data import add_referees, by_day, load, referees_now, referees_old, seasons
 
 
 class Cisla:
@@ -53,6 +53,27 @@ class Cisla:
             return None
         ref = ref if ref is not None else self.refs.get((div, home, away), "")
         return predict(self.engine, {"div": div, "season": self.codes[-1], "h": home, "a": away, "ref": ref, "y": {}}, self.params)
+
+
+def zpetne(sezony, games=None, params=None):
+    """Předpovědi už odehraných zápasů, každá jen z dat PŘED daným dnem (pro zpětné testy).
+
+    Vrací {(div, "YYYY-MM-DD", domácí, hosté): pred}, pred je stejný jako z Cisla.zapas() a jde rovnou do trhy.compute.
+    POZOR: váhy se učily na sezónách v params["learn"] (do 2425). Poctivý test je jen na novějších: ("2526", "2627")."""
+    params = params or load_params()
+    if games is None:
+        games = load()
+        cur = games[-1]["season"]
+        add_referees([g for g in games if g["season"] < cur], referees_old())
+        add_referees([g for g in games if g["season"] == cur], referees_now())
+    e, out = Engine(params["kf"]), {}
+    for day in by_day(games):
+        for g in day:
+            if g["season"] in sezony:
+                out[(g["div"], g["day"], g["h"], g["a"])] = predict(e, g, params)
+        for g in day:
+            e.update(g)
+    return out
 
 
 def fixtures():
