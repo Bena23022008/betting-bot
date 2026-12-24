@@ -30,3 +30,12 @@ class Jistoty(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Sestavy(unittest.TestCase):
+    def test_prednost_sestavy(self):
+        from bot.rozbor_web import _cekame
+        sest = {("everton", "sunderland"): {"cekame": {"c": {"h": 7.0, "a": 3.0, "t": 10.0}}}}
+        h = _cekame({"match": "Everton – Sunderland", "cisla": {"c": {"h": 5.5, "a": 4.0, "t": 9.5}}}, sest)
+        self.assertIn("7,0", h)
+        self.assertIn("oficiální sestavou", h)

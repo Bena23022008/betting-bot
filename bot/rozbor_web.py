@@ -175,7 +175,7 @@ def _h2h(m):
             + "".join(out) + "</tbody></table>")
 
 
-def _match_html(m, r):
+def _match_html(m, r, sest=None):
     e = html.escape
     slug = match_slug(m.get("match"))
     zaver = r.get("zaver")
@@ -191,7 +191,7 @@ def _match_html(m, r):
 <header><b>{e(str(m.get('match')))}</b> <span class=muted>{e(str(m.get('competition') or ''))} · {_when(m.get('kickoff'))}</span>{"" if not m.get("competition") or is_top5(m.get("competition")) else " <span class=warnl>⚠️ mimo top 5 lig – na tiket ne</span>"}</header>
 {f"<p class=zaver>📋 {e(str(zaver))}</p>" if zaver else "<p class=muted>Rešerše (sestavy, X, weby) se doplní před výkopem.</p>"}
 {bhtml}
-{_cekame(m)}
+{_cekame(m, sest)}
 <h3>🎯 Kandidáti sázek</h3>{_tips_table(m)}
 {_trhy(r.get("trhy") or m.get("trhy"))}
 {_navrh(m.get("trhy_builder")) if not m.get("competition") or is_top5(m.get("competition")) else ""}
@@ -208,9 +208,26 @@ CEKAME = [("c", "Rohy"), ("y", "Žluté"), ("sot", "Střely na branku"), ("off",
           ("f", "Fauly"), ("g", "Góly")]
 
 
-def _cekame(m):
-    """Tabulka čekaných čísel z nového modelu (match["cisla"]), počítaná BEZ kurzů (pravidlo 24. 12.)."""
-    c = m.get("cisla") or {}
+def _sestavy_cisla(root, day):
+    """Čísla s oficiální sestavou (data/sestavy/cisla-<den>.json, sestavy.yml od 26. 12.): {(domácí, hosté): záznam}."""
+    rows = _load(os.path.join(root, "data", "sestavy", f"cisla-{day}.json")) or []
+    return {(str(r.get("domaci", "")).lower(), str(r.get("hoste", "")).lower()): r for r in rows if isinstance(r, dict)}
+
+
+def _najdi_sestavu(sest, m):
+    home, away = (str(m.get("match", "")).split(" – ") + [""])[:2]
+    h, a = str(m.get("home") or home).lower(), str(m.get("away") or away).lower()
+    for (dh, da), r in (sest or {}).items():
+        if dh and da and (dh in h or h in dh) and (da in a or a in da):
+            return r
+    return None
+
+
+def _cekame(m, sest=None):
+    """Tabulka čekaných čísel z nového modelu, počítaná BEZ kurzů (pravidlo 24. 12.).
+    Přednost mají čísla s oficiální sestavou (data/sestavy), jinak match["cisla"] z tips.json."""
+    r = _najdi_sestavu(sest, m)
+    c = (r or {}).get("cekame") or m.get("cisla") or {}
     rows = []
     for k, n in CEKAME:
         v = c.get(k)
@@ -220,7 +237,8 @@ def _cekame(m):
         return ""
     e = html.escape
     home, away = (str(m.get("match", "")).split(" – ") + [""])[:2]
-    return (f"<h3>🔢 Čekáme (model, bez kurzů)</h3><table class=tab><tr><th></th><th>{e(home)}</th><th>{e(away)}</th><th>Celkem</th></tr>"
+    pozn = " · s oficiální sestavou" if r and r.get("cekame") else ""
+    return (f"<h3>🔢 Čekáme (model, bez kurzů{pozn})</h3><table class=tab><tr><th></th><th>{e(home)}</th><th>{e(away)}</th><th>Celkem</th></tr>"
             + "".join(rows).replace(".", ",") + "</table>")
 
 
@@ -257,12 +275,13 @@ def render(root, day):
     e = html.escape
     tips = _load(os.path.join(root, "data", day, "final.json")) or _load(os.path.join(root, "data", day, "tips.json")) or {}
     rozbor = _load(os.path.join(root, "data", day, "rozbor.json")) or {}
+    sest = _sestavy_cisla(root, day)
     ms = sorted(tips.get("matches") or [], key=lambda m: str(m.get("kickoff")))
     now = datetime.now(PRAHA)
     if ms:
         links = "".join(f"<a class=chipm href='#{match_slug(m.get('match'))}'>{e(str(m.get('kickoff', ''))[11:16])} {e(str(m.get('match')))}</a>"
                         for m in ms)
-        body = f"<div class=chips id=nahoru>{links}</div>" + _jistoty(ms) + "".join(_match_html(m, _find(rozbor, m.get("match"))) for m in ms)
+        body = f"<div class=chips id=nahoru>{links}</div>" + _jistoty(ms) + "".join(_match_html(m, _find(rozbor, m.get("match")), sest) for m in ms)
     else:
         body = "<p class=muted id=nahoru>Na dnešek zatím žádné rozbory.</p>"
     upd = rozbor.get("aktualizace")
