@@ -1,0 +1,23 @@
+name: Rozhodčí (football-data.org)
+on:
+  schedule:
+    - cron: "40 10 * * *"   # 11:40 v Praze, před výpočtem tipů ve 12:00
+  workflow_dispatch:
+  push:
+    paths: [bot/rozhodci.py, .github/workflows/rozhodci.yml]
+permissions:
+  contents: write
+jobs:
+  rozhodci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m bot.rozhodci
+        env:
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+      - name: Uložit (větev data)
+        run: scripts/save_data.sh rozhodci site/rozhodci.json
