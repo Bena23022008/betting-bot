@@ -45,3 +45,17 @@ class Predikce(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Vysledek(unittest.TestCase):
+    def test_vysledek(self):
+        rec = dict(REC, sance_nad={}, vysledek={"1": 0.6, "x": 0.25, "2": 0.15, "btts": 0.5})
+        p = predikce.vyber(rec)
+        k = {x["smer"]: x for x in p}
+        self.assertIn("1x", k)
+        self.assertNotIn("btts", k)
+        self.assertEqual(predikce.popis(k["1x"]), "Everton neprohraje")
+        predikce.vyhodnot(p, {("E0", "Everton", "Sunderland"): {"FTHG": "1", "FTAG": "1"}})
+        self.assertTrue(k["1x"]["vyslo"])
+        self.assertFalse(k["1"]["vyslo"])
+        self.assertEqual(predikce.skut(k["1"]), "1:1")

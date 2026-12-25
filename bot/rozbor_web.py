@@ -254,7 +254,7 @@ def _predikce_dne(root, day):
 
 def _predikce(m, preds):
     """Předpovědi bez tiketů (uživatel 24. 12. 23:36): na každý trh linka nejblíž 80 %, po zápase ✅/❌."""
-    from .predikce import hlavni, popis
+    from .predikce import hlavni, popis, skut
     home, away = (str(m.get("match", "")).split(" – ") + [""])[:2]
     h, a = str(m.get("home") or home).lower(), str(m.get("away") or away).lower()
     xs = next((v for (dh, da), v in (preds or {}).items() if dh and da and (dh in h or h in dh) and (da in a or a in da)), None)
@@ -263,7 +263,7 @@ def _predikce(m, preds):
     e = html.escape
     rows = []
     for x in sorted(hlavni(xs), key=lambda x: -x["p"]):
-        stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({x['skutecne']:g})"
+        stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
         rows.append(f"<tr><td>{e(popis(x))}</td><td>{x['p'] * 100:.0f} %{stav}</td></tr>")
     hot = [x for x in xs if "vyslo" in x]
     sou = f" · vyšlo {sum(x['vyslo'] for x in hot)}/{len(hot)} (čekali jsme {sum(x['p'] for x in hot) / len(hot) * 100:.0f} %)" if hot else ""
