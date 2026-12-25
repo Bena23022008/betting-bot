@@ -30,6 +30,18 @@ class Predikce(unittest.TestCase):
     def test_strely_mimo(self):
         self.assertEqual(predikce.skutecnost("off", "t", {"HS": "10", "HST": "4", "AS": "6", "AST": "2"}), 10)
 
+    def test_den_nepřepisuje(self):
+        import json, os, tempfile
+        d = tempfile.mkdtemp()
+        src = os.path.join(d, "c.json")
+        json.dump([REC, dict(REC, den="2026-12-27", domaci="X")], open(src, "w"))
+        predikce.main(["den", src, "2026-12-26", d])
+        p = json.load(open(os.path.join(d, "2026-12-26.json")))
+        self.assertTrue(p and all(x["den"] == "2026-12-26" for x in p))
+        json.dump([], open(os.path.join(d, "2026-12-26.json"), "w"))
+        predikce.main(["den", src, "2026-12-26", d])
+        self.assertEqual(json.load(open(os.path.join(d, "2026-12-26.json"))), [])
+
 
 if __name__ == "__main__":
     unittest.main()
