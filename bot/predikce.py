@@ -7,7 +7,11 @@ linky v pásmech 55–65, 65–75, 75–85 a 85–95 % (nad i pod), po zápasech
 
   python -m bot.predikce zapis <cisla.json> <predikce.json> [predikce.md]
   python -m bot.predikce vyhodnot <predikce.json> [predikce.md]
+  python -m bot.predikce den <cisla.json> <YYYY-MM-DD> <složka>   jen zápasy dne → <složka>/<den>.json + .md (nepřepisuje)
+  python -m bot.predikce vse <složka>                             vyhodnotí všechny nevyhodnocené soubory
 """
+import glob
+import os
 import json
 import sys
 
@@ -164,6 +168,30 @@ def main(argv):
         if len(argv) > 2:
             open(argv[2], "w").write(md(preds))
         print(json.dumps(souhrn(preds), ensure_ascii=False))
+    elif len(argv) >= 4 and argv[0] == "den":
+        out = os.path.join(argv[3], f"{argv[2]}.json")
+        if os.path.exists(out):
+            print(f"{out} už existuje – předpovědi se po zápise nemění")
+            return
+        recs = [r for r in json.load(open(argv[1])) if r.get("den") == argv[2]]
+        preds = [x for r in recs for x in vyber(r)]
+        if not preds:
+            print("žádné zápasy dne")
+            return
+        os.makedirs(argv[3], exist_ok=True)
+        json.dump(preds, open(out, "w"), ensure_ascii=False, indent=1)
+        open(out[:-5] + ".md", "w").write(md(preds))
+        print(f"{len(preds)} předpovědí z {len(recs)} zápasů → {out}")
+    elif len(argv) >= 2 and argv[0] == "vse":
+        for f in sorted(glob.glob(os.path.join(argv[1], "*.json"))):
+            preds = json.load(open(f))
+            if not preds or all("vyslo" in x for x in preds):
+                continue
+            vyhodnot(preds, _fduk_rows({x["div"] for x in preds}, preds[0]["den"]))
+            json.dump(preds, open(f, "w"), ensure_ascii=False, indent=1)
+            open(f[:-5] + ".md", "w").write(md(preds))
+            n = sum("vyslo" in x for x in preds)
+            print(f"{os.path.basename(f)}: vyhodnoceno {n}/{len(preds)} · {json.dumps(souhrn(preds)['pasma'], ensure_ascii=False)}")
     else:
         print(__doc__)
 
