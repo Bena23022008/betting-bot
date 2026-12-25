@@ -16,7 +16,7 @@ import json
 import sys
 
 PASMA = [(0.55, 0.65), (0.65, 0.75), (0.75, 0.85), (0.85, 0.95)]
-NAZEV = {"g": "góly", "s": "střely", "sot": "střely na branku", "off": "střely mimo",
+NAZEV = {"vysledek": "výsledek a oba dají gól", "g": "góly", "s": "střely", "sot": "střely na branku", "off": "střely mimo",
          "c": "rohy", "f": "fauly", "y": "žluté karty"}
 STRANA = {"h": "domácí", "a": "hosté", "t": "celkem"}
 # sloupce football-data.co.uk (domácí, hosté)
@@ -51,10 +51,38 @@ def vyber(rec):
                     out.append({"div": rec.get("div"), "den": rec.get("den"), "domaci": rec.get("domaci"),
                                 "hoste": rec.get("hoste"), "stat": stat, "strana": side, "smer": smer,
                                 "linka": line, "p": p, "pasmo": b})
+    return out + vyber_vysledek(rec)
+
+
+VYSLEDKY = {"1": "výhra {h}", "x": "remíza", "2": "výhra {a}", "1x": "{h} neprohraje", "x2": "{a} neprohraje",
+            "12": "někdo vyhraje", "btts": "oba dají gól", "nebtts": "nedají gól oba"}
+
+
+def vyber_vysledek(rec):
+    """Výsledek zápasu a oba dají gól (z rec["vysledek"]), jen v pásmech 55–95 %."""
+    v = rec.get("vysledek") or {}
+    if not all(k in v for k in ("1", "x", "2")):
+        return []
+    p = {"1": v["1"], "x": v["x"], "2": v["2"], "1x": v["1"] + v["x"], "x2": v["x"] + v["2"], "12": v["1"] + v["2"]}
+    if "btts" in v:
+        p.update(btts=v["btts"], nebtts=1 - v["btts"])
+    out = []
+    for k, q in p.items():
+        b = _pasmo(q)
+        if b:
+            out.append({"div": rec.get("div"), "den": rec.get("den"), "domaci": rec.get("domaci"), "hoste": rec.get("hoste"),
+                        "stat": "vysledek", "strana": "t", "smer": k, "linka": 0, "p": round(q, 3), "pasmo": b})
     return out
 
 
+def skut(x):
+    v = x.get("skutecne")
+    return f"{v:g}" if isinstance(v, (int, float)) else str(v)
+
+
 def popis(x):
+    if x["stat"] == "vysledek":
+        return VYSLEDKY[x["smer"]].format(h=x["domaci"], a=x["hoste"])
     tym = {"h": x["domaci"], "a": x["hoste"], "t": "zápas"}[x["strana"]]
     slovo = "víc než" if x["smer"] == "nad" else "méně než"
     return f"{tym}: {slovo} {str(x['linka']).replace('.', ',')} {NAZEV.get(x['stat'], x['stat'])}"
@@ -86,6 +114,14 @@ def vyhodnot(preds, rows):
     for x in preds:
         row = rows.get((x["div"], x["domaci"], x["hoste"]))
         if not row:
+            continue
+        if x["stat"] == "vysledek":
+            h, a = skutecnost("g", "h", row), skutecnost("g", "a", row)
+            if h is None or a is None:
+                continue
+            ok = {"1": h > a, "x": h == a, "2": h < a, "1x": h >= a, "x2": h <= a, "12": h != a,
+                  "btts": h > 0 and a > 0, "nebtts": not (h > 0 and a > 0)}[x["smer"]]
+            x["skutecne"], x["vyslo"] = f"{h:g}:{a:g}", ok
             continue
         v = skutecnost(x["stat"], x["strana"], row)
         if v is None:
@@ -127,7 +163,7 @@ def md(preds):
         if x["domaci"] != zapas:
             zapas = x["domaci"]
             lines += ["", f"## {x['domaci']} – {x['hoste']}", ""]
-        stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({x['skutecne']:g})"
+        stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
         lines.append(f"- {popis(x)} – {round(x['p'] * 100)} %{stav}")
     s = souhrn(preds)
     if s["pasma"]:
