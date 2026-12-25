@@ -24,3 +24,14 @@ class BacktestPredikce(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TrhGoly(unittest.TestCase):
+    def test_brier(self):
+        with mock.patch.object(backtest_predikce.cisla, "zaznam",
+                               return_value={"sance_nad": {"g": {"t": {"2.5": 0.6}}}}):
+            r = backtest_predikce.trh_goly({("E0", "d", "A", "B"): {}},
+                                           {("E0", "A", "B"): {"Avg>2.5": "2", "Avg<2.5": "2", "FTHG": "2", "FTAG": "1"}})
+        self.assertEqual(r["n"], 1)
+        self.assertAlmostEqual(r["model"], 0.16)
+        self.assertAlmostEqual(r["kurzy"], 0.25)
