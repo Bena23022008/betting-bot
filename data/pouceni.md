@@ -120,3 +120,9 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - „Domácí dá gól“ (81 a 85 %) padlo 2× v pohárových zápasech, kde byl tým oslabený a dostal červenou. Nové pravidlo: gól týmu v poháru jen u jasného favorita a po oficiální sestavě.
 - Chyba ve zprávách: Tiknizyan byl 23. 12. zapsaný jako „mimo ✅ 2×“, ale hrál (žlutá v 9. min). Třetí zdroj ho měl v sestavě. Nové pravidlo: když si zdroje odporují, psát ⚠️, ne ✅ 2×.
 - Zdroje: sdna.gr (góly, karty), Fox Sports a aek365.org (Olympiakos – AEK), footboom1.com (rohy obou pohárových zápasů, jen 1 zdroj). vyber.md za 23. 12. neexistuje, hodnoceno podle tikety.json.
+
+## 24. 12. – ranní kontrola 25. 12. (nehrálo se, žádný tiket)
+- V top ligách ani v NHL se 24. 12. nehrálo; vyber.md ani tikety.json neexistují, takže není co vyhodnotit. Do úspěšnosti se den nepočítá.
+- Chyba, které se vyhnout: jednání Ipswiche s trenérem Barrym vypadalo den předem jako hotové, 24. 12. ale skončilo. Nové pravidlo: s novým trenérem počítat až po oficiálním oznámení klubu; „jedná se“ čísla ani výběr nemění.
+- Past u zdrojů: článek o zraněných v Anderlechtu vypadal aktuálně, ale byl z 24. 12. 2025. Nové pravidlo: u každé absence ověřit i ROK článku.
+- Od 24. 12. 23:36 se hodnotí předpovědi, ne tikety: první vyhodnocení po zápasech 26. 12. (data/predikce/2026-12-26.json).
