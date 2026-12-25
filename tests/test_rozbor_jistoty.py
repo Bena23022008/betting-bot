@@ -39,3 +39,15 @@ class Sestavy(unittest.TestCase):
         h = _cekame({"match": "Everton – Sunderland", "cisla": {"c": {"h": 5.5, "a": 4.0, "t": 9.5}}}, sest)
         self.assertIn("7,0", h)
         self.assertIn("oficiální sestavou", h)
+
+
+class Predikce(unittest.TestCase):
+    def test_predikce_na_webu(self):
+        from bot.rozbor_web import _predikce
+        x = {"div": "E0", "den": "d", "domaci": "Everton", "hoste": "Sunderland", "stat": "c", "strana": "h",
+             "smer": "nad", "linka": 4.5, "p": 0.78, "pasmo": "75–85 %", "skutecne": 6, "vyslo": True}
+        h = _predikce({"match": "Everton – Sunderland"}, {("everton", "sunderland"): [x]})
+        self.assertIn("víc než 4,5 rohy", h)
+        self.assertIn("✅", h)
+        self.assertIn("vyšlo 1/1", h)
+        self.assertEqual(_predikce({"match": "A – B"}, {}), "")
