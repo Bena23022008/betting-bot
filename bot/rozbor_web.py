@@ -175,7 +175,7 @@ def _h2h(m):
             + "".join(out) + "</tbody></table>")
 
 
-def _match_html(m, r, sest=None):
+def _match_html(m, r, sest=None, preds=None):
     e = html.escape
     slug = match_slug(m.get("match"))
     zaver = r.get("zaver")
@@ -192,6 +192,7 @@ def _match_html(m, r, sest=None):
 {f"<p class=zaver>📋 {e(str(zaver))}</p>" if zaver else "<p class=muted>Rešerše (sestavy, X, weby) se doplní před výkopem.</p>"}
 {bhtml}
 {_cekame(m, sest)}
+{_predikce(m, preds)}
 <h3>🎯 Kandidáti sázek</h3>{_tips_table(m)}
 {_trhy(r.get("trhy") or m.get("trhy"))}
 {_navrh(m.get("trhy_builder")) if not m.get("competition") or is_top5(m.get("competition")) else ""}
@@ -242,6 +243,34 @@ def _cekame(m, sest=None):
             + "".join(rows).replace(".", ",") + "</table>")
 
 
+def _predikce_dne(root, day):
+    """Předpovědi dne (data/predikce/<den>.json, predikce.yml) seskupené {(domácí, hosté): [předpovědi]}."""
+    out = {}
+    for x in _load(os.path.join(root, "data", "predikce", f"{day}.json")) or []:
+        if isinstance(x, dict):
+            out.setdefault((str(x.get("domaci", "")).lower(), str(x.get("hoste", "")).lower()), []).append(x)
+    return out
+
+
+def _predikce(m, preds):
+    """Předpovědi bez tiketů (uživatel 24. 12. 23:36): na každý trh linka nejblíž 80 %, po zápase ✅/❌."""
+    from .predikce import hlavni, popis
+    home, away = (str(m.get("match", "")).split(" – ") + [""])[:2]
+    h, a = str(m.get("home") or home).lower(), str(m.get("away") or away).lower()
+    xs = next((v for (dh, da), v in (preds or {}).items() if dh and da and (dh in h or h in dh) and (da in a or a in da)), None)
+    if not xs:
+        return ""
+    e = html.escape
+    rows = []
+    for x in sorted(hlavni(xs), key=lambda x: -x["p"]):
+        stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({x['skutecne']:g})"
+        rows.append(f"<tr><td>{e(popis(x))}</td><td>{x['p'] * 100:.0f} %{stav}</td></tr>")
+    hot = [x for x in xs if "vyslo" in x]
+    sou = f" · vyšlo {sum(x['vyslo'] for x in hot)}/{len(hot)} (čekali jsme {sum(x['p'] for x in hot) / len(hot) * 100:.0f} %)" if hot else ""
+    return (f"<h3>📊 Předpovědi (bez tiketů){sou}</h3><table class=tab>" + "".join(rows)
+            + "</table><span class=muted>Zpětný test 2026/27: z předpovědí za 80 % vyšlo 79,5 %. Žádná záruka.</span>")
+
+
 def _jistoty(ms):
     """Tiket jistot z čísel: 3 nejsilnější nohy dne (≥ 85 %, jen Betano), každá z jiného zápasu top 5 lig.
     Backtest nového modelu 24. 12. (trénink 2025/26, test 2026/27): 3 nohy test 37/40 = 92 %."""
@@ -276,12 +305,13 @@ def render(root, day):
     tips = _load(os.path.join(root, "data", day, "final.json")) or _load(os.path.join(root, "data", day, "tips.json")) or {}
     rozbor = _load(os.path.join(root, "data", day, "rozbor.json")) or {}
     sest = _sestavy_cisla(root, day)
+    preds = _predikce_dne(root, day)
     ms = sorted(tips.get("matches") or [], key=lambda m: str(m.get("kickoff")))
     now = datetime.now(PRAHA)
     if ms:
         links = "".join(f"<a class=chipm href='#{match_slug(m.get('match'))}'>{e(str(m.get('kickoff', ''))[11:16])} {e(str(m.get('match')))}</a>"
                         for m in ms)
-        body = f"<div class=chips id=nahoru>{links}</div>" + _jistoty(ms) + "".join(_match_html(m, _find(rozbor, m.get("match")), sest) for m in ms)
+        body = f"<div class=chips id=nahoru>{links}</div>" + "".join(_match_html(m, _find(rozbor, m.get("match")), sest, preds) for m in ms)
     else:
         body = "<p class=muted id=nahoru>Na dnešek zatím žádné rozbory.</p>"
     upd = rozbor.get("aktualizace")
