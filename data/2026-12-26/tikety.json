@@ -13,7 +13,12 @@
    "line": 1.5,
    "team": "Bournemouth",
    "p": 0.93,
-   "overeno": "15:31"
+   "overeno": "15:31",
+   "live": 4,
+   "live_min": 90,
+   "result": "win",
+   "actual": 4,
+   "result_src": "živě"
   },
   "L2": {
    "home": "Fulham",
@@ -26,7 +31,9 @@
    "side": "under",
    "line": 6.5,
    "p": 0.92,
-   "overeno": "15:31"
+   "overeno": "15:31",
+   "live": 5,
+   "live_min": 89
   }
  },
  "tickets": [
@@ -68,5 +75,39 @@
     "t_3eV7Ev": "away"
    }
   }
- }
+ },
+ "live_matches": {
+  "Tottenham – Bournemouth": {
+   "score": "1:0",
+   "minute": "90+5'",
+   "corners": [
+    4,
+    4
+   ],
+   "cards": [
+    2,
+    2
+   ],
+   "at": "2026-12-26T16:48:46+00:00"
+  },
+  "Fulham – Brighton": {
+   "score": "0:4",
+   "minute": "89'",
+   "corners": [
+    3,
+    11
+   ],
+   "cards": [
+    2,
+    3
+   ],
+   "at": "2026-12-26T16:48:46+00:00"
+  }
+ },
+ "log": [
+  {
+   "t": "17:48",
+   "text": "✅ Bournemouth více než 1,5 rohu – už vyšlo (4, Tottenham – Bournemouth, 90. min)"
+  }
+ ]
 }
