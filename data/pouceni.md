@@ -126,3 +126,9 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Chyba, které se vyhnout: jednání Ipswiche s trenérem Barrym vypadalo den předem jako hotové, 24. 12. ale skončilo. Nové pravidlo: s novým trenérem počítat až po oficiálním oznámení klubu; „jedná se“ čísla ani výběr nemění.
 - Past u zdrojů: článek o zraněných v Anderlechtu vypadal aktuálně, ale byl z 24. 12. 2025. Nové pravidlo: u každé absence ověřit i ROK článku.
 - Od 24. 12. 23:36 se hodnotí předpovědi, ne tikety: první vyhodnocení po zápasech 26. 12. (data/predikce/2026-12-26.json).
+
+## 25. 12. – ranní kontrola 26. 12. (nehrálo se, žádný tiket)
+- V top ligách se 25. 12. nehrálo; vyber.md ani tikety.json neexistují, takže není co vyhodnotit. Do úspěšnosti se den nepočítá.
+- Chyba ve zprávách: Martim Fernandes (Porto) byl 25. 12. zapsaný jako „zpět ✅ 2×“, A Bola ho ale týž den odpoledne uvedla jako zraněného. Nové pravidlo: „zpět“ psát jako ✅ jen se zprávou z posledních 48 hodin před zápasem, jinak ⚠️.
+- Rozpor u Strand Larsena (Palace) vyřešil přímý citát trenéra. Nové pravidlo: když si weby odporují, hledat citát trenéra z tiskovky; ten má přednost před procenty z fantasy her.
+- První vyhodnocení předpovědí (1 667 řádků) přijde po dnešních zápasech: data/predikce/2026-12-26.json.
