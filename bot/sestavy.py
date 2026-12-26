@@ -9,11 +9,16 @@ Odehrané zápasy bere z cache, kterou plní backtest.yml; chybějící dotáhne
 Použití: python -m bot.sestavy        všechno (ráno)
          python -m bot.sestavy brzy   jen když do 80 minut začíná zápas, který ještě nemá potvrzenou sestavu: stáhne ji a přepočítá
                                       čísla → site/cisla-<den>.json (všechny zápasy dne spočítané s oficiální sestavou, jak postupně vycházely)
+         python -m bot.sestavy hlidej 5.5   workflow: jednou denně všechno, pak až 5,5 h čeká na výkopy a každé 3 minuty se ptá na sestavy.
+                                      Plánované běhy GitHubu chodí nespolehlivě (25. 12. jen 3 místo 45), proto jeden dlouhý běh.
+                                      Když po něm ještě dnes něco začíná, zapíše site/pokracovat a workflow spustí další.
 """
 import glob
 import json
 import os
+import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -67,6 +72,15 @@ def brzy_zacina(dalsi, now):
     return sum(now - timedelta(minutes=10) <= x <= now + timedelta(minutes=80) for x in t)
 
 
+def dalsi_kontrola(dalsi, now):
+    """Za kolik sekund se znovu ptát: 180, když se čeká na sestavu, jinak do 80 minut před dalším výkopem. None = dnes už nic."""
+    if brzy_zacina(dalsi, now):
+        return 180
+    t = [datetime.fromisoformat(z[0].replace("Z", "+00:00")) - timedelta(minutes=80) for z in dalsi if not z[5]]
+    t = [x for x in t if x > now and x < now + timedelta(hours=14)]
+    return max(1, int((min(t) - now).total_seconds())) if t else None
+
+
 def slouc(stare, nove):
     """Záznamy dne: nový zápas přidá, už zapsaný nechá, aby čísla zůstala taková, jaká byla před výkopem."""
     k = lambda z: (z["div"], z["domaci"], z["hoste"])
@@ -80,32 +94,91 @@ def uloz(name, data):
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
 
-def brzy(key):
-    data, now = modul.z_vetve(), datetime.now(timezone.utc)
+def zapsane(den):
+    """Čísla dne, která už máme: z tohoto běhu (web má pět minut starou kopii), jinak z větve data."""
+    path = f"site/cisla-{den}.json"
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    try:
+        with urllib.request.urlopen(modul.URL.replace("sestavy.json", f"cisla-{den}.json"), timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        return []
+
+
+def brzy(key, data=None):
+    """Vrací (data, True když přibyla potvrzená sestava)."""
+    data, now = data or modul.z_vetve(), datetime.now(timezone.utc)
     n = brzy_zacina(data["dalsi"], now)
     if not n:
         print("do 80 minut nezačíná nic, co by čekalo na sestavu")
-        return
+        return data, False
+    pred = {tuple(z[:3]) for z in data["dalsi"] if z[5]}
     data["dalsi"] = nadchazejici(key, data["hraci"], data["tymy"])
     data["cas"] = now.isoformat(timespec="minutes")
     uloz("sestavy.json", data)
-    ok = sum(z[5] for z in data["dalsi"])
-    print(f"čekalo {n} zápasů, potvrzených sestav teď {ok}")
-    if not ok:
-        return
+    ok = {tuple(z[:3]) for z in data["dalsi"] if z[5]}
+    print(f"{now:%H:%M} UTC čekalo {n} zápasů, potvrzených sestav teď {len(ok)}", flush=True)
+    if not ok - pred:
+        return data, False
     from . import cisla
     cisla.main([])
     with open("site/cisla.json", encoding="utf-8") as f:
         nove = [z for z in json.load(f) if z["sestavy"].startswith("oficiální")]
     for den in {z["den"] for z in nove}:
+        uloz(f"cisla-{den}.json", slouc(zapsane(den), [z for z in nove if z["den"] == den]))
+    return data, True
+
+
+def do_vetve():
+    files = ["site/sestavy.json"] + sorted(glob.glob("site/cisla-*.json"))
+    subprocess.run(["scripts/save_data.sh", "sestavy", *files], check=True)
+    subprocess.run(["git", "worktree", "remove", "--force", "/tmp/datawt"], check=False)
+
+
+def hlidej(key, hodin):
+    konec = datetime.now(timezone.utc) + timedelta(hours=hodin)
+    data = modul.z_vetve()
+    if data.get("vse") != datetime.now(timezone.utc).date().isoformat():
+        data = vsechno(key)
+        do_vetve()
+    while True:
+        now = datetime.now(timezone.utc)
+        cekat = dalsi_kontrola(data["dalsi"], now)
+        if cekat is None:
+            print("dnes už se na žádnou sestavu nečeká")
+            return
+        if now + timedelta(seconds=cekat) > konec:
+            time.sleep(max(0, (konec - now).total_seconds()))  # další běh až po vypršení, jinak by se spouštěly dokola
+            with open("site/pokracovat", "w", encoding="utf-8") as f:
+                f.write("1")
+            return
+        if cekat > 180:
+            print(f"{now:%H:%M} UTC další kontrola za {cekat // 60} min", flush=True)
+            time.sleep(cekat)
         try:
-            with urllib.request.urlopen(modul.URL.replace("sestavy.json", f"cisla-{den}.json"), timeout=60) as r:
-                stare = json.loads(r.read())
-        except urllib.error.HTTPError as e:
-            if e.code != 404:
-                raise
-            stare = []
-        uloz(f"cisla-{den}.json", slouc(stare, [z for z in nove if z["den"] == den]))
+            data, nove = brzy(key, data)
+            if nove:
+                do_vetve()
+        except Exception as e:  # výpadek zdroje nesmí ukončit hlídání, za 3 minuty se zkusí znovu
+            print(f"  ! {e!r}", flush=True)
+            for z in data["dalsi"]:
+                z[5] = 0  # ať se potvrzené sestavy přepočítají znovu; zapsaná čísla slouc() nezmění
+        time.sleep(180)
+
+
+def vsechno(key):
+    pitch.sync(key)
+    zapasy, hraci, tymy = odehrane()
+    dalsi = nadchazejici(key, hraci, tymy)
+    data = {"cas": datetime.now(timezone.utc).isoformat(timespec="minutes"), "vse": datetime.now(timezone.utc).date().isoformat(),
+            "hraci": hraci, "tymy": tymy, "zapasy": zapasy, "dalsi": dalsi}
+    uloz("sestavy.json", data)
+    print(f"sestavy: {len(zapasy)} odehraných, {len(hraci)} hráčů, {len(dalsi)} nadcházejících ({sum(z[5] for z in dalsi)} potvrzených)")
+    return data
 
 
 def main(args=()):
@@ -113,12 +186,11 @@ def main(args=()):
     if not key:
         raise SystemExit("Chybí PITCHAPI_KEY")
     if "brzy" in args:
-        return brzy(key)
-    pitch.sync(key)
-    zapasy, hraci, tymy = odehrane()
-    dalsi = nadchazejici(key, hraci, tymy)
-    uloz("sestavy.json", {"cas": datetime.now(timezone.utc).isoformat(timespec="minutes"), "hraci": hraci, "tymy": tymy, "zapasy": zapasy, "dalsi": dalsi})
-    print(f"sestavy: {len(zapasy)} odehraných, {len(hraci)} hráčů, {len(dalsi)} nadcházejících ({sum(z[5] for z in dalsi)} potvrzených)")
+        brzy(key)
+    elif "hlidej" in args:
+        hlidej(key, float(args[1]))
+    else:
+        vsechno(key)
 
 
 if __name__ == "__main__":

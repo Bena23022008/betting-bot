@@ -69,6 +69,13 @@ class TestSestavy(unittest.TestCase):
         z = lambda t, ok: [t, "a", "b", [], [], ok]
         self.assertEqual(sestavy.brzy_zacina([z("2026-12-26T15:00:00Z", 0), z("2026-12-26T15:00:00Z", 1), z("2026-12-26T17:30:00Z", 0), z("2026-12-26T12:30:00Z", 0)], now), 1)
 
+    def test_za_jak_dlouho_se_ptat(self):
+        now = datetime(2026, 12, 26, 14, 0, tzinfo=timezone.utc)
+        z = lambda t, ok: [t, "a", "b", [], [], ok]
+        self.assertEqual(sestavy.dalsi_kontrola([z("2026-12-26T15:00:00Z", 0), z("2026-12-26T17:30:00Z", 0)], now), 180)
+        self.assertEqual(sestavy.dalsi_kontrola([z("2026-12-26T15:00:00Z", 1), z("2026-12-26T17:30:00Z", 0)], now), 130 * 60)
+        self.assertIsNone(sestavy.dalsi_kontrola([z("2026-12-26T15:00:00Z", 1), z("2026-12-28T17:30:00Z", 0)], now))
+
     def test_zapsana_cisla_se_nemeni(self):
         a, b = {"div": "E0", "domaci": "A", "hoste": "B", "x": 1}, {"div": "E0", "domaci": "C", "hoste": "D"}
         self.assertEqual(sestavy.slouc([a], [{**a, "x": 2}, b]), [a, b])
