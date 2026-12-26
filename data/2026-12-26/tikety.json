@@ -1,0 +1,49 @@
+{
+ "day": "2026-12-26",
+ "legs": {
+  "L1": {
+   "home": "Tottenham",
+   "away": "Bournemouth",
+   "match": "Tottenham – Bournemouth",
+   "league": "Premier League",
+   "kickoff": "2026-12-26T15:00:00Z",
+   "book": "Betano",
+   "market": "team_corners",
+   "side": "over",
+   "line": 1.5,
+   "team": "Bournemouth",
+   "p": 0.93,
+   "overeno": "15:31"
+  },
+  "L2": {
+   "home": "Fulham",
+   "away": "Brighton",
+   "match": "Fulham – Brighton",
+   "league": "Premier League",
+   "kickoff": "2026-12-26T15:00:00Z",
+   "book": "Betano",
+   "market": "total_cards",
+   "side": "under",
+   "line": 6.5,
+   "p": 0.92,
+   "overeno": "15:31"
+  }
+ },
+ "tickets": [
+  {
+   "id": "T1",
+   "name": "Tiket s nejlepší pravděpodobností",
+   "wave": "16:00",
+   "stake": 100,
+   "placed": false,
+   "legs": [
+    "L1",
+    "L2"
+   ],
+   "log": [
+    "15:31 potvrzeno po oficiálních sestavách (model se sestavou 93 % / 92 %), kurzy Betana neověřeny – prohlížeč nepřipojen"
+   ]
+  }
+ ],
+ "match_ids": {}
+}
