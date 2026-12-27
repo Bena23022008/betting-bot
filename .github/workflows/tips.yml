@@ -72,6 +72,9 @@ jobs:
         run: python -m bot.main
       - name: Procenta ke všem trhům (rozbor.html)
         run: python -m bot.trhy site/tips.json || echo "trhy se nepodařily"
+      - name: Nechat dřívější zápasy dne (pozdní běh)
+        if: ${{ !inputs.test }}
+        run: python -m bot.tips_merge site/tips.json || echo "tips_merge se nepodařil"
       - name: Náhled pro kontrolu (jen test)
         if: ${{ inputs.test }}
         run: |
