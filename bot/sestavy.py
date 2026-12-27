@@ -153,6 +153,7 @@ def hlidej(key, hodin):
             return
         if now + timedelta(seconds=cekat) > konec:
             time.sleep(max(0, (konec - now).total_seconds()))  # další běh až po vypršení, jinak by se spouštěly dokola
+            os.makedirs("site", exist_ok=True)
             with open("site/pokracovat", "w", encoding="utf-8") as f:
                 f.write("1")
             return
