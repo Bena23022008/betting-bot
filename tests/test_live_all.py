@@ -52,6 +52,19 @@ class LiveAll(unittest.TestCase):
         h = tickets_web.render(self.tmp, "2026-12-19")                        # stránka i bez tikety.json
         self.assertIn("Živě – další zápasy s tipy", h)
         self.assertIn("rohy 0:4", h)
+        self.assertIn("Brentford – Newcastle", out["posledni"])                # poslední stav zůstává
+
+    def test_posledni_survives_cleanup(self):
+        # dohraný zápas zmizí z "matches", ale rohy/karty zůstanou v "posledni" pro večerní vyhodnocení
+        st = {"score": "1:0", "minute": "90'", "corners": [5, 3], "cards": [2, 1],
+              "kickoff": "2026-12-19T12:30:00+00:00", "tips": []}
+        tickets.save(os.path.join(self.tmp, "data", "2026-12-19", "live_vse.json"),
+                     {"ids": {}, "matches": {"Brentford – Newcastle": st}})
+        with mock.patch.dict(os.environ, {"LIVE_NOW": "2026-12-19T23:30:00+00:00"}), \
+                mock.patch.object(live_all.pitch, "Pitch", lambda key: FakeApi(D)):
+            out = live_all.run(self.tmp, "2026-12-19")
+        self.assertNotIn("Brentford – Newcastle", out["matches"])
+        self.assertEqual(out["posledni"]["Brentford – Newcastle"]["corners"], [5, 3])
 
 
 if __name__ == "__main__":

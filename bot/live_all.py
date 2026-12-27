@@ -3,6 +3,7 @@ mít na tiketu… teď se hraje Premier League a ty tam máš tipy“).
 
 Vezme dnešní tips.json (zápasy s tipy), u těch, co právě běží (nebo nedávno skončily), stáhne PitchAPI /live
 a uloží stav do data/<den>/live_vse.json: skóre, minuta, rohy, karty a u každého tipu průběžnou hodnotu.
+Klíč "posledni" drží poslední známý stav každého zápasu celý den (dohrané se z "matches" mažou).
 Stránka tikety.html z toho kreslí tabulku „Živě – zápasy s tipy“.
 
 Použití: python -m bot.live_all <složka s data/> <den>
@@ -102,6 +103,7 @@ def run(root, day):
         except (TypeError, ValueError):
             continue
         if now > ko + timedelta(minutes=SHOW_DONE_MIN):
+            out.setdefault("posledni", {}).setdefault(k, out["matches"][k])
             del out["matches"][k]
     if not want:
         print("Teď neběží žádný zápas s tipy.")
@@ -132,6 +134,7 @@ def run(root, day):
         if finished and not d.get("stats") and prev:
             prev["minute"] = "konec"
             prev["score"] = f"{d.get('score_home')}:{d.get('score_away')}" if d.get("score_home") is not None else prev.get("score")
+            out.setdefault("posledni", {})[key] = prev
             continue
         st = _state(d, finished)
         rows = []
@@ -148,6 +151,8 @@ def run(root, day):
                 row["result"] = "void"
             rows.append(row)
         out["matches"][key] = st | {"kickoff": w["kickoff"], "tips": rows}
+        # poslední známý stav zůstává celý den (večerní vyhodnocení rohů a karet)
+        out.setdefault("posledni", {})[key] = out["matches"][key]
         print(f"  {key}: {st['minute']} {st['score']} · tipů {len(rows)}")
     save(path, out)
     return out
