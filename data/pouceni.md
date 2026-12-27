@@ -132,3 +132,12 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Chyba ve zprávách: Martim Fernandes (Porto) byl 25. 12. zapsaný jako „zpět ✅ 2×“, A Bola ho ale týž den odpoledne uvedla jako zraněného. Nové pravidlo: „zpět“ psát jako ✅ jen se zprávou z posledních 48 hodin před zápasem, jinak ⚠️.
 - Rozpor u Strand Larsena (Palace) vyřešil přímý citát trenéra. Nové pravidlo: když si weby odporují, hledat citát trenéra z tiskovky; ten má přednost před procenty z fantasy her.
 - První vyhodnocení předpovědí (1 667 řádků) přijde po dnešních zápasech: data/predikce/2026-12-26.json.
+
+## 26. 12. – ranní kontrola 27. 12. (tiket 2/2 ✅ nanečisto, předpovědi 1 173 z 1 544 = 76 %)
+- Tiket ✅ (nevsazeno): Bournemouth víc než 1,5 rohu ✅ (4), Fulham – Brighton méně než 6,5 karty ✅ (6, jen o jednu). Kurz Betana nebyl ověřený, takže v korunách nehodnotit. vyber.md za 26. 12. neexistuje, hodnoceno podle tikety.json.
+- Předpovědi (předběžně, 12 zápasů): čekali jsme 76 %, vyšlo 76 %. Pásmo 75–85 %: čekali 80 %, vyšlo 78 %; 85–95 %: 90 % a 91 %. Dalších 123 řádků nemá skutečné číslo (hlavně rohy), oficiální data přijdou v úterý.
+- Co nevyšlo: strana „víc než“ u gólů (čekali 77 %, vyšlo 59 %), střel na branku (77 → 66 %) a rohů (77 → 66 %). „Méně než“ naopak vyšlo líp než čekání: góly 80 → 91 %, střely na branku 77 → 86 %. Dva zápasy skončily 0:0 (Ipswich – Brentford, Leuven – Westerlo).
+- Nejhorší zápasy: Fulham – Brighton 0:4 (65 %) a Standard – Union 0:3 (65 %). Jednostranný zápas shodí naráz víc řádků (střely, rohy, góly obou týmů), řádky z jednoho zápasu tedy nejsou nezávislé.
+- Nové pravidlo: kvůli jednomu dni čísla modelu neměnit. Každý den zapisovat zvlášť „víc než“ a „méně než“ pro góly, střely na branku a rohy; když rozdíl vydrží i po ~100 zápasech, teprve pak překalibrovat.
+- Nové pravidlo: počet absencí sám o sobě šanci týmu nesnižuje. Sunderland hrál bez 10 hráčů a u Evertonu vyhrál 2:0 („Everton neprohraje“ 78 % ❌). Zprávy psát jako poznámku, procenta podle nich ručně neposouvat.
+- Zprávy ze včerejška: „Haalanda šetřit“ se nepotvrdilo (hrál 90 minut), van Dijk opravdu nehrál. Nové pravidlo: „trenér chce šetřit“ psát vždy ⚠️ až do oficiální sestavy.
