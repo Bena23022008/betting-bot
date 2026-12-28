@@ -1,0 +1,43 @@
+{
+ "day": "2026-12-28",
+ "tickets": [
+  {
+   "name": "Jeden tiket ze všech zápasů (návrh, nevsazeno)",
+   "wave": "18:40",
+   "placed": false,
+   "stake": 100,
+   "legs": [
+    {
+     "match": "Maritimo – Sp Braga",
+     "league": "P1",
+     "market": "total_sot",
+     "line": 3.5,
+     "side": "over",
+     "p": 0.97,
+     "tip": "zápas víc než 3,5 střely na branku"
+    },
+    {
+     "match": "Gil Vicente – Arouca",
+     "league": "P1",
+     "market": "total_cards",
+     "line": 8.5,
+     "side": "under",
+     "p": 0.964,
+     "tip": "zápas méně než 8,5 žluté karty"
+    },
+    {
+     "match": "Porto – Nacional",
+     "league": "P1",
+     "market": "total_sot",
+     "line": 4.5,
+     "side": "over",
+     "p": 0.962,
+     "tip": "zápas víc než 4,5 střely na branku"
+    }
+   ]
+  }
+ ],
+ "log": [
+  "28.12 18:40 návrh tiketu ze 3 zápasů (uživatel), placed=false"
+ ]
+}
