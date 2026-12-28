@@ -15,7 +15,7 @@ import sys
 from datetime import date
 
 from . import fduk, hraci
-from .model import NAMES, STATS, Engine, load_params, load_state, over, predict
+from .model import NAMES, STATS, Engine, Uroven, load_params, load_state, over, predict
 from .model_data import add_referees, by_day, load, referees_now, referees_old, seasons
 
 
@@ -30,9 +30,14 @@ class Cisla:
             games = load([c for c in self.codes if c > self.engine.until])
             self._referees([g for g in games if g["season"] == self.codes[-1]])
         self.known = {(g["div"], t) for g in games if g["season"] == self.codes[-1] for t in (g["h"], g["a"])}
+        self.uroven = Uroven()
         for day in by_day(games):
+            letos = [g for g in day if g["season"] == self.codes[-1] and g["div"] in fduk.LEAGUES]
+            preds = [predict(self.engine, g, self.params) for g in letos]
             for g in day:
                 self.engine.update(g)
+            for g, p in zip(letos, preds):
+                self.uroven.update(g, p)
         self.hraci, self.sestavy = None, {}
         if self.engine.until:
             self._players([g for g in games if g["season"] == self.codes[-1]])
@@ -76,7 +81,7 @@ class Cisla:
         players = self.hraci.features(g, xi) if self.hraci else None
         known = sum(bool(self.hraci.xi(x, g["day"])) for x in xi[:2]) if players and xi else 0
         label = ("obvyklé", "oficiální jen u jednoho týmu", "oficiální")[known] if players else "neznámé"
-        return {**predict(self.engine, g, self.params, players), "sestavy": label}
+        return {**predict(self.engine, g, self.params, players, self.uroven), "sestavy": label}
 
 
 def zpetne(sezony, games=None, params=None):
@@ -90,13 +95,16 @@ def zpetne(sezony, games=None, params=None):
         cur = games[-1]["season"]
         add_referees([g for g in games if g["season"] < cur], referees_old())
         add_referees([g for g in games if g["season"] == cur], referees_now())
-    e, out = Engine(params["kf"]), {}
+    e, out, uroven = Engine(params["kf"]), {}, Uroven()
     for day in by_day(games):
         for g in day:
             if g["season"] in sezony and g["div"] in fduk.LEAGUES:
-                out[(g["div"], g["day"], g["h"], g["a"])] = predict(e, g, params)
+                out[(g["div"], g["day"], g["h"], g["a"])] = predict(e, g, params, uroven=uroven)
         for g in day:
             e.update(g)
+            p = out.get((g["div"], g["day"], g["h"], g["a"]))
+            if p:
+                uroven.update(g, p)
     return out
 
 

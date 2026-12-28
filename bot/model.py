@@ -332,8 +332,37 @@ def combine(fh, fa, stat, params, div):
     return tuple(START[stat][i] * math.exp(sum(a * b for a, b in zip(w, f)) + tree_sum(trees, f + league)) for i, f in enumerate((fh, fa)))
 
 
-def predict(engine, g, params, players=None):
+class Uroven:
+    """Posun celé sezóny: o kolik letos padá víc nebo míň gólů, střel… než model čeká (2026/27: střely +5 %, góly +6 %).
+    Jeden násobek na statistiku pro všechny ligy, od začátku sezóny, stažený k 1. Poločas 150 zápasů a stažení 300 zápasů
+    jsou vybrané na sezónách 2122–2425."""
+    POLOCAS, STAZENI = 150, 300
+
+    def __init__(self):
+        self.sezona, self.y, self.mu, self.prumer = None, {}, {}, {}
+
+    def __call__(self, season, stat):
+        if season != self.sezona or stat not in self.mu:
+            return 1.0
+        k = self.STAZENI * self.prumer[stat]
+        return (self.y[stat] + k) / (self.mu[stat] + k)
+
+    def update(self, g, pred):
+        """pred = předpověď zápasu před výkopem BEZ tohohle násobku."""
+        if g["season"] != self.sezona:
+            self.sezona, self.y, self.mu, self.prumer = g["season"], {}, {}, {}
+        z = 0.5 ** (1 / self.POLOCAS)
+        for s in STATS:
+            y = g["y"].get(s)
+            if y is not None:
+                self.y[s] = self.y.get(s, 0.0) * z + sum(y)
+                self.mu[s] = self.mu.get(s, 0.0) * z + pred[s]["bez_urovne"]
+                self.prumer.setdefault(s, sum(START[s]))
+
+
+def predict(engine, g, params, players=None, uroven=None):
     """Předpověď zápasu: {stat: {"h", "a", "t": čekané číslo, "pmf": {"h", "a", "t"}}} + "vysledek".
+    uroven = Uroven nebo None: posun celé sezóny.
     players = vstupy sestav z bot/hraci.py (pak platí váhy naučené s nimi), None = bez hráčů."""
     fh, fa, _ = engine.features(g)
     if players and "hraci" in params:
@@ -344,7 +373,9 @@ def predict(engine, g, params, players=None):
     for s in STATS:
         mh, ma = combine(fh, fa, s, params, g["div"])
         r, rt = params["r"][s]
-        out[s] = {"h": mh, "a": ma, "t": mh + ma,
+        bez, f = mh + ma, uroven(g["season"], s) if uroven else 1.0
+        mh, ma = mh * f, ma * f
+        out[s] = {"h": mh, "a": ma, "t": mh + ma, "bez_urovne": bez,
                   "pmf": {"h": nb_pmf(mh, r), "a": nb_pmf(ma, r), "t": nb_pmf(mh + ma, rt)}}
     out["vysledek"] = results(out["g"]["h"], out["g"]["a"], params.get("rho", 0.0))
     return out
