@@ -59,3 +59,16 @@ class Vysledek(unittest.TestCase):
         self.assertTrue(k["1x"]["vyslo"])
         self.assertFalse(k["1"]["vyslo"])
         self.assertEqual(predikce.skut(k["1"]), "1:1")
+
+
+class TestJistoty(unittest.TestCase):
+    def test_jen_95_a_nejtezsi(self):
+        from bot import predikce
+        base = {"domaci": "A", "hoste": "B", "strana": "h", "smer": "nad"}
+        xs = [base | {"stat": "c", "linka": 1.5, "p": 0.97, "pasmo": "95–99 %"},
+              base | {"stat": "c", "linka": 2.5, "p": 0.951, "pasmo": "95–99 %"},
+              base | {"stat": "s", "linka": 5.5, "p": 0.90, "pasmo": "85–95 %"}]
+        j = predikce.jistoty(xs)
+        self.assertEqual([(x["stat"], x["linka"]) for x in j], [("c", 2.5)])
+        self.assertEqual(predikce._pasmo(0.96), "95–99 %")
+        self.assertIn("Jistoty (95 %+)", predikce.md(xs))
