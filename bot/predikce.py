@@ -15,7 +15,12 @@ import os
 import json
 import sys
 
-PASMA = [(0.55, 0.65), (0.65, 0.75), (0.75, 0.85), (0.85, 0.95)]
+PASMA = [(0.55, 0.65), (0.65, 0.75), (0.75, 0.85), (0.85, 0.95), (0.95, 0.99)]
+# Jistoty = pásmo 95–99 %. Zpětný test 28.12 (výběr na 2025/26, test 2026/27, bez sestav):
+# 2025/26 čekali 96,1 % vyšlo 96,1 % (79 824), 2026/27 čekali 96,1 % vyšlo 95,6 % (35 290);
+# všechny trhy 94–97 %, žádný není potřeba vyřadit (výsledek 1X jen 36 kusů).
+JISTOTY = "95–99 %"
+JISTOT_NA_ZAPAS = 6
 NAZEV = {"vysledek": "výsledek a oba dají gól", "g": "góly", "s": "střely", "sot": "střely na branku", "off": "střely mimo",
          "c": "rohy", "f": "fauly", "y": "žluté karty"}
 STRANA = {"h": "domácí", "a": "hosté", "t": "celkem"}
@@ -155,9 +160,26 @@ def hlavni(preds):
     return list(best.values())
 
 
+def jistoty(preds, n=JISTOT_NA_ZAPAS):
+    """Filtr jistot: jen pásmo 95–99 %, na zápas n nejtěžších (šance nejblíž 95 %), 1 na (statistiku, stranu)."""
+    out, zap = [], {}
+    for x in preds:
+        if x.get("pasmo") == JISTOTY:
+            zap.setdefault((x["domaci"], x["hoste"]), []).append(x)
+    for xs in zap.values():
+        seen, vyb = set(), []
+        for x in sorted(xs, key=lambda x: x["p"]):
+            k = (x["stat"], x["strana"])
+            if k not in seen and x["stat"] != "vysledek":
+                seen.add(k)
+                vyb.append(x)
+        out += vyb[:n]
+    return out
+
+
 def md(preds):
     lines = ["# Předpovědi (bez tiketů, jen test přesnosti) – Žádná záruka", "",
-             f"Celkem {len(preds)} předpovědí (všechna pásma 55–95 % v json); níže na každý trh jedna linka nejblíž 80 %."]
+             f"Celkem {len(preds)} předpovědí (všechna pásma 55–99 % v json); níže na každý trh jedna linka nejblíž 80 %."]
     zapas = None
     for x in sorted(hlavni(preds), key=lambda x: (x["domaci"], -x["p"])):
         if x["domaci"] != zapas:
@@ -165,6 +187,16 @@ def md(preds):
             lines += ["", f"## {x['domaci']} – {x['hoste']}", ""]
         stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
         lines.append(f"- {popis(x)} – {round(x['p'] * 100)} %{stav}")
+    j = jistoty(preds)
+    if j:
+        lines += ["", "## Jistoty (95 %+)", "", "Zpětný test na 35 290 předpovědích: čekali 96 %, vyšlo 95,6 %.", ""]
+        zapas = None
+        for x in j:
+            if x["domaci"] != zapas:
+                zapas = x["domaci"]
+                lines.append(f"**{x['domaci']} – {x['hoste']}**")
+            stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
+            lines.append(f"- {popis(x)} – {round(x['p'] * 100)} %{stav}")
     s = souhrn(preds)
     if s["pasma"]:
         lines += ["", "## Kalibrace", "", "| pásmo | počet | čekali jsme | vyšlo |", "|---|---|---|---|"]
