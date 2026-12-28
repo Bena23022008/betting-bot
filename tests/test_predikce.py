@@ -72,3 +72,14 @@ class TestJistoty(unittest.TestCase):
         self.assertEqual([(x["stat"], x["linka"]) for x in j], [("c", 2.5)])
         self.assertEqual(predikce._pasmo(0.96), "95–99 %")
         self.assertIn("Jistoty (95 %+)", predikce.md(xs))
+
+
+class TestWebJistoty(unittest.TestCase):
+    def test_tabulka(self):
+        from bot import rozbor_web
+        base = {"domaci": "Arsenal", "hoste": "Chelsea", "strana": "h", "smer": "nad"}
+        xs = [base | {"stat": "c", "linka": 1.5, "p": 0.96, "pasmo": "95–99 %"},
+              base | {"stat": "s", "linka": 9.5, "p": 0.8, "pasmo": "75–85 %"}]
+        h = rozbor_web._predikce({"home": "Arsenal", "away": "Chelsea"}, {("arsenal", "chelsea"): xs})
+        self.assertIn("Jistoty (95 %+)", h)
+        self.assertIn("Předpovědi", h)
