@@ -519,10 +519,8 @@ def _builder(tips):
     return {"legs": [t["tip"] for t in legs], "stars": f"@{odds}" if real else f"@~{odds} odhad", "odds": price, "prob": prob}
 
 
-def main():
-    tz = ZoneInfo(C.TIMEZONE)
-    now = datetime.now(timezone.utc)
-    af_key, fd_key = os.environ.get("API_FOOTBALL_KEY"), os.environ.get("FOOTBALL_DATA_KEY")
+def collect_sources(af_key, fd_key, now, tz):
+    """API-Football → záloha football-data.org; když selžou oba, prázdno (ligy pak z football-data.co.uk)."""
     data = None
     if not af_key and not fd_key:
         data = ([], {}, [], "Chybí klíč API-Football: evropské poháry se přeskočí.", None, None)
@@ -534,7 +532,19 @@ def main():
             if not fd_key:
                 data = ([], {}, [], f"API-Football nefunguje ({e}), evropské poháry přeskočeny.", None, None)
     if data is None:
-        data = collect_fd(fd_key, now, tz)
+        try:
+            data = collect_fd(fd_key, now, tz)
+        except Exception as e:  # 28. 12. football-data.org vracel 500 → celý den bez tips.json
+            print(f"! football-data.org nefunguje: {e}")
+            data = ([], {}, [], f"football-data.org nefunguje ({e}), jedeme jen z football-data.co.uk.", None, None)
+    return data
+
+
+def main():
+    tz = ZoneInfo(C.TIMEZONE)
+    now = datetime.now(timezone.utc)
+    af_key, fd_key = os.environ.get("API_FOOTBALL_KEY"), os.environ.get("FOOTBALL_DATA_KEY")
+    data = collect_sources(af_key, fd_key, now, tz)
     upcoming, team_hist, analysed, warning, used, remaining = data
 
     # domácí ligy z football-data.co.uk (rohy, karty, střely týmů za celou sezónu)
