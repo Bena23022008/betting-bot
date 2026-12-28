@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 
 from bot import hraci, sestavy
@@ -75,6 +76,14 @@ class TestSestavy(unittest.TestCase):
         self.assertEqual(sestavy.dalsi_kontrola([z("2026-12-26T15:00:00Z", 0), z("2026-12-26T17:30:00Z", 0)], now), 180)
         self.assertEqual(sestavy.dalsi_kontrola([z("2026-12-26T15:00:00Z", 1), z("2026-12-26T17:30:00Z", 0)], now), 130 * 60)
         self.assertIsNone(sestavy.dalsi_kontrola([z("2026-12-26T15:00:00Z", 1), z("2026-12-28T17:30:00Z", 0)], now))
+
+    def test_vypadek_zdroje_nesmaze_seznam(self):
+        data = {"dalsi": [["2026-12-28T20:45:00Z", "a", "b", [], [], 0]], "hraci": {}, "tymy": {}}
+        with mock.patch.object(sestavy.pitch, "upcoming", side_effect=RuntimeError("502")), mock.patch.object(sestavy.time, "sleep"), \
+                mock.patch.object(sestavy, "brzy_zacina", return_value=1), mock.patch.object(sestavy, "uloz") as uloz:
+            self.assertRaises(RuntimeError, sestavy.brzy, "k", data)
+        self.assertEqual(len(data["dalsi"]), 1)
+        uloz.assert_not_called()
 
     def test_zapsana_cisla_se_nemeni(self):
         a, b = {"div": "E0", "domaci": "A", "hoste": "B", "x": 1}, {"div": "E0", "domaci": "C", "hoste": "D"}
