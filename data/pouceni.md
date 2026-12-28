@@ -141,3 +141,12 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Nové pravidlo: kvůli jednomu dni čísla modelu neměnit. Každý den zapisovat zvlášť „víc než“ a „méně než“ pro góly, střely na branku a rohy; když rozdíl vydrží i po ~100 zápasech, teprve pak překalibrovat.
 - Nové pravidlo: počet absencí sám o sobě šanci týmu nesnižuje. Sunderland hrál bez 10 hráčů a u Evertonu vyhrál 2:0 („Everton neprohraje“ 78 % ❌). Zprávy psát jako poznámku, procenta podle nich ručně neposouvat.
 - Zprávy ze včerejška: „Haalanda šetřit“ se nepotvrdilo (hrál 90 minut), van Dijk opravdu nehrál. Nové pravidlo: „trenér chce šetřit“ psát vždy ⚠️ až do oficiální sestavy.
+
+## 27. 12. – ranní kontrola 28. 12. (žádný tiket, předpovědi 722 z 927 = 78 %)
+- Tiket nebyl; vyber.md ani tikety.json za 27. 12. neexistují, do úspěšnosti tiketů se den nepočítá.
+- Předpovědi (předběžně, 8 zápasů): čekali jsme 76 %, vyšlo 78 %. Pásmo 75–85 %: čekali 80 %, vyšlo 81 %; 85–95 %: 90 % a 93 %. Dalších 178 řádků nemá skutečné číslo (hlavně rohy), oficiální data přijdou v úterý.
+- Co vyšlo: Coventry – Chelsea a Man United – Forest (oba 89 %), žluté karty „méně než“ (čekali 78 %, vyšlo 86 %).
+- Co nevyšlo: Palace – Arsenal (68 %), padlo jen 15 střel, „víc než 17,5“ jsme dávali 91 %. Fauly „víc než“ 71 % místo 76 %.
+- „Víc než“ × „méně než“ za oba dny (20 zápasů): góly 66 % × 88 % (čekali 76 a 80), střely na branku 71 % × 84 % (čekali 77 a 77), rohy 64 % × 81 % (čekali 77 a 76, jen 66 a 75 řádků). Samotný 27. 12. byl u gólů a střel na branku v pořádku (77 a 78 % „víc než“), rozdíl táhne hlavně 26. 12. Model neměnit, čekat na ~100 zápasů.
+- Nové pravidlo: „víc než“ a „méně než“ hodnotit každé ráno součtem za všechny dny, ne podle posledního dne; jeden den vychází pokaždé jinak.
+- Chyba ve zprávách: Lagerbielke (Braga) byl 27. 12. „mimo ✅ 2×“ podle staršího článku ze 14. kola, trenér ho týž den označil za zdravého. Nové pravidlo: článek z dřívějšího kola se jako druhý zdroj nepočítá; absence je ✅ 2× jen se dvěma zprávami k aktuálnímu zápasu.
