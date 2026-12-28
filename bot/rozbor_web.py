@@ -254,7 +254,7 @@ def _predikce_dne(root, day):
 
 def _predikce(m, preds):
     """Předpovědi bez tiketů (uživatel 24. 12. 23:36): na každý trh linka nejblíž 80 %, po zápase ✅/❌."""
-    from .predikce import hlavni, popis, skut
+    from .predikce import hlavni, jistoty, popis, skut
     home, away = (str(m.get("match", "")).split(" – ") + [""])[:2]
     h, a = str(m.get("home") or home).lower(), str(m.get("away") or away).lower()
     xs = next((v for (dh, da), v in (preds or {}).items() if dh and da and (dh in h or h in dh) and (da in a or a in da)), None)
@@ -265,9 +265,15 @@ def _predikce(m, preds):
     for x in sorted(hlavni(xs), key=lambda x: -x["p"]):
         stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
         rows.append(f"<tr><td>{e(popis(x))}</td><td>{x['p'] * 100:.0f} %{stav}</td></tr>")
+    jr = []
+    for x in jistoty(xs):
+        stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
+        jr.append(f"<tr><td>{e(popis(x))}</td><td>{x['p'] * 100:.0f} %{stav}</td></tr>")
+    jis = (f"<h3>🔒 Jistoty (95 %+)</h3><table class=tab>" + "".join(jr)
+           + "</table><span class=muted>Zpětný test 2026/27: čekali 96 %, vyšlo 95,6 % (35 290).</span>") if jr else ""
     hot = [x for x in xs if "vyslo" in x]
     sou = f" · vyšlo {sum(x['vyslo'] for x in hot)}/{len(hot)} (čekali jsme {sum(x['p'] for x in hot) / len(hot) * 100:.0f} %)" if hot else ""
-    return (f"<h3>📊 Předpovědi (bez tiketů){sou}</h3><table class=tab>" + "".join(rows)
+    return jis + (f"<h3>📊 Předpovědi (bez tiketů){sou}</h3><table class=tab>" + "".join(rows)
             + "</table><span class=muted>Zpětný test 2026/27: z předpovědí za 80 % vyšlo 79,5 %. Žádná záruka.</span>")
 
 
