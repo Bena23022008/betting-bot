@@ -7169,7 +7169,7 @@
        "position_id": 75,
        "is_captain": false,
        "status": "subbed_off",
-       "subbed_off_minute": 71,
+       "subbed_off_minute": 70,
        "subbed_on_minute": null,
        "red_card_minute": null,
        "stats": [
@@ -7481,7 +7481,7 @@
        "position_id": 103,
        "is_captain": false,
        "status": "subbed_off",
-       "subbed_off_minute": 71,
+       "subbed_off_minute": 70,
        "subbed_on_minute": null,
        "red_card_minute": null,
        "stats": [
@@ -7817,7 +7817,7 @@
        "position_id": 107,
        "is_captain": false,
        "status": "subbed_off",
-       "subbed_off_minute": 79,
+       "subbed_off_minute": 78,
        "subbed_on_minute": null,
        "red_card_minute": null,
        "stats": [
@@ -7880,7 +7880,7 @@
          "key": "touches",
          "title": "Touches",
          "type": "integer",
-         "value": 37
+         "value": 36
         },
         {
          "key": "touches_opp_box",
@@ -7906,7 +7906,7 @@
          "title": "Successful dribbles",
          "type": "fractionWithPercentage",
          "value": 1,
-         "total": 5
+         "total": 4
         },
         {
          "key": "dispossessed",
@@ -7954,7 +7954,7 @@
          "key": "duel_lost",
          "title": "Duels lost",
          "type": "integer",
-         "value": 6
+         "value": 5
         },
         {
          "key": "aerials_won",
@@ -7968,7 +7968,7 @@
          "title": "Ground duels won",
          "type": "fractionWithPercentage",
          "value": 3,
-         "total": 8
+         "total": 7
         },
         {
          "key": "was_fouled",
@@ -8138,7 +8138,7 @@
        "is_captain": false,
        "status": "on_pitch",
        "subbed_off_minute": null,
-       "subbed_on_minute": 71,
+       "subbed_on_minute": 70,
        "red_card_minute": null,
        "stats": [
         {
@@ -8182,7 +8182,7 @@
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
          "value": 10,
-         "total": 11
+         "total": 12
         },
         {
          "key": "touches",
@@ -8213,7 +8213,7 @@
        "is_captain": false,
        "status": "on_pitch",
        "subbed_off_minute": null,
-       "subbed_on_minute": 71,
+       "subbed_on_minute": 70,
        "red_card_minute": null,
        "stats": [
         {
@@ -8238,7 +8238,7 @@
          "key": "accurate_passes",
          "title": "Accurate passes",
          "type": "fractionWithPercentage",
-         "value": 4,
+         "value": 5,
          "total": 6
         },
         {
@@ -8295,6 +8295,56 @@
         {
          "key": "corners",
          "title": "Corners",
+         "type": "integer",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "player_id": "p_3UxsAg",
+       "name": "Mohamed Bamba",
+       "shirt_number": "8",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": 78,
+       "red_card_minute": null,
+       "stats": [
+        {
+         "key": "minutes_played",
+         "title": "Minutes played",
+         "type": "integer",
+         "value": 11
+        },
+        {
+         "key": "accurate_passes",
+         "title": "Accurate passes",
+         "type": "fractionWithPercentage",
+         "value": 5,
+         "total": 7
+        },
+        {
+         "key": "touches",
+         "title": "Touches",
+         "type": "integer",
+         "value": 9
+        },
+        {
+         "key": "passes_into_final_third",
+         "title": "Passes into final third",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "interceptions",
+         "title": "Interceptions",
+         "type": "integer",
+         "value": 1
+        },
+        {
+         "key": "defensive_actions",
+         "title": "Defensive actions",
          "type": "integer",
          "value": 1
         }
@@ -8422,56 +8472,6 @@
          "type": "fractionWithPercentage",
          "value": 0,
          "total": 1
-        }
-       ]
-      },
-      {
-       "player_id": "p_3UxsAg",
-       "name": "Mohamed Bamba",
-       "shirt_number": "8",
-       "position_id": 2,
-       "is_captain": false,
-       "status": "on_pitch",
-       "subbed_off_minute": null,
-       "subbed_on_minute": 79,
-       "red_card_minute": null,
-       "stats": [
-        {
-         "key": "minutes_played",
-         "title": "Minutes played",
-         "type": "integer",
-         "value": 11
-        },
-        {
-         "key": "accurate_passes",
-         "title": "Accurate passes",
-         "type": "fractionWithPercentage",
-         "value": 5,
-         "total": 7
-        },
-        {
-         "key": "touches",
-         "title": "Touches",
-         "type": "integer",
-         "value": 9
-        },
-        {
-         "key": "passes_into_final_third",
-         "title": "Passes into final third",
-         "type": "integer",
-         "value": 1
-        },
-        {
-         "key": "interceptions",
-         "title": "Interceptions",
-         "type": "integer",
-         "value": 1
-        },
-        {
-         "key": "defensive_actions",
-         "title": "Defensive actions",
-         "type": "integer",
-         "value": 1
         }
        ]
       },
@@ -9630,7 +9630,7 @@
          "key": "interceptions",
          "title": "Interceptions",
          "type": "integer",
-         "value": 2
+         "value": 1
         },
         {
          "key": "shot_blocks",
@@ -9660,7 +9660,7 @@
          "key": "defensive_actions",
          "title": "Defensive actions",
          "type": "integer",
-         "value": 7
+         "value": 6
         },
         {
          "key": "dribbled_past",
@@ -11007,7 +11007,7 @@
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
-      "subbed_on_minute": 71,
+      "subbed_on_minute": 70,
       "red_card_minute": null
      },
      {
@@ -11029,7 +11029,7 @@
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
-      "subbed_on_minute": 71,
+      "subbed_on_minute": 70,
       "red_card_minute": null
      },
      {
@@ -11051,7 +11051,7 @@
       "is_captain": false,
       "status": "on_pitch",
       "subbed_off_minute": null,
-      "subbed_on_minute": 79,
+      "subbed_on_minute": 78,
       "red_card_minute": null
      }
     ],
@@ -11303,7 +11303,7 @@
     },
     {
      "type": "substitution",
-     "minute": 71,
+     "minute": 70,
      "added": 0,
      "team_id": "t_0gXPER",
      "player": null,
@@ -11322,7 +11322,7 @@
     },
     {
      "type": "substitution",
-     "minute": 71,
+     "minute": 70,
      "added": 0,
      "team_id": "t_0gXPER",
      "player": null,
@@ -11385,6 +11385,25 @@
      "player": null,
      "assist": null,
      "player_in": {
+      "player_id": "p_3UxsAg",
+      "name": "Mohamed Bamba"
+     },
+     "player_out": {
+      "player_id": "p_1OQxvr",
+      "name": "Agustín Moreira"
+     },
+     "score_home": null,
+     "score_away": null,
+     "detail": null
+    },
+    {
+     "type": "substitution",
+     "minute": 78,
+     "added": 0,
+     "team_id": "t_0gXPER",
+     "player": null,
+     "assist": null,
+     "player_in": {
       "player_id": "p_1igrAY",
       "name": "Héctor Hernández"
      },
@@ -11408,25 +11427,6 @@
      "assist": null,
      "player_in": null,
      "player_out": null,
-     "score_home": null,
-     "score_away": null,
-     "detail": null
-    },
-    {
-     "type": "substitution",
-     "minute": 79,
-     "added": 0,
-     "team_id": "t_0gXPER",
-     "player": null,
-     "assist": null,
-     "player_in": {
-      "player_id": "p_3UxsAg",
-      "name": "Mohamed Bamba"
-     },
-     "player_out": {
-      "player_id": "p_1OQxvr",
-      "name": "Agustín Moreira"
-     },
      "score_home": null,
      "score_away": null,
      "detail": null
@@ -11531,7 +11531,7 @@
      "group": "Top stats",
      "key": "accurate_passes",
      "title": "Accurate passes",
-     "home": "328 (85%)",
+     "home": "329 (85%)",
      "away": "469 (90%)",
      "format_type": "integerWithPercentage"
     },
@@ -11571,7 +11571,7 @@
      "group": "Passes",
      "key": "passes",
      "title": "Passes",
-     "home": "386",
+     "home": "387",
      "away": "524",
      "format_type": "integer"
     },
@@ -11579,7 +11579,7 @@
      "group": "Passes",
      "key": "own_half_passes",
      "title": "Own half",
-     "home": "188",
+     "home": "189",
      "away": "300",
      "format_type": "integer"
     },
@@ -11644,7 +11644,7 @@
      "key": "interceptions",
      "title": "Interceptions",
      "home": "4",
-     "away": "12",
+     "away": "11",
      "format_type": "integer"
     },
     {
@@ -11683,7 +11683,7 @@
      "group": "Duels",
      "key": "ground_duels_won",
      "title": "Ground duels won",
-     "home": "31 (45%)",
+     "home": "31 (46%)",
      "away": "37 (54%)",
      "format_type": "integerWithPercentage"
     },
@@ -11699,7 +11699,7 @@
      "group": "Duels",
      "key": "dribbles_succeeded",
      "title": "Successful dribbles",
-     "home": "7 (41%)",
+     "home": "7 (44%)",
      "away": "9 (50%)",
      "format_type": "integerWithPercentage"
     },
@@ -12001,7 +12001,7 @@
       "key": "expected_goals",
       "title": "Expected goals (xG)",
       "home": "0.71",
-      "away": "0.25",
+      "away": "0.24",
       "format_type": "double"
      },
      {
@@ -12048,7 +12048,7 @@
       "group": "Top stats",
       "key": "accurate_passes",
       "title": "Accurate passes",
-      "home": "149 (84%)",
+      "home": "150 (84%)",
       "away": "224 (90%)",
       "format_type": "integerWithPercentage"
      },
@@ -12088,7 +12088,7 @@
       "group": "Passes",
       "key": "passes",
       "title": "Passes",
-      "home": "177",
+      "home": "178",
       "away": "250",
       "format_type": "integer"
      },
@@ -12096,7 +12096,7 @@
       "group": "Passes",
       "key": "own_half_passes",
       "title": "Own half",
-      "home": "80",
+      "home": "81",
       "away": "127",
       "format_type": "integer"
      },
@@ -12161,7 +12161,7 @@
       "key": "interceptions",
       "title": "Interceptions",
       "home": "3",
-      "away": "5",
+      "away": "4",
       "format_type": "integer"
      },
      {
@@ -12200,7 +12200,7 @@
       "group": "Duels",
       "key": "ground_duels_won",
       "title": "Ground duels won",
-      "home": "15 (50%)",
+      "home": "15 (52%)",
       "away": "14 (48%)",
       "format_type": "integerWithPercentage"
      },
@@ -12216,7 +12216,7 @@
       "group": "Duels",
       "key": "dribbles_succeeded",
       "title": "Successful dribbles",
-      "home": "2 (33%)",
+      "home": "2 (40%)",
       "away": "4 (57%)",
       "format_type": "integerWithPercentage"
      },
@@ -12246,8 +12246,797 @@
      }
     ]
    },
-   "fetched_at": "2026-12-28T20:40:29Z",
-   "age_seconds": 167,
+   "fetched_at": "2026-12-28T20:45:00Z",
+   "age_seconds": 77,
+   "stale": false
+  }
+ },
+ "FC Porto – Nacional": {
+  "minute": 0,
+  "status": "not_started",
+  "data": {
+   "match_id": "m_4ev6zi",
+   "status": "not_started",
+   "live": false,
+   "clock": null,
+   "score_home": 0,
+   "score_away": 0,
+   "home_team": {
+    "id": "t_0dVrhE",
+    "name": "FC Porto",
+    "image_url": "https://cdn.pitchapi.dev/images/teams/32b58b1949ae598ee4f05086017e0bf309cbc15846c63a60955beccf41726790.webp"
+   },
+   "away_team": {
+    "id": "t_2JgxI7",
+    "name": "Nacional",
+    "image_url": "https://cdn.pitchapi.dev/images/teams/85195781f87e9ac2c0f4a49056c906e9342b60351d71a2551161fc521c14b984.webp"
+   },
+   "lineups": {
+    "home": {
+     "formation": "4-3-3",
+     "confirmed": true,
+     "coach": {
+      "name": "Francesco Farioli"
+     },
+     "starters": [
+      {
+       "player_id": "p_2XNtQi",
+       "name": "Diogo Costa",
+       "shirt_number": "99",
+       "position_id": 11,
+       "is_captain": true,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_0u4Jle",
+       "name": "Alberto Costa",
+       "shirt_number": "20",
+       "position_id": 32,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_1t8zRp",
+       "name": "Jan Bednarek",
+       "shirt_number": "5",
+       "position_id": 34,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_4SmSrc",
+       "name": "Jakub Kiwior",
+       "shirt_number": "4",
+       "position_id": 36,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2JlvNh",
+       "name": "Zaidu Sanusi",
+       "shirt_number": "12",
+       "position_id": 38,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_1P9KxD",
+       "name": "Victor Froholdt",
+       "shirt_number": "8",
+       "position_id": 73,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2izbnu",
+       "name": "Pablo Rosario",
+       "shirt_number": "13",
+       "position_id": 75,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_0zuRqZ",
+       "name": "Gabriel Veiga",
+       "shirt_number": "10",
+       "position_id": 77,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2jjKzx",
+       "name": "Pepê",
+       "shirt_number": "11",
+       "position_id": 103,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_3vvuGm",
+       "name": "Samuel Aghehowa",
+       "shirt_number": "9",
+       "position_id": 105,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2BsbQf",
+       "name": "Borja Sainz",
+       "shirt_number": "17",
+       "position_id": 107,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      }
+     ],
+     "subs": [
+      {
+       "player_id": "p_2Q3SBP",
+       "name": "Cláudio Ramos",
+       "shirt_number": "14",
+       "position_id": null,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_3Qfijq",
+       "name": "Francisco Moura",
+       "shirt_number": "74",
+       "position_id": 1,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_16cOKI",
+       "name": "Martim Fernandes",
+       "shirt_number": "52",
+       "position_id": 1,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_1z0536",
+       "name": "Nehuén Pérez",
+       "shirt_number": "18",
+       "position_id": 1,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_3m87aY",
+       "name": "Alan Varela",
+       "shirt_number": "22",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_1M3xL5",
+       "name": "Gabriel Mec",
+       "shirt_number": "37",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2UFMMe",
+       "name": "In-Beom Hwang",
+       "shirt_number": "16",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_02hOxN",
+       "name": "Seko Fofana",
+       "shirt_number": "42",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2xAAfF",
+       "name": "Souza",
+       "shirt_number": "33",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2QAvAW",
+       "name": "André Silva",
+       "shirt_number": "19",
+       "position_id": 3,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_1rgD45",
+       "name": "Oskar Pietuszewski",
+       "shirt_number": "77",
+       "position_id": 3,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_0N3WbX",
+       "name": "William Gomes",
+       "shirt_number": "7",
+       "position_id": 3,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      }
+     ]
+    },
+    "away": {
+     "formation": "4-2-3-1",
+     "confirmed": true,
+     "coach": {
+      "name": "João Henriques"
+     },
+     "starters": [
+      {
+       "player_id": "p_1SWml1",
+       "name": "Renato Marin",
+       "shirt_number": "1",
+       "position_id": 11,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_0OrnZr",
+       "name": "Deivison",
+       "shirt_number": "88",
+       "position_id": 32,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_4YPzFP",
+       "name": "Francisco Gonçalves",
+       "shirt_number": "33",
+       "position_id": 34,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_1WBt9f",
+       "name": "Zé Vítor",
+       "shirt_number": "38",
+       "position_id": 36,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_441nP6",
+       "name": "José Gomes",
+       "shirt_number": "5",
+       "position_id": 38,
+       "is_captain": true,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2cXCHH",
+       "name": "Chiheb Labidi",
+       "shirt_number": "15",
+       "position_id": 64,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_1oJMC4",
+       "name": "Matheus Dias",
+       "shirt_number": "6",
+       "position_id": 66,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_3r2jWi",
+       "name": "Markus Gustav Jensen",
+       "shirt_number": "7",
+       "position_id": 83,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_3wp55t",
+       "name": "Miguel Baeza",
+       "shirt_number": "8",
+       "position_id": 85,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_04qezG",
+       "name": "Min-Kyu Song",
+       "shirt_number": "12",
+       "position_id": 87,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_3jwrxd",
+       "name": "Njoya Kader",
+       "shirt_number": "29",
+       "position_id": 115,
+       "is_captain": false,
+       "status": "on_pitch",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      }
+     ],
+     "subs": [
+      {
+       "player_id": "p_3lqLhf",
+       "name": "João Gonçalves",
+       "shirt_number": "13",
+       "position_id": null,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_4CxnP0",
+       "name": "Ulisses Rocha",
+       "shirt_number": "4",
+       "position_id": 1,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_0BC6wL",
+       "name": "William Kokolo",
+       "shirt_number": "21",
+       "position_id": 1,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_0q3jce",
+       "name": "Filipe Soares",
+       "shirt_number": "22",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_0QFREm",
+       "name": "Liziero",
+       "shirt_number": "28",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_1MhFvD",
+       "name": "Matchoi",
+       "shirt_number": "20",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_4SGeit",
+       "name": "Wesley",
+       "shirt_number": "52",
+       "position_id": 2,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_0bAATC",
+       "name": "Allen Obando",
+       "shirt_number": "9",
+       "position_id": 3,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      },
+      {
+       "player_id": "p_2rhH8f",
+       "name": "Stavros Gavriel",
+       "shirt_number": "11",
+       "position_id": 3,
+       "is_captain": false,
+       "status": "bench",
+       "subbed_off_minute": null,
+       "subbed_on_minute": null,
+       "red_card_minute": null
+      }
+     ]
+    }
+   },
+   "on_pitch": {
+    "home": [
+     {
+      "player_id": "p_2XNtQi",
+      "name": "Diogo Costa",
+      "shirt_number": "99",
+      "position_id": 11,
+      "is_captain": true,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_0u4Jle",
+      "name": "Alberto Costa",
+      "shirt_number": "20",
+      "position_id": 32,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_1t8zRp",
+      "name": "Jan Bednarek",
+      "shirt_number": "5",
+      "position_id": 34,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_4SmSrc",
+      "name": "Jakub Kiwior",
+      "shirt_number": "4",
+      "position_id": 36,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_2JlvNh",
+      "name": "Zaidu Sanusi",
+      "shirt_number": "12",
+      "position_id": 38,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_1P9KxD",
+      "name": "Victor Froholdt",
+      "shirt_number": "8",
+      "position_id": 73,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_2izbnu",
+      "name": "Pablo Rosario",
+      "shirt_number": "13",
+      "position_id": 75,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_0zuRqZ",
+      "name": "Gabriel Veiga",
+      "shirt_number": "10",
+      "position_id": 77,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_2jjKzx",
+      "name": "Pepê",
+      "shirt_number": "11",
+      "position_id": 103,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_3vvuGm",
+      "name": "Samuel Aghehowa",
+      "shirt_number": "9",
+      "position_id": 105,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_2BsbQf",
+      "name": "Borja Sainz",
+      "shirt_number": "17",
+      "position_id": 107,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     }
+    ],
+    "away": [
+     {
+      "player_id": "p_1SWml1",
+      "name": "Renato Marin",
+      "shirt_number": "1",
+      "position_id": 11,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_0OrnZr",
+      "name": "Deivison",
+      "shirt_number": "88",
+      "position_id": 32,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_4YPzFP",
+      "name": "Francisco Gonçalves",
+      "shirt_number": "33",
+      "position_id": 34,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_1WBt9f",
+      "name": "Zé Vítor",
+      "shirt_number": "38",
+      "position_id": 36,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_441nP6",
+      "name": "José Gomes",
+      "shirt_number": "5",
+      "position_id": 38,
+      "is_captain": true,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_2cXCHH",
+      "name": "Chiheb Labidi",
+      "shirt_number": "15",
+      "position_id": 64,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_1oJMC4",
+      "name": "Matheus Dias",
+      "shirt_number": "6",
+      "position_id": 66,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_3r2jWi",
+      "name": "Markus Gustav Jensen",
+      "shirt_number": "7",
+      "position_id": 83,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_3wp55t",
+      "name": "Miguel Baeza",
+      "shirt_number": "8",
+      "position_id": 85,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_04qezG",
+      "name": "Min-Kyu Song",
+      "shirt_number": "12",
+      "position_id": 87,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     },
+     {
+      "player_id": "p_3jwrxd",
+      "name": "Njoya Kader",
+      "shirt_number": "29",
+      "position_id": 115,
+      "is_captain": false,
+      "status": "on_pitch",
+      "subbed_off_minute": null,
+      "subbed_on_minute": null,
+      "red_card_minute": null
+     }
+    ]
+   },
+   "events": [],
+   "stats": [
+    {
+     "group": "Discipline",
+     "key": "yellow_cards",
+     "title": "Yellow cards",
+     "home": "0",
+     "away": "0",
+     "format_type": "integer"
+    },
+    {
+     "group": "Discipline",
+     "key": "red_cards",
+     "title": "Red cards",
+     "home": "0",
+     "away": "0",
+     "format_type": "integer"
+    }
+   ],
+   "fetched_at": "2026-12-28T20:46:08Z",
+   "age_seconds": 9,
    "stale": false
   }
  }
