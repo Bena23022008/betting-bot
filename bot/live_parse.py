@@ -101,7 +101,7 @@ def value(d, leg):
     if mk.endswith("_cards"):
         c = cards(d)
     else:
-        c = team_stats(d).get({"team_corners": "corners", "total_corners": "corners", "team_sot": "sot",
+        c = team_stats(d).get({"team_corners": "corners", "total_corners": "corners", "team_sot": "sot", "total_sot": "sot",
                                 "total_fouls": "fouls"}.get(mk, ""))
     if c is None:
         return None

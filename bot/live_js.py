@@ -98,6 +98,7 @@ function legValue(d, leg){
     case 'team_corners': return one(teamStat(d, /corner/i));
     case 'total_corners': return both(teamStat(d, /corner/i));
     case 'team_sot': return one(teamStat(d, /on_?target|sot/i));
+    case 'total_sot': return both(teamStat(d, /on_?target|sot/i));
     case 'team_cards': return one(cards(d));
     case 'total_cards': return both(cards(d));
     case 'total_goals': { const h=num(d.score_home), a=num(d.score_away); return h===null?null:h+a; }

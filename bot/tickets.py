@@ -70,7 +70,7 @@ def label(leg):
         if side == "under":
             return f"{leg.get('player')} méně než {num} ({what})"
         return f"{leg.get('player')} {n}+ {what}" if m != "player_goal" else f"{leg.get('player')} dá gól"
-    what = {"team_sot": "střely na bránu", "team_corners": "rohu", "team_cards": "karty", "total_corners": "rohu",
+    what = {"team_sot": "střely na bránu", "total_sot": "střely na bránu", "team_corners": "rohu", "team_cards": "karty", "total_corners": "rohu",
             "total_cards": "karty", "total_goals": "gólu", "total_fouls": "faulu"}.get(m, m)
     who = f"{leg.get('team')} " if m and m.startswith("team_") else ""
     txt = f"{who}{'více' if side == 'over' else 'méně'} než {num} {what}".strip()
