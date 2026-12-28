@@ -35,6 +35,7 @@ CASES = [  # (noha, očekávaná hodnota)
     ({"market": "team_corners", "team": "Newcastle"}, 4),
     ({"market": "team_corners", "team": "Brentford"}, 0),
     ({"market": "team_sot", "team": "Brentford"}, 2),
+    ({"market": "total_sot"}, 4),
     ({"market": "total_cards"}, 3),
     ({"market": "team_cards", "team": "Brentford"}, 2),
     ({"market": "total_fouls"}, 10),
