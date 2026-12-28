@@ -141,6 +141,16 @@ class TestModel(unittest.TestCase):
         self.assertEqual(ids[("E0", "A")], 1)
         self.assertTrue(all(x["ref"] == "Jan Novák" for x in g))
 
+    def test_posun_cele_sezony(self):
+        u = model.Uroven()
+        self.assertEqual(u("2627", "s"), 1.0)
+        pred = {s: {"bez_urovne": 20.0} for s in model.STATS}
+        for _ in range(200):
+            u.update({"season": "2627", "y": {"s": (12.0, 10.0)}}, pred)  # padá o 10 % víc, než model čeká
+        self.assertTrue(1.02 < u("2627", "s") < 1.10)
+        self.assertEqual(u("2627", "c"), 1.0)   # bez dat se nic nemění
+        self.assertEqual(u("2728", "s"), 1.0)   # nová sezóna začíná od nuly
+
     def test_zaznam_pro_agenty(self):
         z = zaznam(self.cisla().zapas("E0", "A", "D"), domaci="A")
         self.assertEqual(set(z["cekame"]), set(model.STATS))
