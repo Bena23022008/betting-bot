@@ -56,8 +56,18 @@ def odehrane(cache=None):
 
 
 def nadchazejici(key, hraci, tymy, days=2):
+    # 28. 12. chyba 502 vrátila prázdný seznam, hlídání skončilo hodinu před výkopem Porta
+    for pokus in range(3):
+        try:
+            zapasy = pitch.upcoming(key, days, strict=True)
+            break
+        except (RuntimeError, OSError) as e:
+            print(f"  ! PitchAPI: {e}", flush=True)
+            if pokus == 2:
+                raise
+            time.sleep(30)
     out = []
-    for u in pitch.upcoming(key, days):
+    for u in zapasy:
         h, a = u["home_id"], u["away_id"]
         tymy.update({h: u["home"] or "", a: u["away"] or ""})
         for side, tid in (("home", h), ("away", a)):

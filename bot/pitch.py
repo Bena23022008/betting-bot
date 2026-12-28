@@ -221,8 +221,9 @@ def _fetch_match(api, info):
     return {"date": info["date"], "teams": info["teams"], "players": players, "team_shots": team_sh}
 
 
-def upcoming(key, days=2):
+def upcoming(key, days=2, strict=False):
     """Nadcházející zápasy sledovaných soutěží s předpokládanou/potvrzenou sestavou.
+    strict=True: výpadek zdroje vyhodí chybu místo neúplného seznamu.
     Vrací seznam {id, date, time_utc, teams{tid: jméno}, home, away, lineup{tid: [pid…]}, confirmed}."""
     api = Pitch(key)
     out = []
@@ -253,6 +254,8 @@ def upcoming(key, days=2):
                     print(f"  ! sestava {info['id']}: {e}")
                 out.append(info)
     except RuntimeError as e:
+        if strict:
+            raise
         print(f"  ! PitchAPI nadcházející: {e}")
     print(f"PitchAPI: {len(out)} nadcházejících zápasů se sestavou, dotazů {api.used}")
     return out
