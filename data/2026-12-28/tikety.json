@@ -1,39 +1,58 @@
 {
  "day": "2026-12-28",
+ "legs": {
+  "L1": {
+   "home": "Maritimo",
+   "away": "SC Braga",
+   "match": "Maritimo – SC Braga",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-28T18:00:00Z",
+   "book": "Betano",
+   "market": "total_sot",
+   "side": "over",
+   "line": 3.5,
+   "p": 0.97
+  },
+  "L2": {
+   "home": "Gil Vicente",
+   "away": "Arouca",
+   "match": "Gil Vicente – Arouca",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-28T18:45:00Z",
+   "book": "Betano",
+   "market": "total_cards",
+   "side": "under",
+   "line": 8.5,
+   "p": 0.964,
+   "overeno": "19:25"
+  },
+  "L3": {
+   "home": "FC Porto",
+   "away": "Nacional",
+   "match": "FC Porto – Nacional",
+   "league": "Liga Portugal",
+   "kickoff": "2026-12-28T20:45:00Z",
+   "book": "Betano",
+   "market": "total_sot",
+   "side": "over",
+   "line": 4.5,
+   "p": 0.962
+  }
+ },
  "tickets": [
   {
+   "id": "T1",
    "name": "Jeden tiket ze všech zápasů (návrh, nevsazeno)",
    "wave": "18:40",
-   "placed": false,
    "stake": 100,
+   "placed": false,
    "legs": [
-    {
-     "match": "Maritimo – Sp Braga",
-     "league": "P1",
-     "market": "total_sot",
-     "line": 3.5,
-     "side": "over",
-     "p": 0.97,
-     "tip": "zápas víc než 3,5 střely na branku"
-    },
-    {
-     "match": "Gil Vicente – Arouca",
-     "league": "P1",
-     "market": "total_cards",
-     "line": 8.5,
-     "side": "under",
-     "p": 0.964,
-     "tip": "zápas méně než 8,5 žluté karty"
-    },
-    {
-     "match": "Porto – Nacional",
-     "league": "P1",
-     "market": "total_sot",
-     "line": 4.5,
-     "side": "over",
-     "p": 0.962,
-     "tip": "zápas víc než 4,5 střely na branku"
-    }
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "log": [
+    "18:40 návrh po sestavě Marítima (jen 1 tým oficiálně), šance ~90 %"
    ]
   }
  ],
