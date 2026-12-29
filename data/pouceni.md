@@ -150,3 +150,12 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - „Víc než“ × „méně než“ za oba dny (20 zápasů): góly 66 % × 88 % (čekali 76 a 80), střely na branku 71 % × 84 % (čekali 77 a 77), rohy 64 % × 81 % (čekali 77 a 76, jen 66 a 75 řádků). Samotný 27. 12. byl u gólů a střel na branku v pořádku (77 a 78 % „víc než“), rozdíl táhne hlavně 26. 12. Model neměnit, čekat na ~100 zápasů.
 - Nové pravidlo: „víc než“ a „méně než“ hodnotit každé ráno součtem za všechny dny, ne podle posledního dne; jeden den vychází pokaždé jinak.
 - Chyba ve zprávách: Lagerbielke (Braga) byl 27. 12. „mimo ✅ 2×“ podle staršího článku ze 14. kola, trenér ho týž den označil za zdravého. Nové pravidlo: článek z dřívějšího kola se jako druhý zdroj nepočítá; absence je ✅ 2× jen se dvěma zprávami k aktuálnímu zápasu.
+
+## 28. 12. – ranní kontrola 29. 12. (tiket 3/3 ✅ nanečisto, předpovědi 407 z 500 = 81 %)
+- Tiket ✅ (nevsazeno): Marítimo – Braga víc než 3,5 střely na branku ✅ (9), Gil Vicente – Arouca méně než 8,5 žluté ✅ (4), Porto – Nacional víc než 4,5 střely na branku ✅ (6). Kurz Betana nebyl ověřený, v korunách nehodnotit. vyber.md za 28. 12. neexistuje, hodnoceno podle tikety.json.
+- Předpovědi (předběžně, 3 zápasy): čekali jsme 80 %, vyšlo 81 %. Rohy Porto – Nacional 8:2 (ESPN, jen 1 zdroj) doplnily chybějících 25 řádků, všechny vyšly; bez nich 382 z 475. Jistoty 15/15.
+- Co nevyšlo: „méně než“ u střel (čekali 79 %, vyšlo 64 %) a střel mimo (80 → 63 %), hlavně Marítimo – Braga (35 střel, 26 mimo). „Víc než“ u žlutých 79 → 65 %. Porto – Nacional naopak skončil jen s 20 střelami, 1 kartou a 15 fauly, takže padly i řádky nad 90 %.
+- „Víc než“ × „méně než“ za tři dny (23 zápasů, 2 971 řádků, celkem čekali 77 % a vyšlo 77 %): góly 69 × 89 % (čekali 76 a 80), střely na branku 72 × 85 % (77 a 77), rohy 71 × 84 % (77 a 78), střely mimo 81 × 69 % (76 a 76). Střely celkem 78 × 75 % (76 a 76).
+- Posun úrovně střel podle sezóny je v modelu od 28. 12. večer (PR #152). Nové pravidlo: střely a střely mimo z 26.–28. 12. (starý model) nesčítat s dny od 29. 12., jinak se nepozná, jestli oprava pomohla.
+- Nové pravidlo: vyřazení jistoty kvůli „možné rotaci“ zapisovat zvlášť (zatím 1 vyřazená, 1 by vyšla). Teprve po ~20 vyřazených rozhodnout, jestli druhý filtr pomáhá.
+- Chyba ve zprávách: Rafa a Durán (Benfica) byli 28. 12. podle Flashscore „nehrají“, trenér týž den řekl, že jsou oba fit. Označení ⚠️ bylo správné. Nové pravidlo: den před zápasem dohledat tiskovku trenéra a starší předzápasové články přepsat podle ní.
