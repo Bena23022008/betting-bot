@@ -8,6 +8,8 @@ linky v pásmech 55–65, 65–75, 75–85 a 85–95 % (nad i pod), po zápasech
   python -m bot.predikce zapis <cisla.json> <predikce.json> [predikce.md]
   python -m bot.predikce vyhodnot <predikce.json> [predikce.md]
   python -m bot.predikce den <cisla.json> <YYYY-MM-DD> <složka>   jen zápasy dne → <složka>/<den>.json + .md (nepřepisuje)
+  python -m bot.predikce zapasy <YYYY-MM-DD> <složka> "E0:Hull:Leeds,P1:Benfica:Sp Lisbon"
+                                                                když fixtures.csv chybí/je starý: čísla přímo z modelu
   python -m bot.predikce vse <složka>                             vyhodnotí všechny nevyhodnocené soubory
 """
 import glob
@@ -220,6 +222,28 @@ def _fduk_rows(divs, den):
     return out
 
 
+def parse_zapasy(spec):
+    """„E0:Hull:Leeds,P1:Benfica:Sp Lisbon“ → [(div, domácí, hosté)]."""
+    out = []
+    for kus in (spec or "").split(","):
+        casti = [c.strip() for c in kus.split(":")]
+        if len(casti) == 3 and all(casti):
+            out.append(tuple(casti))
+    return out
+
+
+def zaznamy(zapasy, den):
+    """Záznamy jako v cisla.json pro ručně zadané zápasy (29. 12.: fixtures.csv nebyl obnovený)."""
+    from .cisla import Cisla, zaznam
+    c, recs = Cisla(), []
+    for div, h, a in zapasy:
+        try:
+            recs.append(zaznam(c.zapas(div, h, a, day=den), div=div, den=den, domaci=h, hoste=a, rozhodci=""))
+        except Exception as e:  # neznámý tým apod. – ostatní zápasy pokračují
+            print(f"! {h} – {a}: {e}")
+    return recs
+
+
 def main(argv):
     if len(argv) >= 3 and argv[0] == "zapis":
         recs = json.load(open(argv[1]))
@@ -236,6 +260,13 @@ def main(argv):
         if len(argv) > 2:
             open(argv[2], "w").write(md(preds))
         print(json.dumps(souhrn(preds), ensure_ascii=False))
+    elif len(argv) >= 4 and argv[0] == "zapasy":
+        recs = zaznamy(parse_zapasy(argv[3]), argv[1])
+        tmp = os.path.join(argv[2], f".zapasy-{argv[1]}.json")
+        os.makedirs(argv[2], exist_ok=True)
+        json.dump(recs, open(tmp, "w"), ensure_ascii=False)
+        main(["den", tmp, argv[1], argv[2]])
+        os.remove(tmp)
     elif len(argv) >= 4 and argv[0] == "den":
         out = os.path.join(argv[3], f"{argv[2]}.json")
         if os.path.exists(out):

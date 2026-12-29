@@ -11,6 +11,9 @@ on:
       den:
         description: "Den YYYY-MM-DD (prázdné = dnes)"
         default: ""
+      zapasy:
+        description: "Ručně zápasy, když fixtures.csv chybí: E0:Hull:Leeds,P1:Benfica:Sp Lisbon"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -30,8 +33,11 @@ jobs:
           mkdir -p predikce && cp /tmp/dw/data/predikce/*.json predikce/ 2>/dev/null || true
       - name: Zápis předpovědí dne
         if: github.event.schedule != '40 22 * * *'
+        env:
+          ZAPASY: ${{ inputs.zapasy }}
         run: |
           den="${{ inputs.den }}"; den="${den:-$(TZ=Europe/Prague date +%F)}"
+          if [ -n "$ZAPASY" ]; then python -m bot.predikce zapasy "$den" predikce "$ZAPASY"; exit 0; fi
           src="/tmp/dw/data/sestavy/cisla-$den.json"
           if [ ! -f "$src" ]; then python -m bot.cisla > /dev/null && src=site/cisla.json; fi
           python -m bot.predikce den "$src" "$den" predikce
