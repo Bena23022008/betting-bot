@@ -8,6 +8,7 @@ import glob
 import json
 import os
 import random
+import re
 import sys
 
 from .model import NAMES, STATS
@@ -110,7 +111,7 @@ def vyhodnot():
          "| Zápas | Číslo | Model | Agent | Skutečnost | Blíž |", "|---|---|---|---|---|---|"]
     for z, s, i, m, a, y in rows:
         L.append(f"| {z} | {NAMES[s]}, {'domácí' if i == 0 else 'hosté'} | {m} | {a} | {y:g} | {'agent' if abs(a - y) < abs(m - y) else 'model'} |")
-    md = "\n".join(L).replace(".", ",") + "\n"
+    md = re.sub(r"(\d)\.(\d)", r"\1,\2", "\n".join(L)) + "\n"
     os.makedirs("site", exist_ok=True)
     with open("site/agent.md", "w", encoding="utf-8") as f:
         f.write(md)
