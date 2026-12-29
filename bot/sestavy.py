@@ -83,11 +83,11 @@ def brzy_zacina(dalsi, now):
 
 
 def dalsi_kontrola(dalsi, now):
-    """Za kolik sekund se znovu ptát: 180, když se čeká na sestavu, jinak do 80 minut před dalším výkopem. None = dnes už nic."""
+    """Za kolik sekund se znovu ptát: 180, když se čeká na sestavu, jinak do 80 minut před dalším výkopem. None = do 24 hodin nic."""
     if brzy_zacina(dalsi, now):
         return 180
     t = [datetime.fromisoformat(z[0].replace("Z", "+00:00")) - timedelta(minutes=80) for z in dalsi if not z[5]]
-    t = [x for x in t if x > now and x < now + timedelta(hours=14)]
+    t = [x for x in t if x > now and x < now + timedelta(hours=24)]
     return max(1, int((min(t) - now).total_seconds())) if t else None
 
 
@@ -159,7 +159,7 @@ def hlidej(key, hodin):
         now = datetime.now(timezone.utc)
         cekat = dalsi_kontrola(data["dalsi"], now)
         if cekat is None:
-            print("dnes už se na žádnou sestavu nečeká")
+            print("do 24 hodin se na žádnou sestavu nečeká")
             return
         if now + timedelta(seconds=cekat) > konec:
             time.sleep(max(0, (konec - now).total_seconds()))  # další běh až po vypršení, jinak by se spouštěly dokola
