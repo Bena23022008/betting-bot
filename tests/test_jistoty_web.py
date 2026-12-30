@@ -56,3 +56,12 @@ class TestMainVzdyStranka(unittest.TestCase):
             self.assertEqual(jistoty_web.posledni_den(r, "2026-12-31"), "2026-12-30")
             jistoty_web.main(r, web, "2026-12-31")
             self.assertIn("2026-12-30", open(os.path.join(web, "jistoty.html"), encoding="utf-8").read())
+
+
+class TestSKurzem(unittest.TestCase):
+    def test(self):
+        a = dict(P("y", "t", "pod", 5.5, p=0.85), kurz=1.22)
+        b = dict(P("y", "t", "pod", 6.5, p=0.70), kurz=1.50)
+        c = P("c", "t", "pod", 9.5, p=0.88)
+        self.assertEqual(jistoty_web.s_kurzem([a, b, c]), [a])
+        self.assertIn("S kurzem Betana", jistoty_web.render("2026-12-30", [a, b, c], {}))
