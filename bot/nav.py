@@ -1,6 +1,6 @@
 """Společné záložky nahoře na všech stránkách webu (Tikety · Statistiky · Tipy)."""
 
-TABS = [("tikety", "tikety.html", "🎫 Dnešní tikety"), ("bilance", "bilance.html", "📊 Statistiky"), ("rozbor", "rozbor.html", "🔎 Rozbory zápasů"), ("tipy", "./", "⚽ Tipy")]
+TABS = [("jistoty", "jistoty.html", "🎯 Jistoty živě"), ("tikety", "tikety.html", "🎫 Dnešní tikety"), ("bilance", "bilance.html", "📊 Statistiky"), ("rozbor", "rozbor.html", "🔎 Rozbory zápasů"), ("tipy", "./", "⚽ Tipy")]
 
 
 def match_slug(name):

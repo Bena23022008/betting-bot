@@ -1,0 +1,94 @@
+"""Stránka „Jistoty živě“ (uživatel 30. 12.: „můžeš to hlídat live, abych to viděl… dej to na náš web“).
+
+Jistoty dne (pásmo 95–99 %, bot.predikce.jistoty) a u každé aktuální číslo ze zápasu:
+- živě z data/<den>/jistoty_live.json {"Domácí|Hosté": {"min", "g": [h, a], "c": [h, a], "y": [h, a], "s": [h, a], "sot": [h, a]}}
+  (stav ze zápasu, chybějící statistika = „?“),
+- po zápase z vyhodnocení (pole „vyslo“ / „skutecne“ v data/predikce/<den>.json).
+Stav: ✅ splněno, ❌ nevyšlo, ⏳ běží (víc než: ještě chybí N; méně než: zbývá rezerva N).
+  python -m bot.jistoty_web <data_root> <site> <den>
+"""
+import html
+import json
+import os
+import sys
+
+from .nav import nav_html, match_link
+from .predikce import jistoty, popis
+
+KONEC = ("konec", "ft", "ukončeno")
+
+
+def hodnota(x, live):
+    """Aktuální číslo pro předpověď z živého stavu zápasu (nebo None)."""
+    st = (live or {}).get(x["stat"])
+    if not isinstance(st, (list, tuple)) or len(st) != 2 or None in st:
+        return None
+    return {"h": st[0], "a": st[1], "t": st[0] + st[1]}[x["strana"]]
+
+
+def stav(x, live):
+    """(znak, text) pro jednu jistotu."""
+    if "vyslo" in x and x["vyslo"] is not None:
+        return ("✅" if x["vyslo"] else "❌"), f"konec: {x.get('skutecne')}"
+    v = hodnota(x, live)
+    if v is None:
+        return ("⏳" if live else "🕒"), ("číslo zatím nemám" if live else "ještě se nehraje")
+    konec = str((live or {}).get("min", "")).lower() in KONEC
+    if x["smer"] == "nad":
+        if v > x["linka"]:
+            return "✅", f"{v:g} – splněno"
+        return ("❌", f"konec: {v:g}") if konec else ("⏳", f"teď {v:g}, chybí {x['linka'] + 0.5 - v:g}")
+    if v > x["linka"]:
+        return "❌", f"{v:g} – přes linku"
+    return ("✅", f"konec: {v:g}") if konec else ("⏳", f"teď {v:g}, rezerva {x['linka'] - 0.5 - v:g}")
+
+
+def render(den, preds, live):
+    j = jistoty(preds)
+    zap = {}
+    for x in j:
+        zap.setdefault((x["domaci"], x["hoste"]), []).append(x)
+    rows, ok, bad = [], 0, 0
+    for (h, a), xs in zap.items():
+        lv = live.get(f"{h}|{a}") or {}
+        sk = lv.get("g")
+        hl = f"{html.escape(str(lv.get('min', '')))}" + (f" · {sk[0]}:{sk[1]}" if sk else "")
+        extra = " · ".join(f"{n} {lv[k][0]}:{lv[k][1]}" for k, n in (("c", "rohy"), ("y", "žluté"), ("s", "střely"))
+                           if isinstance(lv.get(k), list))
+        rows.append(f'<div class="m"><div class="mh">{match_link(f"{h} – {a}")}<span>{hl}</span></div>'
+                    f'<div class="mx">{html.escape(extra)}</div><ul>')
+        for x in xs:
+            z, t = stav(x, lv)
+            ok += z == "✅"
+            bad += z == "❌"
+            rows.append(f'<li><b>{z}</b> {html.escape(popis(x))} <i>{round(x["p"] * 100)} %</i> <span>{html.escape(t)}</span></li>')
+        rows.append("</ul></div>")
+    cas = max((v.get("cas", "") for v in live.values() if isinstance(v, dict)), default="")
+    return f"""<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jistoty živě {den}</title><style>
+body{{margin:0;background:#06090d;color:#e6edf3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
+main{{max-width:760px;margin:0 auto;padding:14px}} h1{{font-size:22px}} .sum{{color:#9fb0c3;margin-bottom:12px}}
+.m{{background:#0d141c;border:1px solid #1a2430;border-radius:12px;padding:10px 14px;margin:10px 0}}
+.mh{{display:flex;justify-content:space-between;font-weight:700}} .mh span{{color:#3b9bff}} .mx{{color:#9fb0c3;font-size:13px}}
+ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:4px 0;border-top:1px solid #131c26}} li i{{color:#9fb0c3;font-style:normal}}
+li span{{float:right;color:#c9d4df;font-size:13px}} .mlink{{color:#e6edf3;text-decoration:none}}
+</style></head><body>{nav_html("jistoty")}<main><h1>🎯 Jistoty živě – {den}</h1>
+<div class="sum">Jistoty = naše linky 95–99 %. Zatím ✅ {ok} · ❌ {bad} z {len(j)}. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
+{''.join(rows) or '<p>Dnes žádné jistoty.</p>'}</main></body></html>"""
+
+
+def main(root, web, den):
+    pf = os.path.join(root, "data", "predikce", f"{den}.json")
+    if not os.path.exists(pf):
+        print("žádné předpovědi dne")
+        return
+    preds = json.load(open(pf))
+    lf = os.path.join(root, "data", den, "jistoty_live.json")
+    live = json.load(open(lf)) if os.path.exists(lf) else {}
+    os.makedirs(web, exist_ok=True)
+    open(os.path.join(web, "jistoty.html"), "w", encoding="utf-8").write(render(den, preds, live))
+    print(f"jistoty.html: {len(jistoty(preds))} jistot, živě {len(live)} zápasů")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])

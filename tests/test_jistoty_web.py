@@ -1,0 +1,30 @@
+import unittest
+
+from bot import jistoty_web
+
+
+def P(stat, strana, smer, linka, p=0.96):
+    return {"div": "E0", "den": "2026-12-30", "domaci": "A", "hoste": "B", "stat": stat, "strana": strana,
+            "smer": smer, "linka": linka, "p": p, "pasmo": "95–99 %"}
+
+
+class TestJistotyWeb(unittest.TestCase):
+    def test_stav(self):
+        lv = {"min": "60", "c": [3, 1], "g": [0, 2]}
+        self.assertEqual(jistoty_web.stav(P("c", "h", "nad", 1.5), lv)[0], "✅")
+        self.assertEqual(jistoty_web.stav(P("c", "t", "pod", 3.5), lv)[0], "❌")
+        self.assertEqual(jistoty_web.stav(P("c", "t", "pod", 8.5), lv)[0], "⏳")
+        self.assertEqual(jistoty_web.stav(P("c", "t", "pod", 8.5), dict(lv, min="konec"))[0], "✅")
+        self.assertEqual(jistoty_web.stav(P("s", "h", "nad", 6.5), lv)[0], "⏳")
+        self.assertEqual(jistoty_web.stav(P("s", "h", "nad", 6.5), {})[0], "🕒")
+        x = dict(P("c", "h", "nad", 1.5), vyslo=False, skutecne=1)
+        self.assertEqual(jistoty_web.stav(x, lv)[0], "❌")
+
+    def test_render(self):
+        h = jistoty_web.render("2026-12-30", [P("c", "h", "nad", 1.5), P("g", "t", "pod", 6.5)], {"A|B": {"min": "45", "c": [2, 0], "g": [1, 0]}})
+        self.assertIn("Jistoty živě", h)
+        self.assertIn("✅ 1", h)
+
+
+if __name__ == "__main__":
+    unittest.main()
