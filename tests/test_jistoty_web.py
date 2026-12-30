@@ -26,6 +26,14 @@ class TestJistotyWeb(unittest.TestCase):
         self.assertIn("✅ 1", h)
         self.assertIn("kurz –", h)
 
+    def test_kurz_vyber(self):
+        a = dict(P("y", "t", "pod", 5.5, p=0.85), kurz=1.22)
+        b = dict(P("y", "t", "pod", 6.5, p=0.97), kurz=1.03)
+        c = dict(P("c", "t", "nad", 8.5, p=0.70), kurz=1.50)
+        d = dict(P("g", "t", "pod", 4.5, p=0.90), kurz=1.30)
+        self.assertEqual(jistoty_web.kurz_vyber([a, b, c, d]), [d, a])
+        self.assertIn("potřeba 82 %", jistoty_web.render_kurz([a], {}))
+
     def test_kurz(self):
         x = dict(P("c", "t", "pod", 15.5), kurz=1.03, p_kurz=0.97)
         self.assertIn("Betano 1,03 = 97 %", jistoty_web.kurz_html(x))
