@@ -179,6 +179,12 @@ def jistoty(preds, n=JISTOT_NA_ZAPAS):
     return out
 
 
+def kurz_120(preds, min_kurz=1.20, min_p=0.80):
+    """Uživatel 30. 12.: „hledej jistoty, kde je kurz 1,2+“ – naše p ≥ 80 % a skutečný kurz ≥ 1,20, podle náskoku."""
+    q = [x for x in preds if x.get("kurz") and x["kurz"] >= min_kurz and x["p"] >= min_p and x.get("stat") != "vysledek"]
+    return sorted(q, key=lambda x: -(x["p"] - 1 / x["kurz"]))
+
+
 def md(preds):
     lines = ["# Předpovědi (bez tiketů, jen test přesnosti) – Žádná záruka", "",
              f"Celkem {len(preds)} předpovědí (všechna pásma 55–99 % v json); níže na každý trh jedna linka nejblíž 80 %."]
@@ -200,6 +206,18 @@ def md(preds):
                 lines.append(f"**{x['domaci']} – {x['hoste']}**")
             stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
             lines.append(f"- {popis(x)} – {round(x['p'] * 100)} %{stav}")
+    k = kurz_120(preds)
+    if k:
+        lines += ["", "## Kurz 1,20+ a naše šance 80 %+", "",
+                  "Potřeba = kolik % kurz potřebuje, aby se neprodělalo (1/kurz). Kurz naše % nemění.", ""]
+        for x in k:
+            stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
+            kz = f"{x['kurz']:.2f}".replace(".", ",")
+            lines.append(f"- {x['domaci']} – {x['hoste']}: {popis(x)} – my {round(x['p'] * 100)} %, kurz {kz}, potřeba {round(100 / x['kurz'])} %{stav}")
+        hot = [x for x in k if "vyslo" in x]
+        if hot:
+            zisk = sum((x["kurz"] - 1) * 100 if x["vyslo"] else -100 for x in hot)
+            lines += ["", f"Vyšlo {sum(x['vyslo'] for x in hot)}/{len(hot)}; na papíře po 100 Kč: {zisk:+.0f} Kč (nesázeno)."]
     s = souhrn(preds)
     if s["pasma"]:
         lines += ["", "## Kalibrace", "", "| pásmo | počet | čekali jsme | vyšlo |", "|---|---|---|---|"]
