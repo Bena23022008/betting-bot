@@ -64,4 +64,4 @@ class TestSKurzem(unittest.TestCase):
         b = dict(P("y", "t", "pod", 6.5, p=0.70), kurz=1.50)
         c = P("c", "t", "pod", 9.5, p=0.88)
         self.assertEqual(jistoty_web.s_kurzem([a, b, c]), [a])
-        self.assertIn("S kurzem Betana", jistoty_web.render("2026-12-30", [a, b, c], {}))
+        self.assertIn("Kurz 1,20+", jistoty_web.render("2026-12-30", [a, b, c], {}))
