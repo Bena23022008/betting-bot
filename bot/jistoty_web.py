@@ -51,6 +51,32 @@ def kurz_html(x):
     return '<em class="k0">kurz –</em>'
 
 
+MIN_KURZ, MIN_P = 1.20, 0.80  # uživatel 30. 12. „hledej jistoty, kde je kurz 1,2+“ (pravidlo 24. 12.: naše ≥ 80 % a kurz od 1,20)
+
+
+def kurz_vyber(preds):
+    """Linky s naší šancí ≥ 80 % a skutečným kurzem ≥ 1,20, seřazené podle náskoku (naše % − potřebná %)."""
+    q = [x for x in preds if x.get("kurz") and x["kurz"] >= MIN_KURZ and x["p"] >= MIN_P and x["stat"] != "vysledek"]
+    return sorted(q, key=lambda x: -(x["p"] - 1 / x["kurz"]))
+
+
+def render_kurz(preds, live):
+    q = kurz_vyber(preds)
+    if not q:
+        return '<div class="m"><div class="mh">💰 Kurz 1,20+ a naše šance 80 %+</div><p class="mx">Dnes žádná taková linka (nebo kurzy ještě nemáme).</p></div>'
+    out = ['<div class="m"><div class="mh">💰 Kurz 1,20+ a naše šance 80 %+</div>'
+           '<div class="mx">„potřeba“ = kolik % kurz potřebuje, aby se dlouhodobě neprodělalo (1/kurz). Naše čísla kurz nemění.</div><ul>']
+    for x in q:
+        z, t = stav(x, live.get(f"{x['domaci']}|{x['hoste']}") or {})
+        potreba = round(100 / x["kurz"])
+        nask = round(x["p"] * 100) - potreba
+        out.append(f'<li><b>{z}</b> {html.escape(x["domaci"])}–{html.escape(x["hoste"])}: {html.escape(popis(x))} '
+                   f'<i>my {round(x["p"] * 100)} %</i> <em class="k">Betano {str(x["kurz"]).replace(".", ",")} · potřeba {potreba} % · '
+                   f'{"+" if nask >= 0 else ""}{nask}</em> <span>{html.escape(t)}</span></li>')
+    out.append("</ul></div>")
+    return "".join(out)
+
+
 def render(den, preds, live):
     j = jistoty(preds)
     zap = {}
@@ -82,6 +108,7 @@ ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:4px 0;border-top:1px so
 li span{{float:right;color:#c9d4df;font-size:13px}} .k{{color:#f5b041;font-style:normal;font-size:13px}} .k0{{color:#5d6b7a;font-style:normal;font-size:13px}} .mlink{{color:#e6edf3;text-decoration:none}}
 </style></head><body>{nav_html("jistoty")}<main><h1>🎯 Jistoty živě – {den}</h1>
 <div class="sum">Jistoty = naše linky 95–99 %. Zatím ✅ {ok} · ❌ {bad} z {len(j)}. Vedle je kurz Betana (a šance z něj bez marže); „kurz –“ = Betano tu linku nemá nebo jsme ji nečetli. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
+{render_kurz(preds, live)}
 {''.join(rows) or '<p>Dnes žádné jistoty.</p>'}</main></body></html>"""
 
 
