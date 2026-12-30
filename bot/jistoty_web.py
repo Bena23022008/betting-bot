@@ -112,11 +112,22 @@ li span{{float:right;color:#c9d4df;font-size:13px}} .k{{color:#f5b041;font-style
 {''.join(rows) or '<p>Dnes žádné jistoty.</p>'}</main></body></html>"""
 
 
+def posledni_den(root, den):
+    """Dnešní den, nebo poslední starší den s předpověďmi (po půlnoci ještě včerejšek)."""
+    d = os.path.join(root, "data", "predikce")
+    dny = sorted(f[:-5] for f in (os.listdir(d) if os.path.isdir(d) else [])
+                 if f.endswith(".json") and len(f) == 15 and f[:-5] <= den)
+    return dny[-1] if dny else None
+
+
 def main(root, web, den):
-    pf = os.path.join(root, "data", "predikce", f"{den}.json")
-    if not os.path.exists(pf):
-        print("žádné předpovědi dne")
+    den = posledni_den(root, den)
+    os.makedirs(web, exist_ok=True)
+    if den is None:  # stránka musí existovat vždy, jinak web hlásí 404
+        open(os.path.join(web, "jistoty.html"), "w", encoding="utf-8").write(render("–", [], {}))
+        print("jistoty.html: žádné předpovědi, prázdná stránka")
         return
+    pf = os.path.join(root, "data", "predikce", f"{den}.json")
     preds = json.load(open(pf))
     lf = os.path.join(root, "data", den, "jistoty_live.json")
     live = json.load(open(lf)) if os.path.exists(lf) else {}
