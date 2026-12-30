@@ -188,7 +188,8 @@ def md(preds):
             zapas = x["domaci"]
             lines += ["", f"## {x['domaci']} – {x['hoste']}", ""]
         stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
-        lines.append(f"- {popis(x)} – {round(x['p'] * 100)} %{stav}")
+        kurz = f" (kurz říká {round(x['p_kurz'] * 100)} %)" if "p_kurz" in x else ""
+        lines.append(f"- {popis(x)} – {round(x['p'] * 100)} %{kurz}{stav}")
     j = jistoty(preds)
     if j:
         lines += ["", "## Jistoty (95 %+)", "", "Zpětný test na 35 290 předpovědích: čekali 96 %, vyšlo 95,6 %.", ""]
@@ -205,6 +206,9 @@ def md(preds):
         lines += [f"| {k} | {n} | {e:.0%} | {w:.0%} |" for k, (n, e, w) in s["pasma"].items()]
         lines += ["", "| trh | počet | čekali jsme | vyšlo |", "|---|---|---|---|"]
         lines += [f"| {NAZEV.get(k, k)} | {n} | {e:.0%} | {w:.0%} |" for k, (n, e, w) in s["trhy"].items()]
+    if any("p_kurz" in x and "vyslo" in x for x in preds):
+        from .kurzy import md_srovnani, srovnani_predikci
+        lines += ["", md_srovnani(srovnani_predikci(preds)).rstrip()]
     return "\n".join(lines) + "\n"
 
 
