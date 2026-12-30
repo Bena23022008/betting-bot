@@ -24,6 +24,12 @@ class TestJistotyWeb(unittest.TestCase):
         h = jistoty_web.render("2026-12-30", [P("c", "h", "nad", 1.5), P("g", "t", "pod", 6.5)], {"A|B": {"min": "45", "c": [2, 0], "g": [1, 0]}})
         self.assertIn("Jistoty živě", h)
         self.assertIn("✅ 1", h)
+        self.assertIn("kurz –", h)
+
+    def test_kurz(self):
+        x = dict(P("c", "t", "pod", 15.5), kurz=1.03, p_kurz=0.97)
+        self.assertIn("Betano 1,03 = 97 %", jistoty_web.kurz_html(x))
+        self.assertIn("kurz –", jistoty_web.kurz_html(P("s", "h", "nad", 6.5)))
 
 
 if __name__ == "__main__":
