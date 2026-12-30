@@ -56,3 +56,10 @@ class RozborWeb(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestKurzBunka(unittest.TestCase):
+    def test(self):
+        from bot import rozbor_web
+        self.assertEqual(rozbor_web.kurz_bunka({}), "–")
+        self.assertEqual(rozbor_web.kurz_bunka({"kurz": 1.2, "p_kurz": 0.8}), "1,20 (80 %)")
