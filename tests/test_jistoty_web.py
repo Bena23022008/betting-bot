@@ -21,10 +21,13 @@ class TestJistotyWeb(unittest.TestCase):
         self.assertEqual(jistoty_web.stav(x, lv)[0], "❌")
 
     def test_render(self):
-        h = jistoty_web.render("2026-12-30", [P("c", "h", "nad", 1.5), P("g", "t", "pod", 6.5)], {"A|B": {"min": "45", "c": [2, 0], "g": [1, 0]}})
+        a = dict(P("c", "h", "nad", 1.5, p=0.85), kurz=1.25)
+        b = P("g", "t", "pod", 6.5)
+        h = jistoty_web.render("2026-12-30", [a, b], {"A|B": {"min": "45", "c": [2, 0], "g": [1, 0]}})
         self.assertIn("Jistoty živě", h)
-        self.assertIn("✅ 1", h)
-        self.assertIn("kurz –", h)
+        self.assertIn("1 ✅ z 1", h)
+        self.assertIn("potřeba 80 %", h)
+        self.assertNotIn("pod 6,5", h)
 
     def test_kurz_vyber(self):
         a = dict(P("y", "t", "pod", 5.5, p=0.85), kurz=1.22)
@@ -64,4 +67,4 @@ class TestSKurzem(unittest.TestCase):
         b = dict(P("y", "t", "pod", 6.5, p=0.70), kurz=1.50)
         c = P("c", "t", "pod", 9.5, p=0.88)
         self.assertEqual(jistoty_web.s_kurzem([a, b, c]), [a])
-        self.assertIn("S kurzem Betana", jistoty_web.render("2026-12-30", [a, b, c], {}))
+        self.assertIn("Kurz 1,20+", jistoty_web.render("2026-12-30", [a, b, c], {}))

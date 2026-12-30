@@ -86,36 +86,43 @@ def s_kurzem(preds, jist=()):
 
 def render(den, preds, live):
     j = jistoty(preds)
-    zap = {}
+    k120 = kurz_vyber(preds)
+    zap, top = {}, {}
+    for x in preds:
+        if x.get("stat") != "vysledek":
+            zap.setdefault((x["domaci"], x["hoste"]), [])
+    for x in k120:
+        top.setdefault((x["domaci"], x["hoste"]), []).append(x)
+    jz, sk = {}, {}
     for x in j:
-        zap.setdefault((x["domaci"], x["hoste"]), []).append(x)
-    sk80 = {}
+        jz.setdefault((x["domaci"], x["hoste"]), []).append(x)
+    vtop = {id(x) for x in k120}
     for x in s_kurzem(preds, j):
-        zap.setdefault((x["domaci"], x["hoste"]), [])
-        sk80.setdefault((x["domaci"], x["hoste"]), []).append(x)
+        if id(x) not in vtop:
+            sk.setdefault((x["domaci"], x["hoste"]), []).append(x)
     rows, ok, bad = [], 0, 0
-    for (h, a), xs in zap.items():
+
+    def li(x, lv):
+        z, t = stav(x, lv)
+        return z, f'<li><b>{z}</b> {html.escape(popis(x))} <i>{round(x["p"] * 100)} %</i> {kurz_html(x)} <span>{html.escape(t)}</span></li>'
+
+    for (h, a) in zap:
         lv = live.get(f"{h}|{a}") or {}
-        sk = lv.get("g")
-        hl = f"{html.escape(str(lv.get('min', '')))}" + (f" · {sk[0]}:{sk[1]}" if sk else "")
+        skr = lv.get("g")
+        hl = f"{html.escape(str(lv.get('min', '')))}" + (f" · {skr[0]}:{skr[1]}" if skr else "")
         extra = " · ".join(f"{n} {lv[k][0]}:{lv[k][1]}" for k, n in (("c", "rohy"), ("y", "žluté"), ("s", "střely"))
                            if isinstance(lv.get(k), list))
         rows.append(f'<div class="m"><div class="mh">{match_link(f"{h} – {a}")}<span>{hl}</span></div>'
-                    f'<div class="mx">{html.escape(extra)}</div><ul>')
-        for x in xs:
+                    f'<div class="mx">{html.escape(extra)}</div><div class="t120">💰 Kurz 1,20+ a naše šance 80 %+</div><ul class="top">')
+        for x in top.get((h, a), []):
+            potreba = round(100 / x["kurz"])
             z, t = stav(x, lv)
-            ok += z == "✅"
-            bad += z == "❌"
-            rows.append(f'<li><b>{z}</b> {html.escape(popis(x))} <i>{round(x["p"] * 100)} %</i> {kurz_html(x)} <span>{html.escape(t)}</span></li>')
-        if not xs:
-            rows.append('<li class="sub">Žádná jistota 95 %+.</li>')
-        dalsi = sk80.get((h, a))
-        if dalsi:
-            rows.append('</ul><div class="sub">S kurzem Betana (naše 80–94 %, nejsou to jistoty)</div><ul>')
-            for x in dalsi:
-                z, t = stav(x, lv)
-                rows.append(f'<li><b>{z}</b> {html.escape(popis(x))} <i>{round(x["p"] * 100)} %</i> {kurz_html(x)} <span>{html.escape(t)}</span></li>')
-        rows.append("</ul></div>")
+            rows.append(f'<li><b>{z}</b> {html.escape(popis(x))} <i>my {round(x["p"] * 100)} %</i> '
+                        f'<em class="k">Betano {x["kurz"]:.2f} · potřeba {potreba} %</em> <span>{html.escape(t)}</span></li>'.replace(f'{x["kurz"]:.2f}', f'{x["kurz"]:.2f}'.replace(".", ",")))
+        if not top.get((h, a)):
+            rows.append('<li class="sub">Tady žádný tip s kurzem 1,20+ a naší šancí 80 %+ není.</li>')
+        rows.append("</ul>")
+        rows.append("</div>")
     cas = max((v.get("cas", "") for v in live.values() if isinstance(v, dict)), default="")
     return f"""<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jistoty živě {den}</title><style>
@@ -124,10 +131,9 @@ main{{max-width:760px;margin:0 auto;padding:14px}} h1{{font-size:22px}} .sum{{co
 .m{{background:#0d141c;border:1px solid #1a2430;border-radius:12px;padding:10px 14px;margin:10px 0}}
 .mh{{display:flex;justify-content:space-between;font-weight:700}} .mh span{{color:#3b9bff}} .mx{{color:#9fb0c3;font-size:13px}}
 ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:4px 0;border-top:1px solid #131c26}} li i{{color:#9fb0c3;font-style:normal}}
-li span{{float:right;color:#c9d4df;font-size:13px}} .k{{color:#f5b041;font-style:normal;font-size:13px}} .k0{{color:#5d6b7a;font-style:normal;font-size:13px}} .mlink{{color:#e6edf3;text-decoration:none}} .sub{{color:#f5b041;font-size:13px;margin-top:8px}}
+li span{{float:right;color:#c9d4df;font-size:13px}} .k{{color:#f5b041;font-style:normal;font-size:13px}} .k0{{color:#5d6b7a;font-style:normal;font-size:13px}} .mlink{{color:#e6edf3;text-decoration:none}} .sub{{color:#9fb0c3;font-size:13px}} .t120{{color:#f5b041;font-weight:700;margin-top:8px}} ul.top li{{font-size:16px}} details{{margin-top:6px}} summary{{color:#9fb0c3;cursor:pointer;font-size:14px}}
 </style></head><body>{nav_html("jistoty")}<main><h1>🎯 Jistoty živě – {den}</h1>
-<div class="sum">Jistoty = naše linky 95–99 %. Zatím ✅ {ok} · ❌ {bad} z {len(j)}. Vedle je kurz Betana (a šance z něj bez marže); „kurz –“ = Betano tu linku nemá nebo jsme ji nečetli. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
-{render_kurz(preds, live)}
+<div class="sum">Hlavní = tipy s kurzem Betana 1,20+ a naší šancí 80 %+ ({sum(1 for x in k120 if stav(x, live.get(f"{x['domaci']}|{x['hoste']}") or {})[0] == "✅")} ✅ z {len(k120)}). „Potřeba“ = kolik % kurz potřebuje, aby se neprodělalo. Jen tyhle tipy (uživatel 31. 12.: „přidávej jenom 1,2 kurz jistoty“); všechny ostatní předpovědi jsou v Rozborech. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
 {''.join(rows) or '<p>Dnes žádné jistoty.</p>'}</main></body></html>"""
 
 
