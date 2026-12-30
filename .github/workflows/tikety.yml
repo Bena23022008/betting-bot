@@ -137,6 +137,7 @@ jobs:
           cp site/tikety.html /tmp/datawt/data/tikety.html
           python -m bot.rozbor_web /tmp/datawt site "$(TZ=Europe/Prague date +%F)" && cp site/rozbor.html /tmp/datawt/data/rozbor.html || echo "rozbory se nepodařily"
           python -m bot.bilance_web /tmp/datawt site && cp site/bilance.html /tmp/datawt/data/bilance.html || echo "bilance se nepodařila"
+          python -m bot.jistoty_web /tmp/datawt site "$(TZ=Europe/Prague date +%F)" || echo "jistoty živě se nepodařily"
       - name: Uložit do větve data
         id: save
         if: steps.m.outputs.go == 'yes'
