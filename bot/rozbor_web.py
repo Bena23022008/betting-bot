@@ -252,6 +252,17 @@ def _predikce_dne(root, day):
     return out
 
 
+def kurz_bunka(x):
+    """Skutečný kurz Betana k lince (uživatel 31. 12.: „přidej všude ty kurzy“); bez kurzu „–“, nikdy odhad."""
+    k = x.get("kurz")
+    if not k:
+        return "–"
+    t = f"{k:.2f}".replace(".", ",")
+    if x.get("p_kurz") is not None:
+        t += f" ({x['p_kurz'] * 100:.0f} %)"
+    return t
+
+
 def _predikce(m, preds):
     """Předpovědi bez tiketů (uživatel 24. 12. 23:36): na každý trh linka nejblíž 80 %, po zápase ✅/❌."""
     from .predikce import hlavni, jistoty, popis, skut
@@ -261,19 +272,20 @@ def _predikce(m, preds):
     if not xs:
         return ""
     e = html.escape
+    hlava = "<tr><th>linka</th><th>naše %</th><th>kurz Betano</th></tr>"
     rows = []
     for x in sorted(hlavni(xs), key=lambda x: -x["p"]):
         stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
-        rows.append(f"<tr><td>{e(popis(x))}</td><td>{x['p'] * 100:.0f} %{stav}</td></tr>")
+        rows.append(f"<tr><td>{e(popis(x))}</td><td>{x['p'] * 100:.0f} %{stav}</td><td>{kurz_bunka(x)}</td></tr>")
     jr = []
     for x in jistoty(xs):
         stav = "" if "vyslo" not in x else (" ✅" if x["vyslo"] else " ❌") + f" ({skut(x)})"
-        jr.append(f"<tr><td>{e(popis(x))}</td><td>{x['p'] * 100:.0f} %{stav}</td></tr>")
-    jis = (f"<h3>🔒 Jistoty (95 %+)</h3><table class=tab>" + "".join(jr)
+        jr.append(f"<tr><td>{e(popis(x))}</td><td>{x['p'] * 100:.0f} %{stav}</td><td>{kurz_bunka(x)}</td></tr>")
+    jis = (f"<h3>🔒 Jistoty (95 %+)</h3><table class=tab>" + hlava + "".join(jr)
            + "</table><span class=muted>Zpětný test 2026/27: čekali 96 %, vyšlo 95,6 % (35 290).</span>") if jr else ""
     hot = [x for x in xs if "vyslo" in x]
     sou = f" · vyšlo {sum(x['vyslo'] for x in hot)}/{len(hot)} (čekali jsme {sum(x['p'] for x in hot) / len(hot) * 100:.0f} %)" if hot else ""
-    return jis + (f"<h3>📊 Předpovědi (bez tiketů){sou}</h3><table class=tab>" + "".join(rows)
+    return jis + (f"<h3>📊 Předpovědi (bez tiketů){sou}</h3><table class=tab>" + hlava + "".join(rows)
             + "</table><span class=muted>Zpětný test 2026/27: z předpovědí za 80 % vyšlo 79,5 %. Žádná záruka.</span>")
 
 
