@@ -48,6 +48,8 @@ def klic(x):
         return x["smer"]
     if x["strana"] == "t" and x["stat"] in ("g", "c", "y"):
         return f"{x['stat']}_{x['smer']}_{float(x['linka']):g}"
+    if x["strana"] in ("h", "a") and x["stat"] in ("g", "c", "y"):  # týmové linky (Betano má rohy po týmech)
+        return f"{x['stat']}_{x['strana']}_{x['smer']}_{float(x['linka']):g}"
     return None
 
 
@@ -121,7 +123,10 @@ def srovnani_predikci(preds):
     po = {}
     for x in preds:
         if "p_kurz" in x and "vyslo" in x and x["vyslo"] is not None:
-            po.setdefault(nazev_trhu(klic(x)), []).append((x["p"], x["p_kurz"], x["vyslo"]))
+            k = klic(x)
+            if not k:
+                continue
+            po.setdefault(nazev_trhu(k) + (" (tým)" if x["strana"] in ("h", "a") else ""), []).append((x["p"], x["p_kurz"], x["vyslo"]))
     out = {k: srovnej(v) for k, v in sorted(po.items())}
     out["vše"] = srovnej([r for v in po.values() for r in v])
     return out

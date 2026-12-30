@@ -18,7 +18,15 @@ class TestKurzy(unittest.TestCase):
     def test_klic(self):
         self.assertEqual(kurzy.klic({"stat": "c", "strana": "t", "smer": "pod", "linka": 10.5}), "c_pod_10.5")
         self.assertEqual(kurzy.klic({"stat": "vysledek", "strana": "t", "smer": "1x", "linka": 0}), "1x")
-        self.assertIsNone(kurzy.klic({"stat": "c", "strana": "h", "smer": "nad", "linka": 3.5}))
+        self.assertEqual(kurzy.klic({"stat": "c", "strana": "h", "smer": "nad", "linka": 3.5}), "c_h_nad_3.5")
+        self.assertIsNone(kurzy.klic({"stat": "s", "strana": "h", "smer": "nad", "linka": 9.5}))
+
+    def test_srovnani_tymove_rohy(self):
+        preds = [{"stat": "c", "strana": "h", "smer": "nad", "linka": 3.5, "p": 0.6, "p_kurz": 0.5, "vyslo": True},
+                 {"stat": "s", "strana": "h", "smer": "nad", "linka": 9.5, "p": 0.6, "p_kurz": 0.5, "vyslo": True}]
+        s = kurzy.srovnani_predikci(preds)
+        self.assertIn("rohy (tým)", s)
+        self.assertEqual(s["vše"]["n"], 1)
 
     def test_pripoj_nemeni_nase_p(self):
         preds = [{"domaci": "A", "hoste": "B", "stat": "g", "strana": "t", "smer": "nad", "linka": 2.5, "p": 0.6}]
