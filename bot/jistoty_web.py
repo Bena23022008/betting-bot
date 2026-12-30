@@ -122,16 +122,6 @@ def render(den, preds, live):
         if not top.get((h, a)):
             rows.append('<li class="sub">Tady žádný tip s kurzem 1,20+ a naší šancí 80 %+ není.</li>')
         rows.append("</ul>")
-        ostatni = jz.get((h, a), []) + sk.get((h, a), [])
-        if ostatni:
-            rows.append(f'<details><summary>Další předpovědi: jistoty 95 %+ a kurz pod 1,20 ({len(ostatni)})</summary><ul>')
-            for x in ostatni:
-                z, t = li(x, lv)
-                if x in jz.get((h, a), []):
-                    ok += z == "✅"
-                    bad += z == "❌"
-                rows.append(t)
-            rows.append("</ul></details>")
         rows.append("</div>")
     cas = max((v.get("cas", "") for v in live.values() if isinstance(v, dict)), default="")
     return f"""<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -143,7 +133,7 @@ main{{max-width:760px;margin:0 auto;padding:14px}} h1{{font-size:22px}} .sum{{co
 ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:4px 0;border-top:1px solid #131c26}} li i{{color:#9fb0c3;font-style:normal}}
 li span{{float:right;color:#c9d4df;font-size:13px}} .k{{color:#f5b041;font-style:normal;font-size:13px}} .k0{{color:#5d6b7a;font-style:normal;font-size:13px}} .mlink{{color:#e6edf3;text-decoration:none}} .sub{{color:#9fb0c3;font-size:13px}} .t120{{color:#f5b041;font-weight:700;margin-top:8px}} ul.top li{{font-size:16px}} details{{margin-top:6px}} summary{{color:#9fb0c3;cursor:pointer;font-size:14px}}
 </style></head><body>{nav_html("jistoty")}<main><h1>🎯 Jistoty živě – {den}</h1>
-<div class="sum">Hlavní = tipy s kurzem Betana 1,20+ a naší šancí 80 %+ ({sum(1 for x in k120 if stav(x, live.get(f"{x['domaci']}|{x['hoste']}") or {})[0] == "✅")} ✅ z {len(k120)}). „Potřeba“ = kolik % kurz potřebuje, aby se neprodělalo. Jistoty 95 %+ (✅ {ok} · ❌ {bad} z {len(j)}) a linky s kurzem pod 1,20 jsou v rozbalovací části u zápasu. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
+<div class="sum">Hlavní = tipy s kurzem Betana 1,20+ a naší šancí 80 %+ ({sum(1 for x in k120 if stav(x, live.get(f"{x['domaci']}|{x['hoste']}") or {})[0] == "✅")} ✅ z {len(k120)}). „Potřeba“ = kolik % kurz potřebuje, aby se neprodělalo. Jen tyhle tipy (uživatel 31. 12.: „přidávej jenom 1,2 kurz jistoty“); všechny ostatní předpovědi jsou v Rozborech. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
 {''.join(rows) or '<p>Dnes žádné jistoty.</p>'}</main></body></html>"""
 
 
