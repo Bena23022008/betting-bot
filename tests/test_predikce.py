@@ -83,3 +83,16 @@ class TestWebJistoty(unittest.TestCase):
         h = rozbor_web._predikce({"home": "Arsenal", "away": "Chelsea"}, {("arsenal", "chelsea"): xs})
         self.assertIn("Jistoty (95 %+)", h)
         self.assertIn("Předpovědi", h)
+
+
+class TestKurz120(unittest.TestCase):
+    def test_md(self):
+        a = {"domaci": "A", "hoste": "B", "stat": "y", "strana": "t", "smer": "pod", "linka": 5.5, "p": 0.85,
+             "kurz": 1.25, "vyslo": True, "skutecne": 4, "pasmo": "85"}
+        b = dict(a, linka=6.5, p=0.97, kurz=1.03)
+        from bot import predikce
+        self.assertEqual(predikce.kurz_120([a, b]), [a])
+        m = predikce.md([a, b])
+        self.assertIn("Kurz 1,20+", m)
+        self.assertIn("Vyšlo 1/1", m)
+        self.assertIn("+25 Kč", m)
