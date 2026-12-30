@@ -159,3 +159,15 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Posun úrovně střel podle sezóny je v modelu od 28. 12. večer (PR #152). Nové pravidlo: střely a střely mimo z 26.–28. 12. (starý model) nesčítat s dny od 29. 12., jinak se nepozná, jestli oprava pomohla.
 - Nové pravidlo: vyřazení jistoty kvůli „možné rotaci“ zapisovat zvlášť (zatím 1 vyřazená, 1 by vyšla). Teprve po ~20 vyřazených rozhodnout, jestli druhý filtr pomáhá.
 - Chyba ve zprávách: Rafa a Durán (Benfica) byli 28. 12. podle Flashscore „nehrají“, trenér týž den řekl, že jsou oba fit. Označení ⚠️ bylo správné. Nové pravidlo: den před zápasem dohledat tiskovku trenéra a starší předzápasové články přepsat podle ní.
+
+## 29. 12. – ranní kontrola 30. 12. (žádný tiket, předpovědi 636 z 800 = 80 %)
+- Tiket nebyl; vyber.md ani tikety.json za 29. 12. neexistují, do úspěšnosti tiketů se den nepočítá.
+- **Oprava večerního vyhodnocení:** Benfica – Sporting skončilo 3:1 (Lukébakio 90+2), večer bylo zapsáno 2:1. Rohy doplněné z webu: Hull – Leeds 2:7, Everton – City 4:4, Tottenham – Brighton 3:4, Benfica – Sporting 5:4 (rohy Hullu a Benfiky jen z ESPN). Casa Pia – Famalicão bez rohů (23 řádků). Večer bylo 547 z 697, po opravě skóre 545 z 697, s rohy 636 z 800.
+- Předpovědi (předběžně, 5 zápasů): čekali jsme 79 %, vyšlo 80 %. Pásmo 75–85 %: čekali 80 %, vyšlo 80 %; 85–95 %: 90 % a 89 %; 95–99 %: 96 % a 94 % (124 ze 132).
+- Co vyšlo: Tottenham – Brighton (87 %), střely na branku „méně než“ (95 %) a rohy „méně než“ (54 z 55).
+- Co nevyšlo: Casa Pia – Famalicão (69 %), Casa Pia měla 21 střel, čekali jsme pod 18,5. Hull měl jen 2 střely (90 a víc % jsme dávali na „víc než 4,5“). Fauly „víc než“ 70 % místo 79 %.
+- „Víc než“ × „méně než“ za čtyři dny (28 zápasů, součet starého i nového modelu): góly 70 × 86 % (čekali 76 a 80), střely na branku 74 × 87 % (78 a 78), rohy 71 × 88 % (78 a 78), fauly 72 × 80 % (77 a 77). Rozdíl drží čtvrtý den, ale zápasů je pořád málo. Model neměnit, čekat na ~100.
+- Střely po opravě modelu (PR #152, jen 29. 12.): „víc než“ 73 %, „méně než“ 81 % (čekali 79 a 79); střely mimo 78 a 81 % (77 a 79). Po 5 zápasech se nedá říct, jestli oprava pomohla.
+- Nové pravidlo: konečné skóre večer ověřit ještě v jednom zdroji mimo PitchAPI, hlavně u zápasů, které končí poslední. Chybějící gól v nastavení změní i řádky gólů a výsledku.
+- Nové pravidlo: rohy, které PitchAPI nedává, doplnit hned ráno ze stránky zápasu na ESPN nebo z reportu; použít jen stránku, kde je konec zápasu, ne průběžný stav (jeden report měl čísla ze 77. minuty).
+- Chyba ve zprávách, které se vyhnout: ve výsledcích hledání se objevují staré články (Saka „ready to go“, přehled absencí na soccerway z dřívější sezóny). Nové pravidlo: před zápisem zkontrolovat datum, stadion a soupeře v textu; když nesedí, článek nepoužít.
