@@ -42,3 +42,17 @@ class TestJistotyWeb(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMainVzdyStranka(unittest.TestCase):
+    def test_bez_predpovedi_dnes(self):
+        import json, os, tempfile
+        with tempfile.TemporaryDirectory() as r:
+            web = os.path.join(r, "site")
+            jistoty_web.main(r, web, "2026-12-31")
+            self.assertTrue(os.path.exists(os.path.join(web, "jistoty.html")))
+            os.makedirs(os.path.join(r, "data", "predikce"))
+            json.dump([], open(os.path.join(r, "data", "predikce", "2026-12-30.json"), "w"))
+            self.assertEqual(jistoty_web.posledni_den(r, "2026-12-31"), "2026-12-30")
+            jistoty_web.main(r, web, "2026-12-31")
+            self.assertIn("2026-12-30", open(os.path.join(web, "jistoty.html"), encoding="utf-8").read())
