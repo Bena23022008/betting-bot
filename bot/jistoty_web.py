@@ -43,6 +43,14 @@ def stav(x, live):
     return ("✅", f"konec: {v:g}") if konec else ("⏳", f"teď {v:g}, rezerva {x['linka'] - 0.5 - v:g}")
 
 
+def kurz_html(x):
+    """Kurz Betana vedle předpovědi (jen skutečný přečtený kurz, žádný odhad)."""
+    if x.get("kurz"):
+        q = f" = {round(x['p_kurz'] * 100)} %" if x.get("p_kurz") is not None else ""
+        return f'<em class="k">Betano {str(x["kurz"]).replace(".", ",")}{q}</em>'
+    return '<em class="k0">kurz –</em>'
+
+
 def render(den, preds, live):
     j = jistoty(preds)
     zap = {}
@@ -61,7 +69,7 @@ def render(den, preds, live):
             z, t = stav(x, lv)
             ok += z == "✅"
             bad += z == "❌"
-            rows.append(f'<li><b>{z}</b> {html.escape(popis(x))} <i>{round(x["p"] * 100)} %</i> <span>{html.escape(t)}</span></li>')
+            rows.append(f'<li><b>{z}</b> {html.escape(popis(x))} <i>{round(x["p"] * 100)} %</i> {kurz_html(x)} <span>{html.escape(t)}</span></li>')
         rows.append("</ul></div>")
     cas = max((v.get("cas", "") for v in live.values() if isinstance(v, dict)), default="")
     return f"""<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -71,9 +79,9 @@ main{{max-width:760px;margin:0 auto;padding:14px}} h1{{font-size:22px}} .sum{{co
 .m{{background:#0d141c;border:1px solid #1a2430;border-radius:12px;padding:10px 14px;margin:10px 0}}
 .mh{{display:flex;justify-content:space-between;font-weight:700}} .mh span{{color:#3b9bff}} .mx{{color:#9fb0c3;font-size:13px}}
 ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:4px 0;border-top:1px solid #131c26}} li i{{color:#9fb0c3;font-style:normal}}
-li span{{float:right;color:#c9d4df;font-size:13px}} .mlink{{color:#e6edf3;text-decoration:none}}
+li span{{float:right;color:#c9d4df;font-size:13px}} .k{{color:#f5b041;font-style:normal;font-size:13px}} .k0{{color:#5d6b7a;font-style:normal;font-size:13px}} .mlink{{color:#e6edf3;text-decoration:none}}
 </style></head><body>{nav_html("jistoty")}<main><h1>🎯 Jistoty živě – {den}</h1>
-<div class="sum">Jistoty = naše linky 95–99 %. Zatím ✅ {ok} · ❌ {bad} z {len(j)}. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
+<div class="sum">Jistoty = naše linky 95–99 %. Zatím ✅ {ok} · ❌ {bad} z {len(j)}. Vedle je kurz Betana (a šance z něj bez marže); „kurz –“ = Betano tu linku nemá nebo jsme ji nečetli. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
 {''.join(rows) or '<p>Dnes žádné jistoty.</p>'}</main></body></html>"""
 
 
