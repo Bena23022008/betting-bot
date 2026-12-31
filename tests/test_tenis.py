@@ -83,6 +83,17 @@ class Tipy(unittest.TestCase):
         self.assertEqual(t("totals", 2.5, "under"), ("sety_nad_2.5", False))
         self.assertIsNone(t("totals-games", 9.5, "over", per="p2"))
 
+    def test_kurzy_ze_stranky_betana(self):
+        f, = TT.parse_betano("""#### 2027-01-01T03:10:00+00:00 | Donna Vekic | Yulia Putintseva | WTA | United Cup
+Vítěz|Donna Vekic|2.12|Yulia Putintseva|1.72|Gamy|Více než|21.5|1.78|Méně než|21.5|1.93|Vítěz setu|Donna Vekic|Yulia Putintseva|1|2.00|1.72|2|2.00|1.72|Handicap - celkem gamů|Donna Vekic|Yulia Putintseva|-7.5|8.50|+7.5|1.04|+5.5|1.26|-5.5|3.50|Donna Vekic Vyhraje set|Ano|1.44|Ne|2.72|Celkový počet tiebreaků|Více než|Méně než|0.5|3.10|1.29|Yulia Putintseva Celkový počet vyhraných gamů|Více než|Méně než|7.5|1.16|4.40|Celkový počet setů za zápas (více než/méně než)|Více než|2.5|2.20|Méně než|2.5|1.62""")
+        r = "result"
+        self.assertEqual(f["prices"], {
+            ("moneyline", r, 0.0, "1"): 2.12, ("moneyline", r, 0.0, "2"): 1.72, ("totals-games", r, 21.5, "over"): 1.78, ("totals-games", r, 21.5, "under"): 1.93,
+            ("moneyline", "p1", 0.0, "1"): 2.0, ("moneyline", "p1", 0.0, "2"): 1.72, ("spreads-games", r, -7.5, "1"): 8.5, ("spreads-games", r, -7.5, "2"): 1.04,
+            ("spreads-games", r, 5.5, "1"): 1.26, ("spreads-games", r, 5.5, "2"): 3.5, ("winaset-team1", r, 0.0, "yes"): 1.44, ("winaset-team1", r, 0.0, "no"): 2.72,
+            ("totals-tiebreaks", r, .5, "over"): 3.1, ("totals-tiebreaks", r, .5, "under"): 1.29, ("teamtotals-games-team2", r, 7.5, "over"): 1.16,
+            ("teamtotals-games-team2", r, 7.5, "under"): 4.4, ("totals", r, 2.5, "over"): 2.2, ("totals", r, 2.5, "under"): 1.62})
+
     def test_vyhodnoceni(self):
         res = lambda score, w="jannik sinner", l="taylor fritz": {frozenset((w, l)): [(w, l, date(2027, 1, 2), score)]}
         leg = {**self.LEG, "key": "dog_set", "over": False}
