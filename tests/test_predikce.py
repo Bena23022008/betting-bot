@@ -96,3 +96,13 @@ class TestKurz120(unittest.TestCase):
         self.assertIn("Kurz 1,20+", m)
         self.assertIn("Vyšlo 1/1", m)
         self.assertIn("+25 Kč", m)
+
+
+class TestBilanceKurz120(unittest.TestCase):
+    def test(self):
+        import json, os, tempfile
+        a = {"domaci": "A", "hoste": "B", "stat": "y", "strana": "t", "smer": "pod", "linka": 5.5, "p": 0.85, "kurz": 1.25, "vyslo": True}
+        b = dict(a, linka=4.5, vyslo=False)
+        with tempfile.TemporaryDirectory() as d:
+            json.dump([a, b], open(os.path.join(d, "2026-12-30.json"), "w"))
+            self.assertEqual(predikce.bilance_kurz120(d), {"n": 2, "vyslo": 1, "zisk": -75})
