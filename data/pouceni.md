@@ -171,3 +171,17 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Nové pravidlo: konečné skóre večer ověřit ještě v jednom zdroji mimo PitchAPI, hlavně u zápasů, které končí poslední. Chybějící gól v nastavení změní i řádky gólů a výsledku.
 - Nové pravidlo: rohy, které PitchAPI nedává, doplnit hned ráno ze stránky zápasu na ESPN nebo z reportu; použít jen stránku, kde je konec zápasu, ne průběžný stav (jeden report měl čísla ze 77. minuty).
 - Chyba ve zprávách, které se vyhnout: ve výsledcích hledání se objevují staré články (Saka „ready to go“, přehled absencí na soccerway z dřívější sezóny). Nové pravidlo: před zápisem zkontrolovat datum, stadion a soupeře v textu; když nesedí, článek nepoužít.
+
+## 30. 12. – ranní kontrola 31. 12. (žádný tiket, předpovědi 1 031 z 1 285 = 80 %)
+- Tiket nebyl; vyber.md ani tikety.json za 30. 12. neexistují, do úspěšnosti tiketů se den nepočítá.
+- Předpovědi (předběžně, 8 zápasů): čekali jsme 79 %, vyšlo 80 %. Pásmo 75–85 %: čekali 80 %, vyšlo 81 %; 85–95 %: 90 % a 89 %; 95–99 %: 96 % a 94 % (199 z 211). Bez rohů 917 z 1 133 (81 %).
+- Rohy doplněné z webu: Fulham – Arsenal 1:5, Newcastle – Forest 10:9, Villa – Liverpool 9:5, Coventry – Brentford 2:9 (nejistější čtení stránky), Estoril – Alverca 5:6, Ipswich – Chelsea 1:8 (živě z Betana). Každý údaj má jen 1 zdroj, kromě Villy (2). Man United – Sunderland a Palace – Bournemouth bez rohů (51 řádků).
+- Co vyšlo: Estoril – Alverca (92 %), Coventry – Brentford (89 %), „méně než“ u faulů (92 %) a střel mimo (92 %), góly „víc než“ (92 %).
+- Co nevyšlo: „méně než“ u střel na branku (čekali 80 %, vyšlo 60 %) a rohů (80 → 66 %). Newcastle – Forest (17 střel na branku, 19 rohů) a Ipswich – Chelsea (13 střel na branku Chelsea) shodily hodně řádků naráz.
+- Poslané jistoty: 16 ✅, 2 ❌ (Man United – Sunderland 12+ střel mimo, bylo 11; Villa – Liverpool pod 6,5 gólu, padlo 7), 2 rohové čekají. Vyřazené druhým filtrem: všechny 3 by vyšly. Tipy s kurzem 1,20+ a naší šancí 80 %+: 5 z 8, na nulu by jich při kurzech 1,20–1,29 bylo potřeba asi 6 až 7.
+- „Víc než“ × „méně než“ za pět dní (36 zápasů, starý i nový model): góly 75 × 84 % (čekali 76 a 81), střely na branku 75 × 80 % (78 a 79), rohy 77 × 81 % (79 a 79), fauly 72 × 83 % (77 a 78). U gólů, střel na branku a rohů se rozdíl z prvních dnů skoro srovnal, čekat se vyplatilo. Zůstávají fauly „víc než“ (322 z 448). Model neměnit, sledovat dál do ~100 zápasů.
+- Střely po opravě modelu (PR #152, 29.–30. 12., 13 zápasů): „víc než“ 78 %, „méně než“ 79 % (čekali 79 a 79); střely mimo 80 a 88 % (78 a 79). Zatím to sedí.
+- **Podezřelý údaj:** Sunderland má u nás 0 střel na branku, ale report SI píše 3 zákroky brankáře Lammense. Řádky střel na branku a střel mimo z tohoto zápasu brát jako nejisté do oficiálních dat. Nové pravidlo: když má tým 0 střel na branku, porovnat to se zákroky soupeřova brankáře.
+- Nové pravidlo: nehodnotit trh podle jednoho dne ani podle jednoho divokého zápasu; vždy se podívat, kolik zápasů chybu udělalo.
+- Chyba ve zprávách: Osasuna byla 30. 12. „bez hlášených absencí“, přitom mají trest Boyomo a Moncayola; u Barcelony chyběl trest Gerarda Martína. Přehled zraněných tresty neuvádí. Nové pravidlo: ke každé lize otevřít zvlášť seznam trestů, „bez absencí“ psát až po obou seznamech.
+- Chyba ve zprávách: Lookman (Atlético) byl „k dispozici“ ⚠️, dvě zprávy z tréninku ho vedou jako stále zraněného. Označení ⚠️ bylo správné.
