@@ -2,6 +2,7 @@
 
 python -m bot.tenis_tipy <složka s daty>     # složka = data/tenis z větve data
 - <den>.json: všechny sázky s odhadem 80 %+ a kurzem + zkušební tikety podle strategií,
+- kurzy-<den>.txt: kurzy opsané ze stránek Betana, když dojde limit OddsPapi (formát viz parse_betano),
 - vysledky.json: ručně doplněné výsledky [{"w": vítěz, "l": poražený, "score": "6-4 6-3", "date": "2027-01-02"}],
 - bilance.md: úspěšnost a zisk strategií i jednotlivých trhů.
 Dotazy OddsPapi: 2 denně (seznam turnajů + kurzy), počítají se do společného měsíčního limitu.
@@ -27,7 +28,7 @@ MIN_P, MAX_EDGE = 0.80, 1.15
 QUOTA_STOP = 215      # nechat zbytek měsíčního limitu fotbalu
 STAKE = 100
 PRAGUE = ZoneInfo("Europe/Prague")
-STRATEGIES = {"jistota80": "2–5 sázek, šance tiketu 82 %+, co nejlepší kurz", "nejjistejsi5": "5 nejjistějších sázek dne (kurz aspoň 1,03)",
+STRATEGIES = {"jistota80": "1–5 sázek, šance tiketu 82 %+, co nejlepší kurz", "nejjistejsi5": "5 nejjistějších sázek dne (kurz aspoň 1,03)",
               "favorite2": "výhra 2 největších favoritů (kurz aspoň 1,10)", "vyhoda": "1 sázka, kde je kurz vyšší, než odpovídá šanci"}
 
 
@@ -122,6 +123,56 @@ def prices(fx, slug, meta):
     return out
 
 
+def parse_betano(text):
+    """Kurzy opsané ze stránek Betana (když dojde limit OddsPapi). Na zápas dva řádky:
+    #### začátek ISO | hráč 1 | hráč 2 | ATP/WTA | turnaj
+    text sekcí zápasu oddělený svislítky: Vítěz|Jméno 1|2.12|Jméno 2|1.72|Gamy|Více než|21.5|1.78|…"""
+    out, lines = [], [x.strip() for x in text.splitlines() if x.strip()]
+    num = lambda x: float(x) if re.fullmatch(r"[+-]?\d+(\.\d+)?", x) else None
+    for head, body in zip(lines, lines[1:]):
+        if not head.startswith("####"):
+            continue
+        start, p1, p2, cat, tour = (x.strip() for x in head[4:].split("|"))
+        P, t, sec, side = {}, body.split("|"), "", None
+        i = 0
+        while i < len(t):
+            w, n = t[i], [num(x) for x in t[i:i + 4]] + [None] * 4
+            if n[0] is None:
+                if w in ("Více než", "Méně než", "Ano", "Ne"):
+                    side = {"Více než": "over", "Méně než": "under", "Ano": "yes", "Ne": "no"}[w]
+                elif w not in (p1, p2):
+                    sec = w
+                elif sec == "Vítěz" and n[1]:
+                    P[("moneyline", "result", 0.0, "1" if w == p1 else "2")] = n[1]
+                i += 1
+                continue
+            who = "1" if sec.startswith(p1) else "2" if sec.startswith(p2) else ""
+            step = 2
+            if sec == "Vítěz":
+                step = 1
+            elif sec == "Vítěz setu":
+                step = 3
+                if n[0] == 1:
+                    P[("moneyline", "p1", 0.0, "1")], P[("moneyline", "p1", 0.0, "2")] = n[1], n[2]
+            elif sec.startswith("Handicap"):      # čára hráče 1, kurz, opačná čára, kurz
+                step = 4
+                if n[3] and n[0] == -n[2]:
+                    P[("spreads-games", "result", n[0], "1")], P[("spreads-games", "result", n[0], "2")] = n[1], n[3]
+            elif sec.endswith("Vyhraje set") and who:
+                step = 1
+                P[(f"winaset-team{who}", "result", 0.0, side)] = n[0]
+            elif sec == "Gamy" or sec.startswith("Celkový počet setů"):
+                P[("totals-games" if sec == "Gamy" else "totals", "result", n[0], side)] = n[1]
+            elif sec.endswith("vyhraných gamů") or sec == "Celkový počet tiebreaků":   # čára, více, méně
+                step = 3
+                typ = f"teamtotals-games-team{who}" if who else "totals-tiebreaks"
+                P[(typ, "result", n[0], "over")], P[(typ, "result", n[0], "under")] = n[1], n[2]
+            i += step
+        out.append({"id": f"betano {start[:10]} {p1} {p2}", "start": start, "p1": p1, "p2": p2, "tournament": tour, "category": cat,
+                    "prices": {k: v for k, v in P.items() if v}})
+    return out
+
+
 def translate(k, fav1, bo):
     """Trh sázkovky -> (náš klíč, over), nebo None. fav1 = favorit je hráč 1.
     Handicap platí pro hráče 1, hráč 2 má opačné znaménko."""
@@ -212,8 +263,9 @@ def best_per_match(legs, score):
 def make_tickets(legs):
     out = []
     safe = [x for x in legs if x["p"] >= .85 and x["kurz"] >= 1.03]
-    pool = best_per_match(safe, lambda x: x["p"] * x["kurz"])[:12]
-    combos = [c for n in range(2, 6) for c in itertools.combinations(pool, n) if math.prod(x["p"] for x in c) >= .82]
+    # i jedna sázka: každá další noha přidává marži sázkovky (změněno 31. 12. před prvním výsledkem)
+    pool = best_per_match([x for x in legs if x["p"] >= .82 and x["kurz"] >= 1.03], lambda x: x["p"] * x["kurz"])[:12]
+    combos = [c for n in range(1, 6) for c in itertools.combinations(pool, n) if math.prod(x["p"] for x in c) >= .82]
     if combos:
         out.append(ticket("jistota80", list(max(combos, key=lambda c: math.prod(x["p"] * x["kurz"] ** 1.5 for x in c)))))
     top = best_per_match(safe, lambda x: x["p"])[:5]
@@ -325,13 +377,23 @@ def main():
     days = {n[:10]: read(n, None) for n in sorted(os.listdir(folder)) if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", n)}
     today = now.astimezone(PRAGUE).date().isoformat()
     key = os.environ.get("ODDSPAPI_KEY", "").strip()
-    if key and today not in days:   # jeden výběr denně, zpětně se nemění
-        old = {x["id"] for d in days.values() for x in d["sazky"]}
+    manual = os.path.join(folder, f"kurzy-{today}.txt")
+    if today not in days and (key or os.path.exists(manual)):   # jeden výběr denně, zpětně se nemění
+        old = {(frozenset((x["p1"], x["p2"])), x["start"][:10]) for d in days.values() for x in d["sazky"]}
         lo, hi = (now + timedelta(minutes=30)).isoformat(), (now + timedelta(hours=float(os.environ.get("TENIS_HODIN") or 26))).isoformat()
-        fx = [f for f in fetch(key) if lo <= f["start"].replace("Z", "+00:00") <= hi and f["id"] not in old]
-        legs = [x for f in fx for x in legs_for(f, calib, R, matches)]
+        if os.path.exists(manual):
+            with open(manual, encoding="utf-8") as f:
+                offer = parse_betano(f.read())
+        else:
+            try:
+                offer = fetch(key)
+            except RuntimeError as e:   # došel limit: tikety nebudou, vyhodnocení ano
+                print(f"  ! bez kurzů: {e}")
+                offer = []
+        fx = [f for f in offer if lo <= f["start"].replace("Z", "+00:00") <= hi]
+        legs = [x for f in fx for x in legs_for(f, calib, R, matches) if (frozenset((x["p1"], x["p2"])), x["start"][:10]) not in old]
         print(f"  {len(fx)} zápasů v příštích 26 h, {len(legs)} sázek")
-        if fx:
+        if legs:
             days[today] = {"den": today, "vytvoreno": now.isoformat(timespec="minutes"), "zapasu": len(fx), "sazky": legs, "tikety": make_tickets(legs)}
     results = results_index(matches, read("vysledky.json", []), R.last)
     for d, data in days.items():

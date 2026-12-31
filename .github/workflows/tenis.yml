@@ -37,7 +37,7 @@ jobs:
         run: python -m bot.tenis_tipy tenis
       - name: Uložit (větev data)
         run: |
-          rm -f tenis/vysledky.json   # ručně doplňované výsledky se nesmí přepsat
+          rm -f tenis/vysledky.json tenis/kurzy-*.txt   # ručně doplňované soubory se nesmí přepsat
           scripts/save_data.sh backtest site/backtest_tenis.md site/calib_tenis.json
           git worktree remove --force /tmp/datawt || true
           scripts/save_data.sh tenis tenis/*
