@@ -266,7 +266,25 @@ def zaznamy(zapasy, den):
     return recs
 
 
+def bilance_kurz120(slozka):
+    """Všechny dny: tipy s kurzem 1,20+ a naší šancí 80 %+ – kolik vyšlo a papírový zisk po 100 Kč (nesázeno)."""
+    n = w = 0
+    zisk = 0.0
+    for f in sorted(os.listdir(slozka)):
+        if not f.endswith(".json") or len(f) != 15:
+            continue
+        for x in kurz_120(json.load(open(os.path.join(slozka, f)))):
+            if "vyslo" in x:
+                n += 1
+                w += bool(x["vyslo"])
+                zisk += (x["kurz"] - 1) * 100 if x["vyslo"] else -100
+    return {"n": n, "vyslo": w, "zisk": round(zisk)}
+
+
 def main(argv):
+    if len(argv) >= 2 and argv[0] == "kurz120":
+        print(json.dumps(bilance_kurz120(argv[1]), ensure_ascii=False))
+        return
     if len(argv) >= 3 and argv[0] == "zapis":
         recs = json.load(open(argv[1]))
         preds = [x for r in recs for x in vyber(r)]
