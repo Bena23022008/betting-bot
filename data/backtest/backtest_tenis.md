@@ -1,6 +1,6 @@
 # Zpětný test tenisu (ATP + WTA)
 
-2021–2026: 24653 dohraných zápasů, skreč 3,3 %. Každý rok učen jen na letech před ním.
+2021–2027: 24653 dohraných zápasů, skreč 3,3 %. Každý rok učen jen na letech před ním.
 
 ## Výhra favorita podle odhadu modelu (bez kurzů)
 
