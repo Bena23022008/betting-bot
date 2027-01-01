@@ -185,3 +185,14 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Nové pravidlo: nehodnotit trh podle jednoho dne ani podle jednoho divokého zápasu; vždy se podívat, kolik zápasů chybu udělalo.
 - Chyba ve zprávách: Osasuna byla 30. 12. „bez hlášených absencí“, přitom mají trest Boyomo a Moncayola; u Barcelony chyběl trest Gerarda Martína. Přehled zraněných tresty neuvádí. Nové pravidlo: ke každé lize otevřít zvlášť seznam trestů, „bez absencí“ psát až po obou seznamech.
 - Chyba ve zprávách: Lookman (Atlético) byl „k dispozici“ ⚠️, dvě zprávy z tréninku ho vedou jako stále zraněného. Označení ⚠️ bylo správné.
+
+## 31. 12. – ranní kontrola 1. 1. 2027 (žádný zápas, žádný tiket; oficiální data za 29. a 30. 12.)
+- 31. 12. se v našich ligách nehrálo; vyber.md ani tikety.json neexistují, do úspěšnosti tiketů se den nepočítá.
+- Předpovědi jsou teď ověřené oficiálními daty football-data.co.uk (dřív předběžné): 29. 12. 646 z 823 (78 %, čekali 79 %), 30. 12. 1 074 z 1 336 (80 %, čekali 80 %). Ranní čísla 636 z 800 a 1 031 z 1 285 tím neplatí, chyběly v nich rohy tří zápasů.
+- **Poslané jistoty 30. 12. konečně: 18 ✅, 2 ❌** (obě rohové, co čekaly, vyšly). **29. 12. konečně: 16 ✅, 1 ❌:** Famalicão „víc než 1,5 rohu“ (95 %), rohy skončily Casa Pia 14:0. Casa Pia měla i 21 střel proti 8.
+- **Podezření vyvráceno:** Sunderland měl proti Man United opravdu 0 střel na branku, tři zákroky v reportu SI neseděly. Střely, střely na branku i fauly z PitchAPI se ve všech 13 zápasech z 29. a 30. 12. shodují s oficiálními daty. Lišily se jen žluté (Coventry 3, ne 2; Benfica 3, ne 2) a gól Benfiky. Nové pravidlo: večerní vyhodnocení střel a faulů brát jako spolehlivé, skóre a žluté ověřit.
+- Po 5 dnech (36 zápasů, 5 431 řádků, oficiální data, starý i nový model): 4 269 vyšlo (79 %). Pásma 60 → 63 %, 70 → 72 %, 80 → 80 %, 90 → 91 %, 96 → 95 %. Procenta tedy sedí.
+- „Víc než“ × „méně než“: rohy 78 × 83 % (čekali 78 a 78), góly 75 × 83 % (76 a 81), střely na branku 76 × 80 % (78 a 79), střely 78 × 77 % (77 a 77), fauly 72 × 82 % (77 a 78). Jediná větší odchylka dolů jsou fauly „víc než“ (332 z 458). Řádky z jednoho zápasu spolu souvisí, proto model neměnit a čekat na ~100 zápasů.
+- Nové pravidlo: u jistot typu „tým víc než 1,5 rohu“ u slabšího nebo hostujícího týmu počítat s nulou, když ho soupeř zamkne. Zapisovat je zvlášť, zatím 1 ❌; neměnit procenta podle jednoho zápasu.
+- Chyba ve zprávách: Lukić (Ipswich) byl 31. 12. „spíš ne“, přitom den předtím odehrál 73 minut. Nové pravidlo: u každého „nejistého“ se podívat, jestli nehrál v posledním zápase.
+- Automatické preview (Football Faithful) dalo do sestavy Suáreze ze Sportingu, který má trest. Nové pravidlo: předpokládané sestavy vždy porovnat se seznamem trestů z místních médií.
