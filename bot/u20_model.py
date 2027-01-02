@@ -121,7 +121,7 @@ def den(d, slozka, spec):
         nove += P.tymove(z, {s: (m.cekam(h, a, True, kdy), m.cekam(a, h, False, kdy)) for s, m in t.items()}, R, BEZ)
     fd = os.path.join(slozka, f"{d}.json")
     preds = P.pridej(json.load(open(fd, encoding="utf-8")) if os.path.exists(fd) else [], nove)
-    P.uloz(slozka, d, preds)
+    P.uloz(slozka, d, P.s_kurzy(slozka, d, preds))
     print(f"U20: {len(nove)} předpovědí, celkem v souboru {len(preds)}")
 
 

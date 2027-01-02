@@ -60,9 +60,10 @@ jobs:
           ok=1
           if [ "$CO" != vyhodnoceni ]; then python -m bot.nhl_predikce den "$den" hokej "$ZAPASY" || ok=0; fi
           if [ -n "$U20" ]; then python -m bot.u20_model den "$den" hokej "$U20" || ok=0; fi
+          if [ -f "hokej/$den.json" ]; then python -m bot.nhl_predikce kurzy hokej "$den" || ok=0; fi
           python -m bot.nhl_predikce vse hokej || ok=0
           python -m bot.nhl_predikce web hokej site/hokej.html
-          rm -f hokej/u20_vysledky.json hokej/prodlouzeni.json   # doplňují se ručně, nesmí se přepsat
+          rm -f hokej/u20_vysledky.json hokej/prodlouzeni.json hokej/kurzy-*.json   # doplňují se ručně, nesmí se přepsat
           shopt -s nullglob
           f=(hokej/*.json hokej/*.md site/hokej.html)
           if [ ${#f[@]} -gt 0 ]; then scripts/save_data.sh hokej "${f[@]}"; fi

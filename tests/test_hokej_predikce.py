@@ -72,7 +72,7 @@ class Predpovedi(unittest.TestCase):
         self.assertTrue(all("kurz" not in y for y in self.preds if y["linka"] != x["linka"]))
 
     def test_goly_s_kurzem_jen_zakladni_doba(self):
-        z = {"stat": "g", "strana": "t", "smer": "nad", "linka": 5.5, "p": .85, "p_zakl": .83, "den": "d", "h": "A", "a": "B", "kurz": 1.3}
+        z = {"stat": "g", "strana": "t", "smer": "nad", "linka": 5.5, "p": .85, "p_zakl": .83, "kurz_prodl": False, "den": "d", "h": "A", "a": "B", "kurz": 1.3}
         x = dict(z, skore=[3, 3], skutecne=6, vyslo=True)
         self.assertTrue(P.oznac_kurzy([x], {})[0]["kurz_vyslo"])
         x = dict(z, skore=[4, 2], skutecne=6, vyslo=True)
@@ -82,9 +82,23 @@ class Predpovedi(unittest.TestCase):
         self.assertFalse(P.oznac_kurzy([x], {"d|A|B": True})[0]["kurz_vyslo"])
         self.assertNotIn("overit", x)
 
-    def test_zapsane_se_nemeni_a_zacate_nepridava(self):
-        pred = datetime(2026, 11, 20, tzinfo=timezone.utc)
-        self.assertEqual(P.pridej(self.preds, self.preds, pred), self.preds)
+    def test_betano_a_linka_navic(self):
+        k = P.betano_goly(["Vítěz A 1.78 B 1.93", "Počet gólů Více než Méně než 5.5 1.85 1.95 6.5 2.25 1.60 ZOBRAZIT MÉNĚ",
+                           "Počet gólů (zákl. hrací doba) Více než 5.5 1.9 Méně než 5.5 1.9", "B Počet gólů Více než Méně než 1.5 1.23 3.70"], "A", "B")
+        self.assertEqual(len(k), 4)
+        self.assertIn({"trh": "g", "strana": "a", "linka": 1.5, "nad": 1.23, "pod": 3.7, "prodl": True}, k)
+        x = {"div": "U20", "den": "d", "domaci": "A", "hoste": "B", "stat": "g", "strana": "h", "smer": "nad", "linka": 2.5, "p": 0.66,
+             "pasmo": "65–75 %", "cekame": 3.4}
+        preds = [x]
+        P.pripoj_kurzy(preds, {"kurzy": [{"zapas": "A|B", "trh": "g", "strana": "h", "linka": 5.5, "nad": 5.9, "pod": 1.21, "prodl": True}]})
+        self.assertEqual([(y["smer"], y["linka"], y["kurz"]) for y in preds[1:]], [("pod", 5.5, 1.21)])
+        self.assertTrue(preds[1]["navic"])
+        self.assertEqual(sum(n for n, _, _ in P.souhrn([dict(y, vyslo=True) for y in preds])["pasma"].values()), 1)
+
+    def test_prepocet_jen_do_zacatku(self):
+        nove = [dict(x, p=0.6) for x in self.preds]
+        self.assertEqual(P.pridej(self.preds, nove, datetime(2026, 11, 20, tzinfo=timezone.utc)), nove)
+        self.assertEqual(P.pridej(self.preds, nove, datetime(2026, 11, 22, tzinfo=timezone.utc)), self.preds)
         self.assertEqual(P.pridej([], self.preds, datetime(2026, 11, 22, tzinfo=timezone.utc)), [])
 
     def test_web_a_md(self):
