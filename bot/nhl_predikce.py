@@ -5,7 +5,7 @@
         bez seznamu zápasů se vezmou z OddsPapi (1 dotaz, ODDSPAPI_KEY)
   python -m bot.nhl_predikce vse <složka>               vyhodnotí NHL z MoneyPuck a U20 z u20_vysledky.json, napíše bilance.md
   python -m bot.nhl_predikce kurzy <složka> <den>       přidá kurzy z <složka>/kurzy-<den>.json (naše % se nemění)
-  python -m bot.nhl_predikce web <složka> <hokej.html>  stránka na web
+  python -m bot.nhl_predikce web <složka> <hokej.html>  starý odkaz, přesměruje na jistoty.html (tam je hokej přes web_jistoty)
 
 kurzy-<den>.json = {"sazkovka": "Betano", "kurzy": [{"zapas": "Domácí|Hosté", "trh": "sog", "strana": "h|a|t|Jméno Hráče",
               "linka": 27.5, "nad": 1.85, "pod": 1.85}]}   (vítěz: trh "vysledek", strana "t", linka 0, nad = domácí, pod = hosté)
@@ -412,41 +412,53 @@ def bilance_md(dny):
     return "\n".join(out) + "\n"
 
 
-def web(dny):
-    from .nav import nav_html
-    den = max(dny) if dny else None
-    casti = []
-    for v in podle_zapasu(dny.get(den, [])):
-        e, ck = html.escape, cekane(v)
-        casti.append(f'<section><h2>{e(v[0]["domaci"])} – {e(v[0]["hoste"])}<small>{v[0]["div"]} · {cas(v[0])}</small></h2>')
-        radky = "".join(f"<tr><td>{NAZEV[s]}</td><td>{c(round(w['h'], 1))}</td><td>{c(round(w['a'], 1))}</td></tr>" for s, w in ck.items() if len(w) == 2)
-        casti.append(f'<table><tr><th>Čekáme</th><th>domácí</th><th>hosté</th></tr>{radky}</table>')
+def _web_den(den, preds, live):
+    """(html, splněno, celkem) hokejových jistot jednoho dne."""
+    from .jistoty_web import stav as stav_zive
+    casti, ok, n = [], 0, 0
+    for v in podle_zapasu(preds):
         k = kurz_120(v)
-        if k:
-            casti.append("<h3>Kurz 1,20+ a naše šance 80 %+</h3><ul class=top>" + "".join(
-                f"<li><span>{e(popis_kurz(x))}{stav_kurz(x)}</span><b>{moje(x):.0%} · {e(x.get('sazkovka', ''))} {x['kurz']:.2f}</b></li>" for x in k) + "</ul>")
-        h = hlavni(v)
-        for nadpis, sez in (("Týmy a zápas", [x for x in h if not x["stat"].startswith("h_")]), ("Hráči", [x for x in h if x["stat"].startswith("h_")])):
-            if sez:
-                casti.append(f"<h3>{nadpis}</h3><ul>" + "".join(f"<li><span>{e(popis(x))}{stav(x)}</span><b>{x['p']:.0%}</b></li>" for x in sez) + "</ul>")
-        casti.append("</section>")
-    vse = [x for v in dny.values() for x in v]
-    s = souhrn(vse)
-    bil = ""
-    if s["pasma"]:
-        bil = "<section><h2>Jak to zatím vychází</h2><table><tr><th>Dáváme</th><th>počet</th><th>čekali jsme</th><th>vyšlo</th></tr>" + "".join(
-            f"<tr><td>{k}</td><td>{n}</td><td>{a:.0%}</td><td>{w:.0%}</td></tr>" for k, (n, a, w) in s["pasma"].items()) + "</table></section>"
-    return f"""<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hokej – předpovědi</title><style>
-body{{margin:0;background:#06090d;color:#e6edf3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
-main{{max-width:760px;margin:0 auto;padding:14px}} h1{{font-size:22px}} p{{color:#9fb0c3}}
-section{{background:#0d141c;border:1px solid #1a2430;border-radius:12px;padding:12px 14px;margin:12px 0}}
-h2{{font-size:18px;margin:0 0 8px}} h2 small{{display:block;color:#9fb0c3;font-size:13px;font-weight:400;margin-top:2px}} h3{{font-size:14px;color:#9fb0c3;margin:14px 0 4px}}
-table{{width:100%;border-collapse:collapse;font-size:14px}} th,td{{text-align:left;padding:5px 4px;border-top:1px solid #131c26}} th{{color:#9fb0c3;font-weight:400}}
-ul{{list-style:none;padding:0;margin:0}} li{{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #131c26;font-size:15px}} li b{{white-space:nowrap}} .top b{{color:#f5b041}}
-</style></head><body>{nav_html("hokej")}<main><h1>🏒 Hokej – předpovědi {den or ''}</h1>
-<p>Kolik čeho čekáme a s jakou šancí linka vyjde. NHL počítá model z dat MoneyPuck.com i s prodloužením, MS U20 jen z výsledků turnajů, takže je méně přesné. Hráči platí, jen když nastoupí. Žádná záruka.</p>
-{''.join(casti) or '<p>Zatím žádné předpovědi.</p>'}{bil}</main></body></html>"""
+        if not k:
+            continue
+        x0, e = v[0], html.escape
+        lv = (live or {}).get(f"{x0['domaci']}|{x0['hoste']}") or {}
+        skr = lv.get("g")
+        hl = f"{lv.get('min', '')} · {skr[0]}:{skr[1]}" if skr else cas(x0)
+        casti.append(f'<div class="m"><div class="mh">{e(x0["domaci"])} – {e(x0["hoste"])}<span>{e(hl)}</span></div><ul class="top">')
+        for x in k:
+            n += 1
+            if x.get("overit") or x.get("nejde"):
+                z, t = "➖", x.get("overit") or x["nejde"]
+            else:
+                y = {a: b for a, b in x.items() if a != "vyslo"}
+                if "kurz_vyslo" in x:
+                    y["vyslo"] = x["kurz_vyslo"]
+                z, t = stav_zive(y, lv) if "vyslo" in y or x["stat"] != "vysledek" else ("⏳" if lv else "🕒", "")
+                t = t if lv and t or "vyslo" in y else "čeká na výsledek"
+            ok += z == "✅"
+            casti.append(f'<li><b>{z}</b> {e(popis_kurz(x))} <i>my {moje(x) * 100:.0f} %</i> <em class="k">{e(x.get("sazkovka", "Betano"))} '
+                         f'{c(x["kurz"])} · potřeba {100 / x["kurz"]:.0f} %</em> <span>{e(t)}</span></li>')
+        casti.append("</ul></div>")
+    return "".join(casti), ok, n
+
+
+def web_jistoty(dny, live=None):
+    """Hokejová část stránky Jistoty živě (uživatel 2. 1.: „nechci rozbory, chci jistoty jako u fotbalu“):
+    jen tipy s naší šancí ≥ 80 % a skutečným kurzem ≥ 1,20. Poslední den a pod ním předchozí (NHL hraje přes noc,
+    takže výsledky přijdou až s dalším během)."""
+    out = ['<h1>🏒 Hokej</h1><div class="sum">NHL a MS do 20 let, stejné pravidlo jako u fotbalu. '
+           'MS do 20 let je méně přesné. Data NHL: MoneyPuck.com. Žádná záruka.</div>']
+    for i, den in enumerate(sorted(dny, reverse=True)[:2]):
+        h, ok, n = _web_den(den, dny[den], live if i == 0 else {})
+        if n or i == 0:
+            out.append(f'<div class="sum"><b>{int(den[8:])}. {int(den[5:7])}.</b> · {ok} ✅ z {n}</div>{h}')
+    if len(out) == 1 or "<li>" not in "".join(out):
+        out.append("<p>Teď žádný hokejový tip s kurzem 1,20+ a naší šancí 80 %+.</p>")
+    return "".join(out)
+
+
+PRESMEROVANI = ('<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=jistoty.html">'
+                '<title>Hokej</title></head><body><a href="jistoty.html">Jistoty živě</a></body></html>')
 
 
 def uloz(slozka, den, preds):
@@ -514,7 +526,7 @@ def main(argv):
         uloz(argv[1], argv[2], preds)
         print(json.dumps([[*klic(x), popis_kurz(x), moje(x), x["kurz"]] for x in kurz_120(preds)], ensure_ascii=False, indent=1))
     elif len(argv) >= 3 and argv[0] == "web":
-        open(argv[2], "w", encoding="utf-8").write(web(nacti_dny(argv[1])))
+        open(argv[2], "w", encoding="utf-8").write(PRESMEROVANI)
     else:
         print(__doc__)
 

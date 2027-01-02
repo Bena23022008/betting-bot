@@ -469,9 +469,9 @@ Uživatel 24. 12.: „sám se nauč sázet na tenis, najdi nejlepší strategii,
 - Úspěšnost vždy uváděj spolu se ziskem. O sázení za peníze rozhoduje uživatel.
 
 ## Hokej – předpovědi jako u fotbalu (od 2. 1. 2027, uživatel: „rozjet hokej podobným stylem jak fotbal“, „i U20 hokej“)
-- NAHRAZUJE starší sekce „NHL value tipy“ a „NHL na Betanu“. Žádné tikety, žádné sázení. Jen předpovědi v %, jistoty a jak to vyšlo.
+- NAHRAZUJE starší sekce „NHL value tipy“ a „NHL na Betanu“. Žádné tikety, žádné sázení. **Uživatel 2. 1.: nechce rozbory, jen JISTOTY jako u fotbalu** = naše ≥ 80 % a skutečný kurz ≥ 1,20. V chatu i na webu jen ty a jak vyšly; ostatní předpovědi zůstávají jen v datech.
 - NHL: `bot/nhl_model.py` (týmy: góly, střely na bránu, tresty; hráči: střely, body, góly, asistence; data MoneyPuck.com, vždy uvést). MS U20: `bot/u20_model.py` z výsledků a střel turnajů, méně přesné.
-- Běh: workflow `hockey.yml` (inputs co=den, den=<americký den>, u20="FIN:SUI@2027-01-02T18:00Z,…", případně zapasy= stejně pro NHL). Výstup na větvi data: `data/hokej/<den>.json`, `.md`, `bilance.md`; web `hokej.html`.
+- Běh: workflow `hockey.yml` (inputs co=den, den=<americký den>, u20="FIN:SUI@2027-01-02T18:00Z,…", případně zapasy= stejně pro NHL). Výstup na větvi data: `data/hokej/<den>.json`, `.md`, `bilance.md`. Web: část „🏒 Hokej“ na `jistoty.html` (`web_jistoty`), nasadí ji tikety.yml mode=rozbor. Živý stav volitelně `data/<den>/hokej_live.json` ve stejném tvaru jako jistoty_live.json.
 - Předpověď se přepočítá z čerstvých dat do začátku zápasu, potom se už nemění. Den = americký den (zápas ve 2:30 v Praze patří k předchozímu dni).
 - Ručně se na větvi data doplňuje jen `data/hokej/u20_vysledky.json` (výsledky a střely U20) a `data/hokej/prodlouzeni.json` ({"den|FLA|MTL": true/false} = padl gól v prodloužení?), když bilance hlásí „padl gól v prodloužení?“.
 - Kurzy: přečíst na Betanu a uložit `data/hokej/kurzy-<den>.json` (formát v hlavičce bot/nhl_predikce.py, góly umí rozebrat `betano_goly`), pak spustit hockey.yml, který je k předpovědím přidá. Jistota = naše ≥ 80 % a skutečný kurz ≥ 1,20. Kurz nikdy nemění naše číslo. Góly na Betanu: „(zákl. hrací doba)“ = prodl false, bez toho = prodl true; „Vítěz“ = i s prodloužením.

@@ -102,9 +102,16 @@ class Predpovedi(unittest.TestCase):
         self.assertEqual(P.pridej([], self.preds, datetime(2026, 11, 22, tzinfo=timezone.utc)), [])
 
     def test_web_a_md(self):
-        self.assertIn("Florida Panthers", P.web({"2026-11-20": self.preds}))
+        self.assertNotIn("Florida Panthers", P.web_jistoty({"2026-11-20": self.preds}))   # bez kurzu není jistota
+        x = next(x for x in self.preds if x["stat"] == "pen" and x["smer"] == "pod" and x["p"] >= 0.8)
+        x["kurz"] = 1.25
+        h = P.web_jistoty({"2026-11-20": self.preds})
+        self.assertEqual((h.count("<li>"), h.count("1,25")), (1, 1))
+        self.assertIn("🕒", h)
+        x.update(vyslo=True, kurz_vyslo=True, skutecne=2)
+        self.assertIn("1 ✅ z 1", P.web_jistoty({"2026-11-20": self.preds}))
         self.assertIn("Čekáme", P.md(self.preds))
-        self.assertIn("hokej.html", P.web({}))
+        self.assertIn("žádný hokejový tip", P.web_jistoty({}))
 
 
 class U20(unittest.TestCase):
