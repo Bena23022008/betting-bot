@@ -84,7 +84,7 @@ def s_kurzem(preds, jist=()):
     return sorted(q, key=lambda x: (x["domaci"], -x["p"]))
 
 
-def render(den, preds, live):
+def render(den, preds, live, hokej=""):
     j = jistoty(preds)
     k120 = kurz_vyber(preds)
     zap, top = {}, {}
@@ -134,7 +134,7 @@ ul{{list-style:none;padding:0;margin:6px 0}} li{{padding:4px 0;border-top:1px so
 li span{{float:right;color:#c9d4df;font-size:13px}} .k{{color:#f5b041;font-style:normal;font-size:13px}} .k0{{color:#5d6b7a;font-style:normal;font-size:13px}} .mlink{{color:#e6edf3;text-decoration:none}} .sub{{color:#9fb0c3;font-size:13px}} .t120{{color:#f5b041;font-weight:700;margin-top:8px}} ul.top li{{font-size:16px}} details{{margin-top:6px}} summary{{color:#9fb0c3;cursor:pointer;font-size:14px}}
 </style></head><body>{nav_html("jistoty")}<main><h1>🎯 Jistoty živě – {den}</h1>
 <div class="sum">Hlavní = tipy s kurzem Betana 1,20+ a naší šancí 80 %+ ({sum(1 for x in k120 if stav(x, live.get(f"{x['domaci']}|{x['hoste']}") or {})[0] == "✅")} ✅ z {len(k120)}). „Potřeba“ = kolik % kurz potřebuje, aby se neprodělalo. Jen tyhle tipy (uživatel 31. 12.: „přidávej jenom 1,2 kurz jistoty“); všechny ostatní předpovědi jsou v Rozborech. Stav ze zápasu{(' k ' + html.escape(cas)) if cas else ''}; stránka se sama obnoví. Žádná záruka.</div>
-{''.join(rows) or '<p>Dnes žádné jistoty.</p>'}</main></body></html>"""
+{''.join(rows) or '<p>Dnes žádné jistoty.</p>'}{hokej}</main></body></html>"""
 
 
 def posledni_den(root, den):
@@ -145,11 +145,26 @@ def posledni_den(root, den):
     return dny[-1] if dny else None
 
 
+def hokej_cast(root):
+    """Hokejové jistoty z data/hokej; když chybí nebo jsou rozbité, fotbal se ukáže normálně."""
+    d = os.path.join(root, "data", "hokej")
+    if not os.path.isdir(d):
+        return ""
+    try:
+        from .nhl_predikce import nacti_dny, web_jistoty
+        dny = nacti_dny(d)
+        lf = os.path.join(root, "data", max(dny), "hokej_live.json") if dny else ""
+        return web_jistoty(dny, json.load(open(lf, encoding="utf-8")) if os.path.exists(lf) else {})
+    except Exception as e:
+        print(f"hokejové jistoty se nepodařily: {e}")
+        return ""
+
+
 def main(root, web, den):
     den = posledni_den(root, den)
     os.makedirs(web, exist_ok=True)
     if den is None:  # stránka musí existovat vždy, jinak web hlásí 404
-        open(os.path.join(web, "jistoty.html"), "w", encoding="utf-8").write(render("–", [], {}))
+        open(os.path.join(web, "jistoty.html"), "w", encoding="utf-8").write(render("–", [], {}, hokej_cast(root)))
         print("jistoty.html: žádné předpovědi, prázdná stránka")
         return
     pf = os.path.join(root, "data", "predikce", f"{den}.json")
@@ -157,7 +172,7 @@ def main(root, web, den):
     lf = os.path.join(root, "data", den, "jistoty_live.json")
     live = json.load(open(lf)) if os.path.exists(lf) else {}
     os.makedirs(web, exist_ok=True)
-    open(os.path.join(web, "jistoty.html"), "w", encoding="utf-8").write(render(den, preds, live))
+    open(os.path.join(web, "jistoty.html"), "w", encoding="utf-8").write(render(den, preds, live, hokej_cast(root)))
     print(f"jistoty.html: {len(jistoty(preds))} jistot, živě {len(live)} zápasů")
 
 
