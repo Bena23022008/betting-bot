@@ -467,3 +467,12 @@ Uživatel 24. 12.: „sám se nauč sázet na tenis, najdi nejlepší strategii,
 - Když OddsPapi hlásí vyčerpaný limit (250 dotazů měsíčně, sdílený s fotbalem), opiš kurzy ze stránek zápasů na Betanu (jen číst, `?bt=8`, rozbalit Gamy, Handicap, Vyhraje set, vyhrané gamy, tiebreaky, sety a „ZOBRAZIT VŠE“) do `data/tenis/kurzy-<den>.txt` (formát v `tenis_tipy.parse_betano`) PŘED spuštěním workflow. Dotazy navíc ani nový účet nikdy.
 - Zjištění 24. 12.: odhady sedí (sázky 80–95 % vychází v ověření podle odhadu). Tiket s úspěšností 80 % jde složit (4 nejjistější sázky na gemy: 83 %), ale musel by mít kurz aspoň 1,20. Betano za jisté sázky platí asi o 6–7 % méně, než odpovídá jejich šanci, a s každou další nohou se ztráta násobí. Proto radši méně noh.
 - Úspěšnost vždy uváděj spolu se ziskem. O sázení za peníze rozhoduje uživatel.
+
+## Hokej – předpovědi jako u fotbalu (od 2. 1. 2027, uživatel: „rozjet hokej podobným stylem jak fotbal“, „i U20 hokej“)
+- NAHRAZUJE starší sekce „NHL value tipy“ a „NHL na Betanu“. Žádné tikety, žádné sázení. Jen předpovědi v %, jistoty a jak to vyšlo.
+- NHL: `bot/nhl_model.py` (týmy: góly, střely na bránu, tresty; hráči: střely, body, góly, asistence; data MoneyPuck.com, vždy uvést). MS U20: `bot/u20_model.py` z výsledků a střel turnajů, méně přesné.
+- Běh: workflow `hockey.yml` (inputs co=den, den=<americký den>, u20="FIN:SUI@2027-01-02T18:00Z,…", případně zapasy= stejně pro NHL). Výstup na větvi data: `data/hokej/<den>.json`, `.md`, `bilance.md`; web `hokej.html`.
+- Předpověď se přepočítá z čerstvých dat do začátku zápasu, potom se už nemění. Den = americký den (zápas ve 2:30 v Praze patří k předchozímu dni).
+- Ručně se na větvi data doplňuje jen `data/hokej/u20_vysledky.json` (výsledky a střely U20) a `data/hokej/prodlouzeni.json` ({"den|FLA|MTL": true/false} = padl gól v prodloužení?), když bilance hlásí „padl gól v prodloužení?“.
+- Kurzy: přečíst na Betanu a uložit `data/hokej/kurzy-<den>.json` (formát v hlavičce bot/nhl_predikce.py, góly umí rozebrat `betano_goly`), pak spustit hockey.yml, který je k předpovědím přidá. Jistota = naše ≥ 80 % a skutečný kurz ≥ 1,20. Kurz nikdy nemění naše číslo. Góly na Betanu: „(zákl. hrací doba)“ = prodl false, bez toho = prodl true; „Vítěz“ = i s prodloužením.
+- Nastavení modelu měnit jen po `co=uc` / `co=test` (výběr na starších sezónách, test na aktuální).
