@@ -15,6 +15,9 @@ on:
       zapasy:
         description: "Ručně zápasy: FLA:MTL@2027-01-02T18:00Z,... (prázdné = z OddsPapi)"
         default: ""
+      u20:
+        description: "MS U20 ručně: FIN:SUI@2027-01-02T18:00Z,..."
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -47,6 +50,7 @@ jobs:
           DEN: ${{ inputs.den }}
           CO: ${{ inputs.co }}
           ZAPASY: ${{ inputs.zapasy }}
+          U20: ${{ inputs.u20 }}
         run: |
           mkdir -p hokej site
           git fetch -q --depth 1 origin data
@@ -55,10 +59,11 @@ jobs:
           den="${DEN:-$(TZ=America/New_York date +%F)}"
           ok=1
           if [ "$CO" != vyhodnoceni ]; then python -m bot.nhl_predikce den "$den" hokej "$ZAPASY" || ok=0; fi
+          if [ -n "$U20" ]; then python -m bot.u20_model den "$den" hokej "$U20" || ok=0; fi
           python -m bot.nhl_predikce vse hokej || ok=0
           python -m bot.nhl_predikce web hokej site/hokej.html
-          rm -f hokej/u20_vysledky.json   # doplňuje se ručně, nesmí se přepsat
+          rm -f hokej/u20_vysledky.json hokej/prodlouzeni.json   # doplňují se ručně, nesmí se přepsat
           shopt -s nullglob
-          f=(hokej/*.json hokej/*.md)
+          f=(hokej/*.json hokej/*.md site/hokej.html)
           if [ ${#f[@]} -gt 0 ]; then scripts/save_data.sh hokej "${f[@]}"; fi
           [ $ok = 1 ]

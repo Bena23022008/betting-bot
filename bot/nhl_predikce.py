@@ -8,7 +8,7 @@
   python -m bot.nhl_predikce web <složka> <hokej.html>  stránka na web
 
 kurzy.json = {"sazkovka": "Betano", "kurzy": [{"zapas": "Domácí|Hosté", "trh": "sog", "strana": "h|a|t|Jméno Hráče",
-              "linka": 27.5, "nad": 1.85, "pod": 1.85}]}
+              "linka": 27.5, "nad": 1.85, "pod": 1.85}]}   (vítěz: trh "vysledek", strana "t", linka 0, nad = domácí, pod = hosté)
 Čísla NHL: bot/nhl_model.py (MoneyPuck.com). Počítá se s prodloužením, bez nájezdů. Kurz nikdy nemění naše číslo.
 """
 import glob
@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from . import nhl_model as M
-from .predikce import JISTOTY, _pasmo as pasmo, kurz_120, souhrn
+from .predikce import JISTOTY, _pasmo as pasmo, souhrn
 
 LINKY = {"g": [0.5, 1.5, 2.5, 3.5, 4.5, 5.5], "g_t": [3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5],
          "sog": [x + 0.5 for x in range(17, 42)], "sog_t": [x + 0.5 for x in range(42, 74)],
@@ -29,6 +29,9 @@ NAZEV = {"g": "góly", "sog": "střely na bránu", "pen": "tresty", "h_sog": "st
          "h_gol": "góly hráčů", "h_as": "asistence hráčů", "vysledek": "vítěz"}
 SLOVO = {"g": "gólu", "sog": "střely na bránu", "pen": "trestu", "h_sog": "střely na bránu", "h_bod": "bodu", "h_gol": "gólu",
          "h_as": "asistence"}
+# Sázkovky počítají góly jen v základní hrací době, my i s prodloužením. NHL: remíza po 60 min ~22 %, z toho ~2/3
+# rozhodne gól v prodloužení (odhad, MoneyPuck to nerozlišuje); U20: 30 z 263 zápasů turnajů 2019–2027.
+GOL_PRODL = {"NHL": 0.145, "U20": 0.11}
 HRACU_NA_TYM = 9        # do předpovědí jen hráči s největší čekanou produkcí (ostatní sázkovky nenabízejí)
 TYMY = {"ANA": "Anaheim Ducks", "BOS": "Boston Bruins", "BUF": "Buffalo Sabres", "CAR": "Carolina Hurricanes",
         "CBJ": "Columbus Blue Jackets", "CGY": "Calgary Flames", "CHI": "Chicago Blackhawks", "COL": "Colorado Avalanche",
@@ -59,11 +62,19 @@ def linky(zaklad, stat, strana, mu, r, cary):
             for (smer, b), (_, l, p) in sorted(best.items())]
 
 
-def tymove(zaklad, c, r):
+def tymove(zaklad, c, r, bez=()):
     out = []
     for s, (h, a) in c.items():
         for strana, mu, k in (("h", h, s), ("a", a, s), ("t", h + a, s + "_t")):
-            out += linky(zaklad, s, strana, mu, r.get(k), LINKY[k])
+            if k in bez:
+                continue
+            nove = linky(zaklad, s, strana, mu, r.get(k), LINKY[k])
+            if s == "g":   # šance na stejnou linku bez prodloužení, jen pro srovnání s kurzem
+                bez_p = mu - GOL_PRODL[zaklad["div"]] / (1 if strana == "t" else 2)
+                for x in nove:
+                    q = M.nb_nad(bez_p, x["linka"], r.get(k))
+                    x["p_zakl"] = round(q if x["smer"] == "nad" else 1 - q, 3)
+            out += nove
     w = M.vyhra(*c["g"])
     for smer, p in (("1", w), ("2", 1 - w)):
         if pasmo(p):
@@ -153,12 +164,42 @@ def vyhodnot_nhl(preds, zapasy):
         else:
             v = {"h": h[x["stat"]], "a": a[x["stat"]], "t": h[x["stat"]] + a[x["stat"]]}[x["strana"]]
         oznac(x, v)
+        if x["stat"] == "g":
+            x["skore"] = [h["g"], a["g"]]
     return preds
 
 
 def oznac(x, v):
     x["skutecne"] = v
     x["vyslo"] = v > x["linka"] if x["smer"] == "nad" else v < x["linka"]
+
+
+def oznac_kurzy(preds, prodl):
+    """U kurzu na góly platí jen základní hrací doba. prodl = {"den|h|a": bool}: padl gól v prodloužení?
+    Když to nevíme a gól v prodloužení by výsledek linky změnil, zůstane bez vyhodnocení ("overit")."""
+    for x in preds:
+        if "kurz" not in x or "vyslo" not in x:
+            continue
+        x.pop("overit", None)
+        if x["stat"] != "g":
+            x["kurz_vyslo"] = x["vyslo"]
+            continue
+        g = x["skore"]
+        vyhral = "h" if g[0] > g[1] else "a"
+        bez = x["skutecne"] - (x["strana"] in ("t", vyhral))
+        jinak = bez > x["linka"] if x["smer"] == "nad" else bez < x["linka"]
+        if abs(g[0] - g[1]) != 1 or jinak == x["vyslo"]:
+            x["kurz_vyslo"] = x["vyslo"]
+        elif (k := f"{x['den']}|{x['h']}|{x['a']}") in prodl:
+            x["kurz_vyslo"] = jinak if prodl[k] else x["vyslo"]
+        else:
+            x["overit"] = "padl gól v prodloužení?"
+    return preds
+
+
+def moje(x):
+    """Naše šance na to, co kurz opravdu platí."""
+    return x.get("p_zakl", x["p"])
 
 
 def vyhodnot_u20(preds, vysledky):
@@ -176,6 +217,8 @@ def vyhodnot_u20(preds, vysledky):
         elif v.get(x["stat"]):
             s = v[x["stat"]]
             oznac(x, {"h": s[0], "a": s[1], "t": s[0] + s[1]}[x["strana"]])
+            if x["stat"] == "g":
+                x["skore"] = s
     return preds
 
 
@@ -188,11 +231,10 @@ def pripoj_kurzy(preds, data):
         idx[(k["zapas"], k["trh"], str(k["strana"]).lower(), float(k["linka"]))] = k
     n = 0
     for x in preds:
-        vs = "1" if x["stat"] == "vysledek" else None
         k = idx.get((f"{x['domaci']}|{x['hoste']}", x["stat"], str(x["strana"]).lower(), float(x["linka"])))
         if not k:
             continue
-        muj, dr = ("nad", "pod") if (x["smer"] in ("nad", "1") if vs else x["smer"] == "nad") else ("pod", "nad")
+        muj, dr = ("nad", "pod") if x["smer"] in ("nad", "1") else ("pod", "nad")
         if k.get(muj):
             x["kurz"], x["sazkovka"] = k[muj], data.get("sazkovka", "Betano")
             n += 1
@@ -203,6 +245,11 @@ def pripoj_kurzy(preds, data):
 
 # ---------- výpis ----------
 
+def kurz_120(preds, min_kurz=1.20, min_p=0.80):
+    """Pravidlo uživatele z 30. 12.: naše šance ≥ 80 % a skutečný kurz ≥ 1,20 (tady i vítěz zápasu)."""
+    return sorted((x for x in preds if (x.get("kurz") or 0) >= min_kurz and moje(x) >= min_p), key=lambda x: 1 / x["kurz"] - moje(x))
+
+
 def c(x):
     return f"{x:g}".replace(".", ",")
 
@@ -212,6 +259,16 @@ def popis(x):
         return f"{x['domaci'] if x['smer'] == '1' else x['hoste']} vyhraje (i po prodloužení)"
     kdo = {"h": x["domaci"], "a": x["hoste"], "t": "zápas"}.get(x["strana"], x["strana"])
     return f"{kdo}: {'víc' if x['smer'] == 'nad' else 'méně'} než {c(x['linka'])} {SLOVO[x['stat']]}"
+
+
+def popis_kurz(x):
+    return popis(x) + (" v základní době" if x["stat"] == "g" else "")
+
+
+def stav_kurz(x):
+    if "kurz_vyslo" in x:
+        return f" {'✅' if x['kurz_vyslo'] else '❌'} ({x['skutecne']})"
+    return f" ❔ ({x['overit']})" if x.get("overit") else f" ➖ ({x['nejde']})" if x.get("nejde") else ""
 
 
 def stav(x):
@@ -269,7 +326,7 @@ def md(preds):
     k = kurz_120(preds)
     if k:
         out += ["## Kurz 1,20+ a naše šance 80 %+", "", "Potřeba = kolik % kurz potřebuje, aby se neprodělalo.", ""]
-        out += [f"- {x['domaci']} – {x['hoste']}: {popis(x)} – my {x['p']:.0%}, kurz {x['kurz']:.2f}, potřeba {1 / x['kurz']:.0%}{stav(x)}" for x in k]
+        out += [f"- {x['domaci']} – {x['hoste']}: {popis_kurz(x)} – my {moje(x):.0%}, kurz {x['kurz']:.2f}, potřeba {1 / x['kurz']:.0%}{stav_kurz(x)}" for x in k]
         out.append("")
     s = souhrn(preds)
     if s["pasma"]:
@@ -290,14 +347,14 @@ def bilance_md(dny):
         if s["pasma"]:
             n = sum("vyslo" in x for x in v)
             out += [f"## {nazev}: {n} vyhodnocených předpovědí", ""] + tabulka(s) + [""]
-        k = [x for x in kurz_120(v) if "vyslo" in x]
+        k = [x for x in kurz_120(v) if "kurz_vyslo" in x]
         if k:
-            zisk = sum((x["kurz"] - 1) * 100 if x["vyslo"] else -100 for x in k)
-            out += [f"Kurz 1,20+ a naše 80 %+: vyšlo {sum(x['vyslo'] for x in k)}/{len(k)}, na papíře po 100 Kč {zisk:+.0f} Kč (nesázeno).", ""]
+            zisk = sum((x["kurz"] - 1) * 100 if x["kurz_vyslo"] else -100 for x in k)
+            out += [f"Kurz 1,20+ a naše 80 %+: vyšlo {sum(x['kurz_vyslo'] for x in k)}/{len(k)}, na papíře po 100 Kč {zisk:+.0f} Kč (nesázeno).", ""]
     return "\n".join(out) + "\n"
 
 
-def web(dny, dnes=None):
+def web(dny):
     from .nav import nav_html
     den = max(dny) if dny else None
     casti = []
@@ -309,7 +366,7 @@ def web(dny, dnes=None):
         k = kurz_120(v)
         if k:
             casti.append("<h3>Kurz 1,20+ a naše šance 80 %+</h3><ul class=top>" + "".join(
-                f"<li><span>{e(popis(x))}{stav(x)}</span><b>{x['p']:.0%} · {e(x.get('sazkovka', ''))} {x['kurz']:.2f}</b></li>" for x in k) + "</ul>")
+                f"<li><span>{e(popis_kurz(x))}{stav_kurz(x)}</span><b>{moje(x):.0%} · {e(x.get('sazkovka', ''))} {x['kurz']:.2f}</b></li>" for x in k) + "</ul>")
         h = hlavni(v)
         for nadpis, sez in (("Týmy a zápas", [x for x in h if not x["stat"].startswith("h_")]), ("Hráči", [x for x in h if x["stat"].startswith("h_")])):
             if sez:
@@ -374,8 +431,11 @@ def main(argv):
             zap = {(M.den(m["date"]).isoformat(), m["h"], m["a"]): m for m in M.zapasy_z_hracu(load(sezony[-1])[0])}
         f = os.path.join(argv[1], "u20_vysledky.json")
         u20 = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else []
+        f = os.path.join(argv[1], "prodlouzeni.json")
+        prodl = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+        prodl.update({f"{x['den']}|{x['h']}|{x['a']}": bool(x["ot"]) for x in u20 if "ot" in x})
         for d, v in dny.items():
-            vyhodnot_u20(vyhodnot_nhl(v, zap), u20)
+            oznac_kurzy(vyhodnot_u20(vyhodnot_nhl(v, zap), u20), prodl)
             uloz(argv[1], d, v)
             print(d, f"vyhodnoceno {sum('vyslo' in x for x in v)}/{len(v)}")
         open(os.path.join(argv[1], "bilance.md"), "w", encoding="utf-8").write(bilance_md(dny))
@@ -383,7 +443,7 @@ def main(argv):
         preds = json.load(open(argv[1], encoding="utf-8"))
         print("kurz má", pripoj_kurzy(preds, json.load(open(argv[2], encoding="utf-8"))), "linek")
         uloz(os.path.dirname(argv[1]) or ".", os.path.basename(argv[1])[:-5], preds)
-        print(json.dumps([[*klic(x), popis(x), x["p"], x["kurz"]] for x in kurz_120(preds)], ensure_ascii=False, indent=1))
+        print(json.dumps([[*klic(x), popis_kurz(x), moje(x), x["kurz"]] for x in kurz_120(preds)], ensure_ascii=False, indent=1))
     elif len(argv) >= 3 and argv[0] == "web":
         open(argv[2], "w", encoding="utf-8").write(web(nacti_dny(argv[1])))
     else:

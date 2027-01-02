@@ -160,6 +160,7 @@ jobs:
           done
           if [ -f site/tips.json ]; then python -c "import json; from bot import render; open('site/index.html','w',encoding='utf-8').write(render.render_html(json.load(open('site/tips.json'))))" || true; fi
           [ -f /tmp/datawt/data/bilance.html ] && cp /tmp/datawt/data/bilance.html site/bilance.html
+          if [ -d /tmp/datawt/data/hokej ]; then python -m bot.nhl_predikce web /tmp/datawt/data/hokej site/hokej.html || cp /tmp/datawt/data/hokej/hokej.html site/hokej.html || true; fi
           ls site
       - uses: actions/configure-pages@v5
         if: steps.m.outputs.go == 'yes' && (steps.save.outputs.changed == 'yes' || steps.m.outputs.mode == 'vyhodnoceni' || github.event_name == 'workflow_dispatch')
