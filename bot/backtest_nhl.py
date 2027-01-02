@@ -70,6 +70,29 @@ def load(season):
     return players, allowed
 
 
+def load_brankari(season):
+    """{gid: {tým: (pid, jméno, xg, góly)}} – brankář s nejvíc minutami; None, když soubor není."""
+    path = os.path.join(CACHE, f"moneypuck_goalies_{season}.zip")
+    try:
+        if not os.path.exists(path) or (season >= 2026 and time.time() - os.path.getmtime(path) > 20 * 3600):
+            req = urllib.request.Request(f"https://peter-tanner.com/moneypuck/downloads/seasonPlayersSummary/goalies/{season}.zip", headers={"User-Agent": "betting-bot (personal, non-commercial; data MoneyPuck.com)"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                open(path, "wb").write(r.read())
+        zf, out, best = zipfile.ZipFile(path), defaultdict(dict), {}
+        with zf.open(zf.namelist()[0]) as fh:
+            for r in csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8")):
+                if r.get("situation") != "all":
+                    continue
+                k, ice = (r["gameId"], r["playerTeam"]), float(r["icetime"] or 0)
+                if ice > best.get(k, 0):
+                    best[k] = ice
+                    out[k[0]][k[1]] = (r["playerId"], r["name"], float(r["xGoals"] or 0), float(r["goals"] or 0))
+        return dict(out)
+    except Exception as e:
+        print(f"brankáři {season}: {type(e).__name__} {e}", flush=True)
+        return None
+
+
 def pois_ge(lam, k):
     return 1 - sum(math.exp(-lam) * lam ** i / math.factorial(i) for i in range(k))
 

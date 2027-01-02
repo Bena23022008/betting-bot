@@ -1,47 +1,18 @@
 """Pokusy s NHL modelem: co zpřesní předpovědi. Vybírá se jen na 2024/25 a 2025/26, 2026/27 je test.
   python -m bot.uceni_nhl → site/uceni_nhl.md
+  python -m bot.uceni_nhl porovnej → dřívější nastavení proti nhl_params.json na všech trzích
 """
-import csv
-import io
+import copy
 import math
 import os
-import time
-import urllib.request
-import zipfile
+import sys
 from collections import defaultdict
 from multiprocessing import Pool
 
 from . import backtest_nhl as B
 from . import backtest_nhl_model as T
 from . import nhl_model as M
-from .nhl_predikce import LINKY
-
-URL = "https://peter-tanner.com/moneypuck/downloads/seasonPlayersSummary/goalies/{}.zip"
-
-
-def brankari(season):
-    """{gid: {tým: (pid, jméno, xg, góly)}} – brankář s nejvíc minutami; None, když soubor není."""
-    path = os.path.join(B.CACHE, f"moneypuck_goalies_{season}.zip")
-    try:
-        if not os.path.exists(path) or (season >= 2026 and time.time() - os.path.getmtime(path) > 20 * 3600):
-            req = urllib.request.Request(URL.format(season), headers={"User-Agent": "betting-bot (personal, non-commercial; data MoneyPuck.com)"})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                open(path, "wb").write(r.read())
-        zf, out, best = zipfile.ZipFile(path), defaultdict(dict), {}
-        with zf.open(zf.namelist()[0]) as fh:
-            for i, r in enumerate(csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8"))):
-                if i == 0:
-                    print(season, "brankáři, sloupce:", list(r)[:40], flush=True)
-                if r.get("situation") != "all":
-                    continue
-                k, ice = (r["gameId"], r["playerTeam"]), float(r["icetime"] or 0)
-                if ice > best.get(k, 0):
-                    best[k] = ice
-                    out[k[0]][k[1]] = (r["playerId"], r["name"], float(r["xGoals"] or 0), float(r["goals"] or 0))
-        return dict(out)
-    except Exception as e:
-        print(f"brankáři {season}: {type(e).__name__} {e}", flush=True)
-        return None
+from .nhl_predikce import LINKY, LINKY_HRAC
 
 
 def ll(p, ok):
@@ -86,7 +57,10 @@ def linky_skore(data, par):
 
 
 def hledej_skore(tr):
-    par, best = [0.1, 0.65, 0.1], None
+    return min((_hledej_skore(tr, p) for p in ([0.1, 0.65, 0.1], [0.5, 0.65, 0.2])), key=lambda q: skore_ll(tr, q))
+
+
+def _hledej_skore(tr, par):
     best = skore_ll(tr, par)
     for krok in (0.1, 0.05):
         for _ in range(3):
@@ -155,9 +129,64 @@ def brank(z, par, gol):
     return [f"| brankář | k {nej[0]}, zapomínání {nej[1]}, síla {nej[2]}, proti týmu {nej[3]} | {zaklad[0]:.5f} → {v[nej][0]:.5f} | {zaklad[1]:.5f} → {v[nej][1]:.5f} |"]
 
 
+def puvodni():
+    """Nastavení před 2. 1. 2027 01:50, pro srovnání."""
+    p = copy.deepcopy(M.nacti_params())
+    p.pop("br", None)
+    for t in p["tym"].values():
+        t.pop("b2b_o", None)
+        t.pop("liga_v", None)
+    p["r"].update(pen=None, pen_t=12.92)
+    p["r"].pop("skore", None)
+    return p
+
+
+def chyby(arg):
+    """{(trh, test?): [log-loss, počet, 80–99 %: čekáme, vyšlo, počet]}"""
+    z, par = arg
+    s = defaultdict(lambda: [0.0, 0, 0.0, 0, 0])
+    for test, od, zz in ((0, T.SEZONY[1], [x for x in z if x[0] < T.TEST]), (1, T.TEST, z)):
+        goly = []
+        pary, vyhry = T.projdi(zz, par, od=od, goly=goly)
+        for k, mu, x, g in T.radky(pary, goly):
+            for l in (LINKY_HRAC[k[2:]] if k.startswith("h_") else LINKY[k]):
+                p = T.sance(k, mu, l, par["r"], g)
+                c = s[(k, test)]
+                c[0] += ll(p, x > l)
+                c[1] += 1
+                for q, ok in ((p, x > l), (1 - p, x < l)):
+                    if .8 <= q < .99:
+                        c[2] += q
+                        c[3] += ok
+                        c[4] += 1
+        for p, ok in vyhry:
+            s[("výhra", test)][0] += ll(p, ok)
+            s[("výhra", test)][1] += 1
+    return dict(s)
+
+
+def porovnej():
+    z = [(s, M.zapasy_z_hracu(B.load(s)[0], B.load_brankari(s))) for s in T.SEZONY]
+    with Pool(2) as pool:
+        a, b = pool.map(chyby, [(z, puvodni()), (z, M.nacti_params())])
+    f = lambda c: f"{c[2] / c[4]:.1%} / {c[3] / c[4]:.1%}" if c[4] else "–"
+    out = ["# NHL model: dřív a teď", "", "Log-loss na všech linkách (menší = lepší). Test = 2026/27. Data: MoneyPuck.com.", "",
+           "| trh | starší sezóny | test | test 80 %+ dřív: čekáme / vyšlo | teď |", "|---|---|---|---|---|"]
+    for k in sorted({k for k, _ in a}):
+        q = [v[(k, t)][0] / v[(k, t)][1] for t in (0, 1) for v in (a, b)]
+        out.append(f"| {k} | {q[0]:.5f} → {q[1]:.5f} | {q[2]:.5f} → {q[3]:.5f} | {f(a[(k, 1)])} | {f(b[(k, 1)])} |")
+    return "\n".join(out) + "\n"
+
+
 def main():
-    z = [(s, M.zapasy_z_hracu(B.load(s)[0])) for s in T.SEZONY]
-    gol = {s: brankari(s) for s in T.SEZONY}
+    if sys.argv[1:] == ["porovnej"]:
+        os.makedirs("site", exist_ok=True)
+        txt = porovnej()
+        open("site/uceni_nhl.md", "w", encoding="utf-8").write(txt)
+        print(txt)
+        return
+    z = [(s, M.zapasy_z_hracu(B.load(s)[0], B.load_brankari(s))) for s in T.SEZONY]
+    gol = {s: B.load_brankari(s) for s in T.SEZONY}
     par = M.nacti_params()
     tr = [x for x in z if x[0] < T.TEST]
 
