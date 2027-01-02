@@ -64,9 +64,13 @@ class Tymy:
         b2b = t in self.posl and (d - self.posl[t]).days == 1
         return (self.p["home"] if doma else 1 / self.p["home"]) * (self.p["b2b"] if b2b else 1.0)
 
+    def unava(self, o, d):
+        """Soupeř hraje druhý den po sobě."""
+        return self.p.get("b2b_o", 1.0) if o in self.posl and (d - self.posl[o]).days == 1 else 1.0
+
     def soupere(self, t, o, doma, d):
         """Vliv soupeře a podmínek (pro hráče)."""
-        return self.sila(o, "d") * self.podminky(t, doma, d)
+        return self.sila(o, "d") * self.podminky(t, doma, d) * self.unava(o, d)
 
     def cekam(self, t, o, doma, d):
         return self.liga * self.sila(t, "o") * self.soupere(t, o, doma, d)
@@ -78,18 +82,18 @@ class Tymy:
         self.posl = {}
 
     def uc(self, m, d):
-        dec, a = self.p["decay"], self.p["xg"]
+        dec, a, lv = self.p["decay"], self.p["xg"], self.p.get("liga_v", 0.002)
         nove = []
         for t, o, doma in ((m["h"], m["a"], True), (m["a"], m["h"], False)):
             x = m["t"][t][self.stat]
             y = x / self.liga
             if a:
                 y = (1 - a) * y + a * m["t"][t]["xg"] / self.liga_xg
-            pod = self.podminky(t, doma, d)
+            pod = self.podminky(t, doma, d) * self.unava(o, d)
             nove.append((t, "o", y / (self.sila(o, "d") * pod)))
             nove.append((o, "d", y / (self.sila(t, "o") * pod)))
-            self.liga += 0.002 * (x - self.liga)
-            self.liga_xg += 0.002 * (m["t"][t]["xg"] - self.liga_xg)
+            self.liga += lv * (x - self.liga)
+            self.liga_xg += lv * (m["t"][t]["xg"] - self.liga_xg)
         for t, co, y in nove:
             v = self.s[(t, co)]
             v[0], v[1] = v[0] * dec + y, v[1] * dec + 1
@@ -142,7 +146,7 @@ def nb_nad(mu, line, r):
     k = int(line + 0.5)
     if mu <= 0:
         return 0.0
-    if not r or r > 1e4:
+    if not r or r > 1e4 or (r < 0 and -r < 1.5 * mu):   # záporné r = užší rozdělení než Poisson (binomické)
         c, t = 0.0, math.exp(-mu)
         for i in range(k):
             c += t
@@ -160,6 +164,41 @@ def tvar_r(pary):
     num = sum(m * m for m, _ in pary)
     exc = sum((x - m) ** 2 - m for m, x in pary)
     return round(num / exc, 2) if exc > 0 else None
+
+
+NG = 14
+
+
+def skore(mh, ma, remizy=0.0, prodl=0.0, prazdna=0.0):
+    """(matice po 60 minutách, matice i s prodloužením) pro přesné skóre; mh, ma = čekané góly i s prodloužením.
+    remizy = o kolik víc remíz než Poisson, prodl = šance na gól v prodloužení (jinak nájezdy, ty se nepočítají),
+    prazdna = část výher o gól, kde vedoucí přidá gól do prázdné branky."""
+    ch, ca = mh, ma
+    for _ in range(3):
+        ph, pa = [math.exp(-ch)], [math.exp(-ca)]
+        for i in range(1, NG):
+            ph.append(ph[-1] * ch / i)
+            pa.append(pa[-1] * ca / i)
+        z = [[x * y * (1 + remizy if i == j else 1) for j, y in enumerate(pa)] for i, x in enumerate(ph)]
+        c = sum(map(sum, z))
+        z = [[x / c for x in r] for r in z]
+        for i in range(NG - 3, -1, -1):
+            for a, b, c_, e in ((i + 1, i, i + 2, i), (i, i + 1, i, i + 2)):
+                q = z[a][b] * prazdna
+                z[a][b] -= q
+                z[c_][e] += q
+        k = [r[:] for r in z]
+        for i in range(NG - 1):
+            q = z[i][i] * prodl
+            k[i][i] -= q
+            k[i + 1][i] += q / 2
+            k[i][i + 1] += q / 2
+        eh = sum(i * sum(r) for i, r in enumerate(k))
+        ea = sum(j * x for r in k for j, x in enumerate(r))
+        if abs(eh - mh) + abs(ea - ma) < 0.004:
+            break
+        ch, ca = max(0.05, ch + mh - eh), max(0.05, ca + ma - ea)
+    return z, k
 
 
 def vyhra(mh, ma):

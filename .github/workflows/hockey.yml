@@ -37,14 +37,15 @@ jobs:
           key: af-${{ github.run_id }}
           restore-keys: af-
       - name: Učení / zpětný test modelu
-        if: inputs.co == 'uc' || inputs.co == 'test'
+        if: inputs.co == 'uc' || inputs.co == 'test' || inputs.co == 'pokusy'
         env:
           CO: ${{ inputs.co }}
         run: |
+          if [ "$CO" = pokusy ]; then python -m bot.uceni_nhl; scripts/save_data.sh backtest site/uceni_nhl.md; exit 0; fi
           python -m bot.backtest_nhl_model "$CO"
           scripts/save_data.sh backtest site/backtest_nhl_model.md $(ls site/nhl_params.json 2>/dev/null || true)
       - name: Předpovědi a vyhodnocení
-        if: inputs.co != 'uc' && inputs.co != 'test'
+        if: inputs.co != 'uc' && inputs.co != 'test' && inputs.co != 'pokusy'
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
           DEN: ${{ inputs.den }}
