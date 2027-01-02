@@ -1,71 +1,64 @@
-name: Hokej – NHL tipy na hráče
-
+name: Hokej – předpovědi (NHL, MS U20)
+# Uživatel 2. 1. 2027: hokej stejným stylem jako fotbal, jen předpovědi a jak vyšly, žádné tikety.
+# Spouští denní úloha Claude; záložní čas je pro případ, že by neběžela.
 on:
   schedule:
-    - cron: "10 11 * * *"   # 12:10 v Praze – data pro výběr jistot ve 13:00 (Discord jen při ručním spuštění)
+    - cron: "5 15 * * *"
   workflow_dispatch:
     inputs:
-      test:
-        description: "Jen test (vypsat, neposílat do Discordu)"
-        type: boolean
-        default: true
-      discord:
-        description: "Poslat tipy bota i do Discordu (jen když test = false)"
-        type: boolean
-        default: false
-
+      co:
+        description: "den = předpovědi + vyhodnocení, vyhodnoceni, uc = vybrat nastavení modelu, test"
+        default: den
+      den:
+        description: "Americký den YYYY-MM-DD (prázdné = dnes)"
+        default: ""
+      zapasy:
+        description: "Ručně zápasy: FLA:MTL@2027-01-02T18:00Z,... (prázdné = z OddsPapi)"
+        default: ""
 permissions:
   contents: write
-
 concurrency:
-  group: hockey
-  cancel-in-progress: false
-
+  group: hokej
 jobs:
-  nhl:
+  hokej:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Cache (sdílená s fotbalem kvůli limitu OddsPapi)
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: cache
           key: af-${{ github.run_id }}
           restore-keys: af-
-      - name: Nejnovější kalibrace z nočního učení (větev data)
+      - name: Učení / zpětný test modelu
+        if: inputs.co == 'uc' || inputs.co == 'test'
+        env:
+          CO: ${{ inputs.co }}
         run: |
-          mkdir -p cache
-          if git fetch -q --depth 1 origin data; then
-            for f in calib_fotbal.json calib_nhl.json; do git show "FETCH_HEAD:data/backtest/$f" > "cache/$f" 2>/dev/null || rm -f "cache/$f"; done
-          fi
-          ls cache/calib_* 2>/dev/null || true
-      - name: Historie tipů z větve data (pro vyhodnocení a poučení)
-        run: |
-          mkdir -p hist
-          if git fetch -q --depth 1 origin data; then
-            for f in $(git ls-tree -r --name-only FETCH_HEAD data | grep '/hokej.json$'); do
-              d=$(basename "$(dirname "$f")"); mkdir -p "hist/$d"; git show "FETCH_HEAD:$f" > "hist/$d/hokej.json"
-            done
-          fi
-          ls hist
-      - name: Statistiky MoneyPuck + zápasy a kurzy OddsPapi
+          python -m bot.backtest_nhl_model "$CO"
+          scripts/save_data.sh backtest site/backtest_nhl_model.md $(ls site/nhl_params.json 2>/dev/null || true)
+      - name: Předpovědi a vyhodnocení
+        if: inputs.co != 'uc' && inputs.co != 'test'
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
-        run: python -m bot.hockey site/hokej.md
-      - name: Uložit (větev data)
-        if: ${{ !inputs.test }}
+          DEN: ${{ inputs.den }}
+          CO: ${{ inputs.co }}
+          ZAPASY: ${{ inputs.zapasy }}
         run: |
-          d=$(TZ=Europe/Prague date +%F)
-          scripts/save_data.sh "$d" site/hokej.md site/hokej.json site/nhl_bilance.md site/nhl_bilance.json
-      - name: Poslat do Discordu (jen ruční spuštění)
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.test && inputs.discord }}
-        env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          DISCORD_TEXT_FILE: site/hokej.md
-        run: |
-          echo '{}' > /tmp/empty.json
-          python -m bot.discord /tmp/empty.json
+          mkdir -p hokej site
+          git fetch -q --depth 1 origin data
+          git worktree add -q --detach /tmp/dw FETCH_HEAD
+          cp /tmp/dw/data/hokej/*.json hokej/ 2>/dev/null || true
+          den="${DEN:-$(TZ=America/New_York date +%F)}"
+          ok=1
+          if [ "$CO" != vyhodnoceni ]; then python -m bot.nhl_predikce den "$den" hokej "$ZAPASY" || ok=0; fi
+          python -m bot.nhl_predikce vse hokej || ok=0
+          python -m bot.nhl_predikce web hokej site/hokej.html
+          rm -f hokej/u20_vysledky.json   # doplňuje se ručně, nesmí se přepsat
+          shopt -s nullglob
+          f=(hokej/*.json hokej/*.md)
+          if [ ${#f[@]} -gt 0 ]; then scripts/save_data.sh hokej "${f[@]}"; fi
+          [ $ok = 1 ]

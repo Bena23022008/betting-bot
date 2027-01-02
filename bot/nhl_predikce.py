@@ -1,0 +1,394 @@
+"""Předpovědi na hokej ve stylu fotbalu (bot/predikce.py): NHL a MS U20, jen % na linky, žádné tikety.
+
+  python -m bot.nhl_predikce den <YYYY-MM-DD> <složka> ["FLA:MTL@2027-01-02T18:00Z,..."]
+        předpovědi NHL na americký den → <složka>/<den>.json + .md (hotové zápasy se nepřepisují, jen přibývají nové);
+        bez seznamu zápasů se vezmou z OddsPapi (1 dotaz, ODDSPAPI_KEY)
+  python -m bot.nhl_predikce vse <složka>               vyhodnotí NHL z MoneyPuck a U20 z u20_vysledky.json, napíše bilance.md
+  python -m bot.nhl_predikce kurzy <složka>/<den>.json <kurzy.json>   přidá skutečné kurzy (naše % se nemění)
+  python -m bot.nhl_predikce web <složka> <hokej.html>  stránka na web
+
+kurzy.json = {"sazkovka": "Betano", "kurzy": [{"zapas": "Domácí|Hosté", "trh": "sog", "strana": "h|a|t|Jméno Hráče",
+              "linka": 27.5, "nad": 1.85, "pod": 1.85}]}
+Čísla NHL: bot/nhl_model.py (MoneyPuck.com). Počítá se s prodloužením, bez nájezdů. Kurz nikdy nemění naše číslo.
+"""
+import glob
+import html
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+from . import nhl_model as M
+from .predikce import JISTOTY, _pasmo as pasmo, kurz_120, souhrn
+
+LINKY = {"g": [0.5, 1.5, 2.5, 3.5, 4.5, 5.5], "g_t": [3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5],
+         "sog": [x + 0.5 for x in range(17, 42)], "sog_t": [x + 0.5 for x in range(42, 74)],
+         "pen": [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5], "pen_t": [x + 0.5 for x in range(2, 13)]}
+LINKY_HRAC = {"sog": [0.5, 1.5, 2.5, 3.5, 4.5], "bod": [0.5, 1.5], "gol": [0.5], "as": [0.5]}
+NAZEV = {"g": "góly", "sog": "střely na bránu", "pen": "tresty", "h_sog": "střely hráčů", "h_bod": "body hráčů",
+         "h_gol": "góly hráčů", "h_as": "asistence hráčů", "vysledek": "vítěz"}
+SLOVO = {"g": "gólu", "sog": "střely na bránu", "pen": "trestu", "h_sog": "střely na bránu", "h_bod": "bodu", "h_gol": "gólu",
+         "h_as": "asistence"}
+HRACU_NA_TYM = 9        # do předpovědí jen hráči s největší čekanou produkcí (ostatní sázkovky nenabízejí)
+TYMY = {"ANA": "Anaheim Ducks", "BOS": "Boston Bruins", "BUF": "Buffalo Sabres", "CAR": "Carolina Hurricanes",
+        "CBJ": "Columbus Blue Jackets", "CGY": "Calgary Flames", "CHI": "Chicago Blackhawks", "COL": "Colorado Avalanche",
+        "DAL": "Dallas Stars", "DET": "Detroit Red Wings", "EDM": "Edmonton Oilers", "FLA": "Florida Panthers",
+        "LAK": "Los Angeles Kings", "MIN": "Minnesota Wild", "MTL": "Montreal Canadiens", "NJD": "New Jersey Devils",
+        "NSH": "Nashville Predators", "NYI": "New York Islanders", "NYR": "New York Rangers", "OTT": "Ottawa Senators",
+        "PHI": "Philadelphia Flyers", "PIT": "Pittsburgh Penguins", "SJS": "San Jose Sharks", "SEA": "Seattle Kraken",
+        "STL": "St. Louis Blues", "TBL": "Tampa Bay Lightning", "TOR": "Toronto Maple Leafs", "UTA": "Utah Mammoth",
+        "VAN": "Vancouver Canucks", "VGK": "Vegas Golden Knights", "WPG": "Winnipeg Jets", "WSH": "Washington Capitals"}
+PRAHA = timezone(timedelta(hours=1))   # předpovědi běží v zimě; od konce března posunout
+
+
+# ---------- předpovědi ----------
+
+def linky(zaklad, stat, strana, mu, r, cary):
+    """Jako fotbal: v každém pásmu nejvýš 1 linka na (statistiku, stranu, směr)."""
+    best = {}
+    for l in cary:
+        p_nad = M.nb_nad(mu, l, r)
+        for smer, p in (("nad", p_nad), ("pod", 1 - p_nad)):
+            b = pasmo(p)
+            if b and not (stat.startswith("h_") and smer == "pod" and b == JISTOTY):   # „pod“ u hráčů 95 %+ nikdo nenabízí
+                lo, hi = (float(x) / 100 for x in b.replace(" %", "").split("–"))
+                d = abs(p - (lo + hi) / 2)
+                if (smer, b) not in best or d < best[(smer, b)][0]:
+                    best[(smer, b)] = (d, l, p)
+    return [dict(zaklad, stat=stat, strana=strana, smer=smer, linka=l, p=round(p, 3), pasmo=b, cekame=round(mu, 2))
+            for (smer, b), (_, l, p) in sorted(best.items())]
+
+
+def tymove(zaklad, c, r):
+    out = []
+    for s, (h, a) in c.items():
+        for strana, mu, k in (("h", h, s), ("a", a, s), ("t", h + a, s + "_t")):
+            out += linky(zaklad, s, strana, mu, r.get(k), LINKY[k])
+    w = M.vyhra(*c["g"])
+    for smer, p in (("1", w), ("2", 1 - w)):
+        if pasmo(p):
+            out.append(dict(zaklad, stat="vysledek", strana="t", smer=smer, linka=0, p=round(p, 3), pasmo=pasmo(p)))
+    return out
+
+
+def predpovedi(mod, h, a, start):
+    """Všechny předpovědi jednoho zápasu NHL."""
+    r, d = mod.p["r"], us_den(start)
+    z = {"div": "NHL", "den": d.isoformat(), "domaci": TYMY.get(h, h), "hoste": TYMY.get(a, a), "h": h, "a": a, "start": start}
+    out = tymove(z, mod.tymy(h, a, d), r)
+    for t, o, doma in ((h, a, True), (a, h, False)):
+        vl = mod.vlivy(t, o, doma, d)
+        lide = {p: mod.hrac(p, vl) for p in mod.sestava(t)}
+        for p in sorted(lide, key=lambda p: -(lide[p]["sog"] / 2.2 + lide[p]["bod"] / 0.6))[:HRACU_NA_TYM]:
+            for s, mu in lide[p].items():
+                out += linky(dict(z, pid=p, tym=t), "h_" + s, mod.kdo[p]["name"], mu, r.get("h_" + s), LINKY_HRAC[s])
+    return out
+
+
+def us_den(start):
+    return (datetime.fromisoformat(start.replace("Z", "+00:00")) - timedelta(hours=8)).date()
+
+
+def parse_zapasy(spec):
+    """„FLA:MTL@2027-01-02T18:00Z“ → [(domácí, hosté, začátek)]."""
+    out = []
+    for kus in (spec or "").split(","):
+        if "@" in kus:
+            tymy, start = kus.strip().split("@", 1)
+            h, a = tymy.split(":")
+            out.append((h.strip().upper(), a.strip().upper(), start.replace("Z", "+00:00")))
+    return out
+
+
+def zapasy_oddspapi(d):
+    from .hockey import _abbr, fixtures_and_odds
+    out = []
+    for f in fixtures_and_odds(os.environ["ODDSPAPI_KEY"].strip()):
+        if f.get("start") and us_den(f["start"]).isoformat() == d:
+            h, a = (_abbr(f[k], set(TYMY)) for k in ("home", "away"))
+            if h and a:
+                out.append((h, a, f["start"].replace("Z", "+00:00")))
+            else:
+                print(f"  ! nespároval jsem tým: {f['home']} / {f['away']}")
+    return out
+
+
+def nacti_sezony():
+    """Aktuální sezóna se stáhne znovu, jen když je soubor starší než dnešních 9:00 UTC (po nočních zápasech)."""
+    from . import backtest_nhl as B
+    akt = int(os.environ.get("NHL_SEASON", "2026"))
+    f = os.path.join(B.CACHE, f"moneypuck_skaters_{akt}.zip")
+    now = datetime.now(timezone.utc)
+    rano = now.replace(hour=9, minute=0, second=0).timestamp()
+    if os.path.exists(f) and now.timestamp() >= rano > os.path.getmtime(f):
+        os.remove(f)
+    return B.load, [akt - 2, akt - 1, akt]
+
+
+# ---------- vyhodnocení ----------
+
+def klic(x):
+    return (x["domaci"], x["hoste"])
+
+
+def vyhodnot_nhl(preds, zapasy):
+    """zapasy = {(den, domácí zkratka, hosté zkratka): zápas z nhl_model.zapasy_z_hracu}."""
+    for x in preds:
+        m = zapasy.get((x["den"], x.get("h"), x.get("a")))
+        if x.get("div") != "NHL" or not m or "vyslo" in x:
+            continue
+        h, a = m["t"][x["h"]], m["t"][x["a"]]
+        if x["stat"] == "vysledek":
+            if h["g"] == a["g"]:
+                x["nejde"] = "rozhodly nájezdy"
+                continue
+            x["skutecne"], x["vyslo"] = f"{h['g']}:{a['g']}", (h["g"] > a["g"]) == (x["smer"] == "1")
+            continue
+        if x["stat"].startswith("h_"):
+            g = next((g for g in m["hraci"] if g["pid"] == x["pid"]), None)
+            if not g:
+                x["nejde"] = "nehrál"
+                continue
+            v = M._x(x["stat"][2:], g)
+        else:
+            v = {"h": h[x["stat"]], "a": a[x["stat"]], "t": h[x["stat"]] + a[x["stat"]]}[x["strana"]]
+        oznac(x, v)
+    return preds
+
+
+def oznac(x, v):
+    x["skutecne"] = v
+    x["vyslo"] = v > x["linka"] if x["smer"] == "nad" else v < x["linka"]
+
+
+def vyhodnot_u20(preds, vysledky):
+    """vysledky = [{"den", "h", "a", "g": [h, a], "sog": [h, a]}]; góly bez nájezdů (sn = 1/2 kdo vyhrál nájezdy)."""
+    idx = {(v["den"], v["h"], v["a"]): v for v in vysledky if v.get("g")}
+    for x in preds:
+        v = idx.get((x["den"], x.get("h"), x.get("a")))
+        if x.get("div") != "U20" or not v or "vyslo" in x:
+            continue
+        if x["stat"] == "vysledek":
+            g = v["g"]
+            kdo = "1" if g[0] > g[1] else "2" if g[1] > g[0] else str(v.get("sn", ""))
+            if kdo:
+                x["skutecne"], x["vyslo"] = f"{g[0]}:{g[1]}", kdo == x["smer"]
+        elif v.get(x["stat"]):
+            s = v[x["stat"]]
+            oznac(x, {"h": s[0], "a": s[1], "t": s[0] + s[1]}[x["strana"]])
+    return preds
+
+
+# ---------- kurzy ----------
+
+def pripoj_kurzy(preds, data):
+    """Přidá kurz jen ke stejnému zápasu, trhu, straně i lince; p_kurz = šance z kurzu bez marže."""
+    idx = {}
+    for k in data.get("kurzy", []):
+        idx[(k["zapas"], k["trh"], str(k["strana"]).lower(), float(k["linka"]))] = k
+    n = 0
+    for x in preds:
+        vs = "1" if x["stat"] == "vysledek" else None
+        k = idx.get((f"{x['domaci']}|{x['hoste']}", x["stat"], str(x["strana"]).lower(), float(x["linka"])))
+        if not k:
+            continue
+        muj, dr = ("nad", "pod") if (x["smer"] in ("nad", "1") if vs else x["smer"] == "nad") else ("pod", "nad")
+        if k.get(muj):
+            x["kurz"], x["sazkovka"] = k[muj], data.get("sazkovka", "Betano")
+            n += 1
+            if k.get(dr):
+                x["p_kurz"] = round((1 / k[muj]) / (1 / k[muj] + 1 / k[dr]), 3)
+    return n
+
+
+# ---------- výpis ----------
+
+def c(x):
+    return f"{x:g}".replace(".", ",")
+
+
+def popis(x):
+    if x["stat"] == "vysledek":
+        return f"{x['domaci'] if x['smer'] == '1' else x['hoste']} vyhraje (i po prodloužení)"
+    kdo = {"h": x["domaci"], "a": x["hoste"], "t": "zápas"}.get(x["strana"], x["strana"])
+    return f"{kdo}: {'víc' if x['smer'] == 'nad' else 'méně'} než {c(x['linka'])} {SLOVO[x['stat']]}"
+
+
+def stav(x):
+    if "vyslo" in x:
+        return f" {'✅' if x['vyslo'] else '❌'} ({x['skutecne']})"
+    return f" ➖ ({x['nejde']})" if x.get("nejde") else ""
+
+
+def podle_zapasu(preds):
+    z = {}
+    for x in preds:
+        z.setdefault(klic(x), []).append(x)
+    return sorted(z.values(), key=lambda v: v[0].get("start", ""))
+
+
+def cas(x):
+    return datetime.fromisoformat(x["start"]).astimezone(PRAHA).strftime("%-d. %-m. %H:%M") if x.get("start") else ""
+
+
+def cekane(v):
+    """Čekaná čísla zápasu: {stat: {h, a}}."""
+    out = {}
+    for x in v:
+        if x["strana"] in ("h", "a") and "cekame" in x:
+            out.setdefault(x["stat"], {})[x["strana"]] = x["cekame"]
+    return out
+
+
+def hlavni(v):
+    """Na trh a stranu 1 linka nejblíž 80 %; u hráčů jen „nad“ od 60 %."""
+    best = {}
+    for x in v:
+        if x["stat"].startswith("h_") and (x["smer"] != "nad" or x["p"] < 0.6):
+            continue
+        k = (x["stat"], x["strana"])
+        if k not in best or abs(x["p"] - 0.8) < abs(best[k]["p"] - 0.8):
+            best[k] = x
+    return sorted(best.values(), key=lambda x: (x["stat"].startswith("h_"), -x["p"]))
+
+
+def tabulka(s):
+    out = ["| pásmo | počet | čekali jsme | vyšlo |", "|---|---|---|---|"]
+    out += [f"| {k} | {n} | {e:.0%} | {w:.0%} |" for k, (n, e, w) in s["pasma"].items()]
+    out += ["", "| trh | počet | čekali jsme | vyšlo |", "|---|---|---|---|"]
+    return out + [f"| {NAZEV.get(k, k)} | {n} | {e:.0%} | {w:.0%} |" for k, (n, e, w) in s["trhy"].items()]
+
+
+def md(preds):
+    out = ["# Hokej – předpovědi (bez tiketů, jen test přesnosti) – Žádná záruka", ""]
+    for v in podle_zapasu(preds):
+        x0, ck = v[0], cekane(v)
+        out += [f"## {x0['domaci']} – {x0['hoste']} ({x0['div']}, {cas(x0)})", ""]
+        out.append("Čekáme: " + " · ".join(f"{NAZEV[s]} {c(round(w['h'], 1))} : {c(round(w['a'], 1))}" for s, w in ck.items() if len(w) == 2))
+        out += [""] + [f"- {popis(x)} – {x['p']:.0%}{stav(x)}" for x in hlavni(v)] + [""]
+    k = kurz_120(preds)
+    if k:
+        out += ["## Kurz 1,20+ a naše šance 80 %+", "", "Potřeba = kolik % kurz potřebuje, aby se neprodělalo.", ""]
+        out += [f"- {x['domaci']} – {x['hoste']}: {popis(x)} – my {x['p']:.0%}, kurz {x['kurz']:.2f}, potřeba {1 / x['kurz']:.0%}{stav(x)}" for x in k]
+        out.append("")
+    s = souhrn(preds)
+    if s["pasma"]:
+        out += ["## Jak to vyšlo", ""] + tabulka(s)
+    return "\n".join(out) + "\n"
+
+
+def nacti_dny(slozka):
+    return {os.path.basename(f)[:-5]: json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(slozka, "20??-??-??.json")))}
+
+
+def bilance_md(dny):
+    vse = [x for v in dny.values() for x in v]
+    out = ["# Hokej – jak vycházejí předpovědi (Žádná záruka)", ""]
+    for div, nazev in (("NHL", "NHL"), ("U20", "MS do 20 let")):
+        v = [x for x in vse if x["div"] == div]
+        s = souhrn(v)
+        if s["pasma"]:
+            n = sum("vyslo" in x for x in v)
+            out += [f"## {nazev}: {n} vyhodnocených předpovědí", ""] + tabulka(s) + [""]
+        k = [x for x in kurz_120(v) if "vyslo" in x]
+        if k:
+            zisk = sum((x["kurz"] - 1) * 100 if x["vyslo"] else -100 for x in k)
+            out += [f"Kurz 1,20+ a naše 80 %+: vyšlo {sum(x['vyslo'] for x in k)}/{len(k)}, na papíře po 100 Kč {zisk:+.0f} Kč (nesázeno).", ""]
+    return "\n".join(out) + "\n"
+
+
+def web(dny, dnes=None):
+    from .nav import nav_html
+    den = max(dny) if dny else None
+    casti = []
+    for v in podle_zapasu(dny.get(den, [])):
+        e, ck = html.escape, cekane(v)
+        casti.append(f'<section><h2>{e(v[0]["domaci"])} – {e(v[0]["hoste"])}<small>{v[0]["div"]} · {cas(v[0])}</small></h2>')
+        radky = "".join(f"<tr><td>{NAZEV[s]}</td><td>{c(round(w['h'], 1))}</td><td>{c(round(w['a'], 1))}</td></tr>" for s, w in ck.items() if len(w) == 2)
+        casti.append(f'<table><tr><th>Čekáme</th><th>domácí</th><th>hosté</th></tr>{radky}</table>')
+        k = kurz_120(v)
+        if k:
+            casti.append("<h3>Kurz 1,20+ a naše šance 80 %+</h3><ul class=top>" + "".join(
+                f"<li><span>{e(popis(x))}{stav(x)}</span><b>{x['p']:.0%} · {e(x.get('sazkovka', ''))} {x['kurz']:.2f}</b></li>" for x in k) + "</ul>")
+        h = hlavni(v)
+        for nadpis, sez in (("Týmy a zápas", [x for x in h if not x["stat"].startswith("h_")]), ("Hráči", [x for x in h if x["stat"].startswith("h_")])):
+            if sez:
+                casti.append(f"<h3>{nadpis}</h3><ul>" + "".join(f"<li><span>{e(popis(x))}{stav(x)}</span><b>{x['p']:.0%}</b></li>" for x in sez) + "</ul>")
+        casti.append("</section>")
+    vse = [x for v in dny.values() for x in v]
+    s = souhrn(vse)
+    bil = ""
+    if s["pasma"]:
+        bil = "<section><h2>Jak to zatím vychází</h2><table><tr><th>Dáváme</th><th>počet</th><th>čekali jsme</th><th>vyšlo</th></tr>" + "".join(
+            f"<tr><td>{k}</td><td>{n}</td><td>{a:.0%}</td><td>{w:.0%}</td></tr>" for k, (n, a, w) in s["pasma"].items()) + "</table></section>"
+    return f"""<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hokej – předpovědi</title><style>
+body{{margin:0;background:#06090d;color:#e6edf3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
+main{{max-width:760px;margin:0 auto;padding:14px}} h1{{font-size:22px}} p{{color:#9fb0c3}}
+section{{background:#0d141c;border:1px solid #1a2430;border-radius:12px;padding:12px 14px;margin:12px 0}}
+h2{{font-size:18px;margin:0 0 8px}} h2 small{{display:block;color:#9fb0c3;font-size:13px;font-weight:400;margin-top:2px}} h3{{font-size:14px;color:#9fb0c3;margin:14px 0 4px}}
+table{{width:100%;border-collapse:collapse;font-size:14px}} th,td{{text-align:left;padding:5px 4px;border-top:1px solid #131c26}} th{{color:#9fb0c3;font-weight:400}}
+ul{{list-style:none;padding:0;margin:0}} li{{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #131c26;font-size:15px}} li b{{white-space:nowrap}} .top b{{color:#f5b041}}
+</style></head><body>{nav_html("hokej")}<main><h1>🏒 Hokej – předpovědi {den or ''}</h1>
+<p>Kolik čeho čekáme a s jakou šancí linka vyjde. NHL počítá model z dat MoneyPuck.com i s prodloužením, MS U20 jen z výsledků turnajů, takže je méně přesné. Hráči platí, jen když nastoupí. Žádná záruka.</p>
+{''.join(casti) or '<p>Zatím žádné předpovědi.</p>'}{bil}</main></body></html>"""
+
+
+def uloz(slozka, den, preds):
+    os.makedirs(slozka, exist_ok=True)
+    json.dump(preds, open(os.path.join(slozka, f"{den}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(os.path.join(slozka, f"{den}.md"), "w", encoding="utf-8").write(md(preds))
+
+
+def pridej(stare, nove, ted=None):
+    """Předpověď se po zápisu nemění; zápas, který už začal, se nepřidá."""
+    ted = ted or datetime.now(timezone.utc)
+    mam = {klic(x) for x in stare}
+    return stare + [x for x in nove if klic(x) not in mam and datetime.fromisoformat(x["start"]) > ted]
+
+
+def main(argv):
+    if len(argv) >= 3 and argv[0] == "den":
+        d, slozka = argv[1], argv[2]
+        zap = parse_zapasy(argv[3]) if len(argv) > 3 and argv[3].strip() else zapasy_oddspapi(d)
+        load, sezony = nacti_sezony()
+        mod = M.natrenuj(sezony, load)
+        print("poslední zápas v datech:", max(mod.hral.values()))
+        nove = []
+        for h, a, start in zap:
+            if h not in mod.hral or a not in mod.hral:
+                print(f"  ! tým není v datech: {h} {a} (znám {sorted(mod.hral)})")
+                continue
+            nove += predpovedi(mod, h, a, start)
+        f = os.path.join(slozka, f"{d}.json")
+        preds = pridej(json.load(open(f, encoding="utf-8")) if os.path.exists(f) else [], [x for x in nove if x["den"] == d])
+        if preds:
+            uloz(slozka, d, preds)
+        print(f"{len(preds)} předpovědí, zápasy: {', '.join(' – '.join(klic(v[0])) for v in podle_zapasu(preds))}")
+    elif len(argv) >= 2 and argv[0] == "vse":
+        dny = nacti_dny(argv[1])
+        ceka = {d for d, v in dny.items() if any(x["div"] == "NHL" and "vyslo" not in x and not x.get("nejde") for x in v)}
+        zap = {}
+        if ceka:
+            load, sezony = nacti_sezony()
+            zap = {(M.den(m["date"]).isoformat(), m["h"], m["a"]): m for m in M.zapasy_z_hracu(load(sezony[-1])[0])}
+        f = os.path.join(argv[1], "u20_vysledky.json")
+        u20 = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else []
+        for d, v in dny.items():
+            vyhodnot_u20(vyhodnot_nhl(v, zap), u20)
+            uloz(argv[1], d, v)
+            print(d, f"vyhodnoceno {sum('vyslo' in x for x in v)}/{len(v)}")
+        open(os.path.join(argv[1], "bilance.md"), "w", encoding="utf-8").write(bilance_md(dny))
+    elif len(argv) >= 3 and argv[0] == "kurzy":
+        preds = json.load(open(argv[1], encoding="utf-8"))
+        print("kurz má", pripoj_kurzy(preds, json.load(open(argv[2], encoding="utf-8"))), "linek")
+        uloz(os.path.dirname(argv[1]) or ".", os.path.basename(argv[1])[:-5], preds)
+        print(json.dumps([[*klic(x), popis(x), x["p"], x["kurz"]] for x in kurz_120(preds)], ensure_ascii=False, indent=1))
+    elif len(argv) >= 3 and argv[0] == "web":
+        open(argv[2], "w", encoding="utf-8").write(web(nacti_dny(argv[1])))
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
