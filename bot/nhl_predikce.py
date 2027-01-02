@@ -474,7 +474,10 @@ def s_kurzy(slozka, d, preds):
 def main(argv):
     if len(argv) >= 3 and argv[0] == "den":
         d, slozka = argv[1], argv[2]
-        zap = parse_zapasy(argv[3]) if len(argv) > 3 and argv[3].strip() else zapasy_oddspapi(d)
+        f = os.path.join(slozka, f"{d}.json")
+        stare = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else []
+        zap = parse_zapasy(argv[3]) if len(argv) > 3 else []
+        zap = zap or sorted({(x["h"], x["a"], x["start"]) for x in stare if x["div"] == "NHL"}) or zapasy_oddspapi(d)   # seznam dne stojí dotaz jen jednou
         load, sezony = nacti_sezony()
         mod = M.natrenuj(sezony, load)
         print("poslední zápas v datech:", max(mod.hral.values()))
@@ -484,8 +487,7 @@ def main(argv):
                 print(f"  ! tým není v datech: {h} {a} (znám {sorted(mod.hral)})")
                 continue
             nove += predpovedi(mod, h, a, start)
-        f = os.path.join(slozka, f"{d}.json")
-        preds = pridej(json.load(open(f, encoding="utf-8")) if os.path.exists(f) else [], [x for x in nove if x["den"] == d])
+        preds = pridej(stare, [x for x in nove if x["den"] == d])
         if preds:
             uloz(slozka, d, s_kurzy(slozka, d, preds))
         print(f"{len(preds)} předpovědí, zápasy: {', '.join(' – '.join(klic(v[0])) for v in podle_zapasu(preds))}")
