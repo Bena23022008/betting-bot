@@ -72,7 +72,9 @@ def linky(zaklad, stat, strana, mu, r, cary, nad=None):
 def goly_nad(div, mh, ma, strana, linka, r):
     """(šance na víc gólů i s prodloužením, po 60 minutách)."""
     if r.get("skore"):
-        return M.goly_nad(mh, ma, strana, linka, r["skore"])
+        # remíz po 60 minutách je v NHL ~22 %, matice pro konečné skóre jich dává jen ~15 % → vlastní parametry (odhad)
+        p = M.goly_nad(mh, ma, strana, linka, r["skore"])[0]
+        return p, min(p, M.goly_nad(mh, ma, strana, linka, r.get("skore60", r["skore"]))[1])
     mu, q = {"h": (mh, .5), "a": (ma, .5), "t": (mh + ma, 1)}[strana]
     k = r.get("g_t" if strana == "t" else "g")
     return M.nb_nad(mu, linka, k), M.nb_nad(mu - GOL_PRODL[div] * q, linka, k)

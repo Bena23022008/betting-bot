@@ -106,8 +106,7 @@ def uc(z):
         print(s, par["hrac"][s], f"{a:.5f} → {b:.5f}", flush=True)
     pary, _ = projdi(train, par, od=train[1][0])
     par["r"] = {k: M.tvar_r(v) for k, v in pary.items()}
-    if "skore" in ted["r"]:
-        par["r"]["skore"] = ted["r"]["skore"]
+    par["r"].update({k: v for k, v in ted["r"].items() if k.startswith("skore")})
     print("r", par["r"])
     return par
 
