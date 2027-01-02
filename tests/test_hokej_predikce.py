@@ -25,6 +25,28 @@ class Model(unittest.TestCase):
         self.assertGreater(M.nb_nad(28, 35.5, 20), M.nb_nad(28, 35.5, None))   # větší rozptyl = tlustší konec
         self.assertAlmostEqual(M.vyhra(3, 3), 0.5, places=3)
 
+    def test_skore_s_prodlouzenim(self):
+        z, k = M.skore(3.4, 3.0, 0.5, 0.65, 0.1)
+        for m in (z, k):
+            self.assertAlmostEqual(sum(map(sum, m)), 1, places=6)
+        self.assertAlmostEqual(sum(i * sum(r) for i, r in enumerate(k)), 3.4, delta=0.02)   # čekané góly sedí i s prodloužením
+        self.assertLess(sum(k[i][i] for i in range(M.NG)), sum(z[i][i] for i in range(M.NG)))
+        cely, zaklad = M.goly_nad(3.4, 3.0, "t", 4.5, (0.0, 0.5, 0.0))
+        self.assertGreater(cely, zaklad)   # z 2:2 je v prodloužení 5 gólů
+        cely, zaklad = M.goly_nad(3.4, 3.0, "t", 5.5, (0.0, 0.5, 0.0))
+        self.assertAlmostEqual(cely, zaklad, places=6)   # remíza nemá 5 gólů
+
+    def test_brankar(self):
+        b = {str(i): {"FLA": ("dobry", "Dobrý Jan", 3.0, 1.0), "MTL": ("m", "M", 3.0, 3.0)} for i in range(11)}
+        b["11"] = {"FLA": ("spatny", "Špatný Petr", 3.0, 7.0), "MTL": ("m", "M", 3.0, 3.0)}
+        mod = M.natrenuj([2026], lambda s: (data(), None), brankari=lambda s: b)
+        d = M.den("2026-11-20")
+        g = [mod.tymy("FLA", "MTL", d, x)["g"] for x in (None, {"FLA": "dobry"}, {"FLA": "spatny"})]
+        self.assertLess(g[1][1], g[2][1])
+        self.assertEqual(g[0][0], g[1][0])
+        self.assertEqual(mod.br.jmena[M.jmeno("SPATNY petr")], "spatny")
+        self.assertLess(mod.vlivy("MTL", "FLA", False, d, {"FLA": "dobry"})["gol"], mod.vlivy("MTL", "FLA", False, d, {"FLA": "spatny"})["gol"])
+
     def test_silnejsi_tym(self):
         mod = M.natrenuj([2026], lambda s: (data(), None))
         g = mod.tymy("FLA", "MTL", M.den("2026-11-20"))["g"]

@@ -9,6 +9,7 @@
 
 kurzy-<den>.json = {"sazkovka": "Betano", "kurzy": [{"zapas": "Domácí|Hosté", "trh": "sog", "strana": "h|a|t|Jméno Hráče",
               "linka": 27.5, "nad": 1.85, "pod": 1.85}]}   (vítěz: trh "vysledek", strana "t", linka 0, nad = domácí, pod = hosté)
+brankari-<den>.json = {"FLA": "Jméno Příjmení"}   kdo dnes chytá (nepovinné, mění naše číslo na góly)
 Čísla NHL: bot/nhl_model.py (MoneyPuck.com). Počítá se s prodloužením, bez nájezdů. Kurz nikdy nemění naše číslo.
 """
 import glob
@@ -52,11 +53,11 @@ def souhrn(preds):
 
 # ---------- předpovědi ----------
 
-def linky(zaklad, stat, strana, mu, r, cary):
-    """Jako fotbal: v každém pásmu nejvýš 1 linka na (statistiku, stranu, směr)."""
+def linky(zaklad, stat, strana, mu, r, cary, nad=None):
+    """Jako fotbal: v každém pásmu nejvýš 1 linka na (statistiku, stranu, směr). nad = vlastní výpočet šance na „víc než“."""
     best = {}
     for l in cary:
-        p_nad = M.nb_nad(mu, l, r)
+        p_nad = nad(l) if nad else M.nb_nad(mu, l, r)
         for smer, p in (("nad", p_nad), ("pod", 1 - p_nad)):
             b = pasmo(p)
             if b and not (stat.startswith("h_") and smer == "pod" and b == JISTOTY):   # „pod“ u hráčů 95 %+ nikdo nenabízí
@@ -68,33 +69,46 @@ def linky(zaklad, stat, strana, mu, r, cary):
             for (smer, b), (_, l, p) in sorted(best.items())]
 
 
+def goly_nad(div, mh, ma, strana, linka, r):
+    """(šance na víc gólů i s prodloužením, po 60 minutách)."""
+    if r.get("skore"):
+        # remíz po 60 minutách je v NHL ~22 %, matice pro konečné skóre jich dává jen ~15 % → vlastní parametry (odhad)
+        p = M.goly_nad(mh, ma, strana, linka, r["skore"])[0]
+        return p, min(p, M.goly_nad(mh, ma, strana, linka, r.get("skore60", r["skore"]))[1])
+    mu, q = {"h": (mh, .5), "a": (ma, .5), "t": (mh + ma, 1)}[strana]
+    k = r.get("g_t" if strana == "t" else "g")
+    return M.nb_nad(mu, linka, k), M.nb_nad(mu - GOL_PRODL[div] * q, linka, k)
+
+
 def tymove(zaklad, c, r, bez=()):
     out = []
     for s, (h, a) in c.items():
         for strana, mu, k in (("h", h, s), ("a", a, s), ("t", h + a, s + "_t")):
             if k in bez:
                 continue
-            nove = linky(zaklad, s, strana, mu, r.get(k), LINKY[k])
-            if s == "g":   # šance na stejnou linku bez prodloužení, jen pro srovnání s kurzem
-                bez_p = mu - GOL_PRODL[zaklad["div"]] / (1 if strana == "t" else 2)
+            f = None
+            if s == "g":   # (i s prodloužením, po 60 minutách); druhé číslo jen pro srovnání s kurzem
+                f = lambda l, strana=strana: goly_nad(zaklad["div"], round(h, 2), round(a, 2), strana, l, r)
+            nove = linky(zaklad, s, strana, mu, r.get(k), LINKY[k], f and (lambda l: f(l)[0]))
+            if s == "g":
                 for x in nove:
-                    q = M.nb_nad(bez_p, x["linka"], r.get(k))
+                    q = f(x["linka"])[1]
                     x["p_zakl"] = round(q if x["smer"] == "nad" else 1 - q, 3)
             out += nove
-    w = M.vyhra(*c["g"])
+    w = M.vyhra(*c["g"], r.get("skore"))
     for smer, p in (("1", w), ("2", 1 - w)):
         if pasmo(p):
             out.append(dict(zaklad, stat="vysledek", strana="t", smer=smer, linka=0, p=round(p, 3), pasmo=pasmo(p)))
     return out
 
 
-def predpovedi(mod, h, a, start):
-    """Všechny předpovědi jednoho zápasu NHL."""
+def predpovedi(mod, h, a, start, br=None):
+    """Všechny předpovědi jednoho zápasu NHL; br = {tým: pid brankáře}."""
     r, d = mod.p["r"], us_den(start)
     z = {"div": "NHL", "den": d.isoformat(), "domaci": TYMY.get(h, h), "hoste": TYMY.get(a, a), "h": h, "a": a, "start": start}
-    out = tymove(z, mod.tymy(h, a, d), r)
+    out = tymove(z, mod.tymy(h, a, d, br), r)
     for t, o, doma in ((h, a, True), (a, h, False)):
-        vl = mod.vlivy(t, o, doma, d)
+        vl = mod.vlivy(t, o, doma, d, br)
         lide = {p: mod.hrac(p, vl) for p in mod.sestava(t)}
         for p in sorted(lide, key=lambda p: -(lide[p]["sog"] / 2.2 + lide[p]["bod"] / 0.6))[:HRACU_NA_TYM]:
             for s, mu in lide[p].items():
@@ -134,11 +148,12 @@ def nacti_sezony():
     """Aktuální sezóna se stáhne znovu, jen když je soubor starší než dnešních 9:00 UTC (po nočních zápasech)."""
     from . import backtest_nhl as B
     akt = int(os.environ.get("NHL_SEASON", "2026"))
-    f = os.path.join(B.CACHE, f"moneypuck_skaters_{akt}.zip")
     now = datetime.now(timezone.utc)
     rano = now.replace(hour=9, minute=0, second=0).timestamp()
-    if os.path.exists(f) and now.timestamp() >= rano > os.path.getmtime(f):
-        os.remove(f)
+    for co in ("skaters", "goalies"):
+        f = os.path.join(B.CACHE, f"moneypuck_{co}_{akt}.zip")
+        if os.path.exists(f) and now.timestamp() >= rano > os.path.getmtime(f):
+            os.remove(f)
     return B.load, [akt - 2, akt - 1, akt]
 
 
@@ -237,12 +252,11 @@ def vyhodnot_u20(preds, vysledky):
 
 # ---------- kurzy ----------
 
-def _tvar(x):
+def _rozdeleni(x):
     if x["div"] == "U20":
         from .u20_model import R
-    else:
-        R = M.nacti_params()["r"]
-    return R.get(x["stat"] + ("_t" if x["strana"] == "t" else ""))
+        return R
+    return M.nacti_params()["r"]
 
 
 def pripoj_kurzy(preds, data):
@@ -263,15 +277,18 @@ def pripoj_kurzy(preds, data):
             x = idx.get(k + (l, smer))
             if not x and k in vzor:
                 v = vzor[k]
-                mu, r = v["cekame"], _tvar(v)
-                q = M.nb_nad(mu, l, r)
+                r, zak = _rozdeleni(v), None
+                hosti = [vzor.get((o["zapas"], "g", t)) for t in "ha"]
+                if k[1] == "g" and all(hosti):
+                    q, zak = goly_nad(v["div"], hosti[0]["cekame"], hosti[1]["cekame"], k[2], l, r)
+                else:
+                    q = M.nb_nad(v["cekame"], l, r.get(v["stat"] + ("_t" if v["strana"] == "t" else "")))
                 p = q if smer == "nad" else 1 - q
                 if pasmo(p) and "vyslo" not in v:
                     x = {a: b for a, b in v.items() if a not in ("kurz", "p_kurz", "p_zakl", "kurz_prodl", "sazkovka")}
                     x.update(linka=l, smer=smer, p=round(p, 3), pasmo=pasmo(p), navic=True)
-                    if x["stat"] == "g":
-                        q = M.nb_nad(mu - GOL_PRODL[x["div"]] / (1 if x["strana"] == "t" else 2), l, r)
-                        x["p_zakl"] = round(q if smer == "nad" else 1 - q, 3)
+                    if zak is not None:
+                        x["p_zakl"] = round(zak if smer == "nad" else 1 - zak, 3)
                     preds.append(x)
                     idx[k + (l, smer)] = x
             if not x:
@@ -483,6 +500,20 @@ def s_kurzy(slozka, d, preds):
     return preds
 
 
+def nacti_brankare(slozka, d, mod):
+    """{tým: pid} z <složka>/brankari-<den>.json {"FLA": "Jméno Příjmení"} (potvrzení brankáři, doplňuje se ručně)."""
+    f = os.path.join(slozka, f"brankari-{d}.json")
+    br = {}
+    for t, jm in (json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}).items():
+        pid = mod.br.jmena.get(M.jmeno(jm))
+        if pid:
+            br[t] = pid
+            print(f"brankář {t} {jm}: góly soupeře × {mod.br.pomer(pid, t):.3f}")
+        else:
+            print(f"  ! brankáře neznám: {t} {jm}")
+    return br
+
+
 def main(argv):
     if len(argv) >= 3 and argv[0] == "den":
         d, slozka = argv[1], argv[2]
@@ -491,14 +522,16 @@ def main(argv):
         zap = parse_zapasy(argv[3]) if len(argv) > 3 else []
         zap = zap or sorted({(x["h"], x["a"], x["start"]) for x in stare if x["div"] == "NHL"}) or zapasy_oddspapi(d)   # seznam dne stojí dotaz jen jednou
         load, sezony = nacti_sezony()
-        mod = M.natrenuj(sezony, load)
+        from .backtest_nhl import load_brankari
+        mod = M.natrenuj(sezony, load, brankari=load_brankari)
+        br = nacti_brankare(slozka, d, mod)
         print("poslední zápas v datech:", max(mod.hral.values()))
         nove = []
         for h, a, start in zap:
             if h not in mod.hral or a not in mod.hral:
                 print(f"  ! tým není v datech: {h} {a} (znám {sorted(mod.hral)})")
                 continue
-            nove += predpovedi(mod, h, a, start)
+            nove += predpovedi(mod, h, a, start, br)
         preds = pridej(stare, [x for x in nove if x["den"] == d])
         if preds:
             uloz(slozka, d, s_kurzy(slozka, d, preds))
