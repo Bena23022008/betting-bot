@@ -196,3 +196,14 @@ Formát: datum – chyba – nové pravidlo. Pravidla platí pro každý další
 - Nové pravidlo: u jistot typu „tým víc než 1,5 rohu“ u slabšího nebo hostujícího týmu počítat s nulou, když ho soupeř zamkne. Zapisovat je zvlášť, zatím 1 ❌; neměnit procenta podle jednoho zápasu.
 - Chyba ve zprávách: Lukić (Ipswich) byl 31. 12. „spíš ne“, přitom den předtím odehrál 73 minut. Nové pravidlo: u každého „nejistého“ se podívat, jestli nehrál v posledním zápase.
 - Automatické preview (Football Faithful) dalo do sestavy Suáreze ze Sportingu, který má trest. Nové pravidlo: předpokládané sestavy vždy porovnat se seznamem trestů z místních médií.
+
+## 1. 1. 2027 – ranní kontrola 2. 1. (Leeds – Everton 3:1, žádný tiket)
+- Tiket nebyl; vyber.md ani tikety.json neexistují, do úspěšnosti tiketů se den nepočítá.
+- Čísla zápasu: střely 14:9, na branku 6:2, rohy 9:1, fauly 8:7, žluté 1:3. Střely z PitchAPI, střely na branku, fauly, rohy a žluté sedí i s theScore. Oficiální data football-data.co.uk ještě nevyšla, proto předběžné.
+- Předpovědi: 135 ze 160 (84 %, čekali 79 %). Pásmo 75–85 %: 31 z 36, 85–95 %: 36 z 38, 95–99 %: 26 z 26. Poslaných 6 jistot (95 %+) všechny ✅.
+- **Kurz 1,20+ a naše šance 80 %+: 4 ze 4** (Everton pod 3,5 žluté, Leeds pod 2,5 žluté, Everton pod 5,5 rohu, střely pod 30,5, bylo jich 23). Celkem od 30. 12.: 9 z 12. Zatím málo na závěr.
+- Co nevyšlo: fauly „víc než“ 6 ze 14 (celkem jen 15 faulů, čekali jsme přes 17,5 na 81 %). „Méně než“ u faulů 15 z 15. Je to jeden zápas, řádky spolu souvisí.
+- Po 6 dnech (37 zápasů, 5 591 řádků): 4 404 vyšlo (79 %). Fauly „víc než“ 338 ze 472 (72 %, čekali 77 %), pořád jediná větší slabina. Model neměnit do ~100 zápasů, ale na fauly „víc než“ nespoléhat jako na jistotu.
+- Chyba ve zprávách: Stach (Leeds) byl veden „spíš v základu“, hrál jen 20 minut jako střídající. Nové pravidlo: kdo den nebo dva před zápasem netrénoval, u toho počítat s lavičkou, dokud není sestava.
+- Nové pravidlo: u stejných jmen psát i příjmení a tým. Trest má Abde Rebbach (Alavés), ne Abde z Betisu.
+- Nové pravidlo: když předpokládaná sestava obsahuje hráče jiného klubu (Barcola v PSG), celý zdroj vyřadit.
